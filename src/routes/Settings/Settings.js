@@ -7,15 +7,17 @@ const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useRouteFocused } = require('stremio-router');
 const { useServices } = require('stremio/services');
-const { Button, Checkbox, MainNavBars, Multiselect, ColorInput, TextInput, ModalDialog, useProfile, useStreamingServer, useBinaryState, withCoreSuspender, useToast } = require('stremio/common');
+const { Button, Checkbox, MainNavBars, Multiselect, ColorInput, TextInput, Image, ModalDialog, useProfile, useStreamingServer, useBinaryState, withCoreSuspender, useToast } = require('stremio/common');
 const useProfileSettingsInputs = require('./useProfileSettingsInputs');
 const useStreamingServerSettingsInputs = require('./useStreamingServerSettingsInputs');
+const useAddonsSettings = require('./useAddonsSettings');
 const useDataExport = require('./useDataExport');
 const styles = require('./styles');
 
 const GENERAL_SECTION = 'general';
 const PLAYER_SECTION = 'player';
 const STREAMING_SECTION = 'streaming';
+const ADDONS_SECTION = 'addons';
 const SHORTCUTS_SECTION = 'shortcuts';
 
 const Settings = () => {
@@ -23,6 +25,7 @@ const Settings = () => {
     const { core, shell } = useServices();
     const { routeFocused } = useRouteFocused();
     const profile = useProfile();
+    const [addonsSettingsSelect, addonsSettingsOptions] = useAddonsSettings();
     const [dataExport, loadDataExport] = useDataExport();
     const streamingServer = useStreamingServer();
     const toast = useToast();
@@ -135,11 +138,13 @@ const Settings = () => {
     const generalSectionRef = React.useRef(null);
     const playerSectionRef = React.useRef(null);
     const streamingServerSectionRef = React.useRef(null);
+    const addonsSectionRef = React.useRef(null);
     const shortcutsSectionRef = React.useRef(null);
     const sections = React.useMemo(() => ([
         { ref: generalSectionRef, id: GENERAL_SECTION },
         { ref: playerSectionRef, id: PLAYER_SECTION },
         { ref: streamingServerSectionRef, id: STREAMING_SECTION },
+        { ref: addonsSectionRef, id: ADDONS_SECTION },
         { ref: shortcutsSectionRef, id: SHORTCUTS_SECTION },
     ]), []);
     const [selectedSectionId, setSelectedSectionId] = React.useState(GENERAL_SECTION);
@@ -201,6 +206,9 @@ const Settings = () => {
                     </Button>
                     <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === STREAMING_SECTION })} title={ t('SETTINGS_NAV_STREAMING') } data-section={STREAMING_SECTION} onClick={sideMenuButtonOnClick}>
                         { t('SETTINGS_NAV_STREAMING') }
+                    </Button>
+                    <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === ADDONS_SECTION })} title={ t('SETTINGS_ADDONS') } data-section={ADDONS_SECTION} onClick={sideMenuButtonOnClick}>
+                        { t('SETTINGS_ADDONS') }
                     </Button>
                     <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === SHORTCUTS_SECTION })} title={ t('SETTINGS_NAV_SHORTCUTS') } data-section={SHORTCUTS_SECTION} onClick={sideMenuButtonOnClick}>
                         { t('SETTINGS_NAV_SHORTCUTS') }
@@ -611,6 +619,45 @@ const Settings = () => {
                                 </div>
                                 :
                                 null
+                        }
+                    </div>
+                    <div ref={addonsSectionRef} className={styles['section-container']}>
+                        <div className={styles['section-title']}>{ t('SETTINGS_ADDONS') }</div>
+                        <div className={styles['option-container']}>
+                            <Multiselect
+                                className={classnames(styles['option-input-container'], styles['multiselect-container'])}
+                                {...addonsSettingsSelect}
+                            />
+                        </div>
+                        {
+                            addonsSettingsOptions.map(({ icon, label, visibility, onMoveUp, onMoveDown, onChangeVisibility }, index) => (
+                                <div key={index} className={styles['option-container']}>
+                                    <div className={styles['option-icon-container']}>
+                                        {
+                                            icon ?
+                                                <Image src={icon} />
+                                                :
+                                                <Icon className={styles['icon']} name={'addons'} />
+                                        }
+                                    </div>
+                                    <div className={styles['option-name-container']}>
+                                        <div className={styles['label']}>
+                                            {label}
+                                        </div>
+                                    </div>
+                                    <Button className={classnames(styles['option-input-container'], styles['button-container'], styles['option-catalogs-button'])} onClick={onMoveDown}>
+                                        <Icon className={styles['icon']} name={'chevron-down'} />
+                                    </Button>
+                                    <Button className={classnames(styles['option-input-container'], styles['button-container'], styles['option-catalogs-button'])} onClick={onMoveUp}>
+                                        <Icon className={styles['icon']} name={'chevron-up'} />
+                                    </Button>
+                                    <Checkbox
+                                        className={classnames(styles['option-input-container'], styles['checkbox-container'], styles['option-catalogs-checkbox'])}
+                                        checked={visibility}
+                                        onClick={onChangeVisibility}
+                                    />
+                                </div>
+                            ))
                         }
                     </div>
                     <div ref={shortcutsSectionRef} className={styles['section-container']}>
