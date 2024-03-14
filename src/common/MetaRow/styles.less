@@ -5,6 +5,19 @@
 
 .meta-row-container {
     overflow: visible;
+    position: relative;
+
+    .customize-overlay {
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        cursor: grab;
+        position: absolute;
+        opacity: 0.3;
+        top: 0;
+        left: 0;
+        border-radius: var(--border-radius);
+    }
 
     .header-container {
         display: flex;
@@ -82,6 +95,12 @@
             &.poster-shape-landscape {
                 flex: calc(1 / var(--landscape-shape-ratio));
             }
+        }
+    }
+
+    &:hover {
+        .customize-overlay {
+            background: var(--primary-foreground-color);
         }
     }
 }

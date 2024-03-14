@@ -39,6 +39,22 @@
         flex: none;
         align-self: stretch;
     }
+
+    .customize-container {
+        display: flex;
+        width: 100%;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem 0 3rem;
+
+        .customize-button {
+            padding: 1rem 1.5rem;
+            color: var(--primary-foreground-color);
+            border-radius: var(--border-radius);
+            background-color: var(--modal-background-color);
+            box-shadow: var(--outer-glow);
+        }
+    }
 }
 
 @media only screen and (max-width: @large) {

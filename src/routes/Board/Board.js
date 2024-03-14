@@ -3,11 +3,13 @@
 const React = require('react');
 const classnames = require('classnames');
 const debounce = require('lodash.debounce');
+const useReorderCatalogs = require('./useReorderCatalogs');
 const { useTranslation } = require('react-i18next');
-const { MainNavBars, MetaRow, ContinueWatchingItem, MetaItem, StreamingServerWarning, useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, EventModal } = require('stremio/common');
+const { MainNavBars, MetaRow, ContinueWatchingItem, MetaItem, StreamingServerWarning, useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, EventModal, Button, ModalDialog, useBinaryState } = require('stremio/common');
 const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
 const styles = require('./styles');
+const { DragDropContext, Droppable, Draggable } = require('react-beautiful-dnd');
 
 const THRESHOLD = 5;
 
@@ -17,8 +19,11 @@ const Board = () => {
     const continueWatchingPreview = useContinueWatchingPreview();
     const [board, loadBoardRows] = useBoard();
     const notifications = useNotifications();
+    const [customizeOpen, openCustomize, closeCustomize] = useBinaryState();
+    const [addonsSettingsSelect, addonsSettingsOptions] = useReorderCatalogs();
     const boardCatalogsOffset = continueWatchingPreview.items.length > 0 ? 1 : 0;
     const scrollContainerRef = React.useRef();
+
     const onVisibleRangeChange = React.useCallback(() => {
         const range = getVisibleChildrenRange(scrollContainerRef.current);
         if (range === null) {
@@ -37,6 +42,32 @@ const Board = () => {
     React.useLayoutEffect(() => {
         onVisibleRangeChange();
     }, [board.catalogs, onVisibleRangeChange]);
+
+    const reorder = (list, startIndex, endIndex) => {
+        const result = Array.from(list);
+        const [item] = result.splice(startIndex, 1);
+        result.splice(endIndex, 0, item);
+        return { startIndex, endIndex };
+    };
+
+    const onDragEnd = (result) => {
+        if (!result.destination) {
+            return;
+        }
+
+        if (result.destination.index === result.source.index) {
+            return;
+        }
+
+        const { startIndex, endIndex } = reorder(addonsSettingsOptions, result.source.index, result.destination.index);
+
+        if (startIndex !== endIndex) {
+            addonsSettingsOptions[startIndex].onMove(endIndex);
+        } else {
+            return;
+        }
+    };
+
     return (
         <div className={styles['board-container']}>
             <EventModal />
@@ -87,6 +118,54 @@ const Board = () => {
                             }
                         }
                     })}
+                    {
+                        customizeOpen ? (
+                            <ModalDialog onCloseRequest={closeCustomize}>
+                                <DragDropContext onDragEnd={onDragEnd}>
+                                    <div className={styles['customize-container']}>
+                                        <Droppable droppableId={'droppable'}>
+                                            {(provided) => (
+                                                <div ref={provided.innerRef} {...provided.droppableProps}>
+                                                    {addonsSettingsOptions.map(({icon, label}, index) => (
+                                                        <Draggable key={`${icon}${index}`} draggableId={`${icon}${index}`} index={index}>
+                                                            {(provided) => (
+                                                                <div
+                                                                    ref={provided.innerRef}
+                                                                    {...provided.draggableProps}
+                                                                    {...provided.dragHandleProps}
+                                                                    style={provided.draggableProps.style}
+                                                                >
+                                                                    <div key={index} className={styles['option-container']} style={{ padding: '1rem'}}>
+                                                                        <div className={styles['option-name-container']}>
+                                                                            <div className={styles['label']} style={{ color: 'white'}}>
+                                                                                {label}
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                        </Draggable>
+                                                    ))}
+                                                    {provided.placeholder}
+                                                </div>
+                                            )}
+                                        </Droppable>
+                                    </div>
+                                </DragDropContext>
+                            </ModalDialog>
+                        ) : null
+                    }
+
+                    {
+                        board.catalogs.length > 0 ?
+                            <div className={styles['customize-container']}>
+                                <Button className={styles['customize-button']} onClick={openCustomize}>
+                                    {t('CUSTOMIZE_BUTTON')}
+                                </Button>
+                            </div>
+                            :
+                            null
+                    }
                 </div>
             </MainNavBars>
             {

@@ -154,30 +154,28 @@ const App = () => {
         };
     }, [initialized]);
     return (
-        <React.StrictMode>
-            <ServicesProvider services={services}>
-                {
-                    initialized ?
-                        services.core.error instanceof Error ?
-                            <ErrorDialog className={styles['error-container']} />
-                            :
-                            <ToastProvider className={styles['toasts-container']}>
-                                <TooltipProvider className={styles['tooltip-container']}>
-                                    <ServicesToaster />
-                                    <DeepLinkHandler />
-                                    <SearchParamsHandler />
-                                    <RouterWithProtectedRoutes
-                                        className={styles['router']}
-                                        viewsConfig={routerViewsConfig}
-                                        onPathNotMatch={onPathNotMatch}
-                                    />
-                                </TooltipProvider>
-                            </ToastProvider>
+        <ServicesProvider services={services}>
+            {
+                initialized ?
+                    services.core.error instanceof Error ?
+                        <ErrorDialog className={styles['error-container']} />
                         :
-                        <div className={styles['loader-container']} />
-                }
-            </ServicesProvider>
-        </React.StrictMode>
+                        <ToastProvider className={styles['toasts-container']}>
+                            <TooltipProvider className={styles['tooltip-container']}>
+                                <ServicesToaster />
+                                <DeepLinkHandler />
+                                <SearchParamsHandler />
+                                <RouterWithProtectedRoutes
+                                    className={styles['router']}
+                                    viewsConfig={routerViewsConfig}
+                                    onPathNotMatch={onPathNotMatch}
+                                />
+                            </TooltipProvider>
+                        </ToastProvider>
+                    :
+                    <div className={styles['loader-container']} />
+            }
+        </ServicesProvider>
     );
 };
 
