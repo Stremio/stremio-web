@@ -1,0 +1,24 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
+
+.intro-outro-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 3.5rem;
+    padding: 0 0.5rem;
+    margin-left: 1rem;
+    border-radius: 1.75rem;
+    background-color: var(--primary-accent-color);
+
+    .label {
+        color: var(--primary-foreground-color);
+    }
+
+    &:hover {
+        outline: var(--focus-outline-size) solid var(--primary-accent-color);
+        background-color: transparent;
+    }
+}
