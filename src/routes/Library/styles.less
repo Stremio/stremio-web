@@ -7,13 +7,6 @@
     multiselect-menu-container: menu-container;
 }
 
-:import('~stremio/common/PaginationInput/styles.less') {
-    pagination-prev-button-container: prev-button-container;
-    pagination-next-button-container: next-button-container;
-    pagination-button-icon: icon;
-    pagination-label: label;
-}
-
 :import('~stremio/common/ModalDialog/styles.less') {
     selectable-inputs-modal-container: modal-dialog-container;
     selectable-inputs-modal-content: modal-dialog-content;
@@ -51,48 +44,6 @@
                 .multiselect-menu-container {
                     max-height: calc(3.2rem * 7);
                     overflow: auto;
-                }
-            }
-
-            .filter-container {
-                flex: none;
-                display: none;
-                align-items: center;
-                justify-content: center;
-                width: 3rem;
-                height: 3rem;
-                border-radius: var(--border-radius);
-                background-color: var(--overlay-color);
-
-                .filter-icon {
-                    flex: none;
-                    width: 1.4rem;
-                    height: 1.4rem;
-                    color: var(--primary-foreground-color);
-                }
-            }
-
-            .spacing {
-                flex: 1;
-            }
-
-            .pagination-input {
-                flex: none;
-                height: 3rem;
-                margin-left: 1.5rem;
-
-                .pagination-prev-button-container, .pagination-next-button-container {
-                    width: 3rem;
-                    height: 3rem;
-
-                    .pagination-button-icon {
-                        width: 1rem;
-                        height: 1rem;
-                    }
-                }
-
-                .pagination-label {
-                    width: 3rem;
                 }
             }
         }
@@ -268,22 +219,6 @@
         .library-content {
             .selectable-inputs-container {
                 justify-content: space-between;
-
-                .select-input-container {
-                    display: none;
-                }
-
-                .spacing {
-                    display: none;
-                }
-
-                .pagination-input {
-                    margin-left: 0;
-                }
-
-                .filter-container {
-                    display: flex;
-                }
             }
 
             .meta-items-container {
