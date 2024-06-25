@@ -201,7 +201,7 @@ const Player = ({ urlParams, queryParams }) => {
 
     const onIntroOutroButtonClicked = React.useCallback(() => {
         skipIntroOutroType === 'intro' ?
-            video.setProp('time', player.introOutro.intro.to)
+            onSeekRequested(player.introOutro.intro.to)
             : onNextVideoRequested();
         closeIntroOutroPopup();
     }, []);
