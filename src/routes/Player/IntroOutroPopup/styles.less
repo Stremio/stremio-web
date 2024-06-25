@@ -2,20 +2,17 @@
 
 @import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 
-.intro-outro-container {
+.intro-outro-popup {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
     height: 3.5rem;
-    padding: 0 0.5rem;
-    margin-left: 1rem;
-    border-radius: 1.75rem;
+    margin: 2rem;
+    padding: 1rem;
+    border-radius: 1.75rem !important;
     background-color: var(--primary-accent-color);
-
-    .label {
-        color: var(--primary-foreground-color);
-    }
+    color: var(--primary-foreground-color);
 
     &:hover {
         outline: var(--focus-outline-size) solid var(--primary-accent-color);

@@ -74,8 +74,8 @@ const Player = ({ urlParams, queryParams }) => {
     }, []);
 
     const overlayHidden = React.useMemo(() => {
-        return immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen && !nextVideoPopupOpen;
-    }, [immersed, casting, video.state.paused, menusOpen, nextVideoPopupOpen]);
+        return immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen && !nextVideoPopupOpen && !introOutroPopupOpen;
+    }, [immersed, casting, video.state.paused, menusOpen, nextVideoPopupOpen, introOutroPopupOpen]);
 
     const nextVideoPopupDismissed = React.useRef(false);
     const defaultSubtitlesSelected = React.useRef(false);
@@ -732,7 +732,7 @@ const Player = ({ urlParams, queryParams }) => {
                 introOutroPopupOpen ?
                     <IntroOutroPopup
                         className={classnames(styles['layer'], styles['menu-layer'])}
-                        onIntroOutroButtonClicked={onIntroOutroButtonClicked}
+                        onClick={onIntroOutroButtonClicked}
                     />
                     :
                     null

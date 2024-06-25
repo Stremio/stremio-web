@@ -3,9 +3,11 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'stremio/common';
+import classNames from 'classnames';
+import styles from './styles.less';
 
 type Props = {
-    onIntroOutroButtonClicked: () => void,
+    onClick: () => void,
     className?: string,
 };
 
@@ -16,10 +18,10 @@ const IntroOutroPopup = (props: Props) => {
 
     return (
         <Button
-            className={props.className}
-            onClick={props.onIntroOutroButtonClicked}
+            className={classNames(styles['intro-outro-popup'], props.className)}
+            onClick={props.onClick}
         >
-            { t('SKIP_INTRO') }
+            <div className={styles['label']}>{ t('SKIP_INTRO') }</div>
         </Button>
     );
 };
