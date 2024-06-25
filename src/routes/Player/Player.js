@@ -740,8 +740,7 @@ const Player = ({ urlParams, queryParams }) => {
                     <IntroOutroPopup
                         className={classnames(styles['layer'], styles['menu-layer'])}
                         onClick={onIntroOutroButtonClicked}
-                        video={video}
-                        player={player}
+                        skipIntroOutroType={skipIntroOutroType}
                     />
                     :
                     null
