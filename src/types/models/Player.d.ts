@@ -30,6 +30,14 @@ type Player = {
     libraryItem: LibraryItemPlayer | null,
     metaItem: Loadable<MetaItemPlayer> | null,
     nextVideo: VideoPlayer | null,
+    introOutro: {
+        intro: {
+            from: number,
+            to: number,
+            duration: number,
+        },
+        outro: number,
+    } | null,
     selected: {
         stream: SelectedStream,
         metaRequest: ResourceRequest,

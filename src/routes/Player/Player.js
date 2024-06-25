@@ -390,7 +390,7 @@ const Player = ({ urlParams, queryParams }) => {
             } else if (outro !== null && (time >= outro) && player.nextVideo !== null) {
                 openNextVideoPopup();
             } else if (outro !== null && (time >= outro) && player.nextVideo === null) {
-                !introOutroPopupOpen && openIntroOutroPopup();
+                !introOutroPopupOpen && !nextVideoPopupOpen && openIntroOutroPopup();
             } else {
                 introOutroPopupOpen && closeIntroOutroPopup();
             }
@@ -733,6 +733,8 @@ const Player = ({ urlParams, queryParams }) => {
                     <IntroOutroPopup
                         className={classnames(styles['layer'], styles['menu-layer'])}
                         onClick={onIntroOutroButtonClicked}
+                        video={video}
+                        player={player}
                     />
                     :
                     null
