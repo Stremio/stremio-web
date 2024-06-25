@@ -1,26 +1,25 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'stremio/common';
 
 type Props = {
-    onClick: () => void,
+    onIntroOutroButtonClicked: () => void,
     className?: string,
-    introOutroType: string,
 };
 
 
 const IntroOutroPopup = (props: Props) => {
     const { t } = useTranslation();
+    // const [introOutroType, setIntroOutroType] = React.useState<string | null>(null);
 
     return (
         <Button
             className={props.className}
-            onClick={props.onClick}
+            onClick={props.onIntroOutroButtonClicked}
         >
-            {
-                props.introOutroType === 'intro' ? t('SKIP_INTRO') : t('SKIP_OUTRO')
-            }
+            { t('SKIP_INTRO') }
         </Button>
     );
 };

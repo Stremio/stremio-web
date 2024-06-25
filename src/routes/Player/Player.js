@@ -58,7 +58,7 @@ const Player = ({ urlParams, queryParams }) => {
     const [videosMenuOpen, , closeVideosMenu, toggleVideosMenu] = useBinaryState(false);
     const [statisticsMenuOpen, , closeStatisticsMenu, toggleStatisticsMenu] = useBinaryState(false);
     const [nextVideoPopupOpen, openNextVideoPopup, closeNextVideoPopup] = useBinaryState(false);
-    const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(true); // needs change to false later
+    const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(false);
 
     const menusOpen = React.useMemo(() => {
         return optionsMenuOpen || subtitlesMenuOpen || infoMenuOpen || speedMenuOpen || videosMenuOpen || statisticsMenuOpen;
@@ -198,9 +198,9 @@ const Player = ({ urlParams, queryParams }) => {
         nextVideoPopupDismissed.current = true;
     }, []);
 
-    // skip intro/outro fn
-    const onIntroOutroButtonClicked = React.useCallback(() => {
-    
+    const onIntroOutroButtonClicked = React.useCallback((time) => {
+        video.setProp('time', time);
+        closeIntroOutroPopup();
     }, []);
 
     const onNextVideoRequested = React.useCallback(() => {
@@ -376,11 +376,26 @@ const Player = ({ urlParams, queryParams }) => {
         }
     }, [player.nextVideo, video.state.time, video.state.duration]);
 
-
-    // show the button on intro/outro
     React.useEffect(() => {
+        if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null) {
+            const from = player.introOutro?.intro?.from;
+            const to = player.introOutro?.intro?.to;
+            const outro = player.introOutro?.outro;
+            const time = video.state.time;
 
-    }), [player.nextVideo];
+            if (from !== null && (time >= from && time < to)) {
+                !introOutroPopupOpen && openIntroOutroPopup();
+            } else if (from !== null && (time >= to && time < outro)) {
+                introOutroPopupOpen && closeIntroOutroPopup();
+            } else if (outro !== null && (time >= outro) && player.nextVideo !== null) {
+                openNextVideoPopup();
+            } else if (outro !== null && (time >= outro) && player.nextVideo === null) {
+                !introOutroPopupOpen && openIntroOutroPopup();
+            } else {
+                introOutroPopupOpen && closeIntroOutroPopup();
+            }
+        }
+    }), [video.state.time];
 
     React.useEffect(() => {
         if (!defaultSubtitlesSelected.current) {
@@ -611,8 +626,6 @@ const Player = ({ urlParams, queryParams }) => {
         };
     }, []);
 
-    console.log(player); // eslint-disable-line no-console
-
     return (
         <div className={classnames(styles['player-container'], { [styles['overlayHidden']]: overlayHidden })}
             onMouseDown={onContainerMouseDown}
@@ -719,7 +732,7 @@ const Player = ({ urlParams, queryParams }) => {
                 introOutroPopupOpen ?
                     <IntroOutroPopup
                         className={classnames(styles['layer'], styles['menu-layer'])}
-                        onClick={onIntroOutroButtonClicked}
+                        onIntroOutroButtonClicked={onIntroOutroButtonClicked}
                     />
                     :
                     null
