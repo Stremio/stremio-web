@@ -48,7 +48,7 @@ const Player = ({ urlParams, queryParams }) => {
     });
 
     const [immersed, setImmersed] = React.useState(true);
-    const [skipIntroOutroType, setSkipIntroOutroType] = React.useState(null);
+    const [skipIntroOutroType, setSkipIntroOutroType] = React.useState('intro');
     const setImmersedDebounced = React.useCallback(debounce(setImmersed, 3000), []);
     const [, , , toggleFullscreen] = useFullscreen();
 
@@ -390,7 +390,6 @@ const Player = ({ urlParams, queryParams }) => {
                 setSkipIntroOutroType('intro');
                 !introOutroPopupOpen && openIntroOutroPopup();
             } else if (from !== null && (time >= to && time < outro)) {
-                setSkipIntroOutroType(null);
                 introOutroPopupOpen && closeIntroOutroPopup();
             } else if (outro !== null && (time >= outro) && player.nextVideo !== null) {
                 openNextVideoPopup();
@@ -398,7 +397,6 @@ const Player = ({ urlParams, queryParams }) => {
                 setSkipIntroOutroType('outro');
                 !introOutroPopupOpen && !nextVideoPopupOpen && openIntroOutroPopup();
             } else {
-                setSkipIntroOutroType(null);
                 introOutroPopupOpen && closeIntroOutroPopup();
             }
         }
