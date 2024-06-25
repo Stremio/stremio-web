@@ -27,17 +27,17 @@ type Subtitle = {
 
 type Player = {
     addon: Addon | null,
-    libraryItem: LibraryItemPlayer | null,
-    metaItem: Loadable<MetaItemPlayer> | null,
-    nextVideo: VideoPlayer | null,
     introOutro: {
         intro: {
             from: number,
             to: number,
-            duration: number,
+            duration: number | null,
         },
         outro: number,
     } | null,
+    libraryItem: LibraryItemPlayer | null,
+    metaItem: Loadable<MetaItemPlayer> | null,
+    nextVideo: VideoPlayer | null,
     selected: {
         stream: SelectedStream,
         metaRequest: ResourceRequest,

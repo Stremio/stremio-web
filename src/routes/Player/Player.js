@@ -48,6 +48,7 @@ const Player = ({ urlParams, queryParams }) => {
     });
 
     const [immersed, setImmersed] = React.useState(true);
+    const [skipIntroOutroType, setSkipIntroOutroType] = React.useState(null);
     const setImmersedDebounced = React.useCallback(debounce(setImmersed, 3000), []);
     const [, , , toggleFullscreen] = useFullscreen();
 
@@ -198,8 +199,10 @@ const Player = ({ urlParams, queryParams }) => {
         nextVideoPopupDismissed.current = true;
     }, []);
 
-    const onIntroOutroButtonClicked = React.useCallback((time) => {
-        video.setProp('time', time);
+    const onIntroOutroButtonClicked = React.useCallback(() => {
+        skipIntroOutroType === 'intro' ?
+            video.setProp('time', player.introOutro.intro.to)
+            : onNextVideoRequested();
         closeIntroOutroPopup();
     }, []);
 
@@ -384,14 +387,18 @@ const Player = ({ urlParams, queryParams }) => {
             const time = video.state.time;
 
             if (from !== null && (time >= from && time < to)) {
+                setSkipIntroOutroType('intro');
                 !introOutroPopupOpen && openIntroOutroPopup();
             } else if (from !== null && (time >= to && time < outro)) {
+                setSkipIntroOutroType(null);
                 introOutroPopupOpen && closeIntroOutroPopup();
             } else if (outro !== null && (time >= outro) && player.nextVideo !== null) {
                 openNextVideoPopup();
             } else if (outro !== null && (time >= outro) && player.nextVideo === null) {
+                setSkipIntroOutroType('outro');
                 !introOutroPopupOpen && !nextVideoPopupOpen && openIntroOutroPopup();
             } else {
+                setSkipIntroOutroType(null);
                 introOutroPopupOpen && closeIntroOutroPopup();
             }
         }
