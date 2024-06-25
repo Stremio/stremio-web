@@ -371,13 +371,19 @@ const Player = ({ urlParams, queryParams }) => {
 
     React.useEffect(() => {
         if (!!settings.bingeWatching && player.nextVideo !== null && !nextVideoPopupDismissed.current) {
-            if (video.state.time !== null && video.state.duration !== null && video.state.time < video.state.duration && (video.state.duration - video.state.time) <= settings.nextVideoNotificationDuration) {
+            const outro = player.introOutro?.outro;
+            const time = video.state?.time;
+            const duration = video.state?.duration;
+
+            if (time !== null && duration !== null && time < duration && (duration - time) <= settings.nextVideoNotificationDuration) {
+                openNextVideoPopup();
+            } else if (outro !== null && time >= outro) {
                 openNextVideoPopup();
             } else {
                 closeNextVideoPopup();
             }
         }
-    }, [player.nextVideo, video.state.time, video.state.duration]);
+    }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro]);
 
     React.useEffect(() => {
         if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null) {
@@ -391,11 +397,6 @@ const Player = ({ urlParams, queryParams }) => {
                 !introOutroPopupOpen && openIntroOutroPopup();
             } else if (from !== null && (time >= to && time < outro)) {
                 introOutroPopupOpen && closeIntroOutroPopup();
-            } else if (outro !== null && (time >= outro) && player.nextVideo !== null) {
-                openNextVideoPopup();
-            } else if (outro !== null && (time >= outro) && player.nextVideo === null) {
-                setSkipIntroOutroType('outro');
-                !introOutroPopupOpen && !nextVideoPopupOpen && openIntroOutroPopup();
             } else {
                 introOutroPopupOpen && closeIntroOutroPopup();
             }
