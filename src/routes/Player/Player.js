@@ -201,10 +201,11 @@ const Player = ({ urlParams, queryParams }) => {
 
     const onIntroOutroButtonClicked = React.useCallback(() => {
         skipIntroOutroType === 'intro' ?
-            onSeekRequested(player.introOutro?.intro?.to)
-            : onNextVideoRequested();
+            onSeekRequested(player.introOutro.intro.to)
+            : onSeekRequested(video.state.duration);
+        if (skipIntroOutroType === 'outro') nextVideoPopupDismissed.current = true;
         closeIntroOutroPopup();
-    }, [skipIntroOutroType, player.introOutro?.intro?.to]);
+    }, [skipIntroOutroType, player.introOutro, video.state.duration]);
 
     const onNextVideoRequested = React.useCallback(() => {
         if (player.nextVideo !== null) {
@@ -395,6 +396,9 @@ const Player = ({ urlParams, queryParams }) => {
                 !introOutroPopupOpen && openIntroOutroPopup();
             } else if (from !== null && (time >= to && time < outro)) {
                 introOutroPopupOpen && closeIntroOutroPopup();
+            } else if (outro !== null && time >= outro && player.nextVideo === null && !nextVideoPopupDismissed.current) {
+                setSkipIntroOutroType('outro');
+                !introOutroPopupOpen && openIntroOutroPopup();
             } else {
                 introOutroPopupOpen && closeIntroOutroPopup();
             }
