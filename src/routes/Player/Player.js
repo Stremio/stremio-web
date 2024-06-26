@@ -399,7 +399,7 @@ const Player = ({ urlParams, queryParams }) => {
                 introOutroPopupOpen && closeIntroOutroPopup();
             }
         }
-    }), [video.state.time, video.state.duration, player.introOutro];
+    }, [video.state.time, video.state.duration, player.introOutro]);
 
     React.useEffect(() => {
         if (!defaultSubtitlesSelected.current) {
