@@ -375,10 +375,11 @@ const Player = ({ urlParams, queryParams }) => {
             const time = video.state?.time;
             const duration = video.state?.duration;
 
-            (outro !== null && time >= outro) && openNextVideoPopup();
-            (time !== null && duration !== null && time < duration && (duration - time) <= settings.nextVideoNotificationDuration) ?
+            (outro !== null && time >= outro) ?
                 openNextVideoPopup()
-                : closeNextVideoPopup();
+                : (time !== null && duration !== null && time < duration && (duration - time) <= settings.nextVideoNotificationDuration) ?
+                    openNextVideoPopup()
+                    : closeNextVideoPopup();
         }
     }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro]);
 
