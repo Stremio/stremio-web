@@ -391,17 +391,13 @@ const Player = ({ urlParams, queryParams }) => {
             const outro = player.introOutro?.outro;
             const time = video.state.time;
 
-            if (from !== null && (time >= from && time < to)) {
-                setSkipIntroOutroType('intro');
-                !introOutroPopupOpen && openIntroOutroPopup();
-            } else if (from !== null && (time >= to && time < outro)) {
-                introOutroPopupOpen && closeIntroOutroPopup();
-            } else if (outro !== null && time >= outro && player.nextVideo === null && !nextVideoPopupDismissed.current) {
-                setSkipIntroOutroType('outro');
-                !introOutroPopupOpen && openIntroOutroPopup();
-            } else {
-                introOutroPopupOpen && closeIntroOutroPopup();
-            }
+            from !== null && (time >= from && time < to)
+                ? (setSkipIntroOutroType('intro'), !introOutroPopupOpen && openIntroOutroPopup())
+                : from !== null && (time >= to && time < outro)
+                    ? introOutroPopupOpen && closeIntroOutroPopup()
+                    : outro !== null && time >= outro && player.nextVideo === null && !nextVideoPopupDismissed.current
+                        ? (setSkipIntroOutroType('outro'), !introOutroPopupOpen && openIntroOutroPopup())
+                        : introOutroPopupOpen && closeIntroOutroPopup();
         }
     }, [video.state.time, video.state.duration, player.introOutro]);
 
