@@ -9,9 +9,7 @@ import styles from './styles.less';
 type Props = {
     onClick: () => void,
     className?: string,
-    skipIntroOutroType?: string,
-    video: Video,
-    player: Player,
+    skipIntroOutroType: string,
 };
 
 
