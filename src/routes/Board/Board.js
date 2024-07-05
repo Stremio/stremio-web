@@ -5,13 +5,27 @@ const classnames = require('classnames');
 const debounce = require('lodash.debounce');
 const useReorderCatalogs = require('./useReorderCatalogs');
 const { useTranslation } = require('react-i18next');
-const { MainNavBars, MetaRow, ContinueWatchingItem, MetaItem, StreamingServerWarning, useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, EventModal, Button, ModalDialog, useBinaryState } = require('stremio/common');
+const { MainNavBars, MetaRow, ContinueWatchingItem, MetaItem, StreamingServerWarning, useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, EventModal, Button, ModalDialog, useBinaryState, Checkbox } = require('stremio/common');
 const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
 const styles = require('./styles');
 const { DragDropContext, Droppable, Draggable } = require('react-beautiful-dnd');
+const { default: Icon } = require('@stremio/stremio-icons/react');
 
 const THRESHOLD = 5;
+
+const reorder = (list, startIndex, endIndex) => {
+    const result = Array.from(list);
+    const [item] = result.splice(startIndex, 1);
+    result.splice(endIndex, 0, item);
+    return { startIndex, endIndex };
+};
+
+const getItemStyle = (isDragging, draggableStyle) => ({
+    backgroundColor:  isDragging ? 'rgba(218, 209, 255, 0.2)' : ' ',
+    cursor: isDragging ? 'all-scroll' : 'pointer',
+    ...draggableStyle
+});
 
 const Board = () => {
     const { t } = useTranslation();
@@ -38,17 +52,11 @@ const Board = () => {
 
         loadBoardRows({ start, end });
     }, [boardCatalogsOffset]);
+
     const onScroll = React.useCallback(debounce(onVisibleRangeChange, 250), [onVisibleRangeChange]);
     React.useLayoutEffect(() => {
         onVisibleRangeChange();
     }, [board.catalogs, onVisibleRangeChange]);
-
-    const reorder = (list, startIndex, endIndex) => {
-        const result = Array.from(list);
-        const [item] = result.splice(startIndex, 1);
-        result.splice(endIndex, 0, item);
-        return { startIndex, endIndex };
-    };
 
     const onDragEnd = (result) => {
         if (!result.destination) {
@@ -120,37 +128,44 @@ const Board = () => {
                     })}
                     {
                         customizeOpen ? (
-                            <ModalDialog onCloseRequest={closeCustomize}>
+                            <ModalDialog onCloseRequest={closeCustomize} className={styles['customize-addons-container']} title={'Customize Home'}>
                                 <DragDropContext onDragEnd={onDragEnd}>
-                                    <div className={styles['customize-container']}>
-                                        <Droppable droppableId={'droppable'}>
-                                            {(provided) => (
-                                                <div ref={provided.innerRef} {...provided.droppableProps}>
-                                                    {addonsSettingsOptions.map(({icon, label}, index) => (
-                                                        <Draggable key={`${icon}${index}`} draggableId={`${icon}${index}`} index={index}>
-                                                            {(provided) => (
-                                                                <div
-                                                                    ref={provided.innerRef}
-                                                                    {...provided.draggableProps}
-                                                                    {...provided.dragHandleProps}
-                                                                    style={provided.draggableProps.style}
-                                                                >
-                                                                    <div key={index} className={styles['option-container']} style={{ padding: '1rem'}}>
-                                                                        <div className={styles['option-name-container']}>
-                                                                            <div className={styles['label']} style={{ color: 'white'}}>
-                                                                                {label}
-                                                                            </div>
-                                                                        </div>
+                                    <Droppable droppableId={'droppable'}>
+                                        {(provided) => (
+                                            <div ref={provided.innerRef} {...provided.droppableProps}>
+                                                {addonsSettingsOptions.map(({ icon, label, visibility, onChangeVisibility }, index) => (
+                                                    <Draggable key={`${icon}${index}`} draggableId={`${icon}${index}`} index={index}>
+                                                        {(provided, snapshot) => (
+                                                            <div
+                                                                ref={provided.innerRef}
+                                                                {...provided.draggableProps}
+                                                                {...provided.dragHandleProps}
+                                                                style={getItemStyle(
+                                                                    snapshot.isDragging,
+                                                                    provided.draggableProps.style
+                                                                )}
+                                                                className={styles['addon-container']}
+                                                            >
+                                                                <div key={index} className={styles['option-container']}>
+                                                                    {
+                                                                        icon ?
+                                                                            <img src={icon} className={styles['addon-image']} />
+                                                                            :
+                                                                            <Icon className={styles['addon-icon']} name={'addons'} />
+                                                                    }
+                                                                    <div className={styles['label']}>
+                                                                        {label}
                                                                     </div>
                                                                 </div>
-                                                            )}
-                                                        </Draggable>
-                                                    ))}
-                                                    {provided.placeholder}
-                                                </div>
-                                            )}
-                                        </Droppable>
-                                    </div>
+                                                                <Checkbox className={styles['option-checkbox']} checked={visibility} onClick={onChangeVisibility} />
+                                                            </div>
+                                                        )}
+                                                    </Draggable>
+                                                ))}
+                                                {provided.placeholder}
+                                            </div>
+                                        )}
+                                    </Droppable>
                                 </DragDropContext>
                             </ModalDialog>
                         ) : null

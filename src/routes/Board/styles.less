@@ -11,6 +11,11 @@
     meta-item-placeholder: meta-item;
 }
 
+:import('~stremio/common/ModalDialog/styles.less') {
+    modal-dialog-content: modal-dialog-content;
+}
+
+
 .board-container {
     width: 100%;
     height: 100%;
@@ -56,6 +61,54 @@
         }
     }
 }
+
+        
+.customize-addons-container {
+    .addon-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: var(--border-radius);
+        padding: 0.75rem 1rem;
+
+        .option-container {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0 0.5rem;
+
+            .addon-image, .addon-icon {
+                width: 2rem;
+                height: 2rem;
+            }
+
+            .addon-icon {
+                color: var(--primary-foreground-color);
+            }
+
+            .label {
+                max-width: 85%;
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 1;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                font-size: 1rem;
+                color: var(--primary-foreground-color);
+                opacity: 0.6;
+            }
+        }
+
+        &:hover {
+            background-color: rgba(218, 209, 255, 0.2);
+
+            .label {
+                opacity: 1;
+            }
+        }
+    }
+}
+
 
 @media only screen and (max-width: @large) {
     .board-container {
