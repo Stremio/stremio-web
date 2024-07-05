@@ -49,7 +49,7 @@ const useReorderCatalogs = () => {
 
     const options = React.useMemo(() => (
         ctx.addonsSettings[category]
-            .map(({ addon, catalog, position, hidden }) => ({
+            .map(({ addon, catalog, position, hidden }) => ({ // eslint-disable-line no-unused-vars
                 icon: addon.manifest.logo,
                 label: toOptionLabel(addon, catalog),
                 visibility: !hidden,

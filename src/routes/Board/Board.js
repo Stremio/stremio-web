@@ -27,6 +27,10 @@ const getItemStyle = (isDragging, draggableStyle) => ({
     ...draggableStyle
 });
 
+const getLabelStyle = (isDragging) => ({
+    opacity: isDragging ? 1 : ' ',
+});
+
 const Board = () => {
     const { t } = useTranslation();
     const streamingServer = useStreamingServer();
@@ -40,15 +44,11 @@ const Board = () => {
 
     const onVisibleRangeChange = React.useCallback(() => {
         const range = getVisibleChildrenRange(scrollContainerRef.current);
-        if (range === null) {
-            return;
-        }
+        if (range === null) return;
 
         const start = Math.max(0, range.start - boardCatalogsOffset - THRESHOLD);
         const end = range.end - boardCatalogsOffset + THRESHOLD;
-        if (end < start) {
-            return;
-        }
+        if (end < start) return;
 
         loadBoardRows({ start, end });
     }, [boardCatalogsOffset]);
@@ -59,21 +59,16 @@ const Board = () => {
     }, [board.catalogs, onVisibleRangeChange]);
 
     const onDragEnd = (result) => {
-        if (!result.destination) {
-            return;
-        }
-
-        if (result.destination.index === result.source.index) {
-            return;
-        }
+        if (!result.destination) return;
+        if (result.destination.index === result.source.index) return;
 
         const { startIndex, endIndex } = reorder(addonsSettingsOptions, result.source.index, result.destination.index);
+        addonsSettingsOptions[startIndex].onMove(endIndex);
+    };
 
-        if (startIndex !== endIndex) {
-            addonsSettingsOptions[startIndex].onMove(endIndex);
-        } else {
-            return;
-        }
+    const closeCustomizeModal = () => {
+        closeCustomize();
+        loadBoardRows({ start: 0, end: addonsSettingsOptions.length });
     };
 
     return (
@@ -128,13 +123,13 @@ const Board = () => {
                     })}
                     {
                         customizeOpen ? (
-                            <ModalDialog onCloseRequest={closeCustomize} className={styles['customize-addons-container']} title={'Customize Home'}>
+                            <ModalDialog onCloseRequest={closeCustomizeModal} className={styles['customize-addons-container']} title={'Customize Addons'}>
                                 <DragDropContext onDragEnd={onDragEnd}>
                                     <Droppable droppableId={'droppable'}>
                                         {(provided) => (
                                             <div ref={provided.innerRef} {...provided.droppableProps}>
                                                 {addonsSettingsOptions.map(({ icon, label, visibility, onChangeVisibility }, index) => (
-                                                    <Draggable key={`${icon}${index}`} draggableId={`${icon}${index}`} index={index}>
+                                                    <Draggable key={index} draggableId={`${index}`} index={index}>
                                                         {(provided, snapshot) => (
                                                             <div
                                                                 ref={provided.innerRef}
@@ -153,7 +148,7 @@ const Board = () => {
                                                                             :
                                                                             <Icon className={styles['addon-icon']} name={'addons'} />
                                                                     }
-                                                                    <div className={styles['label']}>
+                                                                    <div className={styles['label']} style={getLabelStyle(snapshot.isDragging)}>
                                                                         {label}
                                                                     </div>
                                                                 </div>
@@ -172,7 +167,7 @@ const Board = () => {
                     }
 
                     {
-                        board.catalogs.length > 0 ?
+                        board.catalogs !== null ?
                             <div className={styles['customize-container']}>
                                 <Button className={styles['customize-button']} onClick={openCustomize}>
                                     {t('CUSTOMIZE_BUTTON')}
