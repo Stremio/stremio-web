@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import React from 'react';
-import { DragDropContext, Droppable, Draggable, DropResult, DraggableStateSnapshot, DraggableProvided, DroppableProvided } from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable, DropResult, DraggableStateSnapshot, DraggableProvided, DroppableProvided, DraggingStyle, NotDraggingStyle } from 'react-beautiful-dnd';
 import { Checkbox, ModalDialog } from 'stremio/common';
 import classnames from 'classnames';
 import styles from './CustomizeAddonsPopup.less';
@@ -19,7 +19,7 @@ const reorder = (list: AddonsOptions, startIndex: number, endIndex: number) => {
     return { startIndex, endIndex };
 };
 
-const getItemStyle = (isDragging: boolean, draggableStyle: object) => ({
+const getItemStyle = (isDragging: boolean, draggableStyle: DraggingStyle | NotDraggingStyle | undefined) => ({
     backgroundColor:  isDragging ? 'rgba(218, 209, 255, 0.2)' : ' ',
     cursor: isDragging ? 'all-scroll' : 'pointer',
     ...draggableStyle
