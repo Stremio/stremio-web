@@ -18,8 +18,7 @@ const mapSelectableInputs = (library, t) => {
             window.location = event.value;
         }
     };
-    const sortSelect = {
-        title: t.string('SELECT_SORT'),
+    const sortChips = {
         options: library.selectable.sorts
             .map(({ sort, deepLinks }) => ({
                 value: deepLinks.library,
@@ -28,25 +27,11 @@ const mapSelectableInputs = (library, t) => {
         selected: library.selectable.sorts
             .filter(({ selected }) => selected)
             .map(({ deepLinks }) => deepLinks.library),
-        onSelect: (event) => {
-            window.location = event.value;
+        onSelect: (value) => {
+            window.location = value;
         }
     };
-    const paginationInput = library.selectable.prevPage || library.selectable.nextPage ?
-        {
-            label: library.selected.request.page.toString(),
-            onSelect: (event) => {
-                if (event.value === 'prev' && library.selectable.prevPage) {
-                    window.location = library.selectable.prevPage.deepLinks.library;
-                }
-                if (event.value === 'next' && library.selectable.nextPage) {
-                    window.location = library.selectable.nextPage.deepLinks.library;
-                }
-            }
-        }
-        :
-        null;
-    return [typeSelect, sortSelect, paginationInput];
+    return [typeSelect, sortChips, library.selectable.nextPage];
 };
 
 const useSelectableInputs = (library) => {

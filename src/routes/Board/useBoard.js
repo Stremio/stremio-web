@@ -22,7 +22,7 @@ const useBoard = () => {
             }
         }, 'board');
     }, []);
-    const board = useModelState({ model: 'board', timeout: 0, action });
+    const board = useModelState({ model: 'board', action });
     return [board, loadRange];
 };
 
