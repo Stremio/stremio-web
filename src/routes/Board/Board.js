@@ -90,7 +90,7 @@ const Board = () => {
                         }
                     })}
                     {
-                        customizeOpen && ctx.addonsSettings.Board.length > 0 ? (
+                        customizeOpen && ctx.addonsSettings !== null ? (
                             <CustomizeAddonsPopup
                                 onCloseRequest={closeCustomize}
                             />
@@ -98,7 +98,7 @@ const Board = () => {
                     }
 
                     {
-                        board.catalogs !== null && ctx.addonsSettings.Board.length > 0 ?
+                        board.catalogs !== null && ctx.addonsSettings !== null ?
                             <div className={styles['customize-container']}>
                                 <Button className={styles['customize-button']} onClick={openCustomize}>
                                     {t('CUSTOMIZE_BUTTON')}
