@@ -3,33 +3,14 @@
 const React = require('react');
 const classnames = require('classnames');
 const debounce = require('lodash.debounce');
-const useReorderCatalogs = require('./useReorderCatalogs');
 const { useTranslation } = require('react-i18next');
-const { MainNavBars, MetaRow, ContinueWatchingItem, MetaItem, StreamingServerWarning, useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, EventModal, Button, ModalDialog, useBinaryState, Checkbox } = require('stremio/common');
+const { MainNavBars, MetaRow, ContinueWatchingItem, MetaItem, StreamingServerWarning, useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, EventModal, Button, useBinaryState } = require('stremio/common');
 const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
 const styles = require('./styles');
-const { DragDropContext, Droppable, Draggable } = require('react-beautiful-dnd');
-const { default: Icon } = require('@stremio/stremio-icons/react');
+const { default: CustomizeAddonsPopup } = require('./CustomizeAddonsPopup/CustomizeAddonsPopup');
 
 const THRESHOLD = 5;
-
-const reorder = (list, startIndex, endIndex) => {
-    const result = Array.from(list);
-    const [item] = result.splice(startIndex, 1);
-    result.splice(endIndex, 0, item);
-    return { startIndex, endIndex };
-};
-
-const getItemStyle = (isDragging, draggableStyle) => ({
-    backgroundColor:  isDragging ? 'rgba(218, 209, 255, 0.2)' : ' ',
-    cursor: isDragging ? 'all-scroll' : 'pointer',
-    ...draggableStyle
-});
-
-const getLabelStyle = (isDragging) => ({
-    opacity: isDragging ? 1 : ' ',
-});
 
 const Board = () => {
     const { t } = useTranslation();
@@ -37,9 +18,8 @@ const Board = () => {
     const continueWatchingPreview = useContinueWatchingPreview();
     const [board, loadBoardRows] = useBoard();
     const notifications = useNotifications();
-    const [customizeOpen, openCustomize, closeCustomize] = useBinaryState();
-    const [addonsSettingsSelect, addonsSettingsOptions] = useReorderCatalogs();
     const boardCatalogsOffset = continueWatchingPreview.items.length > 0 ? 1 : 0;
+    const [customizeOpen, openCustomize, closeCustomize] = useBinaryState();
     const scrollContainerRef = React.useRef();
 
     const onVisibleRangeChange = React.useCallback(() => {
@@ -57,19 +37,6 @@ const Board = () => {
     React.useLayoutEffect(() => {
         onVisibleRangeChange();
     }, [board.catalogs, onVisibleRangeChange]);
-
-    const onDragEnd = (result) => {
-        if (!result.destination) return;
-        if (result.destination.index === result.source.index) return;
-
-        const { startIndex, endIndex } = reorder(addonsSettingsOptions, result.source.index, result.destination.index);
-        addonsSettingsOptions[startIndex].onMove(endIndex);
-    };
-
-    const closeCustomizeModal = () => {
-        closeCustomize();
-        loadBoardRows({ start: 0, end: addonsSettingsOptions.length });
-    };
 
     return (
         <div className={styles['board-container']}>
@@ -123,48 +90,9 @@ const Board = () => {
                     })}
                     {
                         customizeOpen ? (
-                            <ModalDialog onCloseRequest={closeCustomizeModal} className={styles['customize-addons-container']} title={'Customize Addons'}>
-                                <DragDropContext onDragEnd={onDragEnd}>
-                                    <Droppable droppableId={'droppable'}>
-                                        {(provided) => (
-                                            <div ref={provided.innerRef} {...provided.droppableProps}>
-                                                {addonsSettingsOptions.map(({ icon, label, visibility, onChangeVisibility }, index) => (
-                                                    <Draggable key={index} draggableId={`${index}`} index={index}>
-                                                        {(provided, snapshot) => (
-                                                            <div
-                                                                ref={provided.innerRef}
-                                                                {...provided.draggableProps}
-                                                                {...provided.dragHandleProps}
-                                                                style={getItemStyle(
-                                                                    snapshot.isDragging,
-                                                                    provided.draggableProps.style
-                                                                )}
-                                                                className={styles['addon-container']}
-                                                            >
-                                                                <div key={index} className={styles['option-container']}>
-                                                                    <Icon className={styles['dots-icon']} name={'more-vertical'} />
-                                                                    <Icon className={classnames(styles['dots-icon'], styles['last'])} name={'more-vertical'} />
-                                                                    {
-                                                                        icon ?
-                                                                            <img src={icon} className={styles['addon-image']} />
-                                                                            :
-                                                                            <Icon className={styles['addon-icon']} name={'addons'} />
-                                                                    }
-                                                                    <div className={styles['label']} style={getLabelStyle(snapshot.isDragging)}>
-                                                                        {label}
-                                                                    </div>
-                                                                </div>
-                                                                <Checkbox className={styles['option-checkbox']} checked={visibility} onClick={onChangeVisibility} />
-                                                            </div>
-                                                        )}
-                                                    </Draggable>
-                                                ))}
-                                                {provided.placeholder}
-                                            </div>
-                                        )}
-                                    </Droppable>
-                                </DragDropContext>
-                            </ModalDialog>
+                            <CustomizeAddonsPopup
+                                onCloseRequest={closeCustomize}
+                            />
                         ) : null
                     }
 

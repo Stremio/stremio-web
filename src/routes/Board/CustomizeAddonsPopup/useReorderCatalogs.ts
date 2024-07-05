@@ -1,6 +1,9 @@
-const React = require('react');
-const { useTranslate, useModelState } = require('stremio/common');
-const { useServices } = require('stremio/services');
+// Copyright (C) 2017-2024 Smart code 203358507
+
+import React from 'react';
+import { useTranslate, useModelState } from 'stremio/common';
+import { useServices } from 'services';
+import Addon from 'routes/Addons/Addon';
 
 const useReorderCatalogs = () => {
     const t = useTranslate();
@@ -9,13 +12,13 @@ const useReorderCatalogs = () => {
 
     const [category, setCategory] = React.useState('Board');
 
-    const toOptionLabel = (addon, catalog) => {
+    const toOptionLabel = (addon: Addon, catalog: Catalog<object>) => {
         const name = addon.manifest.name;
         const catalogTitle = t.catalogTitle({ addon, ...catalog }, true);
         return name + (catalogTitle ? ` - ${catalogTitle}` : '');
     };
 
-    const updateAddonPosition = React.useCallback((addon, catalog, position) => {
+    const updateAddonPosition = React.useCallback((addon: Addon, catalog: Catalog<object>, position: number) => {
         const key = { ...addon, ...catalog };
         core.transport.dispatch({
             action: 'Ctx',
@@ -26,7 +29,7 @@ const useReorderCatalogs = () => {
         });
     }, [category]);
 
-    const updateAddonVisibility = React.useCallback((addon, catalog, position) => {
+    const updateAddonVisibility = React.useCallback((addon: Addon, catalog: Catalog<object>, position: boolean) => {
         const key = { ...addon, ...catalog };
         core.transport.dispatch({
             action: 'Ctx',
@@ -44,16 +47,16 @@ const useReorderCatalogs = () => {
         })),
         selected: [category],
         renderLabelText: () => category,
-        onSelect: ({ value }) => setCategory(value),
+        onSelect: ({ value }: { value: string }) => setCategory(value),
     }), [category, ctx.addonsSettings]);
 
-    const options = React.useMemo(() => (
+    const options: AddonsOptions = React.useMemo(() => (
         ctx.addonsSettings[category]
-            .map(({ addon, catalog, position, hidden }) => ({ // eslint-disable-line no-unused-vars
+            .map(({ addon, catalog, position, hidden }: AddonSettings) => ({ // eslint-disable-line no-unused-vars
                 icon: addon.manifest.logo,
                 label: toOptionLabel(addon, catalog),
                 visibility: !hidden,
-                onMove: (newPosition) => updateAddonPosition(addon, catalog, newPosition),
+                onMove: (newPosition: number) => updateAddonPosition(addon, catalog, newPosition),
                 onChangeVisibility: () => updateAddonVisibility(addon, catalog, hidden),
             }))
     ), [category, ctx.addonsSettings]);
@@ -64,4 +67,4 @@ const useReorderCatalogs = () => {
     ];
 };
 
-module.exports = useReorderCatalogs;
+export default useReorderCatalogs;
