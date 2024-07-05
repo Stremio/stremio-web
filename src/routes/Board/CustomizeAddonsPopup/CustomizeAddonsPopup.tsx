@@ -47,7 +47,7 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
                 <Droppable droppableId={'droppable'}>
                     {(provided: DroppableProvided) => (
                         <div ref={provided.innerRef} {...provided.droppableProps}>
-                            {addonsSettingsOptions.map(({ icon, label, visibility, onChangeVisibility }, index) => (
+                            {addonsSettingsOptions.map(({ icon, label, visibility, onChangeVisibility }: AddonOptions, index: number) => (
                                 <Draggable key={index} draggableId={`${index}`} index={index}>
                                     {(provided: DraggableProvided, snapshot: DraggableStateSnapshot) => (
                                         <div

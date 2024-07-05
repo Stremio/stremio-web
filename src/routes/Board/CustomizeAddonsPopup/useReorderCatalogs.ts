@@ -2,8 +2,7 @@
 
 import React from 'react';
 import { useTranslate, useModelState } from 'stremio/common';
-import { useServices } from 'services';
-import Addon from 'routes/Addons/Addon';
+import { useServices } from 'stremio/services';
 
 const useReorderCatalogs = () => {
     const t = useTranslate();
@@ -50,7 +49,7 @@ const useReorderCatalogs = () => {
         onSelect: ({ value }: { value: string }) => setCategory(value),
     }), [category, ctx.addonsSettings]);
 
-    const options: AddonsOptions = React.useMemo(() => (
+    const options = React.useMemo(() => (
         ctx.addonsSettings[category]
             .map(({ addon, catalog, position, hidden }: AddonSettings) => ({ // eslint-disable-line no-unused-vars
                 icon: addon.manifest.logo,
