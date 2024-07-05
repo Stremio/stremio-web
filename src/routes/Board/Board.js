@@ -23,6 +23,7 @@ const reorder = (list, startIndex, endIndex) => {
 
 const getItemStyle = (isDragging, draggableStyle) => ({
     backgroundColor:  isDragging ? 'rgba(218, 209, 255, 0.2)' : ' ',
+    paddingLeft: isDragging ? '1.5rem' : ' ',
     cursor: isDragging ? 'all-scroll' : 'pointer',
     ...draggableStyle
 });
@@ -142,6 +143,8 @@ const Board = () => {
                                                                 className={styles['addon-container']}
                                                             >
                                                                 <div key={index} className={styles['option-container']}>
+                                                                    <Icon className={styles['dots-icon']} name={'more-vertical'} />
+                                                                    <Icon className={classnames(styles['dots-icon'], styles['last'])} name={'more-vertical'} />
                                                                     {
                                                                         icon ?
                                                                             <img src={icon} className={styles['addon-image']} />

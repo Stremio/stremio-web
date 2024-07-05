@@ -207,9 +207,6 @@ const Settings = () => {
                     <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === STREAMING_SECTION })} title={ t('SETTINGS_NAV_STREAMING') } data-section={STREAMING_SECTION} onClick={sideMenuButtonOnClick}>
                         { t('SETTINGS_NAV_STREAMING') }
                     </Button>
-                    <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === ADDONS_SECTION })} title={ t('SETTINGS_ADDONS') } data-section={ADDONS_SECTION} onClick={sideMenuButtonOnClick}>
-                        { t('SETTINGS_ADDONS') }
-                    </Button>
                     <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === SHORTCUTS_SECTION })} title={ t('SETTINGS_NAV_SHORTCUTS') } data-section={SHORTCUTS_SECTION} onClick={sideMenuButtonOnClick}>
                         { t('SETTINGS_NAV_SHORTCUTS') }
                     </Button>
@@ -619,45 +616,6 @@ const Settings = () => {
                                 </div>
                                 :
                                 null
-                        }
-                    </div>
-                    <div ref={addonsSectionRef} className={styles['section-container']}>
-                        <div className={styles['section-title']}>{ t('SETTINGS_ADDONS') }</div>
-                        <div className={styles['option-container']}>
-                            <Multiselect
-                                className={classnames(styles['option-input-container'], styles['multiselect-container'])}
-                                {...addonsSettingsSelect}
-                            />
-                        </div>
-                        {
-                            addonsSettingsOptions.map(({ icon, label, visibility, onMoveUp, onMoveDown, onChangeVisibility }, index) => (
-                                <div key={index} className={styles['option-container']}>
-                                    <div className={styles['option-icon-container']}>
-                                        {
-                                            icon ?
-                                                <Image src={icon} />
-                                                :
-                                                <Icon className={styles['icon']} name={'addons'} />
-                                        }
-                                    </div>
-                                    <div className={styles['option-name-container']}>
-                                        <div className={styles['label']}>
-                                            {label}
-                                        </div>
-                                    </div>
-                                    <Button className={classnames(styles['option-input-container'], styles['button-container'], styles['option-catalogs-button'])} onClick={onMoveDown}>
-                                        <Icon className={styles['icon']} name={'chevron-down'} />
-                                    </Button>
-                                    <Button className={classnames(styles['option-input-container'], styles['button-container'], styles['option-catalogs-button'])} onClick={onMoveUp}>
-                                        <Icon className={styles['icon']} name={'chevron-up'} />
-                                    </Button>
-                                    <Checkbox
-                                        className={classnames(styles['option-input-container'], styles['checkbox-container'], styles['option-catalogs-checkbox'])}
-                                        checked={visibility}
-                                        onClick={onChangeVisibility}
-                                    />
-                                </div>
-                            ))
                         }
                     </div>
                     <div ref={shortcutsSectionRef} className={styles['section-container']}>
