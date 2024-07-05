@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React from 'react';
+import React, { memo } from 'react';
 import { DragDropContext, Droppable, Draggable, DropResult, DraggableStateSnapshot, DraggableProvided, DroppableProvided, DraggingStyle, NotDraggingStyle } from 'react-beautiful-dnd';
 import { Checkbox, ModalDialog } from 'stremio/common';
 import classnames from 'classnames';
@@ -30,7 +30,7 @@ const getLabelStyle = (isDragging: boolean) => ({
 });
 
 
-const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
+const CustomizeAddonsPopup = memo(({ onCloseRequest }: Props) => {
     const [addonsSettingsSelect, addonsSettingsOptions] = useReorderCatalogs();
 
     const onDragEnd = (result: DropResult) => {
@@ -85,6 +85,6 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
             </DragDropContext>
         </ModalDialog>
     )
-}
+});
 
 export default CustomizeAddonsPopup;
