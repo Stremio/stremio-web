@@ -67,8 +67,13 @@ type SearchHistoryItem = {
 
 type SearchHistory = SearchHistoryItem[];
 
+type AddonsSettings = {
+    [category: string]: AddonSettings[],
+};
+
 type Ctx = {
     profile: Profile,
     notifications: Notifications,
     searchHistory: SearchHistory,
+    addonsSettings: AddonsSettings
 };
