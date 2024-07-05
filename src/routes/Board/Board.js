@@ -23,7 +23,6 @@ const reorder = (list, startIndex, endIndex) => {
 
 const getItemStyle = (isDragging, draggableStyle) => ({
     backgroundColor:  isDragging ? 'rgba(218, 209, 255, 0.2)' : ' ',
-    paddingLeft: isDragging ? '1.5rem' : ' ',
     cursor: isDragging ? 'all-scroll' : 'pointer',
     ...draggableStyle
 });
