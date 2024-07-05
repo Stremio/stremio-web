@@ -51,7 +51,7 @@ const useReorderCatalogs = () => {
 
     const options = React.useMemo(() => (
         ctx.addonsSettings[category]
-            .map(({ addon, catalog, position, hidden }: AddonSettings) => ({
+            .map(({ addon, catalog, hidden }: AddonSettings) => ({
                 icon: addon.manifest.logo,
                 label: toOptionLabel(addon, catalog),
                 visibility: !hidden,
