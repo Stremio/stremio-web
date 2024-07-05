@@ -28,7 +28,7 @@ const useReorderCatalogs = () => {
         });
     }, [category]);
 
-    const updateAddonVisibility = React.useCallback((addon: Addon, catalog: Catalog<object>, position: boolean) => {
+    const updateAddonVisibility = React.useCallback((addon: Addon, catalog: Catalog<object>, position: number) => {
         const key = { ...addon, ...catalog };
         core.transport.dispatch({
             action: 'Ctx',
@@ -51,12 +51,12 @@ const useReorderCatalogs = () => {
 
     const options = React.useMemo(() => (
         ctx.addonsSettings[category]
-            .map(({ addon, catalog, position, hidden }: AddonSettings) => ({ // eslint-disable-line no-unused-vars
+            .map(({ addon, catalog, position, hidden }: AddonSettings) => ({
                 icon: addon.manifest.logo,
                 label: toOptionLabel(addon, catalog),
                 visibility: !hidden,
                 onMove: (newPosition: number) => updateAddonPosition(addon, catalog, newPosition),
-                onChangeVisibility: () => updateAddonVisibility(addon, catalog, hidden),
+                onChangeVisibility: () => updateAddonVisibility(addon, catalog, position),
             }))
     ), [category, ctx.addonsSettings]);
 
