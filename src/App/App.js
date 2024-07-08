@@ -155,28 +155,30 @@ const App = () => {
         };
     }, [initialized]);
     return (
-        <ServicesProvider services={services}>
-            {
-                initialized ?
-                    services.core.error instanceof Error ?
-                        <ErrorDialog className={styles['error-container']} />
+        <React.StrictMode>
+            <ServicesProvider services={services}>
+                {
+                    initialized ?
+                        services.core.error instanceof Error ?
+                            <ErrorDialog className={styles['error-container']} />
+                            :
+                            <ToastProvider className={styles['toasts-container']}>
+                                <TooltipProvider className={styles['tooltip-container']}>
+                                    <ServicesToaster />
+                                    <DeepLinkHandler />
+                                    <SearchParamsHandler />
+                                    <RouterWithProtectedRoutes
+                                        className={styles['router']}
+                                        viewsConfig={routerViewsConfig}
+                                        onPathNotMatch={onPathNotMatch}
+                                    />
+                                </TooltipProvider>
+                            </ToastProvider>
                         :
-                        <ToastProvider className={styles['toasts-container']}>
-                            <TooltipProvider className={styles['tooltip-container']}>
-                                <ServicesToaster />
-                                <DeepLinkHandler />
-                                <SearchParamsHandler />
-                                <RouterWithProtectedRoutes
-                                    className={styles['router']}
-                                    viewsConfig={routerViewsConfig}
-                                    onPathNotMatch={onPathNotMatch}
-                                />
-                            </TooltipProvider>
-                        </ToastProvider>
-                    :
-                    <div className={styles['loader-container']} />
-            }
-        </ServicesProvider>
+                        <div className={styles['loader-container']} />
+                }
+            </ServicesProvider>
+        </React.StrictMode>
     );
 };
 
