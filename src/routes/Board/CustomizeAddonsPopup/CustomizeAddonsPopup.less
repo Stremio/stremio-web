@@ -4,79 +4,90 @@
 
 :import('~stremio/common/ModalDialog/styles.less') {
     modal-dialog-content: modal-dialog-content;
+    modal-dialog-container: modal-dialog-container;
 }
 
 .customize-addons-container {
-    .modal-dialog-content {
-        min-width: 30rem;
-        overflow: scroll;
-    }
+    .modal-dialog-container {
+        .modal-dialog-content {
+            min-width: 30rem;
+            overflow: hidden;
 
-    .addon-container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-radius: var(--border-radius);
-        padding: 0.75rem 1rem;
-
-        .option-container {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 0 0.5rem;
-            transition: margin-left 0.2s ease-in-out;
-            max-width: 75%;
-
-            .dots-icon {
-                height: 1.5rem;
-                width: 1.5rem;
-                color: var(--primary-foreground-color);
-                opacity: 0.6;
-
-                &.last {
-                    margin-left: -1.5rem;
+            .modal-dialog-content {
+                overflow: scroll;
+                max-height: 35rem;
+            }
+    
+            .addon-container {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-radius: var(--border-radius);
+                padding: 0.75rem 1rem;
+        
+                .option-container {
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-start;
+                    gap: 0 0.5rem;
+                    transition: margin-left 0.2s ease-in-out;
+                    max-width: 75%;
+        
+                    .dots-icon {
+                        height: 1.5rem;
+                        width: 1.5rem;
+                        color: var(--primary-foreground-color);
+                        opacity: 0.6;
+        
+                        &.last {
+                            margin-left: -1.5rem;
+                        }
+                    }
+        
+                    .addon-image, .addon-icon {
+                        width: 2rem;
+                        height: 2rem;
+                    }
+        
+                    .addon-icon {
+                        color: var(--primary-foreground-color);
+                    }
+        
+                    .label {
+                        font-size: 1rem;
+                        color: var(--primary-foreground-color);
+                        opacity: 0.6;
+                    }
+                }
+        
+                &:hover {
+                    background-color: rgba(218, 209, 255, 0.2);
+        
+                    .label {
+                        opacity: 1;
+                    }
+        
+                    .option-container {
+                        margin-left: 0.5rem;
+                    }
                 }
             }
-
-            .addon-image, .addon-icon {
-                width: 2rem;
-                height: 2rem;
-            }
-
-            .addon-icon {
-                color: var(--primary-foreground-color);
-            }
-
-            .label {
-                font-size: 1rem;
-                color: var(--primary-foreground-color);
-                opacity: 0.6;
-            }
-        }
-
-        &:hover {
-            background-color: rgba(218, 209, 255, 0.2);
-
-            .label {
-                opacity: 1;
-            }
-
-            .option-container {
-                margin-left: 0.5rem;
-            }
         }
     }
+
 }
 
 @media screen and (max-width: @xxsmall) {
     .customize-addons-container {
-        .modal-dialog-content {
-            min-width: 10rem;
-        }
-
-        .addon-container {
-            .option-container {
-                max-width: 80%;
+        .modal-dialog-container {
+            .modal-dialog-content {
+                min-width: 10rem;
+            }
+    
+            .addon-container {
+                .option-container {
+                    max-width: 80%;
+                }
             }
         }
     }
