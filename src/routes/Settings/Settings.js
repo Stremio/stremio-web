@@ -7,10 +7,9 @@ const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useRouteFocused } = require('stremio-router');
 const { useServices } = require('stremio/services');
-const { Button, Checkbox, MainNavBars, Multiselect, ColorInput, TextInput, Image, ModalDialog, useProfile, useStreamingServer, useBinaryState, withCoreSuspender, useToast } = require('stremio/common');
+const { Button, Checkbox, MainNavBars, Multiselect, ColorInput, TextInput, ModalDialog, useProfile, useStreamingServer, useBinaryState, withCoreSuspender, useToast } = require('stremio/common');
 const useProfileSettingsInputs = require('./useProfileSettingsInputs');
 const useStreamingServerSettingsInputs = require('./useStreamingServerSettingsInputs');
-const useAddonsSettings = require('./useAddonsSettings');
 const useDataExport = require('./useDataExport');
 const styles = require('./styles');
 
@@ -25,7 +24,6 @@ const Settings = () => {
     const { core, shell } = useServices();
     const { routeFocused } = useRouteFocused();
     const profile = useProfile();
-    const [addonsSettingsSelect, addonsSettingsOptions] = useAddonsSettings();
     const [dataExport, loadDataExport] = useDataExport();
     const streamingServer = useStreamingServer();
     const toast = useToast();
