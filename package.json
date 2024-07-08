@@ -13,9 +13,9 @@
     },
     "dependencies": {
         "@babel/runtime": "7.16.0",
+        "@hello-pangea/dnd": "^16.6.0",
         "@sentry/browser": "6.13.3",
         "@stremio/stremio-colors": "5.0.1",
-        "@stremio/stremio-core-web": "0.47.2",
         "@stremio/stremio-icons": "5.2.0",
         "@stremio/stremio-video": "0.0.38",
         "@types/react-beautiful-dnd": "^13.1.8",
@@ -35,7 +35,6 @@
         "magnet-uri": "6.2.0",
         "prop-types": "15.7.2",
         "react": "18.2.0",
-        "react-beautiful-dnd": "^13.1.1",
         "react-dom": "18.2.0",
         "react-focus-lock": "2.9.1",
         "react-i18next": "^12.1.1",
