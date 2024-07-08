@@ -1,9 +1,9 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React from 'react';
+import React, { MouseEventHandler } from 'react';
 import { DragDropContext, Droppable, Draggable, DropResult, DraggableStateSnapshot, DraggableProvided, DroppableProvided, DraggingStyle, NotDraggingStyle } from 'react-beautiful-dnd';
-import { Checkbox, ModalDialog } from 'stremio/common';
-import classnames from 'classnames';
+import { Checkbox, ModalDialog, Chips } from 'stremio/common';
+import classNames from 'classnames';
 import styles from './CustomizeAddonsPopup.less';
 import Icon from '@stremio/stremio-icons/react';
 import useReorderCatalogs from './useReorderCatalogs';
@@ -11,6 +11,12 @@ import useReorderCatalogs from './useReorderCatalogs';
 type Props = {
     onCloseRequest: () => void;
 };
+
+type CategoryOption = {
+    label: string,
+    value: string,
+}; 
+type CategoryOptions = CategoryOption[];
 
 const reorder = (list: AddonsOptions, startIndex: number, endIndex: number) => {
     const result = Array.from(list);
@@ -42,8 +48,15 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
         addonsSettingsOptions[startIndex].onMove(endIndex);
     };
 
+    const categoryOptions: CategoryOptions = addonsSettingsSelect.options.sort((a: CategoryOption, b: CategoryOption) => a.label.localeCompare(b.label));
+
+    const onCategorySelect = (value: string) => {
+        addonsSettingsSelect.onSelect({ value });
+    }
+
     return (
         <ModalDialog onCloseRequest={onCloseRequest} className={styles['customize-addons-container']} title={'Customize Addons'}>
+            <Chips className={styles['options-container']} options={categoryOptions} selected={addonsSettingsSelect.selected[0]} onSelect={onCategorySelect} />
             <DragDropContext onDragEnd={onDragEnd}>
                 <Droppable droppableId={'droppable'}>
                     {(provided: DroppableProvided) => (
@@ -63,7 +76,7 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
                                         >
                                             <div key={index} className={styles['option-container']}>
                                                 <Icon className={styles['dots-icon']} name={'more-vertical'} />
-                                                <Icon className={classnames(styles['dots-icon'], styles['last'])} name={'more-vertical'} />
+                                                <Icon className={classNames(styles['dots-icon'], styles['last'])} name={'more-vertical'} />
                                                 {
                                                     icon ?
                                                         <img src={icon} className={styles['addon-image']} />
