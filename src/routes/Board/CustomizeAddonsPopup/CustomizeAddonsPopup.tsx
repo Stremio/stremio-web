@@ -44,12 +44,13 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
         setDragOverItemIndex(index);
     };
 
+    const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+    };
+
     const handleDragEnd = () => {
         if (draggedItemIndex !== null && dragOverItemIndex !== null) {
-            const items = [...addonsSettingsOptions];
-            const [reorderedItem] = items.splice(draggedItemIndex, 1);
-            items.splice(dragOverItemIndex, 0, reorderedItem);
-            items.forEach((item, index) => item.onMove(index));
+            addonsSettingsOptions[draggedItemIndex].onMove(dragOverItemIndex);
         }
 
         setDraggedItemIndex(null);
@@ -66,6 +67,7 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
                         draggable
                         onDragStart={() => handleDragStart(index)}
                         onDragEnter={() => handleDragEnter(index)}
+                        onDragOver={handleDragOver}
                         onDragEnd={handleDragEnd}
                         className={styles['addon-container']}
                     >
@@ -90,4 +92,3 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
 };
 
 export default CustomizeAddonsPopup;
-
