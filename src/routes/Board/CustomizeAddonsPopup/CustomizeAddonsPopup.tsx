@@ -63,7 +63,7 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
 
         // set style for dragItem mouse down
         dragItem.style.position = 'fixed';
-        dragItem.style.zIndex = '3';
+        dragItem.style.zIndex = '5000';
         dragItem.style.width = dragBoundingRect.width + 'px';
         dragItem.style.height = dragBoundingRect.height + 'px';
         dragItem.style.top = dragBoundingRect.top + 'px';

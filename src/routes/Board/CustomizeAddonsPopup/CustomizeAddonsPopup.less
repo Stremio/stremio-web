@@ -89,6 +89,13 @@
                     background-color: rgba(218, 209, 255, 0.2);
                     box-shadow: 2px 20px 30px rgba(0, 0, 0, 0.2);
                 }
+
+                &.disabled {
+                    pointer-events: none;
+                    touch-action: none;
+                    -ms-touch-action: none;
+                    opacity: 0.5;
+                }
             }
         }
     }
