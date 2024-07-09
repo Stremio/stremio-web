@@ -19,6 +19,7 @@
             .modal-dialog-content {
                 overflow: scroll;
                 max-height: 35rem;
+                touch-action: none;
             }
 
             .options-container {
@@ -76,9 +77,17 @@
                         opacity: 1;
                     }
         
-                    // .option-container {
-                    //     margin-left: 0.5rem;
-                    // }
+                    .option-container {
+                        margin-left: 0.5rem;
+                    }
+                }
+
+                &.drag-over {
+                    pointer-events: none;
+                    touch-action: none;
+                    -ms-touch-action: none;
+                    background-color: rgba(218, 209, 255, 0.2);
+                    box-shadow: 2px 20px 30px rgba(0, 0, 0, 0.2);
                 }
             }
         }
