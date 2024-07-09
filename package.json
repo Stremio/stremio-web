@@ -13,7 +13,6 @@
     },
     "dependencies": {
         "@babel/runtime": "7.16.0",
-        "@hello-pangea/dnd": "^16.6.0",
         "@sentry/browser": "6.13.3",
         "@stremio/stremio-colors": "5.0.1",
         "@stremio/stremio-icons": "5.2.0",
