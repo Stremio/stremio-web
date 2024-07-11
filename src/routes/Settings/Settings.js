@@ -16,7 +16,6 @@ const styles = require('./styles');
 const GENERAL_SECTION = 'general';
 const PLAYER_SECTION = 'player';
 const STREAMING_SECTION = 'streaming';
-const ADDONS_SECTION = 'addons';
 const SHORTCUTS_SECTION = 'shortcuts';
 
 const Settings = () => {
@@ -137,13 +136,11 @@ const Settings = () => {
     const generalSectionRef = React.useRef(null);
     const playerSectionRef = React.useRef(null);
     const streamingServerSectionRef = React.useRef(null);
-    const addonsSectionRef = React.useRef(null);
     const shortcutsSectionRef = React.useRef(null);
     const sections = React.useMemo(() => ([
         { ref: generalSectionRef, id: GENERAL_SECTION },
         { ref: playerSectionRef, id: PLAYER_SECTION },
         { ref: streamingServerSectionRef, id: STREAMING_SECTION },
-        { ref: addonsSectionRef, id: ADDONS_SECTION },
         { ref: shortcutsSectionRef, id: SHORTCUTS_SECTION },
     ]), []);
     const [selectedSectionId, setSelectedSectionId] = React.useState(GENERAL_SECTION);
