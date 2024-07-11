@@ -6,24 +6,33 @@ import { Checkbox } from 'stremio/common';
 import { useRaisedShadow } from '../useRaisedShadow';
 import styles from './Addon.less';
 import Icon from '@stremio/stremio-icons/react';
+import useHandleReorderScroll from '../useHandleReorderScroll';
 
 type Props = {
     addon: AddonOptions,
+    scrollerRef: any
 };
 
 const whileDrag = {
+    backgroundColor: 'rgba(218, 209, 255, 0.2)',
+    cursor: '-webkit-grabbing',
+    opacity: '1'
+};
+const whileHover = {
     backgroundColor: 'rgba(218, 209, 255, 0.2)',
     cursor: '-webkit-grab',
     opacity: '1'
 };
 
-const Addon = ({ addon }: Props) => {
+const Addon = ({ addon, scrollerRef }: Props) => {
     const y = useMotionValue(0);
     const boxShadow = useRaisedShadow(y);
+    const { handleDrag } = useHandleReorderScroll(scrollerRef);
 
     return (
-        <Reorder.Item whileDrag={whileDrag} whileHover={whileDrag} as={'div'} value={addon} id={addon.label} className={styles['addon-container']} style={{ boxShadow, y }}>
+        <Reorder.Item whileDrag={whileDrag} whileHover={whileHover} as={'div'} value={addon} id={addon.label} className={styles['addon-container']} style={{ boxShadow, y }} onDrag={handleDrag}>
             <div className={styles['option-container']}>
+                {/* <Icon className={styles['drag-icon']} name={'drag-drop'} /> */}
                 {
                     addon.icon ?
                         <img src={addon.icon} className={styles['addon-image']} />
