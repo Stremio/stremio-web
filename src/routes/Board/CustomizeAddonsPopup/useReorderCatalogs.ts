@@ -55,7 +55,7 @@ const useReorderCatalogs = () => {
                 icon: addon.manifest.logo,
                 label: toOptionLabel(addon, catalog),
                 visibility: !hidden,
-                onMove: (newPosition: number) => updateAddonPosition(addon, catalog, newPosition),
+                onMove: (newPosition: number) => updateAddonPosition(addon, catalog, newPosition), // this to update the array instead of one singular item index
                 onChangeVisibility: () => updateAddonVisibility(addon, catalog, hidden),
             }))
     ), [category, ctx.addonsSettings]);

@@ -1,0 +1,45 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+.addon-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: var(--border-radius);
+    padding: 0.75rem 0.7rem;
+    transition: margin 0.2s ease-in-out;
+
+    .option-container {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0 0.5rem;
+        transition: margin-left 0.2s ease-in-out;
+        max-width: 75%;
+
+        .dots-icon {
+            height: 1.5rem;
+            width: 1.5rem;
+            color: var(--primary-foreground-color);
+            opacity: 0.6;
+
+            &.last {
+                margin-left: -1.5rem;
+            }
+        }
+
+        .addon-image, .addon-icon {
+            width: 2rem;
+            height: 2rem;
+        }
+
+        .addon-icon {
+            color: var(--primary-foreground-color);
+        }
+
+        .label {
+            font-size: 1rem;
+            color: var(--primary-foreground-color);
+            opacity: 0.6;
+        }
+    }
+}
