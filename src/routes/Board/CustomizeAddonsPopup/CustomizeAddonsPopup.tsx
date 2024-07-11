@@ -74,7 +74,7 @@ const mockupItems = [
 
 const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
     const [addonsSettingsSelect, addonsSettingsOptions] = useReorderCatalogs();
-    const scrollerRef = useRef(null);
+    const scrollerRef = useRef<HTMLDivElement>(null);
 
     const categoryOptions: CategoryOptions = addonsSettingsSelect.options.sort((a: CategoryOption, b: CategoryOption) => a.label.localeCompare(b.label));
     
@@ -82,7 +82,7 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
         addonsSettingsSelect.onSelect({ value });
     };
     
-    const [addonsOptions, setAddonsOptions] = useState(mockupItems);
+    const [addonsOptions, setAddonsOptions] = useState(mockupItems); // mockup
 
     return (
         <ModalDialog onCloseRequest={onCloseRequest} className={styles['customize-addons-container']} title={'Customize Addons'}>

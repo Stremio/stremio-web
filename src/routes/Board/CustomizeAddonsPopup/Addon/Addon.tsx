@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React from 'react'
+import React, { useRef } from 'react'
 import { Reorder, useMotionValue } from 'framer-motion';
 import { Checkbox } from 'stremio/common';
 import { useRaisedShadow } from '../useRaisedShadow';
@@ -27,10 +27,11 @@ const whileHover = {
 const Addon = ({ addon, scrollerRef }: Props) => {
     const y = useMotionValue(0);
     const boxShadow = useRaisedShadow(y);
-    const { handleDrag } = useHandleReorderScroll(scrollerRef);
+    const itemRef = useRef<HTMLDivElement>(null);
+    const { handleDrag } = useHandleReorderScroll(scrollerRef, itemRef);
 
     return (
-        <Reorder.Item whileDrag={whileDrag} whileHover={whileHover} as={'div'} value={addon} id={addon.label} className={styles['addon-container']} style={{ boxShadow, y }} onDrag={handleDrag}>
+        <Reorder.Item whileDrag={whileDrag} whileHover={whileHover} as={'div'} value={addon} id={addon.label} className={styles['addon-container']} style={{ boxShadow, y }} onDrag={handleDrag} ref={itemRef}>
             <div className={styles['option-container']}>
                 {/* <Icon className={styles['drag-icon']} name={'drag-drop'} /> */}
                 {
