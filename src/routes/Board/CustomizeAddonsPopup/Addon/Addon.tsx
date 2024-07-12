@@ -6,6 +6,7 @@ import { Checkbox } from 'stremio/common';
 import { useRaisedShadow } from '../useRaisedShadow';
 import styles from './Addon.less';
 import Icon from '@stremio/stremio-icons/react';
+import ReorderIcon from './ReorderIcon';
 
 type Props = {
     addon: AddonOptions,
@@ -29,10 +30,9 @@ const Addon = ({ addon, onDragStart, onDragEnd, dragControls, onDrag }: Props) =
     const boxShadow = useRaisedShadow(y);
 
     return (
-        <Reorder.Item style={{ y, boxShadow }} whileDrag={whileDrag} whileHover={whileHover} as={'div'} value={addon} id={addon.label} className={styles['addon-container']} onDrag={onDrag} onDragStart={onDragStart} onDragEnd={onDragEnd} dragControls={dragControls}> 
-        {/* ref={itemRef} */}
+        <Reorder.Item style={{ y, boxShadow }} whileDrag={whileDrag} whileHover={whileHover} as={'div'} value={addon} id={addon.label} className={styles['addon-container']} dragControls={dragControls} onDrag={onDrag} onDragStart={onDragStart} onDragEnd={onDragEnd}> 
             <div className={styles['option-container']}>
-                {/* <Icon className={styles['drag-icon']} name={'drag-drop'} /> */}
+                <ReorderIcon />
                 {
                     addon.icon ?
                         <img src={addon.icon} className={styles['addon-image']} />
