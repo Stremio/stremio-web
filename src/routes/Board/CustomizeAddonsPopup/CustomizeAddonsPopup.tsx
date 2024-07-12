@@ -1,12 +1,13 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { ModalDialog } from 'stremio/common';
 import CategoryOption  from './CategoryOption';
 import useReorderCatalogs from './useReorderCatalogs';
 import styles from './CustomizeAddonsPopup.less';
 import { Reorder } from 'framer-motion';
 import Addon from './Addon';
+import { useHandleReorderScroll } from './useHandleReorderScroll';
 
 type Props = {
     onCloseRequest: () => void;
@@ -70,11 +71,60 @@ const mockupItems = [
         label: 'YouTube',
         visibility: true
     },
-]
+    {
+        icon: null,
+        label: 'New Label 1',
+        visibility: true
+    },
+    {
+        icon: null,
+        label: 'New Label 2',
+        visibility: true
+    },
+    {
+        icon: null,
+        label: 'New Label 3',
+        visibility: true
+    },
+    {
+        icon: null,
+        label: 'New Label 4',
+        visibility: true
+    },
+    {
+        icon: null,
+        label: 'New Label 5',
+        visibility: true
+    },
+    {
+        icon: null,
+        label: 'New Label 6',
+        visibility: true
+    },
+    {
+        icon: null,
+        label: 'New Label 7',
+        visibility: true
+    },
+    {
+        icon: null,
+        label: 'New Label 8',
+        visibility: true
+    },
+    {
+        icon: null,
+        label: 'New Label 9',
+        visibility: true
+    },
+    {
+        icon: null,
+        label: 'New Label 10',
+        visibility: true
+    },
+];
 
 const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
     const [addonsSettingsSelect, addonsSettingsOptions] = useReorderCatalogs();
-    const scrollerRef = useRef<HTMLDivElement>(null);
 
     const categoryOptions: CategoryOptions = addonsSettingsSelect.options.sort((a: CategoryOption, b: CategoryOption) => a.label.localeCompare(b.label));
     
@@ -83,6 +133,8 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
     };
     
     const [addonsOptions, setAddonsOptions] = useState(mockupItems); // mockup
+
+    const { scrollerRef, onScroll, dragControls, onDrag, onDragStart, onDragEnd } = useHandleReorderScroll();
 
     return (
         <ModalDialog onCloseRequest={onCloseRequest} className={styles['customize-addons-container']} title={'Customize Addons'}>
@@ -100,9 +152,9 @@ const CustomizeAddonsPopup = ({ onCloseRequest }: Props) => {
                     )
                 })}
             </div>
-            <Reorder.Group as={'div'} axis={'y'} onReorder={setAddonsOptions} values={addonsOptions} className={styles['addons-list']} ref={scrollerRef}>
+            <Reorder.Group as={'div'} axis={'y'} onReorder={setAddonsOptions} values={addonsOptions} className={styles['addons-list']} ref={scrollerRef} onScroll={onScroll}>
                 {addonsOptions.map((addon: any) => (
-                    <Addon addon={addon} key={addon.label} scrollerRef={scrollerRef} />
+                    <Addon addon={addon} key={addon.label} onDragEnd={onDragEnd} onDragStart={onDragStart} dragControls={dragControls} onDrag={onDrag} />
                 ))}
             </Reorder.Group>
         </ModalDialog>
