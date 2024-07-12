@@ -2,16 +2,8 @@
 
 import React from 'react'
 import styles from './Addon.less';
-import { DragControls } from 'framer-motion';
 
-type Props = {
-    dragControls?: DragControls,
-    onDrag?: (ev: Event, info: any) => void,
-    onDragStart?: () => void,
-    onDragEnd?: () => void,
-};
-
-const ReorderIcon = ({ dragControls, onDrag, onDragStart, onDragEnd  }: Props) => {
+const ReorderIcon = () => {
     return (
         <svg
             className={styles['reorder-icon']}
