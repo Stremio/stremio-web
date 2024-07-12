@@ -1,3 +1,5 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
 import React from 'react'
 import styles from './Addon.less';
 import { DragControls } from 'framer-motion';
@@ -46,4 +48,4 @@ const ReorderIcon = ({ dragControls, onDrag, onDragStart, onDragEnd  }: Props) =
     );
 };
 
-export default ReorderIcon
+export default ReorderIcon;
