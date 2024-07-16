@@ -14,12 +14,11 @@ type Props = {
     options: Option[],
     selected: string[],
     onSelect: (value: string) => {},
-    className: string,
 };
 
 const SCROLL_THRESHOLD = 1;
 
-const Chips = memo(({ options, selected, onSelect, className }: Props) => {
+const Chips = memo(({ options, selected, onSelect }: Props) => {
     const ref = useRef<HTMLDivElement>(null);
     const [scrollPosition, setScrollPosition] = useState('left');
 
@@ -38,7 +37,7 @@ const Chips = memo(({ options, selected, onSelect, className }: Props) => {
     }, []);
 
     return (
-        <div ref={ref} className={classNames(styles['chips'], [styles[scrollPosition]], className)}>
+        <div ref={ref} className={classNames(styles['chips'], [styles[scrollPosition]])}>
             {
                 options.map(({ label, value }) => (
                     <Chip
