@@ -5,10 +5,10 @@ const classnames = require('classnames');
 const debounce = require('lodash.debounce');
 const { useTranslation } = require('react-i18next');
 const { MainNavBars, MetaRow, ContinueWatchingItem, MetaItem, StreamingServerWarning, useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, EventModal, Button, useBinaryState, useModelState } = require('stremio/common');
+const { default: CustomizeContentModal } = require('./CustomizeContentModal/CustomizeContentModal');
 const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
 const styles = require('./styles');
-const { default: CustomizeAddonsPopup } = require('./CustomizeAddonsPopup/CustomizeAddonsPopup');
 
 const THRESHOLD = 5;
 
@@ -90,15 +90,15 @@ const Board = () => {
                         }
                     })}
                     {
-                        customizeOpen && ctx.addonsSettings !== null ? (
-                            <CustomizeAddonsPopup
+                        customizeOpen && ctx.contentSettings !== null ? (
+                            <CustomizeContentModal
+                                ctx={ctx}
                                 onCloseRequest={closeCustomize}
                             />
                         ) : null
                     }
-
                     {
-                        board.catalogs !== null && ctx.addonsSettings !== null ?
+                        board.catalogs !== null && ctx.contentSettings !== null ?
                             <div className={styles['customize-container']}>
                                 <Button className={styles['customize-button']} onClick={openCustomize}>
                                     {t('CUSTOMIZE_BUTTON')}

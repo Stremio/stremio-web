@@ -23,6 +23,7 @@ const SearchBar = require('./SearchBar');
 const StreamingServerWarning = require('./StreamingServerWarning');
 const SharePrompt = require('./SharePrompt');
 const Slider = require('./Slider');
+const { default: SortableList } = require('./SortableList');
 const TextInput = require('./TextInput');
 const { ToastProvider, useToast } = require('./Toast');
 const { TooltipProvider, Tooltip } = require('./Tooltips');
@@ -72,6 +73,7 @@ module.exports = {
     StreamingServerWarning,
     SharePrompt,
     Slider,
+    SortableList,
     TextInput,
     ToastProvider,
     useToast,

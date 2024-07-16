@@ -7,7 +7,7 @@
     modal-dialog-container: modal-dialog-container;
 }
 
-.customize-addons-container {
+.customize-content-container {
     .modal-dialog-container {
         height: 40rem;
         transition: all 0.2s ease-in-out;
@@ -21,25 +21,12 @@
                 touch-action: none;
                 overflow: hidden;
             }
-
-            .category-options-container {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                margin-bottom: 2rem;
-            }
-
-            .addons-list {
-                overflow: scroll;
-                max-height: 28rem;
-            }
         }
     }
-
 }
 
 @media screen and (max-width: @xxsmall) {
-    .customize-addons-container {
+    .customize-content-container {
         .modal-dialog-container {
             .modal-dialog-content {
                 min-width: 10rem;

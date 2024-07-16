@@ -67,13 +67,16 @@ type SearchHistoryItem = {
 
 type SearchHistory = SearchHistoryItem[];
 
-type AddonsSettings = {
-    [category: string]: AddonSettings[],
-};
+type ContentSettings = Record<string, {
+    addon: Addon,
+    catalog: ResourceRequestPath,
+    position: number,
+    hidden: boolean,  
+}[]>
 
 type Ctx = {
     profile: Profile,
     notifications: Notifications,
     searchHistory: SearchHistory,
-    addonsSettings: AddonsSettings
+    contentSettings: ContentSettings
 };
