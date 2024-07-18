@@ -68,6 +68,7 @@ type SearchHistoryItem = {
 type SearchHistory = SearchHistoryItem[];
 
 type ContentSettings = Record<string, {
+    key: string,
     addon: Addon,
     catalog: ResourceRequestPath,
     position: number,

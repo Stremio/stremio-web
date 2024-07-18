@@ -6,20 +6,6 @@ import { useServices } from 'stremio/services';
 
 const CATEGORIES = ['Board', 'Search', 'Streams'];
 
-const contentToId = (addon: Addon, catalog?: ResourceRequestPath) => {
-    const transportUrl = addon.transportUrl;
-    return catalog ? `${transportUrl}!${catalog.type}!${catalog.id}` : transportUrl;
-};
-
-const idToContentKey = (id: string) => {
-    const [transportUrl, catalogType, catalogId] = id.split('!');
-    return {
-        transportUrl,
-        type: catalogType,
-        id: catalogId,
-    };
-};
-
 const useContentSettings = (ctx: Ctx) => {
     const t = useTranslate();
     const { core } = useServices();
@@ -32,8 +18,7 @@ const useContentSettings = (ctx: Ctx) => {
 
     const [category, setCategory] = useState(CATEGORIES[0]);
     
-    const updatePosition = useCallback((id: string, position: number) => {
-        const key = idToContentKey(id);
+    const updatePosition = useCallback((key: string, position: number) => {
         core.transport.dispatch({
             action: 'Ctx',
             args: {
@@ -43,8 +28,7 @@ const useContentSettings = (ctx: Ctx) => {
         });
     }, [category]);
 
-    const updateVisibility = useCallback((id: string, visibility: boolean) => {
-        const key = idToContentKey(id);
+    const updateVisibility = useCallback((key: string, visibility: boolean) => {
         core.transport.dispatch({
             action: 'Ctx',
             args: {
@@ -66,8 +50,8 @@ const useContentSettings = (ctx: Ctx) => {
 
     const settings = useMemo(() => (
         ctx.contentSettings[category]
-            .map(({ addon, catalog, position, hidden }) => ({
-                id: contentToId(addon, catalog),
+            .map(({ key, addon, catalog, position, hidden }) => ({
+                id: key,
                 icon: addon.manifest.logo,
                 label: contentToLabel(addon, catalog),
                 position,
