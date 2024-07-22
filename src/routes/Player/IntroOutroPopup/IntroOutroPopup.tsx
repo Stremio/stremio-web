@@ -13,15 +13,15 @@ type Props = {
 };
 
 
-const IntroOutroPopup = (props: Props) => {
+const IntroOutroPopup = ({ className, onClick, skipIntroOutroType }: Props) => {
     const { t } = useTranslation();
 
     return (
         <Button
-            className={classNames(styles['intro-outro-popup'], props.className)}
-            onClick={props.onClick}
+            className={classNames(styles['intro-outro-popup'], className)}
+            onClick={onClick}
         >
-            <div className={styles['label']}>{ props.skipIntroOutroType === 'intro' ? t('SKIP_INTRO') : t('SKIP_OUTRO') }</div>
+            <div className={styles['label']}>{ skipIntroOutroType === 'intro' ? t('SKIP_INTRO') : t('SKIP_OUTRO') }</div>
         </Button>
     );
 };
