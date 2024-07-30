@@ -376,11 +376,13 @@ const Player = ({ urlParams, queryParams }) => {
             const time = video.state?.time;
             const duration = video.state?.duration;
 
-            (outro !== null && time >= outro) ?
-                openNextVideoPopup()
-                : (time !== null && duration !== null && time < duration && (duration - time) <= settings.nextVideoNotificationDuration) ?
-                    openNextVideoPopup()
-                    : closeNextVideoPopup();
+            if (outro !== null && time >= outro) {
+                openNextVideoPopup();
+            } else if (time !== null && duration !== null && time < duration && (duration - time) <= settings.nextVideoNotificationDuration) {
+                openNextVideoPopup();
+            } else {
+                closeNextVideoPopup();
+            }
         }
     }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro]);
 
@@ -391,13 +393,17 @@ const Player = ({ urlParams, queryParams }) => {
             const outro = player.introOutro?.outro;
             const time = video.state.time;
 
-            from !== null && (time >= from && time < to)
-                ? (setSkipIntroOutroType('intro'), openIntroOutroPopup())
-                : from !== null && (time >= to && time < outro)
-                    ? closeIntroOutroPopup()
-                    : outro !== null && time >= outro && player.nextVideo === null && !nextVideoPopupDismissed.current
-                        ? (setSkipIntroOutroType('outro'), openIntroOutroPopup())
-                        : closeIntroOutroPopup();
+            if (from !== null && (time >= from && time < to && time < (from + 15000))) {
+                setSkipIntroOutroType('intro');
+                openIntroOutroPopup();
+            } else if (from !== null && (time > (from + 15000) && time < outro)) {
+                closeIntroOutroPopup();
+            } else if (outro !== null && time >= outro && player.nextVideo === null && !nextVideoPopupDismissed.current) {
+                setSkipIntroOutroType('outro');
+                openIntroOutroPopup();
+            } else {
+                closeIntroOutroPopup();
+            }
         }
     }, [video.state.time, video.state.duration, player.introOutro, player.nextVideo]);
 
