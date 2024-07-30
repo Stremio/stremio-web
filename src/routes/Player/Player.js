@@ -392,12 +392,12 @@ const Player = ({ urlParams, queryParams }) => {
             const time = video.state.time;
 
             from !== null && (time >= from && time < to)
-                ? (setSkipIntroOutroType('intro'), !introOutroPopupOpen && openIntroOutroPopup())
+                ? (setSkipIntroOutroType('intro'), openIntroOutroPopup())
                 : from !== null && (time >= to && time < outro)
-                    ? introOutroPopupOpen && closeIntroOutroPopup()
+                    ? closeIntroOutroPopup()
                     : outro !== null && time >= outro && player.nextVideo === null && !nextVideoPopupDismissed.current
-                        ? (setSkipIntroOutroType('outro'), !introOutroPopupOpen && openIntroOutroPopup())
-                        : introOutroPopupOpen && closeIntroOutroPopup();
+                        ? (setSkipIntroOutroType('outro'), openIntroOutroPopup())
+                        : closeIntroOutroPopup();
         }
     }, [video.state.time, video.state.duration, player.introOutro]);
 
