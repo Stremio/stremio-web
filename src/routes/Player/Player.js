@@ -207,6 +207,11 @@ const Player = ({ urlParams, queryParams }) => {
         closeIntroOutroPopup();
     }, [skipIntroOutroType, player.introOutro, video.state.duration]);
 
+    const onDismissIntroOutroPopup = React.useCallback(() => {
+        closeIntroOutroPopup();
+        nextVideoPopupDismissed.current = true;
+    }, []);
+
     const onNextVideoRequested = React.useCallback(() => {
         if (player.nextVideo !== null) {
             nextVideo();
@@ -743,6 +748,7 @@ const Player = ({ urlParams, queryParams }) => {
                     <IntroOutroPopup
                         className={classnames(styles['layer'], styles['menu-layer'])}
                         onClick={onIntroOutroButtonClicked}
+                        onDismiss={onDismissIntroOutroPopup}
                         skipIntroOutroType={skipIntroOutroType}
                     />
                     :

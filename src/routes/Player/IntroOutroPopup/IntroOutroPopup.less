@@ -2,7 +2,7 @@
 
 @import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 
-.intro-outro-popup {
+.intro-outro-button {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -11,11 +11,14 @@
     margin: 2rem;
     padding: 1rem;
     border-radius: 1.75rem !important;
-    background-color: var(--primary-accent-color);
     color: var(--primary-foreground-color);
 
     &:hover {
         outline: var(--focus-outline-size) solid var(--primary-accent-color);
         background-color: transparent;
+    }
+
+    &.dismiss {
+        right: 12rem !important;
     }
 }

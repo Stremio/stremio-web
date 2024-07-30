@@ -1,28 +1,41 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React from 'react';
+import React, { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'stremio/common';
 import classNames from 'classnames';
-import styles from './styles.less';
+import styles from './IntroOutroPopup.less';
 
 type Props = {
     onClick: () => void,
+    onDismiss: () => void,
     className?: string,
     skipIntroOutroType: string,
 };
 
 
-const IntroOutroPopup = ({ className, onClick, skipIntroOutroType }: Props) => {
+const IntroOutroPopup = ({ className, onClick, onDismiss, skipIntroOutroType }: Props) => {
     const { t } = useTranslation();
 
     return (
-        <Button
-            className={classNames(styles['intro-outro-popup'], className)}
-            onClick={onClick}
-        >
-            <div className={styles['label']}>{ skipIntroOutroType === 'intro' ? t('SKIP_INTRO') : t('SKIP_OUTRO') }</div>
-        </Button>
+        <Fragment>
+            { 
+                skipIntroOutroType === 'outro' ?
+                    <Button
+                        className={classNames(styles['intro-outro-button'], styles['dismiss'], className)}
+                        onClick={onDismiss}
+                    >
+                        <div className={styles['label']}>{ t('PLAYER_NEXT_VIDEO_BUTTON_DISMISS') }</div>
+                    </Button>
+                : null
+            }
+            <Button
+                className={classNames(styles['intro-outro-button'], className)}
+                onClick={onClick}
+            >
+                <div className={styles['label']}>{ skipIntroOutroType === 'intro' ? t('SKIP_INTRO') : t('SKIP_OUTRO') }</div>
+            </Button>
+        </Fragment>
     );
 };
 
