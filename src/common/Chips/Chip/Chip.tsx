@@ -10,9 +10,11 @@ type Props = {
     value: string,
     active: boolean,
     onSelect: (value: string) => void,
+    className?: string,
+    scenario?: string,
 };
 
-const Chip = memo(({ label, value, active, onSelect }: Props) => {
+const Chip = memo(({ label, value, active, onSelect, className, scenario }: Props) => {
     const ref = useRef<HTMLElement>(null);
 
     const onClick = useCallback(({ currentTarget }: MouseEvent<HTMLElement>) => {
@@ -32,7 +34,7 @@ const Chip = memo(({ label, value, active, onSelect }: Props) => {
         <Button
             ref={ref}
             key={value}
-            className={classNames(styles['chip'], { [styles['active']]: active })}
+            className={classNames(styles['chip'], { [styles[`active-${scenario}`]]: active }, className )}
             tabIndex={-1}
             data-value={value}
             onClick={onClick}
