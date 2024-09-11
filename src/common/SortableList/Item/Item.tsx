@@ -26,6 +26,10 @@ const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
         transition,
     };
 
+    const onChecked = () => {
+        onActiveChanged(id, !active);
+    };
+
     return (
         <div
             ref={setNodeRef}
@@ -50,7 +54,7 @@ const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
             <Checkbox
                 className={styles['checkbox']}
                 checked={active}
-                onClick={() => onActiveChanged(id, !active)}
+                onClick={onChecked}
             />
         </div>
     );
