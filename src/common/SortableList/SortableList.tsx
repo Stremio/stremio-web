@@ -1,8 +1,10 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React, { memo, useCallback, useState } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import Item from './Item';
 import styles from './SortableList.less';
+import { DndContext, closestCenter } from '@dnd-kit/core';
+import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
 
 type Item = {
     id: string,
@@ -19,42 +21,46 @@ type Props = {
 };
 
 const SortableList = memo(({ items, onPositionChanged, onActiveChanged }: Props) => {
-    const [sourceId, setSourceId] = useState<string | null>(null);
-    const [destinationIndex, setDestinationIndex] = useState<number | null>(null);
+    const [currentItems, setCurrentItems] = useState(items);
 
-    const onSourceChange = (id: string) => {
-        setSourceId(id);
+    const handleDragEnd = (event: any) => {
+        const { active, over } = event;
+
+        if (active.id !== over.id) {
+            const oldIndex = currentItems.findIndex(item => item.id === active.id);
+            const newIndex = currentItems.findIndex(item => item.id === over.id);
+
+            const newArray = arrayMove(currentItems, oldIndex, newIndex);
+            setCurrentItems(newArray);
+
+            onPositionChanged(active.id, newIndex);
+        }
     };
 
-    const onDestinationChange = (index: number) => {
-        setDestinationIndex(index);
-    };
-
-    const onConfirm = useCallback(() => {
-        sourceId && destinationIndex !== null && onPositionChanged(sourceId, destinationIndex);
-    }, [sourceId, destinationIndex]);
-
-    const onCancel = () => {
-        setSourceId(null);
-        setDestinationIndex(null);
-    };
+    useEffect(() => setCurrentItems(items), [items]);
 
     return (
-        <div className={styles['sortable-list']}>
-            {
-                items.map((item, i) => (
-                    <Item
-                        key={i}
-                        {...item}
-                        onSourceChange={onSourceChange}
-                        onDestinationChange={onDestinationChange}
-                        onConfirm={onConfirm}
-                        onCancel={onCancel}
-                        onActiveChanged={onActiveChanged}
-                    />
-                ))
-            }
-        </div>
+        <DndContext
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+        >
+            <SortableContext
+                items={currentItems}
+                strategy={verticalListSortingStrategy}
+            >
+                <div className={styles['sortable-list']}>
+                    {
+                        currentItems.map((item, i) => (
+                            <Item
+                                key={item.id}
+                                {...item}
+                                onActiveChanged={onActiveChanged}
+                            />
+                        ))
+                    }
+                </div>
+            </SortableContext>
+        </DndContext>
     );
 });
 
