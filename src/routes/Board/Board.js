@@ -4,7 +4,7 @@ const React = require('react');
 const classnames = require('classnames');
 const debounce = require('lodash.debounce');
 const { useTranslation } = require('react-i18next');
-const { MainNavBars, MetaRow, ContinueWatchingItem, MetaItem, StreamingServerWarning, useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, EventModal, Button, useBinaryState, useModelState } = require('stremio/common');
+const { MainNavBars, MetaRow, ContinueWatchingItem, MetaItem, StreamingServerWarning, useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, EventModal, useBinaryState, useModelState } = require('stremio/common');
 const { default: CustomizeContentModal } = require('./CustomizeContentModal/CustomizeContentModal');
 const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
@@ -66,6 +66,7 @@ const Board = () => {
                                         catalog={catalog}
                                         itemComponent={MetaItem}
                                         openCustomize={openCustomize}
+                                        ctx={ctx}
                                     />
                                 );
                             }

@@ -11,7 +11,7 @@ const useTranslate = require('stremio/common/useTranslate');
 const MetaRowPlaceholder = require('./MetaRowPlaceholder');
 const styles = require('./styles');
 
-const MetaRow = ({ className, title, catalog, message, itemComponent, notifications, openCustomize }) => {
+const MetaRow = ({ className, title, catalog, message, itemComponent, notifications, openCustomize, ctx }) => {
     const t = useTranslate();
 
     const catalogTitle = React.useMemo(() => {
@@ -29,22 +29,23 @@ const MetaRow = ({ className, title, catalog, message, itemComponent, notificati
     return (
         <div className={classnames(className, styles['meta-row-container'])}>
             <div className={styles['header-container']}>
-                {
-                    typeof catalogTitle === 'string' && catalogTitle.length > 0 ?
-                        <div className={styles['title-container']} title={catalogTitle}>{catalogTitle}</div>
-                        :
-                        null
-                }
-                {
-                    ctx.contentSettings !== null ?
-                        <div className={styles['customize-container']}>
+                <div className={styles['title-container']}>
+                    {
+                        typeof catalogTitle === 'string' && catalogTitle.length > 0 ?
+                            <div className={styles['title']} title={catalogTitle}>{catalogTitle}</div>
+                            :
+                            null
+                    }
+                    {
+                        ctx.contentSettings !== null ?
                             <Button className={styles['customize-button']} onClick={openCustomize}>
-                                {t('CUSTOMIZE_BUTTON')}
+                                <Icon className={styles['handle']} name={'drag-handle'} />
+                                <div className={styles['label']}>{t.string('CUSTOMIZE')}</div>
                             </Button>
-                        </div>
-                        :
-                        null
-                }
+                            :
+                            null
+                    }
+                </div>
                 {
                     href ?
                         <Button className={styles['see-all-container']} title={t.string('BUTTON_SEE_ALL')} href={href} tabIndex={-1}>
@@ -117,6 +118,7 @@ MetaRow.propTypes = {
     itemComponent: PropTypes.elementType,
     notifications: PropTypes.object,
     openCustomize: PropTypes.func,
+    ctx: PropTypes.object,
 };
 
 module.exports = MetaRow;
