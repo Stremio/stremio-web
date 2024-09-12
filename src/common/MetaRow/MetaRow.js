@@ -11,7 +11,7 @@ const useTranslate = require('stremio/common/useTranslate');
 const MetaRowPlaceholder = require('./MetaRowPlaceholder');
 const styles = require('./styles');
 
-const MetaRow = ({ className, title, catalog, message, itemComponent, notifications }) => {
+const MetaRow = ({ className, title, catalog, message, itemComponent, notifications, openCustomize }) => {
     const t = useTranslate();
 
     const catalogTitle = React.useMemo(() => {
@@ -36,9 +36,19 @@ const MetaRow = ({ className, title, catalog, message, itemComponent, notificati
                         null
                 }
                 {
+                    ctx.contentSettings !== null ?
+                        <div className={styles['customize-container']}>
+                            <Button className={styles['customize-button']} onClick={openCustomize}>
+                                {t('CUSTOMIZE_BUTTON')}
+                            </Button>
+                        </div>
+                        :
+                        null
+                }
+                {
                     href ?
                         <Button className={styles['see-all-container']} title={t.string('BUTTON_SEE_ALL')} href={href} tabIndex={-1}>
-                            <div className={styles['label']}>{ t.string('BUTTON_SEE_ALL') }</div>
+                            <div className={styles['label']}>{t.string('BUTTON_SEE_ALL')}</div>
                             <Icon className={styles['icon']} name={'chevron-forward'} />
                         </Button>
                         :
@@ -106,6 +116,7 @@ MetaRow.propTypes = {
     }),
     itemComponent: PropTypes.elementType,
     notifications: PropTypes.object,
+    openCustomize: PropTypes.func,
 };
 
 module.exports = MetaRow;

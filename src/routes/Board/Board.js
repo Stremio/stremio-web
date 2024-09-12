@@ -65,6 +65,7 @@ const Board = () => {
                                         className={classnames(styles['board-row'], styles[`board-row-${catalog.content.content[0].posterShape}`], 'animation-fade-in')}
                                         catalog={catalog}
                                         itemComponent={MetaItem}
+                                        openCustomize={openCustomize}
                                     />
                                 );
                             }
@@ -96,16 +97,6 @@ const Board = () => {
                                 onCloseRequest={closeCustomize}
                             />
                         ) : null
-                    }
-                    {
-                        board.catalogs !== null && ctx.contentSettings !== null ?
-                            <div className={styles['customize-container']}>
-                                <Button className={styles['customize-button']} onClick={openCustomize}>
-                                    {t('CUSTOMIZE_BUTTON')}
-                                </Button>
-                            </div>
-                            :
-                            null
                     }
                 </div>
             </MainNavBars>
