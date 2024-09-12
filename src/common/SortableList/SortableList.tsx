@@ -1,10 +1,12 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import React, { memo, useEffect, useState } from 'react';
-import Item from './Item';
-import styles from './SortableList.less';
 import { DndContext, DragEndEvent, closestCenter } from '@dnd-kit/core';
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import Item from './Item';
+import classNames from 'classnames';
+import styles from './SortableList.less';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 
 type Item = {
     id: string,
@@ -18,9 +20,10 @@ type Props = {
     items: Item[],
     onPositionChanged: (id: string, index: number) => void,
     onActiveChanged: (id: string, state: boolean) => void,
+    className?: string,
 };
 
-const SortableList = memo(({ items, onPositionChanged, onActiveChanged }: Props) => {
+const SortableList = memo(({ items, onPositionChanged, onActiveChanged, className }: Props) => {
     const [currentItems, setCurrentItems] = useState(items);
 
     const handleDragEnd = (event: DragEndEvent) => {
@@ -43,12 +46,13 @@ const SortableList = memo(({ items, onPositionChanged, onActiveChanged }: Props)
         <DndContext
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}
+            modifiers={[restrictToVerticalAxis]}
         >
             <SortableContext
                 items={currentItems}
                 strategy={verticalListSortingStrategy}
             >
-                <div className={styles['sortable-list']}>
+                <div className={classNames(styles['sortable-list'], className)}>
                     {
                         currentItems.map((item, i) => (
                             <Item

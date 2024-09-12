@@ -19,7 +19,7 @@ type Props = {
 
 const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
 
-    const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
+    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition } = useSortable({ id });
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -33,12 +33,12 @@ const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
     return (
         <div
             ref={setNodeRef}
-            {...attributes}
-            {...listeners}
             className={classNames(styles['item'])}
             style={style}
         >
-            <Icon className={styles['handle']} name={'drag-handle'} />
+            <div {...listeners} {...attributes} ref={setActivatorNodeRef}>
+                <Icon className={styles['handle']} name={'drag-handle'} />
+            </div>
             <div className={styles['info']}>
                 {
                     icon ?

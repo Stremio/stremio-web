@@ -1,8 +1,8 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import { useCallback, useMemo, useState } from 'react';
-import { useTranslate } from 'stremio/common';
 import { useServices } from 'stremio/services';
+import useTranslate from 'stremio/common/useTranslate';
 
 const CATEGORIES = ['Board', 'Search', 'Streams'];
 
@@ -67,4 +67,4 @@ const useContentSettings = (ctx: Ctx) => {
     };
 };
 
-export default useContentSettings;
+export { useContentSettings};

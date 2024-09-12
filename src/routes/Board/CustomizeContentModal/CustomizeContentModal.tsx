@@ -1,8 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import React from 'react';
-import { Chips, ModalDialog, SortableList } from 'stremio/common';
-import useContentSettings from './useContentSettings';
+import { Chips, ModalDialog, SortableList, useContentSettings } from 'stremio/common';
 import styles from './CustomizeContentModal.less';
 
 type Props = {

@@ -7,15 +7,17 @@ const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useRouteFocused } = require('stremio-router');
 const { useServices } = require('stremio/services');
-const { Button, Checkbox, MainNavBars, Multiselect, ColorInput, TextInput, ModalDialog, useProfile, useStreamingServer, useBinaryState, withCoreSuspender, useToast } = require('stremio/common');
+const { Button, Checkbox, MainNavBars, Multiselect, ColorInput, TextInput, ModalDialog, useProfile, useStreamingServer, useBinaryState, withCoreSuspender, useToast, Chips, SortableList, useModelState, useContentSettings } = require('stremio/common');
 const useProfileSettingsInputs = require('./useProfileSettingsInputs');
 const useStreamingServerSettingsInputs = require('./useStreamingServerSettingsInputs');
 const useDataExport = require('./useDataExport');
 const styles = require('./styles');
+const { default: classNames } = require('classnames');
 
 const GENERAL_SECTION = 'general';
 const PLAYER_SECTION = 'player';
 const STREAMING_SECTION = 'streaming';
+const PREMIUM_SECTION = 'premium';
 const SHORTCUTS_SECTION = 'shortcuts';
 
 const Settings = () => {
@@ -52,6 +54,8 @@ const Settings = () => {
         torrentProfileSelect,
         transcodingProfileSelect,
     } = useStreamingServerSettingsInputs(streamingServer);
+    const ctx = useModelState({ model: 'ctx' });
+    const { categories, settings, updatePosition, updateVisibility } = useContentSettings(ctx);
     const [configureServerUrlModalOpen, openConfigureServerUrlModal, closeConfigureServerUrlModal] = useBinaryState(false);
     const configureServerUrlInputRef = React.useRef(null);
     const configureServerUrlOnSubmit = React.useCallback(() => {
@@ -136,11 +140,13 @@ const Settings = () => {
     const generalSectionRef = React.useRef(null);
     const playerSectionRef = React.useRef(null);
     const streamingServerSectionRef = React.useRef(null);
+    const premiumSectionRef = React.useRef(null);
     const shortcutsSectionRef = React.useRef(null);
     const sections = React.useMemo(() => ([
         { ref: generalSectionRef, id: GENERAL_SECTION },
         { ref: playerSectionRef, id: PLAYER_SECTION },
         { ref: streamingServerSectionRef, id: STREAMING_SECTION },
+        { ref: premiumSectionRef, id: PREMIUM_SECTION },
         { ref: shortcutsSectionRef, id: SHORTCUTS_SECTION },
     ]), []);
     const [selectedSectionId, setSelectedSectionId] = React.useState(GENERAL_SECTION);
@@ -202,6 +208,9 @@ const Settings = () => {
                     </Button>
                     <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === STREAMING_SECTION })} title={ t('SETTINGS_NAV_STREAMING') } data-section={STREAMING_SECTION} onClick={sideMenuButtonOnClick}>
                         { t('SETTINGS_NAV_STREAMING') }
+                    </Button>
+                    <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === PREMIUM_SECTION })} title={ t('PREMIUM_SECTION_TITLE') } data-section={PREMIUM_SECTION} onClick={sideMenuButtonOnClick}>
+                        { t('PREMIUM_SECTION_TITLE') }
                     </Button>
                     <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === SHORTCUTS_SECTION })} title={ t('SETTINGS_NAV_SHORTCUTS') } data-section={SHORTCUTS_SECTION} onClick={sideMenuButtonOnClick}>
                         { t('SETTINGS_NAV_SHORTCUTS') }
@@ -627,6 +636,24 @@ const Settings = () => {
                                 :
                                 null
                         }
+                    </div>
+                    <div ref={premiumSectionRef} className={styles['section-container']}>
+                        <div className={styles['section-title']}>{ t('PREMIUM_SECTION_TITLE') }</div>
+                        <div className={styles['section-category-container']}>
+                            <Icon className={classNames(styles['icon'], styles['handle'])} name={'drag-handle'} />
+                            <div className={styles['label']}>{t('CUSTOMIZE_ADDONS')}</div>
+                        </div>
+                        <div className={styles['option-container']}>
+                            <div className={styles['categories-container']}>
+                                <Chips {...categories} className={styles['categories']} childrenClassName={styles['category']} scenario={'category'} />
+                                <SortableList
+                                    className={styles['categories-content']}
+                                    items={settings}
+                                    onPositionChanged={updatePosition}
+                                    onActiveChanged={updateVisibility}
+                                />
+                            </div>
+                        </div>
                     </div>
                     <div ref={shortcutsSectionRef} className={styles['section-container']}>
                         <div className={styles['section-title']}>{ t('SETTINGS_NAV_SHORTCUTS') }</div>
