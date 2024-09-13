@@ -19,11 +19,12 @@ type Props = {
 
 const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
 
-    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition } = useSortable({ id });
+    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
 
     const style = {
         transform: CSS.Transform.toString(transform),
-        transition,
+        transition: transition,
+        zIndex: isDragging ? 99 : undefined,
     };
 
     const onToggle = () => {
@@ -33,7 +34,7 @@ const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
     return (
         <div
             ref={setNodeRef}
-            className={classNames(styles['item'])}
+            className={classNames(styles['item'], { [styles['dragging']]: isDragging })}
             style={style}
         >
             <div {...listeners} {...attributes} ref={setActivatorNodeRef}>

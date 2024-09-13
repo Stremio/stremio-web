@@ -640,7 +640,7 @@ const Settings = () => {
                     <div ref={premiumSectionRef} className={styles['section-container']}>
                         <div className={styles['section-title']}>{ t('PREMIUM_SECTION_TITLE') }</div>
                         <div className={styles['section-category-container']}>
-                            <Icon className={classNames(styles['icon'], styles['handle'])} name={'drag-handle'} />
+                            <Icon className={classNames(styles['icon'], styles['handle'])} name={'addons'} />
                             <div className={styles['label']}>{t('CUSTOMIZE_ADDONS')}</div>
                         </div>
                         <div className={styles['option-container']}>

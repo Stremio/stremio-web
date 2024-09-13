@@ -47,15 +47,12 @@
         overflow: visible;
     }
 
-    &.hidden {
-        opacity: 0;
-    }
-
-    &:not(.hidden).hovering {
+    &.dragging {
+        background-color: var(--overlay-color);
         box-shadow: 0 0 0 0.1rem var(--primary-foreground-color) inset;
     }
 
-    &:not(.hovering):hover {
+    &:hover {
         background-color: var(--overlay-color);
     }
 }
