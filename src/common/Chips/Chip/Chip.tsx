@@ -12,9 +12,10 @@ type Props = {
     onSelect: (value: string) => void,
     className?: string,
     scenario?: string,
+    scrollIntoView?: boolean,
 };
 
-const Chip = memo(({ label, value, active, onSelect, className, scenario }: Props) => {
+const Chip = memo(({ label, value, active, onSelect, className, scenario, scrollIntoView }: Props) => {
     const ref = useRef<HTMLElement>(null);
 
     const onClick = useCallback(({ currentTarget }: MouseEvent<HTMLElement>) => {
@@ -23,7 +24,7 @@ const Chip = memo(({ label, value, active, onSelect, className, scenario }: Prop
     }, [onselect]);
 
     useEffect(() => {
-        active && ref.current?.scrollIntoView({
+        active && scrollIntoView && ref.current?.scrollIntoView({
             block: 'nearest',
             inline: 'center',
             behavior: 'smooth',

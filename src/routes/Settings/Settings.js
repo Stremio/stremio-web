@@ -645,7 +645,13 @@ const Settings = () => {
                         </div>
                         <div className={styles['option-container']}>
                             <div className={styles['categories-container']}>
-                                <Chips {...categories} className={styles['categories']} childrenClassName={styles['category']} scenario={'category'} />
+                                <Chips
+                                    {...categories}
+                                    className={styles['categories']}
+                                    childrenClassName={styles['category']}
+                                    scenario={'category'}
+                                    scrollIntoView={false}
+                                />
                                 <SortableList
                                     className={styles['categories-content']}
                                     items={settings}

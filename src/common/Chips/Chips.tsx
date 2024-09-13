@@ -19,11 +19,12 @@ type Props = {
     className: string,
     childrenClassName: string,
     scenario: Scenario,
+    scrollIntoView?: boolean,
 };
 
 const SCROLL_THRESHOLD = 1;
 
-const Chips = memo(({ options, selected, onSelect, className, childrenClassName, scenario }: Props) => {
+const Chips = memo(({ options, selected, onSelect, className, childrenClassName, scenario, scrollIntoView = true }: Props) => {
     const ref = useRef<HTMLDivElement>(null);
     const [scrollPosition, setScrollPosition] = useState('left');
 
@@ -53,6 +54,7 @@ const Chips = memo(({ options, selected, onSelect, className, childrenClassName,
                         onSelect={onSelect}
                         className={childrenClassName}
                         scenario={scenario}
+                        scrollIntoView={scrollIntoView}
                     />
                 ))
             }
