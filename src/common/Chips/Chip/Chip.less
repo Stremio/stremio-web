@@ -2,42 +2,54 @@
 
 @height: 2.75rem;
 
-.chip {
-    flex: none;
+.element {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: @height;
+    flex: none;
+    transition: all 0.1s ease-out;
+    -webkit-tap-highlight-color: transparent;
+    background-color: transparent;
     font-size: 1rem;
     font-weight: 500;
     color: var(--primary-foreground-color);
     white-space: nowrap;
     text-transform: capitalize;
-    padding: 0 1.75rem;
-    border-radius: @height;
-    -webkit-tap-highlight-color: transparent;
-    background-color: transparent;
+    opacity: 0.6;
+    height: @height;
     user-select: none;
     overflow: hidden;
-    opacity: 0.6;
 
     &:hover {
+        cursor: pointer;
+        opacity: 1;
         background-color: var(--overlay-color);
-        transition: background-color 0.1s ease-out;
-        opacity: 1;
     }
 
-
-    &.active-category {
-        opacity: 1 !important;
-        border-bottom: 2px solid var(--quaternary-accent-color) !important;
-        transition: opacity 0.1s ease-in;
-    }
-
-    &.active-chip {
+    &.active {
         opacity: 1;
+    }
+}
+
+.chip {
+    .element();
+    padding: 0 1.75rem;
+    border-radius: @height;
+
+    &.active {
         background-color: var(--quaternary-accent-color);
-        transition: background-color 0.1s ease-in;
+    }
+}
+
+
+.category {
+    .element();
+    border-radius: 0.75rem 0.75rem 0 0;
+    border-bottom: 2px solid transparent;
+    width: 33%;
+
+    &.active {
+        border-bottom: 2px solid var(--quaternary-accent-color);
     }
 }

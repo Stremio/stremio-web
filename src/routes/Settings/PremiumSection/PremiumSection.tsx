@@ -26,8 +26,6 @@ const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement
                 <div className={styles['categories-container']}>
                     <Chips
                         {...categories}
-                        className={styles['categories']}
-                        childrenClassName={styles['category']}
                         scenario={'category'}
                         scrollIntoView={false}
                     />

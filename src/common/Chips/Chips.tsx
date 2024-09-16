@@ -16,15 +16,14 @@ type Props = {
     options: Option[],
     selected: string[],
     onSelect: (value: string) => {},
-    className: string,
-    childrenClassName: string,
     scenario: Scenario,
+    className?: string,
     scrollIntoView?: boolean,
 };
 
 const SCROLL_THRESHOLD = 1;
 
-const Chips = memo(({ options, selected, onSelect, className, childrenClassName, scenario, scrollIntoView = true }: Props) => {
+const Chips = memo(({ options, selected, onSelect, className, scenario, scrollIntoView = true }: Props) => {
     const ref = useRef<HTMLDivElement>(null);
     const [scrollPosition, setScrollPosition] = useState('left');
 
@@ -43,7 +42,7 @@ const Chips = memo(({ options, selected, onSelect, className, childrenClassName,
     }, []);
 
     return (
-        <div ref={ref} className={classNames(styles['chips'], [styles[scrollPosition]], className)}>
+        <div ref={ref} className={classNames(styles[`${scenario}-container`], [styles[scrollPosition]], className)}>
             {
                 options.map(({ label, value }) => (
                     <Chip
@@ -52,7 +51,6 @@ const Chips = memo(({ options, selected, onSelect, className, childrenClassName,
                         value={value}
                         active={selected.includes(value)}
                         onSelect={onSelect}
-                        className={childrenClassName}
                         scenario={scenario}
                         scrollIntoView={scrollIntoView}
                     />
