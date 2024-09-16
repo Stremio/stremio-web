@@ -7,12 +7,12 @@ const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useRouteFocused } = require('stremio-router');
 const { useServices } = require('stremio/services');
-const { Button, Checkbox, MainNavBars, Multiselect, ColorInput, TextInput, ModalDialog, useProfile, useStreamingServer, useBinaryState, withCoreSuspender, useToast, Chips, SortableList, useModelState, useContentSettings } = require('stremio/common');
+const { Button, Checkbox, MainNavBars, Multiselect, ColorInput, TextInput, ModalDialog, useProfile, useStreamingServer, useBinaryState, withCoreSuspender, useToast, useModelState } = require('stremio/common');
 const useProfileSettingsInputs = require('./useProfileSettingsInputs');
 const useStreamingServerSettingsInputs = require('./useStreamingServerSettingsInputs');
 const useDataExport = require('./useDataExport');
 const styles = require('./styles');
-const { default: classNames } = require('classnames');
+const { PremiumSection } = require('./PremiumSection');
 
 const GENERAL_SECTION = 'general';
 const PLAYER_SECTION = 'player';
@@ -54,8 +54,7 @@ const Settings = () => {
         torrentProfileSelect,
         transcodingProfileSelect,
     } = useStreamingServerSettingsInputs(streamingServer);
-    const ctx = useModelState({ model: 'ctx' });
-    const { categories, settings, updatePosition, updateVisibility } = useContentSettings(ctx);
+    const ctx = useModelState({ model: 'ctx'});
     const [configureServerUrlModalOpen, openConfigureServerUrlModal, closeConfigureServerUrlModal] = useBinaryState(false);
     const configureServerUrlInputRef = React.useRef(null);
     const configureServerUrlOnSubmit = React.useCallback(() => {
@@ -146,9 +145,9 @@ const Settings = () => {
         { ref: generalSectionRef, id: GENERAL_SECTION },
         { ref: playerSectionRef, id: PLAYER_SECTION },
         { ref: streamingServerSectionRef, id: STREAMING_SECTION },
-        { ref: premiumSectionRef, id: PREMIUM_SECTION },
+        ctx.profile.hasPremium ? { ref: premiumSectionRef, id: PREMIUM_SECTION } : null,
         { ref: shortcutsSectionRef, id: SHORTCUTS_SECTION },
-    ]), []);
+    ]).filter(Boolean), [ctx.profile.hasPremium]);
     const [selectedSectionId, setSelectedSectionId] = React.useState(GENERAL_SECTION);
     const updateSelectedSectionId = React.useCallback(() => {
         if (sectionsContainerRef.current.scrollTop + sectionsContainerRef.current.clientHeight >= sectionsContainerRef.current.scrollHeight - 50) {
@@ -644,30 +643,10 @@ const Settings = () => {
                     </div>
                     {
                         ctx.profile.hasPremium ?
-                            <div ref={premiumSectionRef} className={styles['section-container']}>
-                                <div className={styles['section-title']}>{t('PREMIUM_SECTION_TITLE')}</div>
-                                <div className={styles['section-category-container']}>
-                                    <Icon className={classNames(styles['icon'], styles['handle'])} name={'addons'} />
-                                    <div className={styles['label']}>{t('CUSTOMIZE_ADDONS')}</div>
-                                </div>
-                                <div className={styles['option-container']}>
-                                    <div className={styles['categories-container']}>
-                                        <Chips
-                                            {...categories}
-                                            className={styles['categories']}
-                                            childrenClassName={styles['category']}
-                                            scenario={'category'}
-                                            scrollIntoView={false}
-                                        />
-                                        <SortableList
-                                            className={styles['categories-content']}
-                                            items={settings}
-                                            onPositionChanged={updatePosition}
-                                            onActiveChanged={updateVisibility}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
+                            <PremiumSection
+                                ctx={ctx}
+                                ref={premiumSectionRef}
+                            />
                             :
                             null
                     }
