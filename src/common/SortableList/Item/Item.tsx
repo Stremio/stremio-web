@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
 import Image from 'stremio/common/Image';
@@ -20,11 +20,11 @@ type Props = {
 const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
 
-    const style = {
+    const style = useMemo(() => ({
         transform: CSS.Transform.toString(transform),
         transition: transition,
         zIndex: isDragging ? 99 : undefined,
-    };
+    }), [transform, transition, isDragging]);
 
     const onToggle = () => {
         onActiveChanged && onActiveChanged(id, !active);
