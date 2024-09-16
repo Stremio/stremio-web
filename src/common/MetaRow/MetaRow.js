@@ -37,9 +37,7 @@ const MetaRow = ({ className, title, catalog, message, itemComponent, notificati
                             null
                     }
                     {
-                        ctx?.contentSettings?.Board?.length > 0 ||
-                            ctx?.contentSettings?.Search?.length > 0 ||
-                            ctx?.contentSettings?.Streams?.length > 0 ?
+                        ctx.profile.hasPremium ?
                             <Button className={styles['customize-button']} onClick={openCustomize}>
                                 <Icon className={styles['handle']} name={'drag-handle'} />
                                 <div className={styles['label']}>{t.string('CUSTOMIZE')}</div>

@@ -44,6 +44,9 @@ type Settings = {
 type Profile = {
     auth: Auth | null,
     settings: Settings,
+    addons: Addon[],
+    hasPremium: boolean,
+    addonsLocked: boolean,
 };
 
 type Notifications = {
@@ -79,5 +82,5 @@ type Ctx = {
     profile: Profile,
     notifications: Notifications,
     searchHistory: SearchHistory,
-    contentSettings: ContentSettings
+    contentSettings: ContentSettings,
 };

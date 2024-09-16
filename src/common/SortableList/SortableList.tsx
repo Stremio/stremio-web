@@ -54,7 +54,7 @@ const SortableList = memo(({ items, onPositionChanged, onActiveChanged, classNam
             >
                 <div className={classNames(styles['sortable-list'], className)}>
                     {
-                        currentItems.map((item, i) => (
+                        currentItems.map((item) => (
                             <Item
                                 key={item.id}
                                 {...item}

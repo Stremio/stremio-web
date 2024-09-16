@@ -18,7 +18,6 @@ type Props = {
 };
 
 const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
-
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
 
     const style = {

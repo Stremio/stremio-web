@@ -209,9 +209,14 @@ const Settings = () => {
                     <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === STREAMING_SECTION })} title={ t('SETTINGS_NAV_STREAMING') } data-section={STREAMING_SECTION} onClick={sideMenuButtonOnClick}>
                         { t('SETTINGS_NAV_STREAMING') }
                     </Button>
-                    <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === PREMIUM_SECTION })} title={ t('PREMIUM_SECTION_TITLE') } data-section={PREMIUM_SECTION} onClick={sideMenuButtonOnClick}>
-                        { t('PREMIUM_SECTION_TITLE') }
-                    </Button>
+                    {
+                        ctx.profile.hasPremium ?
+                            <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === PREMIUM_SECTION })} title={t('PREMIUM_SECTION_TITLE')} data-section={PREMIUM_SECTION} onClick={sideMenuButtonOnClick}>
+                                {t('PREMIUM_SECTION_TITLE')}
+                            </Button>
+                            :
+                            null
+                    }
                     <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === SHORTCUTS_SECTION })} title={ t('SETTINGS_NAV_SHORTCUTS') } data-section={SHORTCUTS_SECTION} onClick={sideMenuButtonOnClick}>
                         { t('SETTINGS_NAV_SHORTCUTS') }
                     </Button>
@@ -637,30 +642,35 @@ const Settings = () => {
                                 null
                         }
                     </div>
-                    <div ref={premiumSectionRef} className={styles['section-container']}>
-                        <div className={styles['section-title']}>{ t('PREMIUM_SECTION_TITLE') }</div>
-                        <div className={styles['section-category-container']}>
-                            <Icon className={classNames(styles['icon'], styles['handle'])} name={'addons'} />
-                            <div className={styles['label']}>{t('CUSTOMIZE_ADDONS')}</div>
-                        </div>
-                        <div className={styles['option-container']}>
-                            <div className={styles['categories-container']}>
-                                <Chips
-                                    {...categories}
-                                    className={styles['categories']}
-                                    childrenClassName={styles['category']}
-                                    scenario={'category'}
-                                    scrollIntoView={false}
-                                />
-                                <SortableList
-                                    className={styles['categories-content']}
-                                    items={settings}
-                                    onPositionChanged={updatePosition}
-                                    onActiveChanged={updateVisibility}
-                                />
+                    {
+                        ctx.profile.hasPremium ?
+                            <div ref={premiumSectionRef} className={styles['section-container']}>
+                                <div className={styles['section-title']}>{t('PREMIUM_SECTION_TITLE')}</div>
+                                <div className={styles['section-category-container']}>
+                                    <Icon className={classNames(styles['icon'], styles['handle'])} name={'addons'} />
+                                    <div className={styles['label']}>{t('CUSTOMIZE_ADDONS')}</div>
+                                </div>
+                                <div className={styles['option-container']}>
+                                    <div className={styles['categories-container']}>
+                                        <Chips
+                                            {...categories}
+                                            className={styles['categories']}
+                                            childrenClassName={styles['category']}
+                                            scenario={'category'}
+                                            scrollIntoView={false}
+                                        />
+                                        <SortableList
+                                            className={styles['categories-content']}
+                                            items={settings}
+                                            onPositionChanged={updatePosition}
+                                            onActiveChanged={updateVisibility}
+                                        />
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    </div>
+                            :
+                            null
+                    }
                     <div ref={shortcutsSectionRef} className={styles['section-container']}>
                         <div className={styles['section-title']}>{ t('SETTINGS_NAV_SHORTCUTS') }</div>
                         <div className={styles['option-container']}>

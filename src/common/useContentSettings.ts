@@ -67,4 +67,4 @@ const useContentSettings = (ctx: Ctx) => {
     };
 };
 
-export { useContentSettings};
+export { useContentSettings };
