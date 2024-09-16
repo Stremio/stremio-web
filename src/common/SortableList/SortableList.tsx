@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import React, { memo, useEffect, useState } from 'react';
-import { DndContext, DragEndEvent, closestCenter, rectIntersection } from '@dnd-kit/core';
+import { DndContext, DragEndEvent, rectIntersection } from '@dnd-kit/core';
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import Item from './Item';
 import classNames from 'classnames';
