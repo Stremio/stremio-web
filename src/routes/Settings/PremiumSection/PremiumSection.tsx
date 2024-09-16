@@ -11,12 +11,12 @@ type Props = {
     ctx: Ctx;
 }
 
-const PremiumSection = forwardRef(({ ctx }: Props, ref) => {
+const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement>) => {
     const { t } = useTranslation();
     const { updatePosition, updateVisibility, settings, categories } = useContentSettings(ctx);
 
     return (
-        <div ref={ref as React.Ref<HTMLDivElement>} className={styles['section-container']}>
+        <div ref={ref} className={styles['section-container']}>
             <div className={styles['section-title']}>{ t('PREMIUM_SECTION_TITLE') }</div>
             <div className={styles['section-category-container']}>
                 <Icon className={classNames(styles['icon'])} name={'addons'} />
