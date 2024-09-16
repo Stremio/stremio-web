@@ -145,9 +145,9 @@ const Settings = () => {
         { ref: generalSectionRef, id: GENERAL_SECTION },
         { ref: playerSectionRef, id: PLAYER_SECTION },
         { ref: streamingServerSectionRef, id: STREAMING_SECTION },
-        ctx.profile.hasPremium ? { ref: premiumSectionRef, id: PREMIUM_SECTION } : null,
+        ctx?.profile?.hasPremium ? { ref: premiumSectionRef, id: PREMIUM_SECTION } : null,
         { ref: shortcutsSectionRef, id: SHORTCUTS_SECTION },
-    ]).filter(Boolean), [ctx.profile.hasPremium]);
+    ]).filter(Boolean), [ctx?.profile?.hasPremium]);
     const [selectedSectionId, setSelectedSectionId] = React.useState(GENERAL_SECTION);
     const updateSelectedSectionId = React.useCallback(() => {
         if (sectionsContainerRef.current.scrollTop + sectionsContainerRef.current.clientHeight >= sectionsContainerRef.current.scrollHeight - 50) {
@@ -209,7 +209,7 @@ const Settings = () => {
                         { t('SETTINGS_NAV_STREAMING') }
                     </Button>
                     {
-                        ctx.profile.hasPremium ?
+                        ctx?.profile?.hasPremium ?
                             <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === PREMIUM_SECTION })} title={t('PREMIUM_SECTION_TITLE')} data-section={PREMIUM_SECTION} onClick={sideMenuButtonOnClick}>
                                 {t('PREMIUM_SECTION_TITLE')}
                             </Button>
@@ -642,7 +642,7 @@ const Settings = () => {
                         }
                     </div>
                     {
-                        ctx.profile.hasPremium ?
+                        ctx?.profile?.hasPremium ?
                             <PremiumSection
                                 ctx={ctx}
                                 ref={premiumSectionRef}

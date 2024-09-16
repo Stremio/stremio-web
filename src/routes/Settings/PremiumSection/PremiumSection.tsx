@@ -4,7 +4,7 @@ import React, { forwardRef } from 'react';
 import { Chips, SortableList, useContentSettings } from 'stremio/common';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import styles from '../styles.less';
+import styles from './PremiumSection.less';
 import classNames from 'classnames';
 
 type Props = {
@@ -17,10 +17,10 @@ const PremiumSection = forwardRef(({ ctx }: Props, ref) => {
 
     return (
         <div ref={ref as React.Ref<HTMLDivElement>} className={styles['section-container']}>
-            <div className={styles['section-title']}>{t('PREMIUM_SECTION_TITLE')}</div>
+            <div className={styles['section-title']}>{ t('PREMIUM_SECTION_TITLE') }</div>
             <div className={styles['section-category-container']}>
-                <Icon className={classNames(styles['icon'], styles['handle'])} name={'addons'} />
-                <div className={styles['label']}>{t('CUSTOMIZE_ADDONS')}</div>
+                <Icon className={classNames(styles['icon'])} name={'addons'} />
+                <div className={styles['label']}>{ t('CUSTOMIZE_ADDONS') }</div>
             </div>
             <div className={styles['option-container']}>
                 <div className={styles['categories-container']}>

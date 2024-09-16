@@ -1,0 +1,63 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@import '../styles.less';
+
+.section-container {
+    composes: section-container from '../styles.less';
+}
+
+.section-title {
+    composes: section-title from '../styles.less';
+}
+
+.section-category-container {
+    composes: section-category-container from '../styles.less';
+
+    .icon {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        color: var(--primary-foreground-color);
+    }
+}
+
+.label {
+    composes: label from '../styles.less';
+}
+
+.option-container {
+    composes: option-container from '../styles.less';
+
+    .categories-container {
+        flex-direction: column;
+        width: 100%;
+    
+        .categories {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;   
+            gap: 0; 
+            mask-image: none;
+            --webkit-mask-image: none;
+    
+            .category {
+                border-radius: 0.75rem 0.75rem 0 0;
+                border-bottom: 2px solid transparent;
+                width: 33%;
+                opacity: 0.6;
+                transition: all 0.1s ease-out;
+            
+                &:hover {
+                    opacity: 1;
+                }
+            }
+    
+        }
+        .categories-content {
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+        }
+    }
+}
