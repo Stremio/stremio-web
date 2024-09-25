@@ -30,6 +30,10 @@ const routerViewsConfig = [
         {
             ...routesRegexp.search,
             component: routes.Search
+        },
+        {
+            ...routesRegexp.downloads,
+            component: routes.Downloads
         }
     ],
     [
