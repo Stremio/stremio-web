@@ -1,10 +1,10 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useServices } from 'stremio/services';
 import useTranslate from 'stremio/common/useTranslate';
 
-const CATEGORIES = ['Board', 'Search', 'Streams'];
+const GROUPS = ['Board', 'Search', 'Streams'];
 
 const useContentSettings = (ctx: Ctx) => {
     const t = useTranslate();
@@ -16,40 +16,41 @@ const useContentSettings = (ctx: Ctx) => {
         return name + (catalogTitle ? ` - ${catalogTitle}` : '');
     };
 
-    const [category, setCategory] = useState(CATEGORIES[0]);
+    const [group, setGroup] = useState(GROUPS[0]);
     
-    const updatePosition = useCallback((key: string, position: number) => {
+    const updatePosition = (key: string, position: number) => {
         core.transport.dispatch({
             action: 'Ctx',
             args: {
                 action: 'UpdateContentPosition',
-                args: [category, key, position],
+                args: [key, position],
             },
         });
-    }, [category]);
+    };
 
-    const updateVisibility = useCallback((key: string, visibility: boolean) => {
+    const updateVisibility = (key: string, visibility: boolean) => {
         core.transport.dispatch({
             action: 'Ctx',
             args: {
                 action: 'UpdateContentVisibility',
-                args: [category, key, visibility],
+                args: [key, visibility],
             },
         });
-    }, [category]);
+    };
 
     const categories = useMemo(() => ({
-        options: CATEGORIES.map((id) => ({
+        options: GROUPS.map((id) => ({
             label: t.string(id),
             value: id,
         })),
-        selected: [category],
-        renderLabelText: () => category,
-        onSelect: setCategory,
-    }), [category]);
+        selected: [group],
+        renderLabelText: () => group,
+        onSelect: setGroup,
+    }), [group]);
 
     const settings = useMemo(() => (
-        ctx.contentSettings[category]
+        ctx.contentSettings
+            .filter((settings) => settings.group === group)
             .map(({ key, addon, catalog, position, hidden }) => ({
                 id: key,
                 icon: addon.manifest.logo,
@@ -57,7 +58,7 @@ const useContentSettings = (ctx: Ctx) => {
                 position,
                 active: !hidden,
             }))
-    ), [ctx.contentSettings, category]);
+    ), [ctx.contentSettings, group]);
 
     return {
         categories,

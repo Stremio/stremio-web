@@ -70,13 +70,14 @@ type SearchHistoryItem = {
 
 type SearchHistory = SearchHistoryItem[];
 
-type ContentSettings = Record<string, {
+type ContentSettings = {
     key: string,
     addon: Addon,
     catalog: ResourceRequestPath,
+    group: string,
     position: number,
     hidden: boolean,  
-}[]>
+}[]
 
 type Ctx = {
     profile: Profile,
