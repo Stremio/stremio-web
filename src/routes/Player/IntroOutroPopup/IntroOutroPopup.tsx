@@ -33,7 +33,7 @@ const IntroOutroPopup = ({ className, onClick, onDismiss, skipIntroOutroType }: 
                 className={classNames(styles['intro-outro-button'], className)}
                 onClick={onClick}
             >
-                <div className={styles['label']}>{ skipIntroOutroType === 'intro' ? t('SKIP_INTRO') : t('SKIP_OUTRO') }</div>
+                <div className={styles['label']}>{ skipIntroOutroType === 'intro' ? t('PLAYER_SKIP_INTRO') : t('_PLAYER_SKIP_OUTRO') }</div>
             </Button>
         </Fragment>
     );
