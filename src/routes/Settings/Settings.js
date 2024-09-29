@@ -210,8 +210,8 @@ const Settings = () => {
                     </Button>
                     {
                         ctx?.profile?.hasPremium ?
-                            <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === PREMIUM_SECTION })} title={t('PREMIUM_SECTION_TITLE')} data-section={PREMIUM_SECTION} onClick={sideMenuButtonOnClick}>
-                                {t('PREMIUM_SECTION_TITLE')}
+                            <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === PREMIUM_SECTION })} title={t('SETTINGS_NAV_PREMIUM')} data-section={PREMIUM_SECTION} onClick={sideMenuButtonOnClick}>
+                                {t('SETTINGS_NAV_PREMIUM')}
                             </Button>
                             :
                             null
