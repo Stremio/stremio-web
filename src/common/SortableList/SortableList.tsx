@@ -17,13 +17,14 @@ type Item = {
 };
 
 type Props = {
+    className?: string,
     items: Item[],
     onPositionChanged: (id: string, index: number) => void,
     onActiveChanged: (id: string, state: boolean) => void,
-    className?: string,
+    onLabelChanged: (id: string, name: string | null) => void,
 };
 
-const SortableList = memo(({ items, onPositionChanged, onActiveChanged, className }: Props) => {
+const SortableList = memo(({ className, items, onPositionChanged, onActiveChanged, onLabelChanged }: Props) => {
     const [currentItems, setCurrentItems] = useState(items);
 
     const handleDragEnd = (event: DragEndEvent) => {
@@ -59,6 +60,7 @@ const SortableList = memo(({ items, onPositionChanged, onActiveChanged, classNam
                                 key={item.id}
                                 {...item}
                                 onActiveChanged={onActiveChanged}
+                                onLabelChanged={onLabelChanged}
                             />
                         ))
                     }

@@ -13,7 +13,7 @@ type Props = {
 
 const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement>) => {
     const { t } = useTranslation();
-    const { updatePosition, updateVisibility, settings, categories } = useContentSettings(ctx);
+    const { updatePosition, updateVisibility, updateTitle, settings, categories } = useContentSettings(ctx);
 
     return (
         <div ref={ref} className={styles['section-container']}>
@@ -34,6 +34,7 @@ const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement
                         items={settings}
                         onPositionChanged={updatePosition}
                         onActiveChanged={updateVisibility}
+                        onLabelChanged={updateTitle}
                     />
                 </div>
             </div>

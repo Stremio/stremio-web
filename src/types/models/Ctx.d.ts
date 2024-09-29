@@ -76,7 +76,8 @@ type ContentSettings = {
     catalog: ResourceRequestPath,
     group: string,
     position: number,
-    hidden: boolean,  
+    hidden: boolean,
+    title: string | null,
 }[]
 
 type Ctx = {

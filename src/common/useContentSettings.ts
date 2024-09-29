@@ -38,6 +38,16 @@ const useContentSettings = (ctx: Ctx) => {
         });
     };
 
+    const updateTitle = (key: string, title: string | null) => {
+        core.transport.dispatch({
+            action: 'Ctx',
+            args: {
+                action: 'UpdateContentTitle',
+                args: [key, title],
+            },
+        });
+    };
+
     const categories = useMemo(() => ({
         options: GROUPS.map((id) => ({
             label: t.string(id),
@@ -51,10 +61,10 @@ const useContentSettings = (ctx: Ctx) => {
     const settings = useMemo(() => (
         ctx.contentSettings
             .filter((settings) => settings.group === group)
-            .map(({ key, addon, catalog, position, hidden }) => ({
+            .map(({ key, addon, catalog, position, hidden, title }) => ({
                 id: key,
                 icon: addon.manifest.logo,
-                label: contentToLabel(addon, catalog),
+                label: title ? title : contentToLabel(addon, catalog),
                 position,
                 active: !hidden,
             }))
@@ -65,6 +75,7 @@ const useContentSettings = (ctx: Ctx) => {
         settings,
         updatePosition,
         updateVisibility,
+        updateTitle,
     };
 };
 

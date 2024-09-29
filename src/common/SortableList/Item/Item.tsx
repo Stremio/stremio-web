@@ -1,13 +1,16 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import classNames from 'classnames';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import Icon from '@stremio/stremio-icons/react';
 import Image from 'stremio/common/Image';
 import Checkbox from 'stremio/common/Checkbox';
+import TextInput from 'stremio/common/TextInput';
+import Button from 'stremio/common/Button';
+import useBinaryState from 'stremio/common/useBinaryState';
 import styles from './Item.less';
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
 
 type Props = {
     id: string,
@@ -15,10 +18,15 @@ type Props = {
     label: string,
     active: boolean,
     onActiveChanged: (id: string, visibility: boolean) => void,
+    onLabelChanged: (id: string, name: string | null) => void,
 };
 
-const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
+const Item = ({ id, icon, label, active, onActiveChanged, onLabelChanged }: Props) => {
+    const textInputRef = useRef<HTMLInputElement>(null);
+    
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
+
+    const [labelEditMode, enterLabelEditMode, exitLabelEditMode] = useBinaryState();
 
     const style = useMemo(() => ({
         transform: CSS.Transform.toString(transform),
@@ -28,6 +36,17 @@ const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
 
     const onToggle = () => {
         onActiveChanged && onActiveChanged(id, !active);
+    };
+
+    const onResetLabel = () => {
+        onLabelChanged && onLabelChanged(id, null);
+        exitLabelEditMode();
+    };
+
+    const onConfirmLabel = () => {
+        const label = textInputRef?.current?.value ?? null;
+        onLabelChanged && onLabelChanged(id, label);
+        exitLabelEditMode();
     };
 
     return (
@@ -46,16 +65,37 @@ const Item = ({ id, icon, label, active, onActiveChanged }: Props) => {
                         :
                         <Icon className={styles['icon']} name={'addons'} />
                 }
-                <div className={styles['label']}>
-                    {label}
-                </div>
+                {
+                    labelEditMode ?
+                        <TextInput
+                            ref={textInputRef}
+                            className={styles['text-input']}
+                            type={'text'}
+                            defaultValue={label}
+                        />
+                        :
+                        <div className={styles['label']} onClick={enterLabelEditMode}>
+                            {label}
+                        </div>
+                }
             </div>
-            <div className={styles['spacer']} />
-            <Checkbox
-                className={styles['checkbox']}
-                checked={active}
-                onClick={onToggle}
-            />
+            {
+                labelEditMode ?
+                    <div className={styles['actions']}>
+                        <Button className={styles['button']} onClick={onResetLabel}>
+                            <Icon className={styles['icon']} name={'reset'} />
+                        </Button>
+                        <Button className={styles['button']} onClick={onConfirmLabel}>
+                            <Icon className={styles['icon']} name={'checkmark'} />
+                        </Button>
+                    </div>
+                    :
+                    <Checkbox
+                        className={styles['checkbox']}
+                        checked={active}
+                        onClick={onToggle}
+                    />
+            }
         </div>
     );
 };

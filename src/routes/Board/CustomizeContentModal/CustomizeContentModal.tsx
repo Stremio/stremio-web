@@ -10,7 +10,7 @@ type Props = {
 };
 
 const CustomizeContentModal = ({ ctx, onCloseRequest }: Props) => {
-    const { categories, settings, updatePosition, updateVisibility } = useContentSettings(ctx);
+    const { categories, settings, updatePosition, updateVisibility, updateTitle } = useContentSettings(ctx);
 
     return (
         <ModalDialog className={styles['customize-content-container']} title={'Customize Content'} onCloseRequest={onCloseRequest}>
@@ -19,6 +19,7 @@ const CustomizeContentModal = ({ ctx, onCloseRequest }: Props) => {
                 items={settings}
                 onPositionChanged={updatePosition}
                 onActiveChanged={updateVisibility}
+                onLabelChanged={updateTitle}
             />
         </ModalDialog>
     );
