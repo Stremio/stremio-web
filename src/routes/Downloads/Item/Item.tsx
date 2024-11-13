@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import classNames from 'classnames';
-import React from 'react'
+import React, { useEffect, useMemo } from 'react'
 import styles from './Item.less';
 import useDownloads from '../useDownloads';
 import Button from 'stremio/common/Button'
@@ -11,8 +11,11 @@ type Props = DownloadInfo & {
     className?: string;
 };
 
-const Item = ({ className, status, id, fileName, speed, total } : Props) => {
-    const { removeDownload, pauseDownload, resumeDownload } = useDownloads();
+const Item = ({ className, status, id, fileName, speed, total, progress, downloaded }: Props) => {
+    const { removeDownload, pauseDownload, resumeDownload, getDownloadById } = useDownloads();
+
+    const running = useMemo(() => status === 'running', [status]);
+    const ready = useMemo(() => status === 'finished', [status]);
 
     const handlePause = React.useCallback(() => {
         pauseDownload(id);
@@ -26,27 +29,65 @@ const Item = ({ className, status, id, fileName, speed, total } : Props) => {
         removeDownload(id);
     }, [id]);
 
-    console.log('status', status, id);
+    const formatBytes = useMemo(() => {
+        const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        return (bytes: number) => {
+            let i = 0;
+            while (bytes >= 1024 && i < units.length - 1) {
+                bytes /= 1024;
+                i++;
+            }
+            return `${bytes.toFixed(2)} ${units[i]}`;
+        };
+    }, []);
+
+
+    useEffect(() => {
+        running && getDownloadById(id);
+        const interval = setInterval(() => running && getDownloadById(id), 1000);
+        return () => clearInterval(interval);
+    }, [id, status]);
 
     return (
-        <div className={classNames(styles['item'], { [styles['in-progress']]: status === 'running', [styles['finished']]: status === 'ready' }, className)}>
+        <div className={classNames(styles['item'], { [styles['in-progress']]: running, [styles['finished']]: ready }, className)}>
             <div className={styles['content']}>
-                <div className={styles['title']}>{ fileName }</div>
-                <div className={styles['status']}>{ status }</div>
-                <div className={styles['speed']}>{ speed }</div>
-                <div className={styles['total']}>{ total }</div>
-
+                <div className={styles['poster']}>
+                    poster
+                </div>
+                <div className={styles['statistics']}>
+                    <div className={styles['wrapper']}>
+                        <div className={styles['title']}>{fileName}</div>
+                        <div className={styles['progress']}>{progress.toFixed(1)}%</div>
+                    </div>
+                    <div className={styles['wrapper']}>
+                        <div className={styles['bar']}>
+                            <div
+                                className={styles['fill']}
+                                style={{ width: `${progress}%` }}
+                            />
+                        </div>
+                    </div>
+                    <div className={styles['wrapper']}>
+                        <div className={styles['info']}>
+                            <Icon className={styles['icon']} name={'download'} />
+                            <div className={styles['label']}>
+                                {formatBytes(downloaded)} of {formatBytes(total)}
+                            </div>
+                        </div>
+                        <div className={styles['speed']}>{formatBytes(speed)}/s</div>
+                    </div>
+                </div>
             </div>
             <div className={styles['actions']}>
                 {
-                    status === 'running' ?
+                    running ?
                         <Button onClick={handlePause}>
                             <Icon className={classNames(styles['icon'], styles['pause'])} name={'pause'} />
                         </Button>
-                    :
-                    <Button onClick={handleResume}>
-                        <Icon className={classNames(styles['icon'], styles['play'])} name={'play'} />
-                    </Button>
+                        :
+                        <Button onClick={handleResume}>
+                            <Icon className={classNames(styles['icon'], styles['play'])} name={'play'} />
+                        </Button>
                 }
                 <Button onClick={handleRemove}>
                     <Icon className={classNames(styles['icon'], styles['delete'])} name={'bin'} />

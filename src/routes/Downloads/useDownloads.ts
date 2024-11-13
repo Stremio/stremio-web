@@ -40,6 +40,20 @@ const useDownloads = () => {
             }
         });
     }, []);
+
+    const getDownloadById = useCallback((id: string) => {
+        core.transport.dispatch({
+            action: 'StreamingServer',
+            args: {
+                action: 'DownloadAction',
+                args: {
+                    GetById: {
+                        id: id,
+                    }
+                }
+            }
+        });
+    }, []);
     
     const pauseDownload = useCallback((id: string) => {
         core.transport.dispatch({
@@ -85,12 +99,9 @@ const useDownloads = () => {
 
     useEffect(() => {
         getAllDownloads();
-        console.log('useEffect', streamingServer);
-        const interval = setInterval(() => getAllDownloads(), 1000);
-        return () => clearInterval(interval);
-    }, [getAllDownloads]);
+    }, []);
 
-    return { downloads, addDownload, getAllDownloads, pauseDownload, resumeDownload, removeDownload };
+    return { downloads, addDownload, getAllDownloads, getDownloadById, pauseDownload, resumeDownload, removeDownload };
 };
 
 

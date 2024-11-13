@@ -1,61 +1,42 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React, { useCallback } from 'react';
+import React from 'react';
 import { MainNavBars, Chips, SearchBar, withCoreSuspender } from 'stremio/common';
 import { useTranslation } from 'react-i18next';
 import styles from './Downloads.less';
 import useDownloads from './useDownloads';
-import Item from './Item/Item';
-
-
-const DEFAULT_SELECTED = 'All';
+import useSelectableInputs from './useSelectableInputs';
+import Item from './Item';
 
 const Downloads = () => {
     const { t } = useTranslation();
     const { downloads } = useDownloads();
-
-    const options = [
-        {
-            value: 'All',
-            label: t('ALL'),
-        },
-        {
-            value: 'In Progress',
-            label: t('IN_PROGRESS'),
-        },
-        {
-            value: 'Downloaded',
-            label: t('DOWNLOADED'),
-        },
-    ];
-    const [selected, setSelected] = React.useState(DEFAULT_SELECTED);
-
-    const handleSelect = useCallback((value: string) => {
-        setSelected(value);
-    }, []);
-
-    const handleSearch = useCallback((search: string) => {
-        console.log('search', search);
-    }, []);
-    console.log('downloads', downloads);
+    const { chipsProps, searchBarProps, filteredDownloads } = useSelectableInputs(downloads);
 
     return (
-        <MainNavBars className={styles['downloads']} route={'downloads'}>
-            <div className={styles['header']}>
-                <div className={styles['heading']}>{ t('DOWNLOADS') }</div>
+        <MainNavBars className={styles.downloads} route="downloads">
+            <div className={styles.header}>
+                <div className={styles.heading}>{t('DOWNLOADS')}</div>
                 <div className={styles['header-content']}>
-                    <Chips options={options} selected={selected} onSelect={handleSelect} />
-                    <SearchBar title={t('SEARCH_DOWNLOADS')} onChange={handleSearch} className={styles['search-bar']} />
+                    <Chips {...chipsProps} />
+                    <SearchBar {...searchBarProps} className={styles['search-bar']} />
                 </div>
             </div>
-            <div className={styles['content']}>
-                {downloads?.map((download) => (
+            <div className={styles.content}>
+                {filteredDownloads.map((download) => (
                     <Item key={download.id} {...download} />
                 ))}
+                {
+                    !filteredDownloads.length ?
+                        <div className={styles['content-empty']}>
+                            {t('NO_DOWNLOADS')}
+                        </div>
+                        : null
+                }
             </div>
         </MainNavBars>
     );
 };
 
-
 export default withCoreSuspender(Downloads);
+
