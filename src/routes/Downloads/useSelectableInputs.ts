@@ -28,11 +28,11 @@ const useSelectableInputs = (downloads: DownloadInfo[]) => {
         setSearch(event.currentTarget.value);
     }, []);
 
-    const chipsProps = useMemo(() => {
+    const sortChips = useMemo(() => {
         return mapSelectableInputs(t, handleSelect, selected);
     }, [handleSelect, selected]);
 
-    const searchBarProps = useMemo(() => ({
+    const sortSearch = useMemo(() => ({
         title: t('SEARCH_DOWNLOADS'),
         onChange: searchInputOnChange,
         value: search,
@@ -51,8 +51,8 @@ const useSelectableInputs = (downloads: DownloadInfo[]) => {
     }, [downloads, search, selected]);
 
     return {
-        chipsProps,
-        searchBarProps,
+        sortChips,
+        sortSearch,
         filteredDownloads,
     };
 };

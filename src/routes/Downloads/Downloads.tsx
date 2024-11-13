@@ -11,15 +11,15 @@ import Item from './Item';
 const Downloads = () => {
     const { t } = useTranslation();
     const { downloads } = useDownloads();
-    const { chipsProps, searchBarProps, filteredDownloads } = useSelectableInputs(downloads);
+    const { sortChips, sortSearch, filteredDownloads } = useSelectableInputs(downloads);
 
     return (
         <MainNavBars className={styles.downloads} route="downloads">
             <div className={styles.header}>
                 <div className={styles.heading}>{t('DOWNLOADS')}</div>
                 <div className={styles['header-content']}>
-                    <Chips {...chipsProps} />
-                    <SearchBar {...searchBarProps} className={styles['search-bar']} />
+                    <Chips {...sortChips} />
+                    <SearchBar {...sortSearch} className={styles['search-bar']} />
                 </div>
             </div>
             <div className={styles.content}>
