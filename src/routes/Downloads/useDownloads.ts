@@ -5,6 +5,7 @@ import useServices from 'stremio/common/useServices';
 
 const useDownloads = () => {
     const { core } = useServices();
+    
     const addDownload =  useCallback((url: string) => {
         core.transport.dispatch({
             action: 'StreamingServer',
