@@ -1,11 +1,20 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import { useCallback } from 'react';
-import useServices from 'stremio/common/useServices';
+import { useCallback, useEffect, useMemo } from 'react';
+import { useServices } from 'stremio/services';
+import useStreamingServer from 'stremio/common/useStreamingServer';
 
 const useDownloads = () => {
     const { core } = useServices();
-    
+    const streamingServer = useStreamingServer();
+
+    const downloads: DownloadInfo[] = useMemo(() => {
+        return streamingServer.downloads?.type === 'Ready' ?
+            streamingServer.downloads.content
+            :
+            null;
+    }, [streamingServer.downloads]);
+
     const addDownload =  useCallback((url: string) => {
         core.transport.dispatch({
             action: 'StreamingServer',
@@ -74,7 +83,14 @@ const useDownloads = () => {
         });
     }, []);
 
-    return { addDownload, getAllDownloads, pauseDownload, resumeDownload, removeDownload };
+    useEffect(() => {
+        getAllDownloads();
+        console.log('useEffect', streamingServer);
+        const interval = setInterval(() => getAllDownloads(), 1000);
+        return () => clearInterval(interval);
+    }, [getAllDownloads]);
+
+    return { downloads, addDownload, getAllDownloads, pauseDownload, resumeDownload, removeDownload };
 };
 
 

@@ -1,16 +1,18 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import React, { useCallback } from 'react';
-import { MainNavBars, Chips, SearchBar } from 'stremio/common';
+import { MainNavBars, Chips, SearchBar, withCoreSuspender } from 'stremio/common';
 import { useTranslation } from 'react-i18next';
 import styles from './Downloads.less';
 import useDownloads from './useDownloads';
+import Item from './Item/Item';
+
 
 const DEFAULT_SELECTED = 'All';
 
 const Downloads = () => {
     const { t } = useTranslation();
-    const { getDownloads } = useDownloads();
+    const { downloads } = useDownloads();
 
     const options = [
         {
@@ -35,6 +37,7 @@ const Downloads = () => {
     const handleSearch = useCallback((search: string) => {
         console.log('search', search);
     }, []);
+    console.log('downloads', downloads);
 
     return (
         <MainNavBars className={styles['downloads']} route={'downloads'}>
@@ -46,9 +49,13 @@ const Downloads = () => {
                 </div>
             </div>
             <div className={styles['content']}>
+                {downloads?.map((download) => (
+                    <Item key={download.id} {...download} />
+                ))}
             </div>
         </MainNavBars>
     );
 };
 
-export default Downloads;
+
+export default withCoreSuspender(Downloads);
