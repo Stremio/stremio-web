@@ -93,6 +93,18 @@ type Statistics = {
     swarmSize: number,
 };
 
+type DownloadInfo = {
+    fileName: string,
+    downloaded: number,
+    error: string | null,
+    id: string,
+    progress: number,
+    speed: number,
+    status: string,
+    total: number,
+    url: string,
+};
+
 type PlaybackDevice = {
     id: string,
     name: string,
@@ -115,4 +127,5 @@ type StreamingServer = {
     torrent: [string, Loadable<Torrent>] | null,
     statistics: Loadable<Statistics> | null,
     playbackDevices: Loadable<PlaybackDevice[]> | null,
+    downloads: Loadable<DownloadInfo[]> | null,
 };

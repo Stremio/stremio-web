@@ -47,10 +47,19 @@ const OptionsMenu = ({ className, stream, playbackDevices }) => {
         }
     }, [streamingUrl, downloadUrl]);
     const onDownloadVideoButtonClick = React.useCallback(() => {
-        if (streamingUrl || downloadUrl) {
-            window.open(streamingUrl || downloadUrl);
-        }
-    }, [streamingUrl, downloadUrl]);
+        console.log(streamingUrl); // eslint-disable-line no-console
+        core.transport.dispatch({
+            action: 'StreamingServer',
+            args: {
+                action: 'DownloadAction',
+                args: {
+                    Add: {
+                        url: streamingUrl,
+                    }
+                }
+            }
+        });
+    }, [streamingUrl]);
     const onExternalDeviceRequested = React.useCallback((deviceId) => {
         if (streamingUrl) {
             core.transport.dispatch({

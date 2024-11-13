@@ -226,6 +226,23 @@ const Player = ({ urlParams, queryParams }) => {
         toggleFullscreen();
     }, [toggleFullscreen]);
 
+    const onDownloadDataRequested = React.useCallback(() => {
+        core.transport.dispatch({
+            action: 'StreamingServer',
+            args: {
+                action: 'DownloadAction',
+                args: {
+                    GetAll: {}
+                }
+            }
+        });
+    }, []);
+
+    React.useEffect(() => {
+        onDownloadDataRequested();
+        console.log(streamingServer.downloads); // eslint-disable-line no-console
+    }, []);
+
     const onContainerMouseDown = React.useCallback((event) => {
         if (!event.nativeEvent.optionsMenuClosePrevented) {
             closeOptionsMenu();
@@ -773,6 +790,7 @@ const Player = ({ urlParams, queryParams }) => {
                         className={classnames(styles['layer'], styles['menu-layer'])}
                         stream={player.selected.stream}
                         playbackDevices={streamingServer.playbackDevices !== null && streamingServer.playbackDevices.type === 'Ready' ? streamingServer.playbackDevices.content : []}
+                        streamingServer={streamingServer}
                     />
                     :
                     null

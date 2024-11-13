@@ -4,4 +4,31 @@
     width: 100%;
     height: 100%;
     background-color: transparent;
+
+    .header {
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+
+        .heading {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary-foreground-color);
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            gap: 1.5rem;
+
+            .search-bar {
+                min-width: 20rem;
+            }
+        }
+    }
+
+    .content {
+        padding: 0 1.5rem;
+    }
 }
