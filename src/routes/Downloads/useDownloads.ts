@@ -9,23 +9,16 @@ const useDownloads = () => {
     const streamingServer = useStreamingServer();
 
     const downloads: DownloadInfo[] = useMemo(() => {
-        return streamingServer.downloads?.type === 'Ready' ?
-            streamingServer.downloads.content
-            :
-            [];
+        return streamingServer.downloads?.type === 'Ready' ? streamingServer.downloads.content : [];
     }, [streamingServer.downloads]);
 
-    const addDownload =  useCallback((url: string) => {
+    const addDownload = useCallback((url: string) => {
         core.transport.dispatch({
             action: 'StreamingServer',
             args: {
-                action: 'DownloadAction',
-                args: {
-                    Add: {
-                        url: url,
-                    }
-                }
-            }
+                action: 'AddDownload',
+                args: url,
+            },
         });
     }, []);
 
@@ -33,11 +26,8 @@ const useDownloads = () => {
         core.transport.dispatch({
             action: 'StreamingServer',
             args: {
-                action: 'DownloadAction',
-                args: {
-                    GetAll: {}
-                }
-            }
+                action: 'GetDownloads',
+            },
         });
     }, []);
 
@@ -45,27 +35,19 @@ const useDownloads = () => {
         core.transport.dispatch({
             action: 'StreamingServer',
             args: {
-                action: 'DownloadAction',
-                args: {
-                    GetById: {
-                        id: id,
-                    }
-                }
-            }
+                action: 'GetDownloadById',
+                args: id,
+            },
         });
     }, []);
-    
+
     const pauseDownload = useCallback((id: string) => {
         core.transport.dispatch({
             action: 'StreamingServer',
             args: {
-                action: 'DownloadAction',
-                args: {
-                    Pause: {
-                        id: id,
-                    }
-                }
-            }
+                action: 'PauseDownload',
+                args: id,
+            },
         });
     }, []);
 
@@ -73,13 +55,9 @@ const useDownloads = () => {
         core.transport.dispatch({
             action: 'StreamingServer',
             args: {
-                action: 'DownloadAction',
-                args: {
-                    Resume: {
-                        id: id,
-                    }
-                }
-            }
+                action: 'ResumeDownload',
+                args: id,
+            },
         });
     }, []);
 
@@ -87,13 +65,9 @@ const useDownloads = () => {
         core.transport.dispatch({
             action: 'StreamingServer',
             args: {
-                action: 'DownloadAction',
-                args: {
-                    Remove: {
-                        id: id,
-                    }
-                }
-            }
+                action: 'RemoveDownload',
+                args: id,
+            },
         });
     }, []);
 
@@ -103,6 +77,5 @@ const useDownloads = () => {
 
     return { downloads, addDownload, getAllDownloads, getDownloadById, pauseDownload, resumeDownload, removeDownload };
 };
-
 
 export default useDownloads;
