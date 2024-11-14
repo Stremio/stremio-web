@@ -47,16 +47,11 @@ const OptionsMenu = ({ className, stream, playbackDevices }) => {
         }
     }, [streamingUrl, downloadUrl]);
     const onDownloadVideoButtonClick = React.useCallback(() => {
-        console.log(streamingUrl); // eslint-disable-line no-console
         core.transport.dispatch({
             action: 'StreamingServer',
             args: {
-                action: 'DownloadAction',
-                args: {
-                    Add: {
-                        url: streamingUrl,
-                    }
-                }
+                action: 'AddDownload',
+                args: streamingUrl,
             }
         });
     }, [streamingUrl]);
