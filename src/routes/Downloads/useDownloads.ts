@@ -12,7 +12,7 @@ const useDownloads = () => {
         return streamingServer.downloads?.type === 'Ready' ?
             streamingServer.downloads.content
             :
-            null;
+            [];
     }, [streamingServer.downloads]);
 
     const addDownload =  useCallback((url: string) => {
