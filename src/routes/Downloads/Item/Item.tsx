@@ -51,23 +51,18 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
     return (
         <div className={classNames(styles['item'], { [styles['in-progress']]: running, [styles['finished']]: ready }, className)}>
             <div className={styles['content']}>
-                <div className={styles['poster']}>
-                    poster
-                </div>
                 <div className={styles['statistics']}>
-                    <div className={styles['wrapper']}>
+                    <div className={styles['header']}>
                         <div className={styles['title']}>{fileName}</div>
                         <div className={styles['progress']}>{progress.toFixed(1)}%</div>
                     </div>
-                    <div className={styles['wrapper']}>
-                        <div className={styles['bar']}>
-                            <div
-                                className={styles['fill']}
-                                style={{ width: `${progress}%` }}
-                            />
-                        </div>
+                    <div className={styles['bar']}>
+                        <div
+                            className={styles['fill']}
+                            style={{ width: `${progress}%` }}
+                        />
                     </div>
-                    <div className={styles['wrapper']}>
+                    <div className={styles['footer']}>
                         <div className={styles['info']}>
                             <Icon className={styles['icon']} name={'download'} />
                             <div className={styles['label']}>
