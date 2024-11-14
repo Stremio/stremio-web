@@ -93,12 +93,12 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
             </div>
             <div className={styles['actions']}>
                 {
-                    running && !ready ?
+                    running ?
                         <Button onClick={handlePause}>
                             <Icon className={classNames(styles['icon'], styles['pause'])} name={'pause'} />
                         </Button>
                         :
-                        !ready ?
+                        !ready && !error ?
                             <Button onClick={handleResume}>
                                 <Icon className={classNames(styles['icon'], styles['play'])} name={'play'} />
                             </Button>

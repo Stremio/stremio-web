@@ -41,7 +41,7 @@ const useSelectableInputs = (downloads: DownloadInfo[]) => {
     const filteredDownloads = useMemo(() => {
         const lowerCaseSearch = search.toLowerCase().trim();
         return downloads.filter((download) => {
-            const matchesSearch = download.fileName.toLowerCase().includes(lowerCaseSearch);
+            const matchesSearch = download.fileName && download.fileName.toLowerCase().includes(lowerCaseSearch);
             const matchesStatus =
                 selected === 'all' ||
                 (selected === 'running' && (download.status === 'running' || download.status === 'paused')) ||
