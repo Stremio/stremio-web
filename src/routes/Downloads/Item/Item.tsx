@@ -6,6 +6,7 @@ import styles from './Item.less';
 import useDownloads from '../useDownloads';
 import Button from 'stremio/common/Button'
 import Icon from '@stremio/stremio-icons/react';
+import bytes from 'bytes';
 
 type Props = DownloadInfo & {
     className?: string;
@@ -29,18 +30,6 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
     const handleRemove = React.useCallback(() => {
         removeDownload(id);
     }, [id]);
-
-    const formatBytes = useMemo(() => {
-        const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-        return (bytes: number) => {
-            let i = 0;
-            while (bytes >= 1024 && i < units.length - 1) {
-                bytes /= 1024;
-                i++;
-            }
-            return `${bytes.toFixed(2)} ${units[i]}`;
-        };
-    }, []);
 
     useEffect(() => {
         running && getDownloadById(id);
@@ -80,10 +69,10 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
 
                                         <Icon className={styles['icon']} name={'download'} />
                                         <div className={styles['label']}>
-                                            {formatBytes(downloaded)} of {formatBytes(total)}
+                                            {bytes(downloaded)} of {bytes(total)}
                                         </div>
                                     </div>
-                                    <div className={styles['speed']}>{formatBytes(speed)}/s</div>
+                                    <div className={styles['speed']}>{bytes(speed)}/s</div>
                                 </div>
                             </>
                             :
