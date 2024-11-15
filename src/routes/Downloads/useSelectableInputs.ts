@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import useDownloads from './useDownloads';
 
 const mapSelectableInputs = (t: (value: string) => void, handleSelect: (value: string) => void, selected: string) => {
     const chipsProps = {
@@ -15,8 +16,9 @@ const mapSelectableInputs = (t: (value: string) => void, handleSelect: (value: s
     return chipsProps;
 };
 
-const useSelectableInputs = (downloads: DownloadInfo[]) => {
+const useSelectableInputs = () => {
     const { t } = useTranslation();
+    const { downloads } = useDownloads();
     const [selected, setSelected] = useState('all');
     const [search, setSearch] = useState('');
 
@@ -30,7 +32,7 @@ const useSelectableInputs = (downloads: DownloadInfo[]) => {
 
     const sortChips = useMemo(() => {
         return mapSelectableInputs(t, handleSelect, selected);
-    }, [handleSelect, selected]);
+    }, [selected]);
 
     const sortSearch = useMemo(() => ({
         title: t('SEARCH_DOWNLOADS'),
@@ -38,16 +40,21 @@ const useSelectableInputs = (downloads: DownloadInfo[]) => {
         value: search,
     }), [search]);
 
-    const filteredDownloads = useMemo(() => {
+    const filteredDownloads: DownloadInfo[] = useMemo(() => {
         const lowerCaseSearch = search.toLowerCase().trim();
-        return downloads.filter((download) => {
-            const matchesSearch = download.fileName && download.fileName.toLowerCase().includes(lowerCaseSearch);
-            const matchesStatus =
-                selected === 'all' ||
-                (selected === 'running' && (download.status === 'running' || download.status === 'paused')) ||
-                (selected === 'finished' && download.status === 'finished');
-            return matchesSearch && matchesStatus;
-        });
+        if (lowerCaseSearch.length) {
+            return downloads.filter((download) => download.fileName.toLowerCase().includes(lowerCaseSearch));
+        } else {
+            return downloads.filter((download) => {
+                const running = download.status === 'running' || download.status === 'paused';
+                const finished = download.status === 'finished';
+    
+                if (selected === 'all') {
+                    return true;
+                }
+                return selected === 'running' ? running : finished;
+            });
+        }
     }, [downloads, search, selected]);
 
     return {

@@ -16,7 +16,6 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
     const { removeDownload, pauseDownload, resumeDownload, getDownloadById } = useDownloads();
 
     const running = useMemo(() => status === 'running', [status]);
-    const paused = useMemo(() => status === 'paused', [status]);
     const ready = useMemo(() => status === 'finished', [status]);
 
     const handlePause = React.useCallback(() => {
@@ -38,15 +37,18 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
     }, [id, status]);
 
     return (
-        <div className={classNames(styles['item'], { [styles['in-progress']]: running, [styles['finished']]: ready }, className)}>
+        <div className={classNames(styles['item'], { [styles['finished']]: ready }, className)}>
             <div className={styles['content']}>
                 <div className={styles['statistics']}>
                     <div className={styles['header']}>
                         {
                             error ?
-                                <div className={classNames(styles['title'], styles['error'])}>{id} Error: {error}</div>
+                                <div className={styles['error-container']}>
+                                    <div className={styles['title']}>{fileName}</div>
+                                    <div className={classNames(styles['title'], styles['error'])}>{id} Error: {error}</div>
+                                </div>
                                 :
-                                fileName.length ?
+                                fileName?.length ?
                                     <>
                                         <div className={styles['title']}>{fileName}</div>
                                         <div className={styles['progress']}>{progress.toFixed(1)}%</div>

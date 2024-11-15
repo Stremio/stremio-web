@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useServices } from 'stremio/services';
 import useStreamingServer from 'stremio/common/useStreamingServer';
 
@@ -69,10 +69,6 @@ const useDownloads = () => {
                 args: id,
             },
         });
-    }, []);
-
-    useEffect(() => {
-        getAllDownloads();
     }, []);
 
     return { downloads, addDownload, getAllDownloads, getDownloadById, pauseDownload, resumeDownload, removeDownload };

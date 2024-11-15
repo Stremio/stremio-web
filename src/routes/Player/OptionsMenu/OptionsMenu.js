@@ -54,6 +54,12 @@ const OptionsMenu = ({ className, stream, playbackDevices }) => {
                 args: streamingUrl,
             }
         });
+        toast.show({
+            type: 'success',
+            title: 'Download',
+            message: t('PLAYER_DOWNLOAD_VIDEO_SUCCESS'),
+            timeout: 3000
+        });
     }, [streamingUrl]);
     const onExternalDeviceRequested = React.useCallback((deviceId) => {
         if (streamingUrl) {
