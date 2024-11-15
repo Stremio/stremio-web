@@ -30,6 +30,10 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
         removeDownload(id);
     }, [id]);
 
+    const handleOpenFile = React.useCallback(() => {
+        console.log('open file', fileName);
+    }, [fileName]);
+
     useEffect(() => {
         running && getDownloadById(id);
         const interval = setInterval(() => running && getDownloadById(id), 1000);
@@ -95,6 +99,14 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
                             </Button>
                             :
                             null
+                }
+                {
+                    ready && !error ?
+                        <Button onClick={handleOpenFile}>
+                            <Icon className={styles['icon']} name={'local-import'} />
+                        </Button>
+                        :
+                        null
                 }
                 <Button onClick={handleRemove}>
                     <Icon className={classNames(styles['icon'], styles['delete'])} name={'bin'} />
