@@ -8,11 +8,13 @@ const { useToast } = require('stremio/common');
 const { useServices } = require('stremio/services');
 const Option = require('./Option');
 const styles = require('./styles');
+const useModelState = require('stremio/common/useModelState');
 
 const OptionsMenu = ({ className, stream, playbackDevices }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const toast = useToast();
+    const ctx = useModelState({ model: 'ctx' });
     const [streamingUrl, downloadUrl] = React.useMemo(() => {
         return stream !== null ?
             stream.deepLinks &&
@@ -47,20 +49,20 @@ const OptionsMenu = ({ className, stream, playbackDevices }) => {
         }
     }, [streamingUrl, downloadUrl]);
     const onDownloadVideoButtonClick = React.useCallback(() => {
-        core.transport.dispatch({
-            action: 'StreamingServer',
-            args: {
-                action: 'AddDownload',
-                args: streamingUrl,
+        if (ctx?.profile?.hasPremium) {
+            core.transport.dispatch({
+                action: 'StreamingServer',
+                args: {
+                    action: 'AddDownload',
+                    args: streamingUrl, // fix this to use &external=1
+                }
+            });
+        } else {
+            if (streamingUrl || downloadUrl) {
+                window.open(streamingUrl || downloadUrl);
             }
-        });
-        toast.show({
-            type: 'success',
-            title: 'Download',
-            message: t('PLAYER_DOWNLOAD_VIDEO_SUCCESS'),
-            timeout: 3000
-        });
-    }, [streamingUrl]);
+        }
+    }, [streamingUrl, downloadUrl]);
     const onExternalDeviceRequested = React.useCallback((deviceId) => {
         if (streamingUrl) {
             core.transport.dispatch({
