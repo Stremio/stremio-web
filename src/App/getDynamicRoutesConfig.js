@@ -1,3 +1,4 @@
+// Copyright (C) 2017-2024 Smart code 203358507
 
 const routerViewsConfig = require('./routerViewsConfig');
 const routes = require('stremio/routes');
