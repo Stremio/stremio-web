@@ -44,7 +44,6 @@ type Settings = {
 type Profile = {
     auth: Auth | null,
     settings: Settings,
-    hasPremium: boolean,
 };
 
 type Notifications = {
