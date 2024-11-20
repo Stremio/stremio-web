@@ -58,6 +58,14 @@ const ServicesToaster = () => {
                     });
                     break;
                 }
+                case 'DownloadOpened': {
+                    toast.show({
+                        type: 'success',
+                        title: 'Download opened',
+                        timeout: 4000
+                    });
+                    break;
+                }
                 case 'PlayingOnDevice': {
                     toast.show({
                         type: 'success',

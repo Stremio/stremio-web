@@ -13,7 +13,7 @@ type Props = DownloadInfo & {
 };
 
 const Item = ({ className, status, id, fileName, speed, total, progress, downloaded, error }: Props) => {
-    const { removeDownload, pauseDownload, resumeDownload, getDownloadById } = useDownloads();
+    const { removeDownload, pauseDownload, resumeDownload, getDownloadById, openDownload } = useDownloads();
 
     const running = useMemo(() => status === 'running', [status]);
     const ready = useMemo(() => status === 'finished', [status]);
@@ -30,9 +30,9 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
         removeDownload(id);
     }, [id]);
 
-    const handleOpenFile = React.useCallback(() => {
-        console.log('open file', fileName);
-    }, [fileName]);
+    const handleOpen = React.useCallback(() => {
+        openDownload(id);
+    }, [id]);
 
     useEffect(() => {
         running && getDownloadById(id);
@@ -102,7 +102,7 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
                 }
                 {
                     ready && !error ?
-                        <Button onClick={handleOpenFile}>
+                        <Button onClick={handleOpen}>
                             <Icon className={styles['icon']} name={'local-import'} />
                         </Button>
                         :

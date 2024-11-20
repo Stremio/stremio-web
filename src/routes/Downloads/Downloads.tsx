@@ -1,9 +1,8 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { MainNavBars, Chips, SearchBar, withCoreSuspender } from 'stremio/common';
 import { useTranslation } from 'react-i18next';
-import useDownloads from './useDownloads';
 import useSelectableInputs from './useSelectableInputs';
 import Item from './Item';
 import styles from './Downloads.less';
