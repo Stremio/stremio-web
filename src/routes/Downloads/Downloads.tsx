@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import React from 'react';
-import { MainNavBars, Chips, SearchBar, withCoreSuspender, useProfile, usePremium } from 'stremio/common';
+import { MainNavBars, Chips, SearchBar, withCoreSuspender, useProfile, usePremium, useStreamingServer } from 'stremio/common';
 import { useTranslation } from 'react-i18next';
 import useSelectableInputs from './useSelectableInputs';
 import Item from './Item';
@@ -11,13 +11,14 @@ import Placeholder from './Placeholder';
 const Downloads = () => {
     const { t } = useTranslation();
     const premium = usePremium();
+    const streamingServer = useStreamingServer();
     const profile = useProfile();
     const { sortChips, sortSearch, filteredDownloads } = useSelectableInputs();
 
     return (
         <MainNavBars className={styles['downloads']} route={'downloads'}>
             {
-                premium && profile.auth !== null ?
+                premium && profile.auth !== null && streamingServer.settings.type === 'Ready' ?
                     <>
                         <div className={styles['header']}>
                             <div className={styles['heading']}>{t('DOWNLOADS')}</div>

@@ -1,49 +1,34 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { Button, Image, useProfile } from 'stremio/common';
+import { Button, Image, useProfile, useStreamingServer } from 'stremio/common';
 import styles from './Placeholder.less';
+import { useServices } from 'stremio/services';
 
 const Placeholder = () => {
     const { t } = useTranslation();
     const profile = useProfile();
+    const { core } = useServices();
+    const streamingServer = useStreamingServer();
+
+    const isAuthenticated = useMemo(() => profile.auth !== null, [profile.auth]);
+    const streamingServerReady = useMemo(() => streamingServer.settings.type === 'Ready', [streamingServer.settings]);
+
+    const reloadStreamingServer = React.useCallback(() => {
+        core.transport.dispatch({
+            action: 'StreamingServer',
+            args: {
+                action: 'Reload'
+            }
+        });
+    }, []);
 
     return (
         <div className={styles['placeholder']}>
             {
-                profile.auth !== null ?
-                    <>
-                        <div className={styles['title']}>
-                            {t('DOWNLOADER_NOT_AVAILABLE')}
-                        </div>
-                        <Image
-                            className={styles['image']}
-                            src={require('/images/empty.png')}
-                            alt={' '}
-                        />
-                        <div className={styles['overview']}>
-                            <div className={styles['point']}>
-                                <Icon className={styles['icon']} name={'megaphone'} />
-                                <div className={styles['text']}>
-                                    {t('NOT_PREMIUM')}
-                                </div>
-                            </div>
-                            <div className={styles['point']}>
-                                <Icon className={styles['icon']} name={'calendar-thin'} />
-                                <div className={styles['text']}>
-                                    {t('NOT_PREMIUM')}
-                                </div>
-                            </div>
-                        </div>
-                        <Button className={styles['button']} href={'#/intro?form=login'}>
-                            {t('SUBSCRIBE_TO_PREMIUM')}
-                        </Button>
-
-                    </>
-
-                    :
+                !isAuthenticated ?
                     <>
                         <div className={styles['title']}>
                             {t('DOWNLOADER_NOT_LOGGED_IN')}
@@ -55,15 +40,15 @@ const Placeholder = () => {
                         />
                         <div className={styles['overview']}>
                             <div className={styles['point']}>
-                                <Icon className={styles['icon']} name={'megaphone'} />
+                                <Icon className={styles['icon']} name={'movies-outline'} />
                                 <div className={styles['text']}>
-                                    {t('NOT_LOGGED_IN_NOTIFICATIONS')}
+                                    {t('NOT_LOGGED_IN_DOWNLOADS_POSSIBILITIES')}
                                 </div>
                             </div>
                             <div className={styles['point']}>
-                                <Icon className={styles['icon']} name={'calendar-thin'} />
+                                <Icon className={styles['icon']} name={'download'} />
                                 <div className={styles['text']}>
-                                    {t('NOT_LOGGED_IN_CALENDAR')}
+                                    {t('NOT_LOGGED_IN_DOWNLOADS')}
                                 </div>
                             </div>
                         </div>
@@ -71,6 +56,56 @@ const Placeholder = () => {
                             {t('LOG_IN')}
                         </Button>
                     </>
+                    : streamingServerReady ?
+                        <>
+                            <div className={styles['title']}>
+                                {t('DOWNLOADER_NOT_AVAILABLE')}
+                            </div>
+                            <Image
+                                className={styles['image']}
+                                src={require('/images/empty.png')}
+                                alt={' '}
+                            />
+                            <div className={styles['overview']}>
+                                <div className={styles['point']}>
+                                    <Icon className={styles['icon']} name={'movies-outline'} />
+                                    <div className={styles['text']}>
+                                        {t('NOT_LOGGED_IN_DOWNLOADS_POSSIBILITIES')}
+                                    </div>
+                                </div>
+                                <div className={styles['point']}>
+                                    <Icon className={styles['icon']} name={'download'} />
+                                    <div className={styles['text']}>
+                                        {t('NOT_LOGGED_IN_DOWNLOADS')}
+                                    </div>
+                                </div>
+                            </div>
+                            <Button className={styles['button']} href={'#/intro?form=premium'}>
+                                {t('SUBSCRIBE_TO_PREMIUM')}
+                            </Button>
+                        </>
+                        :
+                        <>
+                            <div className={styles['title']}>
+                                {t('STREAMING_SERVER_NOT_READY')}
+                            </div>
+                            <Image
+                                className={styles['image']}
+                                src={require('/images/empty.png')}
+                                alt={' '}
+                            />
+                            <div className={styles['overview']}>
+                                <div className={styles['point']}>
+                                    <Icon className={styles['icon']} name={'settings'} />
+                                    <div className={styles['text']}>
+                                        {t('STREAMING_SERVER_NEEDED')}
+                                    </div>
+                                </div>
+                            </div>
+                            <Button className={styles['button']} onClick={reloadStreamingServer}>
+                                {t('RELOAD')}
+                            </Button>
+                        </>
             }
         </div>
     );
