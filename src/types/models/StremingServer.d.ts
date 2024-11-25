@@ -103,6 +103,9 @@ type DownloadInfo = {
     status: string,
     total: number,
     url: string,
+    deepLinks: {
+        player: string,
+    }
 };
 
 type PlaybackDevice = {

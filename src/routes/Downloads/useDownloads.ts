@@ -71,17 +71,7 @@ const useDownloads = () => {
         });
     }, []);
 
-    const openDownload = useCallback((id: string) => {
-        core.transport.dispatch({
-            action: 'StreamingServer',
-            args: {
-                action: 'OpenDownload',
-                args: id,
-            },
-        });
-    }, []);
-
-    return { downloads, addDownload, getAllDownloads, getDownloadById, pauseDownload, resumeDownload, removeDownload, openDownload };
+    return { downloads, addDownload, getAllDownloads, getDownloadById, pauseDownload, resumeDownload, removeDownload };
 };
 
 export default useDownloads;

@@ -12,8 +12,8 @@ type Props = DownloadInfo & {
     className?: string;
 };
 
-const Item = ({ className, status, id, fileName, speed, total, progress, downloaded, error }: Props) => {
-    const { removeDownload, pauseDownload, resumeDownload, getDownloadById, openDownload } = useDownloads();
+const Item = ({ className, status, id, fileName, speed, total, progress, downloaded, error, deepLinks }: Props) => {
+    const { removeDownload, pauseDownload, resumeDownload, getDownloadById } = useDownloads();
 
     const running = useMemo(() => status === 'running', [status]);
     const ready = useMemo(() => status === 'finished', [status]);
@@ -31,8 +31,8 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
     }, [id]);
 
     const handleOpen = React.useCallback(() => {
-        openDownload(id);
-    }, [id]);
+        window.location.href = deepLinks.player;
+    }, [deepLinks]);
 
     useEffect(() => {
         running && getDownloadById(id);
