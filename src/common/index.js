@@ -46,6 +46,7 @@ const useTorrent = require('./useTorrent');
 const useTranslate = require('./useTranslate');
 const platform = require('./platform');
 const EventModal = require('./EventModal');
+const { default: usePremium } = require('./usePremium');
 
 module.exports = {
     AddonDetailsModal,
@@ -98,4 +99,5 @@ module.exports = {
     useTranslate,
     platform,
     EventModal,
+    usePremium
 };

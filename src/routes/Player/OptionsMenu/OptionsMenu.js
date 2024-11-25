@@ -8,13 +8,13 @@ const { useToast } = require('stremio/common');
 const { useServices } = require('stremio/services');
 const Option = require('./Option');
 const styles = require('./styles');
-const useModelState = require('stremio/common/useModelState');
+const { default: usePremium } = require('stremio/common/usePremium');
 
 const OptionsMenu = ({ className, stream, playbackDevices }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const toast = useToast();
-    const ctx = useModelState({ model: 'ctx' });
+    const premium = usePremium();
     const [streamingUrl, downloadUrl] = React.useMemo(() => {
         return stream !== null ?
             stream.deepLinks &&
@@ -49,7 +49,7 @@ const OptionsMenu = ({ className, stream, playbackDevices }) => {
         }
     }, [streamingUrl, downloadUrl]);
     const onDownloadVideoButtonClick = React.useCallback(() => {
-        if (ctx?.profile?.hasPremium) {
+        if (premium) {
             core.transport.dispatch({
                 action: 'StreamingServer',
                 args: {
