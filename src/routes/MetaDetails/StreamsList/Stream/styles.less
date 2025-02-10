@@ -3,7 +3,7 @@
 @import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
-:import('~stremio/common/Popup/styles.less') {
+:import('~stremio/components/Popup/styles.less') {
     context-menu-container: menu-container;
     menu-direction-top-left: menu-direction-top-left;
     menu-direction-bottom-left: menu-direction-bottom-left;
@@ -58,7 +58,6 @@
 
         .addon-name {
             width: 7rem;
-            max-height: 3.6em;
             font-size: 1.1rem;
             text-align: left;
             color: var(--primary-foreground-color);
@@ -112,12 +111,29 @@
         background-color: var(--secondary-accent-color);
     }
 
+    .menu-icon {
+        flex: none;
+        width: 1.7rem;
+        height: 1.7rem;
+        margin-right: 1rem;
+        color: var(--color-placeholder);
+    }
+
 	.context-menu-container {
 		max-width: calc(90% - 1.5rem);
 		z-index: 2;
 	
 		.context-menu-content {
 			--spatial-navigation-contain: contain;
+
+            .context-menu-title {
+                font-size: 0.9rem;
+                padding: 1rem 1.5rem;
+                font-weight: 100;
+                border-bottom: 1px solid var(--color-placeholder);
+                color: var(--primary-foreground-color);
+                white-space: break-spaces;
+            }
 	
 			.context-menu-option-container {
 				display: flex;
@@ -132,8 +148,9 @@
 	
 				.context-menu-option-label {
 					font-size: 1rem;
-					font-weight: 500;
-					color:var(--primary-foreground-color);
+					font-weight: 300;
+					color: var(--primary-foreground-color);
+                    text-transform: capitalize;
 				}
 			}
 		}
