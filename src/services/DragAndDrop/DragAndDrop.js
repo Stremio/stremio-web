@@ -25,7 +25,7 @@ function DragAndDrop({ core }) {
                                 args: Array.from(new Uint8Array(torrent))
                             }
                         });
-                    } catch (error) {
+                    } catch (_error) {
                         events.emit('error', {
                             message: 'Failed to process file',
                             file: {
@@ -36,6 +36,12 @@ function DragAndDrop({ core }) {
                     }
                     break;
                 }
+                case 'application/x-subrip':
+                    break;
+                case 'text/vtt':
+                    break;
+                case '':
+                    break;
                 default: {
                     events.emit('error', {
                         message: 'Unsupported file',
