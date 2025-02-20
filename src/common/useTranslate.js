@@ -21,7 +21,7 @@ const useTranslate = () => {
         if (title) return title;
 
         if (addon && id && name) {
-            const partialKey = `${addon.manifest.id.replaceAll('.', '_')}_${id}`;
+            const partialKey = `${addon.manifest.id.split('.').join('_')}_${id}`;
             const translatedName = stringWithPrefix(partialKey, 'CATALOG_', name);
 
             if (type && withType) {

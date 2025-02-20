@@ -17,7 +17,7 @@ const useContentSettings = (ctx: Ctx) => {
     };
 
     const [group, setGroup] = useState(GROUPS[0]);
-    
+
     const updatePosition = (key: string, position: number) => {
         core.transport.dispatch({
             action: 'Ctx',
@@ -79,4 +79,4 @@ const useContentSettings = (ctx: Ctx) => {
     };
 };
 
-export { useContentSettings };
+export default useContentSettings;

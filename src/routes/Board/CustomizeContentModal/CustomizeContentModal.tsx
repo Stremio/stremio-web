@@ -1,7 +1,9 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import React from 'react';
-import { Chips, ModalDialog, SortableList, useContentSettings } from 'stremio/common';
+import { useContentSettings } from 'stremio/common';
+import { Chips, SortableList } from 'stremio/components';
+import ModalDialog from 'stremio/components/ModalDialog';
 import styles from './CustomizeContentModal.less';
 
 type Props = {
@@ -14,7 +16,7 @@ const CustomizeContentModal = ({ ctx, onCloseRequest }: Props) => {
 
     return (
         <ModalDialog className={styles['customize-content-container']} title={'Customize Content'} onCloseRequest={onCloseRequest}>
-            <Chips {...categories} scenario={'category'} />
+            <Chips {...categories} />
             <SortableList
                 items={settings}
                 onPositionChanged={updatePosition}

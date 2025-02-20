@@ -4,11 +4,13 @@ const React = require('react');
 const classnames = require('classnames');
 const debounce = require('lodash.debounce');
 const { useTranslation } = require('react-i18next');
-const { MainNavBars, MetaRow, ContinueWatchingItem, MetaItem, StreamingServerWarning, useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, EventModal, useBinaryState, useModelState } = require('stremio/common');
+const { useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, useProfile, useModelState, useBinaryState } = require('stremio/common');
+const { ContinueWatchingItem, EventModal, MainNavBars, MetaItem, MetaRow } = require('stremio/components');
 const { default: CustomizeContentModal } = require('./CustomizeContentModal/CustomizeContentModal');
 const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
 const styles = require('./styles');
+const { default: StreamingServerWarning } = require('./StreamingServerWarning');
 
 const THRESHOLD = 5;
 
@@ -19,10 +21,16 @@ const Board = () => {
     const continueWatchingPreview = useContinueWatchingPreview();
     const [board, loadBoardRows] = useBoard();
     const notifications = useNotifications();
+    const profile = useProfile();
     const boardCatalogsOffset = continueWatchingPreview.items.length > 0 ? 1 : 0;
     const [customizeOpen, openCustomize, closeCustomize] = useBinaryState();
     const scrollContainerRef = React.useRef();
-
+    const streamingServerWarningDismissed = React.useMemo(() => {
+        return streamingServer.settings !== null && streamingServer.settings.type === 'Ready' || (
+            !isNaN(profile.settings.streamingServerWarningDismissed.getTime()) &&
+            profile.settings.streamingServerWarningDismissed.getTime() > Date.now()
+        );
+    }, [profile.settings, streamingServer.settings]);
     const onVisibleRangeChange = React.useCallback(() => {
         const range = getVisibleChildrenRange(scrollContainerRef.current);
         if (range === null) return;
@@ -71,14 +79,17 @@ const Board = () => {
                                 );
                             }
                             case 'Err': {
-                                return (
-                                    <MetaRow
-                                        key={index}
-                                        className={classnames(styles['board-row'], 'animation-fade-in')}
-                                        catalog={catalog}
-                                        message={catalog.content.content}
-                                    />
-                                );
+                                if (catalog.content.content !== 'EmptyContent') {
+                                    return (
+                                        <MetaRow
+                                            key={index}
+                                            className={classnames(styles['board-row'], 'animation-fade-in')}
+                                            catalog={catalog}
+                                            message={catalog.content.content}
+                                        />
+                                    );
+                                }
+                                return null;
                             }
                             default: {
                                 return (
@@ -102,7 +113,7 @@ const Board = () => {
                 </div>
             </MainNavBars>
             {
-                streamingServer.settings !== null && streamingServer.settings.type === 'Err' ?
+                !streamingServerWarningDismissed ?
                     <StreamingServerWarning className={styles['board-warning-container']} />
                     :
                     null

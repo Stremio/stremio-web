@@ -1,15 +1,16 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import React, { forwardRef } from 'react';
-import { Chips, SortableList, useContentSettings } from 'stremio/common';
 import { useTranslation } from 'react-i18next';
-import Icon from '@stremio/stremio-icons/react';
-import styles from './PremiumSection.less';
 import classNames from 'classnames';
+import Icon from '@stremio/stremio-icons/react';
+import { useContentSettings } from 'stremio/common';
+import { Chips, SortableList } from 'stremio/components';
+import styles from './PremiumSection.less';
 
 type Props = {
     ctx: Ctx;
-}
+};
 
 const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement>) => {
     const { t } = useTranslation();
@@ -24,11 +25,7 @@ const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement
             </div>
             <div className={styles['option-container']}>
                 <div className={styles['categories-container']}>
-                    <Chips
-                        {...categories}
-                        scenario={'category'}
-                        scrollIntoView={false}
-                    />
+                    <Chips {...categories} />
                     <SortableList
                         className={styles['categories-content']}
                         items={settings}
@@ -39,7 +36,7 @@ const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement
                 </div>
             </div>
         </div>
-    )
+    );
 });
 
-export default PremiumSection
+export default PremiumSection;
