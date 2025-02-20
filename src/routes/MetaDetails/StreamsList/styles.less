@@ -3,7 +3,7 @@
 @import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
-:import('~stremio/common/Multiselect/styles.less') {
+:import('~stremio/components/Multiselect/styles.less') {
     multiselect-menu-container: menu-container;
     multiselect-label: label;
     multiselect-icon: icon;
@@ -19,7 +19,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 1rem 1rem 0;
+        padding: 1rem;
         overflow-y: auto;
 
         .image {
@@ -108,7 +108,6 @@
 
         .select-input-container {
             min-width: 40%;
-            flex: 0 0 auto;
             flex-grow: 1;
             background: none;
 
@@ -125,7 +124,6 @@
             }
     
             .multiselect-menu-container {
-                max-height: calc(3.2rem * 7);
                 overflow: auto;
             }
         }
@@ -146,11 +144,12 @@
         flex-direction: row;
         align-items: center;
         justify-content: center;
-        margin: 1rem;
-        padding: 1.5rem 1rem;
-        border-radius: var(--border-radius);
         background-color: var(--secondary-accent-color);
-        border-radius: 3rem;
+        height: 4rem;
+        padding: 0 2rem;
+        margin: 1rem auto;
+        max-width: 50%;
+        border-radius: 2rem;
 
         &:hover {
             outline: var(--focus-outline-size) solid var(--secondary-accent-color);
@@ -167,7 +166,7 @@
 
         .label {
             flex: 0 1 auto;
-            font-size: 1.5rem;
+            font-size: 1rem;
             font-weight: 700;
             max-height: 3.6em;
             text-align: center;
