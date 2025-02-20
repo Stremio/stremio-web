@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import classNames from 'classnames';
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo } from 'react';
 import styles from './Item.less';
 import useDownloads from '../useDownloads';
 import { Button } from 'stremio/components';

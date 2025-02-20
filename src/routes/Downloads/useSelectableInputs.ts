@@ -48,7 +48,7 @@ const useSelectableInputs = () => {
             return downloads.filter((download) => {
                 const running = download.status === 'running' || download.status === 'paused';
                 const finished = download.status === 'finished';
-    
+
                 if (selected === 'all') {
                     return true;
                 }

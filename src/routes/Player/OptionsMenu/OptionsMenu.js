@@ -50,8 +50,18 @@ const OptionsMenu = ({ className, stream, playbackDevices }) => {
         }
     }, [streamingUrl, downloadUrl]);
     const onDownloadVideoButtonClick = React.useCallback(() => {
-        if (streamingUrl || downloadUrl) {
-            platform.openExternal(streamingUrl || downloadUrl);
+        if (premium) {
+            core.transport.dispatch({
+                action: 'StreamingServer',
+                args: {
+                    action: 'AddDownload',
+                    args: streamingUrl, // fix this to use &external=1
+                }
+            });
+        } else {
+            if (streamingUrl || downloadUrl) {
+                platform.openExternal(streamingUrl || downloadUrl);
+            }
         }
     }, [streamingUrl, downloadUrl]);
     const onExternalDeviceRequested = React.useCallback((deviceId) => {
