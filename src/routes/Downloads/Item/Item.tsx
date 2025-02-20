@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import React, { useEffect, useMemo } from 'react'
 import styles from './Item.less';
 import useDownloads from '../useDownloads';
-import Button from 'stremio/common/Button'
+import { Button } from 'stremio/components';
 import Icon from '@stremio/stremio-icons/react';
 import bytes from 'bytes';
 

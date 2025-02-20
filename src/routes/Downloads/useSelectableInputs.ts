@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import useDownloads from './useDownloads';
 
-const mapSelectableInputs = (t: (value: string) => void, handleSelect: (value: string) => void, selected: string) => {
+const mapSelectableInputs = (t: (value: string) => string, handleSelect: (value: string) => void, selected: string) => {
     const chipsProps = {
         options: [
             { value: 'all', label: t('ALL') },
