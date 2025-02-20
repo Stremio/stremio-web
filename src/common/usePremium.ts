@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import useModelState from './useModelState';
 
 const usePremium = () => {
-    // @ts-expect-error 
+    // @ts-expect-error ctx is not defined
     const ctx: Ctx = useModelState({ model: 'ctx' });
 
     const premium = useMemo(() => {
