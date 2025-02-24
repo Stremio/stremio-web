@@ -1,8 +1,8 @@
-// Copyright (C) 2017-2024 Smart code 203358507
+// Copyright (C) 2017-2025 Smart code 203358507
 
 import React, { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from 'stremio/common';
+import { Button } from 'stremio/components';
 import classNames from 'classnames';
 import styles from './IntroOutroPopup.less';
 
@@ -13,13 +13,12 @@ type Props = {
     skipIntroOutroType: string,
 };
 
-
 const IntroOutroPopup = ({ className, onClick, onDismiss, skipIntroOutroType }: Props) => {
     const { t } = useTranslation();
 
     return (
         <Fragment>
-            { 
+            {
                 skipIntroOutroType === 'outro' ?
                     <Button
                         className={classNames(styles['intro-outro-button'], styles['dismiss'], className)}
@@ -27,7 +26,7 @@ const IntroOutroPopup = ({ className, onClick, onDismiss, skipIntroOutroType }: 
                     >
                         <div className={styles['label']}>{ t('PLAYER_NEXT_VIDEO_BUTTON_DISMISS') }</div>
                     </Button>
-                : null
+                    : null
             }
             <Button
                 className={classNames(styles['intro-outro-button'], className)}
