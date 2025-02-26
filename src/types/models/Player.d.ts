@@ -30,16 +30,18 @@ type SeriesInfo = {
     season: number,
 };
 
+type IntroOutro = {
+    intro: {
+        from: number,
+        to: number,
+        duration: number | null,
+    },
+    outro: number,
+};
+
 type Player = {
     addon: Addon | null,
-    introOutro: {
-        intro: {
-            from: number,
-            to: number,
-            duration: number | null,
-        },
-        outro: number,
-    } | null,
+    introOutro: IntroOutro | null,
     libraryItem: LibraryItemPlayer | null,
     metaItem: Loadable<MetaItemPlayer> | null,
     nextVideo: VideoPlayer | null,
