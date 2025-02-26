@@ -15,7 +15,6 @@ const VolumeChangeIndicator = require('./VolumeChangeIndicator');
 const Error = require('./Error');
 const ControlBar = require('./ControlBar');
 const NextVideoPopup = require('./NextVideoPopup');
-const { default: IntroOutroPopup } = require('./IntroOutroPopup');
 const StatisticsMenu = require('./StatisticsMenu');
 const OptionsMenu = require('./OptionsMenu');
 const SubtitlesMenu = require('./SubtitlesMenu');
@@ -29,6 +28,8 @@ const useStatistics = require('./useStatistics');
 const useVideo = require('./useVideo');
 const styles = require('./styles');
 const Video = require('./Video');
+const { IntroOutroPopup } = require('./IntroOutroPopup');
+const { DISMISS_INTRO_TIME } = require('stremio/common/CONSTANTS');
 
 const Player = ({ urlParams, queryParams }) => {
     const { t } = useTranslation();
@@ -388,20 +389,24 @@ const Player = ({ urlParams, queryParams }) => {
     }, [video.state.videoParams]);
 
     React.useEffect(() => {
-        if (!!settings.bingeWatching && player.nextVideo !== null && !nextVideoPopupDismissed.current) {
-            const outro = player.introOutro?.outro;
-            const time = video.state?.time;
-            const duration = video.state?.duration;
+        const outro = player.introOutro?.outro;
+        const time = video.state?.time;
+        const duration = video.state?.duration;
 
-            if (outro !== null && time >= outro) {
-                openNextVideoPopup();
-            } else if (time !== null && duration !== null && time < duration && (duration - time) <= settings.nextVideoNotificationDuration) {
-                openNextVideoPopup();
-            } else {
-                closeNextVideoPopup();
+        if (player.nextVideo !== null && !nextVideoPopupDismissed.current) {
+            if (settings.bingeWatching) {
+                if (outro !== null && time >= outro) {
+                    openNextVideoPopup();
+                } else if (time !== null && duration !== null && time < duration && (duration - time) <= settings.nextVideoNotificationDuration) {
+                    openNextVideoPopup();
+                } else {
+                    closeNextVideoPopup();
+                }
             }
+        } else {
+            closeNextVideoPopup();
         }
-    }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro]);
+    }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro, settings.bingeWatching]);
 
     React.useEffect(() => {
         if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null) {
@@ -410,19 +415,24 @@ const Player = ({ urlParams, queryParams }) => {
             const outro = player.introOutro?.outro;
             const time = video.state.time;
 
-            if (from !== null && (time >= from && time < to && time < (from + 15000))) {
+            if (from !== null && (time >= from && time < to && time < (from + DISMISS_INTRO_TIME))) {
                 setSkipIntroOutroType('intro');
                 openIntroOutroPopup();
-            } else if (from !== null && (time > (from + 15000) && time < outro)) {
+            } else if (from !== null && (time > (from + DISMISS_INTRO_TIME) && time < outro)) {
                 closeIntroOutroPopup();
-            } else if (outro !== null && time >= outro && player.nextVideo === null && !nextVideoPopupDismissed.current) {
-                setSkipIntroOutroType('outro');
-                openIntroOutroPopup();
+            } else if (outro !== null && time >= outro) {
+                if (!settings.bingeWatching || player.nextVideo === null) {
+                    if (!nextVideoPopupDismissed.current) {
+                        setSkipIntroOutroType('outro');
+                        openIntroOutroPopup();
+                        closeNextVideoPopup();
+                    }
+                }
             } else {
                 closeIntroOutroPopup();
             }
         }
-    }, [video.state.time, video.state.duration, player.introOutro, player.nextVideo]);
+    }, [video.state.time, video.state.duration, player.introOutro, player.nextVideo, settings.bingeWatching]);
 
     React.useEffect(() => {
         if (!defaultSubtitlesSelected.current) {
@@ -779,7 +789,7 @@ const Player = ({ urlParams, queryParams }) => {
                         className={classnames(styles['layer'], styles['menu-layer'])}
                         onClick={onIntroOutroButtonClicked}
                         onDismiss={onDismissIntroOutroPopup}
-                        skipIntroOutroType={skipIntroOutroType}
+                        type={skipIntroOutroType}
                     />
                     :
                     null
