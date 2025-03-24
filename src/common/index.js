@@ -25,6 +25,7 @@ const useStreamingServer = require('./useStreamingServer');
 const useTorrent = require('./useTorrent');
 const useTranslate = require('./useTranslate');
 const { default: usePremium } = require('./usePremium');
+const { default: useOrientation } = require('./useOrientation');
 
 module.exports = {
     FileDropProvider,
@@ -56,5 +57,6 @@ module.exports = {
     useStreamingServer,
     useTorrent,
     useTranslate,
-    usePremium
+    usePremium,
+    useOrientation,
 };
