@@ -1,0 +1,43 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+:import('~stremio/components/ModalDialog/styles.less') {
+    modal-dialog-content: modal-dialog-content;
+    modal-dialog-container: modal-dialog-container;
+}
+
+.customize-content-container {
+    .modal-dialog-container {
+        height: 40rem;
+        transition: all 0.2s ease-in-out;
+
+        .modal-dialog-content {
+            width: 35rem;
+            overflow: hidden;
+
+            .modal-dialog-content {
+                max-height: 35rem;
+                touch-action: none;
+                overflow: hidden;
+            }
+        }
+    }
+}
+
+@media screen and (max-width: @xxsmall) {
+    .customize-content-container {
+        .modal-dialog-container {
+            .modal-dialog-content {
+                min-width: 10rem;
+                width: auto;
+            }
+    
+            .addon-container {
+                .option-container {
+                    max-width: 80%;
+                }
+            }
+        }
+    }
+}

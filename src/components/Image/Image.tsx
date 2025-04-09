@@ -5,10 +5,10 @@ import React, { useCallback, useLayoutEffect, useState } from 'react';
 type Props = {
     className: string,
     src: string,
-    alt: string,
-    fallbackSrc: string,
-    renderFallback: () => void,
-    onError: (event: React.SyntheticEvent<HTMLImageElement>) => void,
+    alt?: string,
+    fallbackSrc?: string,
+    renderFallback?: () => JSX.Element,
+    onError?: (event: React.SyntheticEvent<HTMLImageElement>) => void,
 };
 
 const Image = ({ className, src, alt, fallbackSrc, renderFallback, ...props }: Props) => {

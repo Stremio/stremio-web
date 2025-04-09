@@ -17,7 +17,9 @@ const useTranslate = () => {
         });
     }, [t]);
 
-    const catalogTitle = useCallback(({ addon, id, name, type } = {}, withType = true) => {
+    const catalogTitle = useCallback(({ addon, id, name, type, title } = {}, withType = true) => {
+        if (title) return title;
+
         if (addon && id && name) {
             const partialKey = `${addon.manifest.id.split('.').join('_')}_${id}`;
             const translatedName = stringWithPrefix(partialKey, 'CATALOG_', name);

@@ -70,7 +70,7 @@ const Library = ({ model, urlParams, queryParams }) => {
                     <div className={styles['library-content']}>
                         <div className={styles['selectable-inputs-container']}>
                             <Multiselect {...typeSelect} className={styles['select-input-container']} />
-                            <Chips {...sortChips} className={styles['select-input-container']} />
+                            <Chips {...sortChips} scenario={'chip'} />
                         </div>
                         {
                             library.selected === null ?

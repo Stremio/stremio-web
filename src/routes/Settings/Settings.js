@@ -7,17 +7,19 @@ const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useRouteFocused } = require('stremio-router');
 const { useServices } = require('stremio/services');
-const { useProfile, usePlatform, useStreamingServer, withCoreSuspender, useToast } = require('stremio/common');
-const { Button, ColorInput, MainNavBars, Multiselect, Toggle } = require('stremio/components');
+const { useProfile, usePlatform, useStreamingServer, withCoreSuspender, useToast, useModelState } = require('stremio/common');
+const { Button, Checkbox, ColorInput, MainNavBars, Multiselect, Toggle, TextInput, ModalDialog } = require('stremio/components');
 const useProfileSettingsInputs = require('./useProfileSettingsInputs');
 const useStreamingServerSettingsInputs = require('./useStreamingServerSettingsInputs');
 const useDataExport = require('./useDataExport');
 const styles = require('./styles');
+const { PremiumSection } = require('./PremiumSection');
 const { default: URLsManager } = require('./URLsManager/URLsManager');
 
 const GENERAL_SECTION = 'general';
 const PLAYER_SECTION = 'player';
 const STREAMING_SECTION = 'streaming';
+const PREMIUM_SECTION = 'premium';
 const SHORTCUTS_SECTION = 'shortcuts';
 
 const Settings = () => {
@@ -25,6 +27,7 @@ const Settings = () => {
     const { core, shell } = useServices();
     const { routeFocused } = useRouteFocused();
     const profile = useProfile();
+    const ctx = useModelState({ model: 'ctx' });
     const [dataExport, loadDataExport] = useDataExport();
     const streamingServer = useStreamingServer();
     const platform = usePlatform();
@@ -110,13 +113,15 @@ const Settings = () => {
     const generalSectionRef = React.useRef(null);
     const playerSectionRef = React.useRef(null);
     const streamingServerSectionRef = React.useRef(null);
+    const premiumSectionRef = React.useRef(null);
     const shortcutsSectionRef = React.useRef(null);
     const sections = React.useMemo(() => ([
         { ref: generalSectionRef, id: GENERAL_SECTION },
         { ref: playerSectionRef, id: PLAYER_SECTION },
         { ref: streamingServerSectionRef, id: STREAMING_SECTION },
+        ctx?.profile?.hasPremium ? { ref: premiumSectionRef, id: PREMIUM_SECTION } : null,
         { ref: shortcutsSectionRef, id: SHORTCUTS_SECTION },
-    ]), []);
+    ]).filter(Boolean), [ctx?.profile?.hasPremium]);
     const [selectedSectionId, setSelectedSectionId] = React.useState(GENERAL_SECTION);
     const updateSelectedSectionId = React.useCallback(() => {
         if (sectionsContainerRef.current.scrollTop + sectionsContainerRef.current.clientHeight >= sectionsContainerRef.current.scrollHeight - 50) {
@@ -176,6 +181,14 @@ const Settings = () => {
                     <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === STREAMING_SECTION })} title={ t('SETTINGS_NAV_STREAMING') } data-section={STREAMING_SECTION} onClick={sideMenuButtonOnClick}>
                         { t('SETTINGS_NAV_STREAMING') }
                     </Button>
+                    {
+                        ctx?.profile?.hasPremium ?
+                            <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === PREMIUM_SECTION })} title={t('SETTINGS_NAV_PREMIUM')} data-section={PREMIUM_SECTION} onClick={sideMenuButtonOnClick}>
+                                {t('SETTINGS_NAV_PREMIUM')}
+                            </Button>
+                            :
+                            null
+                    }
                     <Button className={classnames(styles['side-menu-button'], { [styles['selected']]: selectedSectionId === SHORTCUTS_SECTION })} title={ t('SETTINGS_NAV_SHORTCUTS') } data-section={SHORTCUTS_SECTION} onClick={sideMenuButtonOnClick}>
                         { t('SETTINGS_NAV_SHORTCUTS') }
                     </Button>
@@ -578,6 +591,15 @@ const Settings = () => {
                                 null
                         }
                     </div>
+                    {
+                        ctx?.profile?.hasPremium ?
+                            <PremiumSection
+                                ctx={ctx}
+                                ref={premiumSectionRef}
+                            />
+                            :
+                            null
+                    }
                     <div ref={shortcutsSectionRef} className={styles['section-container']}>
                         <div className={styles['section-title']}>{ t('SETTINGS_NAV_SHORTCUTS') }</div>
                         <div className={styles['option-container']}>
