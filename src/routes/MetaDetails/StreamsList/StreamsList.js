@@ -93,6 +93,9 @@ const StreamsList = ({ className, video, ...props }) => {
             onSelect: onAddonSelected
         };
     }, [streamsByAddon, selectedAddon]);
+    React.useEffect(() => {
+        console.log(props.streams); // eslint-disable-line no-console
+    }, [props.streams]);
     return (
         <div className={classnames(className, styles['streams-list-container'])}>
             <div className={styles['select-choices-wrapper']}>

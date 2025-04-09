@@ -168,6 +168,9 @@ const Settings = () => {
             updateSelectedSectionId();
         }
     }, [routeFocused]);
+    React.useEffect(() => {
+        console.log(profile); // eslint-disable-line no-console
+    }, [profile]);
     return (
         <MainNavBars className={styles['settings-container']} route={'settings'}>
             <div className={classnames(styles['settings-content'], 'animation-fade-in')}>

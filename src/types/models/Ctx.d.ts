@@ -13,6 +13,12 @@ type Auth = {
     },
 };
 
+type StreamFormatPreference = {
+    format: string,
+    priority: number,
+    enabled: boolean,
+};
+
 type Settings = {
     audioLanguage: string,
     audioPassthrough: boolean,
@@ -40,6 +46,7 @@ type Settings = {
     subtitlesSize: number,
     subtitlesTextColor: string,
     surroundSound: boolean,
+    streamFormatPreferences?: StreamFormatPreference[],
 };
 
 type Profile = {
