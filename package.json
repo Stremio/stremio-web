@@ -19,7 +19,7 @@
         "@dnd-kit/sortable": "^8.0.0",
         "@sentry/browser": "8.42.0",
         "@stremio/stremio-colors": "5.2.0",
-        "@stremio/stremio-core-web": "file:../stremio-core-premium/stremio-core-web",
+        "@stremio/stremio-core-web": "../stremio-core-premium/stremio-core-web",
         "@stremio/stremio-icons": "5.4.1",
         "@stremio/stremio-video": "0.0.53",
         "a-color-picker": "1.2.1",
