@@ -25,7 +25,7 @@ const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement
             </div>
             <div className={styles['option-container']}>
                 <div className={styles['categories-container']}>
-                    <Chips {...categories} />
+                    <Chips {...categories} type={'category'} />
                     <SortableList
                         className={styles['categories-content']}
                         items={settings}
