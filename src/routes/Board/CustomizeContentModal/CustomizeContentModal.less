@@ -5,6 +5,7 @@
 :import('~stremio/components/ModalDialog/styles.less') {
     modal-dialog-content: modal-dialog-content;
     modal-dialog-container: modal-dialog-container;
+    body-container: body-container;
 }
 
 .customize-content-container {
@@ -16,10 +17,10 @@
             width: 35rem;
             overflow: hidden;
 
-            .modal-dialog-content {
-                max-height: 35rem;
-                touch-action: none;
-                overflow: hidden;
+            .body-container {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
             }
         }
     }
