@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { Chips, SortableList } from 'stremio/components';
-import styles from './ContentSettings.less'
 import { useContentSettings } from 'stremio/common';
+import styles from './ContentSettings.less';
 
 type Props = {
     ctx: Ctx;
@@ -14,7 +14,7 @@ const ContentSettings = ({ ctx }: Props) => {
 
     return (
         <div className={styles['categories-container']}>
-            <Chips {...categories} />
+            <Chips {...categories} type={'category'} scrollable={false} />
             <SortableList
                 className={styles['categories-content']}
                 items={settings}
@@ -23,7 +23,7 @@ const ContentSettings = ({ ctx }: Props) => {
                 onLabelChanged={updateTitle}
             />
         </div>
-    )
+    );
 };
 
 export default ContentSettings;

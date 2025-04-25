@@ -1,11 +1,11 @@
-// Copyright (C) 2017-2024 Smart code 203358507
+// Copyright (C) 2017-2025 Smart code 203358507
 
 import React, { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StreamFormatPreferences } from './StreamFormatPreferences';
 import { ContentSettings } from './ContentSettings';
-import Icon from '@stremio/stremio-icons/react';
+import { StreamFormatPreferences } from './StreamFormatPreferences';
 import classNames from 'classnames';
+import Icon from '@stremio/stremio-icons/react';
 import styles from './PremiumSection.less';
 
 type Props = {

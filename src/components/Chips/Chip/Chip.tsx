@@ -11,9 +11,10 @@ type Props = {
     active: boolean,
     type: 'category' | 'chip',
     onSelect: (value: string) => void,
+    scrollable?: boolean,
 };
 
-const Chip = memo(({ label, value, active, type, onSelect }: Props) => {
+const Chip = memo(({ label, value, active, type, onSelect, scrollable = true }: Props) => {
     const ref = useRef<HTMLElement>(null);
 
     const onClick = useCallback(({ currentTarget }: MouseEvent<HTMLElement>) => {
@@ -22,12 +23,14 @@ const Chip = memo(({ label, value, active, type, onSelect }: Props) => {
     }, [onSelect]);
 
     useEffect(() => {
+        if (!scrollable) return;
+
         active && ref.current?.scrollIntoView({
             block: 'nearest',
             inline: 'center',
             behavior: 'smooth',
         });
-    }, [active]);
+    }, [active, scrollable]);
 
     return (
         <Button

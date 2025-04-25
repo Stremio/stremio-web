@@ -6,7 +6,6 @@ const { useModelState } = require('stremio/common');
 
 const useBoard = () => {
     const { core } = useServices();
-    const ctx = useModelState({ model: 'ctx' });
     const action = React.useMemo(() => ({
         action: 'Load',
         args: {
