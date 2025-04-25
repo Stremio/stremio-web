@@ -16,7 +16,7 @@ const CustomizeContentModal = ({ ctx, onCloseRequest }: Props) => {
 
     return (
         <ModalDialog className={styles['customize-content-container']} title={'Customize Content'} onCloseRequest={onCloseRequest}>
-            <Chips {...categories} type={'category'} />
+            <Chips {...categories} type={'category'} scrollable={false} />
             <SortableList
                 items={settings}
                 onPositionChanged={updatePosition}

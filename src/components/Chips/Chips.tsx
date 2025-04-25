@@ -16,9 +16,10 @@ type Props = {
     selected: string[],
     onSelect: (value: string) => void,
     type: 'category' | 'chip',
+    scrollable?: boolean,
 };
 
-const Chips = memo(({ options, selected, onSelect, type }: Props) => {
+const Chips = memo(({ options, selected, onSelect, type, scrollable }: Props) => {
     return (
         <HorizontalScroll
             className={classNames(styles['chips'],
@@ -34,6 +35,7 @@ const Chips = memo(({ options, selected, onSelect, type }: Props) => {
                         type={type}
                         active={selected.includes(value)}
                         onSelect={onSelect}
+                        scrollable={scrollable}
                     />
                 ))
             }

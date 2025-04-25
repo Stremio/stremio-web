@@ -14,7 +14,7 @@ const ContentSettings = ({ ctx }: Props) => {
 
     return (
         <div className={styles['categories-container']}>
-            <Chips {...categories} type={'category'} />
+            <Chips {...categories} type={'category'} scrollable={false} />
             <SortableList
                 className={styles['categories-content']}
                 items={settings}
