@@ -79,7 +79,7 @@ type ContentSettings = {
     position: number,
     hidden: boolean,
     title: string | null,
-}[]
+}[];
 
 type StreamingServerUrl = {
     url: string,

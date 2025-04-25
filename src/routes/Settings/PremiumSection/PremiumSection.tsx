@@ -1,11 +1,10 @@
-// Copyright (C) 2017-2024 Smart code 203358507
+// Copyright (C) 2017-2025 Smart code 203358507
 
 import React, { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ContentSettings } from './ContentSettings';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
-import { useContentSettings } from 'stremio/common';
-import { Chips, SortableList } from 'stremio/components';
 import styles from './PremiumSection.less';
 
 type Props = {
@@ -14,7 +13,6 @@ type Props = {
 
 const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement>) => {
     const { t } = useTranslation();
-    const { updatePosition, updateVisibility, updateTitle, settings, categories } = useContentSettings(ctx);
 
     return (
         <div ref={ref} className={styles['section-container']}>
@@ -24,16 +22,7 @@ const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement
                 <div className={styles['label']}>{ t('SETTINGS_SECTION_CUSTOMIZE_ADDONS') }</div>
             </div>
             <div className={styles['option-container']}>
-                <div className={styles['categories-container']}>
-                    <Chips {...categories} type={'category'} />
-                    <SortableList
-                        className={styles['categories-content']}
-                        items={settings}
-                        onPositionChanged={updatePosition}
-                        onActiveChanged={updateVisibility}
-                        onLabelChanged={updateTitle}
-                    />
-                </div>
+                <ContentSettings ctx={ctx} />
             </div>
         </div>
     );

@@ -20,10 +20,10 @@ type Props = {
 
 const Chips = memo(({ options, selected, onSelect, type }: Props) => {
     return (
-        <HorizontalScroll 
+        <HorizontalScroll
             className={classNames(styles['chips'],
-            { [styles['chip']]: type === 'chip' },
-            { [styles['category']]: type === 'category' })}
+                { [styles['chip']]: type === 'chip' },
+                { [styles['category']]: type === 'category' })}
         >
             {
                 options.map(({ label, value }) => (
