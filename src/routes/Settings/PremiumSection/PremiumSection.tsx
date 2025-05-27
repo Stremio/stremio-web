@@ -3,7 +3,7 @@
 import React, { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ContentSettings } from './ContentSettings';
-import { StreamFormatPreferences } from './StreamFormatPreferences';
+import { StreamFilterPresets } from './StreamFilterPresets';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
 import styles from './PremiumSection.less';
@@ -26,11 +26,11 @@ const PremiumSection = forwardRef(({ ctx }: Props, ref: React.Ref<HTMLDivElement
                 <ContentSettings ctx={ctx} />
             </div>
             <div className={styles['section-category-container']}>
-                <Icon className={classNames(styles['icon'])} name={'format'} />
-                <div className={styles['label']}>{t('SETTINGS_STREAM_FORMAT_PREFERENCES')}</div>
+                <Icon className={classNames(styles['icon'])} name={'list'} />
+                <div className={styles['label']}>{t('SETTINGS_SECTION_STREAM_PRESETS')}</div>
             </div>
             <div className={styles['option-container']}>
-                <StreamFormatPreferences ctx={ctx} />
+                <StreamFilterPresets ctx={ctx} />
             </div>
         </div>
     );
