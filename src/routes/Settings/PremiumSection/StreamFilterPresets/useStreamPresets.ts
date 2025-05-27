@@ -1,3 +1,5 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
 import { useState, useCallback, useMemo } from 'react';
 import { useServices } from 'stremio/services';
 
