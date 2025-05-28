@@ -1,13 +1,13 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'stremio/components';
 import { useStreamPresets } from './useStreamPresets';
 import { Item } from './Item';
+import { CreatePreset } from './CreatePreset';
 import Icon from '@stremio/stremio-icons/react';
 import styles from './StreamFilterPresets.less';
-import Modal from './Modal/Modal';
 
 type Props = {
     ctx: Ctx;
@@ -16,12 +16,16 @@ type Props = {
 
 const StreamFilterPresets = ({ ctx, className }: Props) => {
     const { t } = useTranslation();
-    const {
-        presets,
-        selectedPreset,
-        showCreateModal,
-        actions
-    } = useStreamPresets(ctx);
+    const { presets, onSelect, onDelete } = useStreamPresets(ctx);
+
+    const [create, setCreate] = useState(false);
+
+    const open = () => {
+        setCreate(true);
+    };
+    const close = () => {
+        setCreate(false);
+    };
 
     return (
         <div className={className}>
@@ -31,31 +35,36 @@ const StreamFilterPresets = ({ ctx, className }: Props) => {
                     {t('SETTINGS_STREAM_PRESETS')}
                 </div>
                 <div className={styles['list']}>
-                    {presets.length > 0 ? (
-                        presets.map((preset) => (
-                            <Item
-                                key={preset.name}
-                                name={preset.name}
-                                keywords={preset.keywords}
-                                isSelected={selectedPreset === preset.name}
-                                onSelect={() => actions.onSelectPreset(preset.name)}
-                                onDelete={() => actions.onDeletePreset(preset.name)}
-                            />
-                        ))
-                    ) : (
-                        <div className={styles['empty-label']}>
-                            {t('SETTINGS_STREAM_PRESETS_EMPTY')}
-                        </div>
-                    )}
+                    {
+                        presets.length > 0 ?
+                            presets.map((preset) => (
+                                <Item
+                                    key={preset.name}
+                                    name={preset.name}
+                                    keywords={preset.keywords}
+                                    selected={preset.selected}
+                                    onSelect={onSelect}
+                                    onDelete={onDelete}
+                                />
+                            ))
+                            :
+                            <div className={styles['empty-label']}>
+                                {t('SETTINGS_STREAM_PRESETS_EMPTY')}
+                            </div>
+                    }
                 </div>
-                <Button className={styles['create-button']} onClick={() => actions.setShowCreateModal(true)}>
-                    <Icon className={styles['icon']} name={'plus'} />
-                    {t('SETTINGS_STREAM_PRESETS_CREATE')}
-                </Button>
+                {
+                    !create ?
+                        <Button className={styles['create-button']} onClick={open}>
+                            <Icon className={styles['icon']} name={'plus'} />
+                            {t('SETTINGS_STREAM_PRESETS_CREATE')}
+                        </Button>
+                        : null
+                }
             </div>
             {
-                showCreateModal ?
-                    <Modal ctx={ctx} />
+                create ?
+                    <CreatePreset ctx={ctx} onClose={close} />
                     : null
             }
         </div>

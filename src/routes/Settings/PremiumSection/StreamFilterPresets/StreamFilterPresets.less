@@ -1,118 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 .presets-container {
-    .sortable-container {
-        padding: 0.5rem 0;
-        min-height: 3rem;
-        width: 100%;
-    }
-    
-    .no-formats {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1rem;
-        color: var(--secondary-foreground-color);
-        font-style: italic;
-    }
-    
-    .format-input-container {
-        display: flex;
-        position: relative;
-        width: 100%;
-        gap: 0.75rem;
-        min-width: 28rem;
-    }
-    
-    .format-input {
-        flex: 1;
-        min-width: 0;
-        height: 2.5rem;
-        padding: 0 0.875rem;
-        border-radius: var(--border-radius);
-        border: 1px solid rgba(123, 91, 245, 0.4);
-        background-color: rgba(255, 255, 255, 0.05);
-        color: var(--primary-foreground-color);
-        
-        &:focus {
-            border-color: var(--primary-accent-color);
-            box-shadow: var(--outer-glow);
-            outline: none;
-        }
-    
-        &::placeholder {
-            color: var(--color-placeholder-text);
-        }
-    }
-    
-    .add-button {
-        padding: 0 1rem;
-        height: 2.5rem;
-        background-color: var(--primary-accent-color);
-        color: var(--primary-foreground-color);
-        border: none;
-        border-radius: var(--border-radius);
-        cursor: pointer;
-        font-weight: 500;
-        transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
-    
-        &:hover:not(:disabled) {
-            opacity: 0.9;
-            transform: translateY(-1px);
-            box-shadow: var(--outer-glow);
-        }
-    
-        &:active:not(:disabled) {
-            transform: translateY(0);
-        }
-    
-        &:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-    }
-    
-    .suggestions-dropdown {
-        position: absolute;
-        top: calc(100% + 0.5rem);
-        left: 0;
-        width: calc(100% - 5.5rem);
-        max-height: 13rem;
-        overflow-y: auto;
-        background-color: var(--modal-background-color);
-        border-radius: var(--border-radius);
-        z-index: 10;
-        box-shadow: var(--outer-glow);
-        border: 1px solid rgba(123, 91, 245, 0.4);
-        
-        &::-webkit-scrollbar {
-            width: var(--scroll-bar-size);
-        }
-    
-        &::-webkit-scrollbar-thumb {
-            border-radius: var(--scroll-bar-size);
-            background-color: var(--overlay-color);
-    
-            &:hover {
-                background-color: var(--primary-accent-color);
-            }
-        }
-    }
-    
-    .suggestion-item {
-        padding: 0.75rem 1rem;
-        cursor: pointer;
-        transition: background-color 0.15s ease;
-        color: var(--primary-foreground-color);
-        font-size: 0.875rem;
-    
-        &:hover {
-            background-color: rgba(123, 91, 245, 0.2);
-        }
-    }
-}
-
-.presets-container {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
@@ -153,11 +41,12 @@
         align-items: center;
         justify-content: center;
         padding: 0.5rem 1.5rem;
-        background-color: var(--secondary-accent-color);
         transition: 0.3s all ease-in-out;
         border-radius: 1.5rem;
         color: var(--primary-foreground-color);
+        background-color: var(--secondary-accent-color);
         border: 2px solid transparent;
+        max-width: fit-content;
 
         .icon {
             width: 1rem;
@@ -165,7 +54,7 @@
             color: var(--primary-foreground-color);
         }
 
-        &:hover, &:active {
+        &:hover {
             background-color: transparent;
             border: 2px solid var(--primary-foreground-color);
         }

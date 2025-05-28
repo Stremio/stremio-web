@@ -2,4 +2,4 @@
 
 import StreamFilterPresets from './StreamFilterPresets';
 
-export { StreamFilterPresets }; 
+export { StreamFilterPresets };

@@ -1,7 +1,8 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React, { memo, useCallback } from 'react';
+import React, { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button, RadioButton } from 'stremio/components';
 import Icon from '@stremio/stremio-icons/react';
 import styles from './Item.less';
 import classNames from 'classnames';
@@ -9,49 +10,47 @@ import classNames from 'classnames';
 type Props = {
     name: string;
     keywords: string[];
-    isSelected: boolean;
-    onSelect: () => void;
-    onDelete: () => void;
+    selected?: boolean;
+    onSelect: (name: string) => void;
+    onDelete: (name: string) => void;
 };
 
-const Item = memo(({ name, keywords, isSelected, onSelect, onDelete }: Props) => {
+const Item = memo(({ name, keywords, selected, onSelect, onDelete }: Props) => {
     const { t } = useTranslation();
 
-    const handleSelect = useCallback(() => {
-        onSelect();
-    }, [onSelect]);
+    const handleSelect = () => {
+        onSelect(name);
+    };
 
-    const handleDelete = useCallback((e: React.MouseEvent) => {
-        e.stopPropagation();
-        onDelete();
-    }, [onDelete]);
+    const handleDelete = () => {
+        onDelete(name);
+    };
 
     return (
-        <div
-            className={classNames(styles['preset-item'], { [styles['selected']]: isSelected })}
-            onClick={handleSelect}
-        >
-            <div className={styles['selection-indicator']} />
-            <div className={styles['preset-info']}>
-                <div className={styles['preset-name']}>{name}</div>
-                <div className={styles['keywords-container']}>
+        <div className={classNames(styles['preset-item'], { [styles['selected']]: selected })}>
+            <RadioButton
+                className={styles['selectable']}
+                selected={selected}
+                onChange={handleSelect}
+            />
+            <div className={styles['info']}>
+                <div className={styles['name']}>{name}</div>
+                <div className={styles['keywords']}>
                     {keywords.map((keyword, index) => (
-                        <span key={index} className={styles['keyword-tag']}>
+                        <span key={index} className={styles['keyword']}>
                             {keyword}
                         </span>
                     ))}
                 </div>
             </div>
-            <div className={styles['actions']}>
-                <button
-                    className={styles['delete-button']}
-                    onClick={handleDelete}
-                    aria-label={`${t('DELETE')} ${name}`}
-                >
-                    <Icon name="delete" />
-                    <span>{t('DELETE')}</span>
-                </button>
-            </div>
+            <Button
+                className={styles['action']}
+                onClick={handleDelete}
+                aria-label={`${t('DELETE')} ${name}`}
+            >
+                <Icon name={'bin'} />
+                <div className={styles['label']}>{t('DELETE')}</div>
+            </Button>
         </div>
     );
 });

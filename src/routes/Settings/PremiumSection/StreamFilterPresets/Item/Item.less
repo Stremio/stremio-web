@@ -13,96 +13,63 @@
         opacity: 0.8;
     }
 
-    .selection-indicator {
-        width: 1.5rem;
-        height: 1.5rem;
-        border-radius: 50%;
-        border: 2px solid var(--secondary-foreground-color);
-        opacity: 0.5;
-        transition: all 0.15s ease;
+    .info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        flex: 1;
+        min-width: 0;
+
+        .name {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--primary-foreground-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.15s ease;
+        }
+
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+
+            .keyword {
+                padding: 0.25rem 0.75rem;
+                background-color: var(--overlay-color);
+                border-radius: var(--border-radius);
+                font-size: 0.875rem;
+                color: var(--secondary-foreground-color);
+                opacity: 0.7;
+            }
+        }
     }
 
-    &.selected {
-        .selection-indicator {
-            border-color: var(--primary-accent-color);
-            background-color: var(--primary-accent-color);
+    .action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: var(--border-radius);
+        background-color: transparent;
+        color: var(--secondary-foreground-color);
+        cursor: pointer;
+        transition: all 0.15s ease;
+        opacity: 0.7;
+
+        &:hover {
+            background-color: var(--overlay-color);
+            color: var(--danger-accent-color);
             opacity: 1;
         }
 
-        .preset-name {
-            color: var(--primary-accent-color);
+        .icon {
+            width: 1rem;
+            height: 1rem;
+            fill: currentColor;
         }
-    }
-}
-
-.preset-info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    flex: 1;
-    min-width: 0;
-}
-
-.preset-name {
-    font-size: 1.1rem;
-    font-weight: 500;
-    color: var(--primary-foreground-color);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: color 0.15s ease;
-}
-
-.keywords-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-
-.keyword-tag {
-    padding: 0.25rem 0.75rem;
-    background-color: var(--overlay-color);
-    border-radius: var(--border-radius);
-    font-size: 0.875rem;
-    color: var(--secondary-foreground-color);
-    opacity: 0.7;
-}
-
-.actions {
-    display: flex;
-    gap: 0.5rem;
-    margin-left: 1rem;
-}
-
-.delete-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    border: none;
-    border-radius: var(--border-radius);
-    background-color: transparent;
-    color: var(--secondary-foreground-color);
-    cursor: pointer;
-    transition: all 0.15s ease;
-    opacity: 0.7;
-
-    &:hover {
-        background-color: var(--overlay-color);
-        color: var(--danger-accent-color);
-        opacity: 1;
-    }
-
-    .icon {
-        width: 1rem;
-        height: 1rem;
-        fill: currentColor;
-    }
-
-    span {
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: inherit;
     }
 }
