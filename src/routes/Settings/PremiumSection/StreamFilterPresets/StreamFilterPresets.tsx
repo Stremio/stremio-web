@@ -54,12 +54,12 @@ const StreamFilterPresets = ({ ctx, className }: Props) => {
                 </Button>
             </div>
             {
-                showCreateModal ? 
+                showCreateModal ?
                     <Modal ctx={ctx} />
-                : null
+                    : null
             }
         </div>
     );
 };
 
-export default StreamFilterPresets; 
+export default StreamFilterPresets;

@@ -3,14 +3,13 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useServices } from 'stremio/services';
 
-
 export const useStreamPresets = (ctx: Ctx) => {
     const { core } = useServices();
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
     const [newPreset, setNewPreset] = useState<StreamPreset>({
         name: '',
-        keywords: []
+        keywords: [],
     });
     const [customTag, setCustomTag] = useState('');
 
@@ -22,8 +21,8 @@ export const useStreamPresets = (ctx: Ctx) => {
                 action: 'Ctx',
                 args: {
                     action: 'CreateStreamPreset',
-                    args: newPreset
-                }
+                    args: newPreset,
+                },
             });
             setNewPreset({ name: '', keywords: [] });
             setCustomTag('');
@@ -31,29 +30,35 @@ export const useStreamPresets = (ctx: Ctx) => {
         }
     }, [newPreset, core]);
 
-    const onDeletePreset = useCallback((name: string) => {
-        core.transport.dispatch({
-            action: 'Ctx',
-            args: {
-                action: 'DeleteStreamPreset',
-                args: name
+    const onDeletePreset = useCallback(
+        (name: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'DeleteStreamPreset',
+                    args: name,
+                },
+            });
+            if (selectedPreset === name) {
+                setSelectedPreset(null);
             }
-        });
-        if (selectedPreset === name) {
-            setSelectedPreset(null);
-        }
-    }, [core, selectedPreset]);
+        },
+        [core, selectedPreset],
+    );
 
-    const onSelectPreset = useCallback((name: string) => {
-        core.transport.dispatch({
-            action: 'Ctx',
-            args: {
-                action: 'SelectStreamPreset',
-                args: name
-            }
-        });
-        setSelectedPreset(name);
-    }, [core]);
+    const onSelectPreset = useCallback(
+        (name: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'SelectStreamPreset',
+                    args: name,
+                },
+            });
+            setSelectedPreset(name);
+        },
+        [core],
+    );
 
     const onCloseModal = useCallback(() => {
         setShowCreateModal(false);
@@ -61,37 +66,38 @@ export const useStreamPresets = (ctx: Ctx) => {
         setCustomTag('');
     }, []);
 
-    const onAddCustomTag = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === 'Enter' && customTag.trim()) {
-            setNewPreset(prev => ({
-                ...prev,
-                keywords: [...prev.keywords, customTag.trim()]
-            }));
-            setCustomTag('');
-        }
-    }, [customTag]);
+    const onAddCustomTag = useCallback(
+        (event: React.KeyboardEvent<HTMLInputElement>) => {
+            if (event.key === 'Enter' && customTag.trim()) {
+                setNewPreset((prev) => ({
+                    ...prev,
+                    keywords: [...prev.keywords, customTag.trim()],
+                }));
+                setCustomTag('');
+            }
+        },
+        [customTag],
+    );
 
     const onToggleTag = useCallback((tag: string) => {
-        setNewPreset(prev => {
+        setNewPreset((prev) => {
             const isTagSelected = prev.keywords.includes(tag);
             return {
                 ...prev,
-                keywords: isTagSelected
-                    ? prev.keywords.filter(t => t !== tag)
-                    : [...prev.keywords, tag]
+                keywords: isTagSelected ? prev.keywords.filter((t) => t !== tag) : [...prev.keywords, tag],
             };
         });
     }, []);
 
     const onRemoveTag = useCallback((tag: string) => {
-        setNewPreset(prev => ({
+        setNewPreset((prev) => ({
             ...prev,
-            keywords: prev.keywords.filter(t => t !== tag)
+            keywords: prev.keywords.filter((t) => t !== tag),
         }));
     }, []);
 
     const updatePresetName = useCallback((name: string) => {
-        setNewPreset(prev => ({ ...prev, name }));
+        setNewPreset((prev) => ({ ...prev, name }));
     }, []);
 
     return {
@@ -110,7 +116,7 @@ export const useStreamPresets = (ctx: Ctx) => {
             onRemoveTag,
             setShowCreateModal,
             setCustomTag,
-            updatePresetName
-        }
+            updatePresetName,
+        },
     };
-}; 
+};
