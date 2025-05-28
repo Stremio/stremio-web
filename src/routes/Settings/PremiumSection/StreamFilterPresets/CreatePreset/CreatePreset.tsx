@@ -76,8 +76,9 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
 
     return (
         <div className={styles['create-preset']}>
+            <div className={styles['divider']} />
             <div className={styles['title']}>
-                {t('SETTINGS_STREAM_PRESETS_CREATE_TITLE')}
+                {t('SETTINGS_STREAM_PRESETS_CREATE')}
             </div>
             <div className={styles['input-group']}>
                 <div className={styles['label']}>{t('SETTINGS_STREAM_PRESETS_NAME')}</div>
@@ -137,7 +138,7 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                     disabled={!newPreset.name || newPreset.keywords.length === 0}
                 >
                     <Icon className={styles['icon']} name={'checkmark'} />
-                    {t('SETTINGS_STREAM_PRESETS_CREATE')}
+                    {t('SETTINGS_STREAM_PRESETS_CREATE_SHORT')}
                 </Button>
             </div>
         </div>
