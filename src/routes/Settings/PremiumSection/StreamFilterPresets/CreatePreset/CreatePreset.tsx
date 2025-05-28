@@ -92,12 +92,15 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
             </div>
             <div className={styles['input-group']}>
                 <div className={styles['label']}>{t('SETTINGS_STREAM_PRESETS_TAGS')}</div>
-                <form onSubmit={onAddTag}>
+                <form onSubmit={onAddTag} className={styles['tag-form']}>
                     <TextInput
-                        className={styles['input']}
+                        className={styles['tag-input']}
                         name={'tag'}
                         placeholder={t('SETTINGS_STREAM_PRESETS_TAGS_PLACEHOLDER')}
                     />
+                    <button className={styles['add']} type={'submit'}>
+                        <Icon className={styles['icon']} name={'checkmark'} />
+                    </button>
                 </form>
             </div>
 
@@ -105,9 +108,7 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                 {COMMON_TAGS.map((tag) => (
                     <Button
                         key={tag}
-                        className={classNames(styles['tag'], {
-                            [styles['selected']]: newPreset.keywords.includes(tag)
-                        })}
+                        className={classNames(styles['tag'], { [styles['selected']]: newPreset.keywords.includes(tag) })}
                         onClick={handleToggle(tag)}
                     >
                         {tag}
@@ -117,7 +118,7 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                     .filter((tag) => !COMMON_TAGS.includes(tag))
                     .map((tag) => (
                         <div key={tag} className={classNames(styles['tag'], styles['custom'], styles['selected'])}>
-                            {tag}
+                            <div className={styles['label']}>{tag}</div>
                             <Button className={styles['remove-tag']} onClick={handleRemove(tag)}>
                                 <Icon className={styles['icon']} name={'close'} />
                             </Button>

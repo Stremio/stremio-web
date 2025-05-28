@@ -11,6 +11,7 @@ type Props = {
     target?: string
     title?: string,
     disabled?: boolean,
+    type?: string,
     tabIndex?: number,
     children: React.ReactNode,
     onKeyDown?: (event: React.KeyboardEvent) => void,
