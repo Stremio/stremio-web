@@ -1,5 +1,5 @@
 // Copyright (C) 2017-2025 Smart code 203358507
-// Copyright (C) 2017-2025 Smart code 203358507
+
 
 import React, { useCallback, useState } from 'react';
 import { Button, TextInput } from 'stremio/components';
