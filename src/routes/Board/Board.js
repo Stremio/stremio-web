@@ -3,8 +3,8 @@
 const React = require('react');
 const classnames = require('classnames');
 const debounce = require('lodash.debounce');
-const { useTranslation } = require('react-i18next');
 const { useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, useProfile, useModelState, useBinaryState } = require('stremio/common');
+const useTranslate = require('stremio/common/useTranslate');
 const { ContinueWatchingItem, EventModal, MainNavBars, MetaItem, MetaRow } = require('stremio/components');
 const { default: CustomizeContentModal } = require('./CustomizeContentModal/CustomizeContentModal');
 const useBoard = require('./useBoard');
@@ -15,7 +15,7 @@ const { default: StreamingServerWarning } = require('./StreamingServerWarning');
 const THRESHOLD = 5;
 
 const Board = () => {
-    const { t } = useTranslation();
+    const t = useTranslate();
     const ctx = useModelState({ model: 'ctx' });
     const streamingServer = useStreamingServer();
     const continueWatchingPreview = useContinueWatchingPreview();
@@ -56,7 +56,7 @@ const Board = () => {
                         continueWatchingPreview.items.length > 0 ?
                             <MetaRow
                                 className={classnames(styles['board-row'], styles['continue-watching-row'], 'animation-fade-in')}
-                                title={t('BOARD_CONTINUE_WATCHING')}
+                                title={t.string('BOARD_CONTINUE_WATCHING')}
                                 catalog={continueWatchingPreview}
                                 itemComponent={ContinueWatchingItem}
                                 notifications={notifications}
@@ -97,6 +97,7 @@ const Board = () => {
                                         key={index}
                                         className={classnames(styles['board-row'], styles['board-row-poster'], 'animation-fade-in')}
                                         catalog={catalog}
+                                        title={t.catalogTitle(catalog)}
                                     />
                                 );
                             }
