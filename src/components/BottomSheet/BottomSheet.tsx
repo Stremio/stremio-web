@@ -14,9 +14,10 @@ type Props = {
     title: string,
     show: boolean,
     onClose: () => void,
+    showOnDesktop?: boolean;
 };
 
-const BottomSheet = ({ children, title, show, onClose }: Props) => {
+const BottomSheet = ({ children, title, show, onClose, showOnDesktop }: Props) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const orientation = useOrientation();
     const [startOffset, setStartOffset] = useState(0);
@@ -65,7 +66,7 @@ const BottomSheet = ({ children, title, show, onClose }: Props) => {
     }, [orientation]);
 
     return opened && createPortal((
-        <div className={styles['bottom-sheet']}>
+        <div className={classNames(styles['bottom-sheet'], { [styles['show-desktop']]: showOnDesktop } )}>
             <div className={styles['backdrop']} onClick={onCloseRequest} />
             <div
                 ref={containerRef}
