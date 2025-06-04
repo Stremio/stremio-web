@@ -39,6 +39,7 @@ const useVideo = () => {
         extraSubtitlesTextColor: null,
         extraSubtitlesBackgroundColor: null,
         extraSubtitlesOutlineColor: null,
+        extraSubtitlesPreview: [],
     });
 
     const dispatch = (action, options) => {
