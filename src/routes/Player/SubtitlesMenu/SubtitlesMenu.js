@@ -5,6 +5,7 @@ const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { CONSTANTS, comparatorWithPriorities, languages } = require('stremio/common');
 const { Button } = require('stremio/components');
+const { LiveSyncSubtitlesModal } = require('stremio/components/SubtitlesLiveSync');
 const DiscreteSelectInput = require('./DiscreteSelectInput');
 const styles = require('./styles');
 const { t } = require('i18next');
@@ -20,6 +21,7 @@ const LANGUAGE_PRIORITIES = {
 };
 
 const SubtitlesMenu = React.memo((props) => {
+    const [showLiveSyncPreview, setShowLiveSyncPreview] = React.useState(false);
     const subtitlesLanguages = React.useMemo(() => {
         return (Array.isArray(props.subtitlesTracks) ? props.subtitlesTracks : [])
             .concat(Array.isArray(props.extraSubtitlesTracks) ? props.extraSubtitlesTracks : [])
@@ -147,6 +149,21 @@ const SubtitlesMenu = React.memo((props) => {
             }
         }
     }, [props.selectedSubtitlesTrackId, props.selectedExtraSubtitlesTrackId, props.subtitlesOffset, props.extraSubtitlesOffset, props.onSubtitlesOffsetChanged, props.onExtraSubtitlesOffsetChanged]);
+    const onExtraSubtitlesLiveSync = React.useCallback((delay) => {
+        if (typeof props.selectedExtraSubtitlesTrackId === 'string') {
+            if (props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay)) {
+                const extraDelay = props.extraSubtitlesDelay + delay;
+                if (typeof props.onExtraSubtitlesDelayChanged === 'function') {
+                    props.onExtraSubtitlesDelayChanged(extraDelay);
+                }
+            }
+        }
+    }, [props.selectedExtraSubtitlesTrackId, props.extraSubtitlesDelay, props.onExtraSubtitlesDelayChanged]);
+
+    if (showLiveSyncPreview) {
+        return <LiveSyncSubtitlesModal show={true} subtitles={props.extraSubtitlesPreview} onDelayUpdated={onExtraSubtitlesLiveSync} />;
+    }
+
     return (
         <div className={classnames(props.className, styles['subtitles-menu-container'])} onMouseDown={onMouseDown}>
             <div className={styles['languages-container']}>
@@ -215,6 +232,11 @@ const SubtitlesMenu = React.memo((props) => {
             <div className={styles['subtitles-settings-container']}>
                 <div className={styles['settings-header']}>{t('PLAYER_SUBTITLES_SETTINGS')}</div>
                 <div className={styles['settings-list']}>
+                    <Button className={styles['button-container']} onClick={(event) => {
+                        event.nativeEvent.subtitlesMenuClosePrevented = true;
+                        setShowLiveSyncPreview(true);
+                    }
+                    }>Live Sync</Button>
                     <DiscreteSelectInput
                         className={styles['discrete-input']}
                         label={t('DELAY')}
@@ -296,6 +318,12 @@ SubtitlesMenu.propTypes = {
     extraSubtitlesOffset: PropTypes.number,
     extraSubtitlesDelay: PropTypes.number,
     extraSubtitlesSize: PropTypes.number,
+    extraSubtitlesPreview: PropTypes.arrayOf(PropTypes.shape({
+        startTime: PropTypes.number,
+        endTime: PropTypes.number,
+        text: PropTypes.string,
+        isCurrent: PropTypes.bool,
+    })),
     onSubtitlesTrackSelected: PropTypes.func,
     onExtraSubtitlesTrackSelected: PropTypes.func,
     onSubtitlesOffsetChanged: PropTypes.func,

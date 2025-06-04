@@ -802,6 +802,7 @@ const Player = ({ urlParams, queryParams }) => {
                         extraSubtitlesOffset={video.state.extraSubtitlesOffset}
                         extraSubtitlesDelay={video.state.extraSubtitlesDelay}
                         extraSubtitlesSize={video.state.extraSubtitlesSize}
+                        extraSubtitlesPreview={video.state.extraSubtitlesPreview}
                         onSubtitlesTrackSelected={onSubtitlesTrackSelected}
                         onExtraSubtitlesTrackSelected={onExtraSubtitlesTrackSelected}
                         onSubtitlesOffsetChanged={onSubtitlesOffsetChanged}
