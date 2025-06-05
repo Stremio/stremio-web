@@ -77,7 +77,7 @@ const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, videoTime, onDelay
 
     return (
         <div onMouseDown={(event) => { event.nativeEvent.subtitlesMenuClosePrevented = true; }}>
-            <BottomSheet title={'Subtitles Live Sync'} show={show} onClose={() => null} showOnDesktop>
+            <BottomSheet title={'Subtitles Live Sync'} show={show} onClose={() => null} showOnDesktop preventCloseOnTouch>
                 <div className={styles['content-container']}>
                     <div className={styles['sub-title']}>Choose the line you just heard to sync the subtitles delay:</div>
                     <div ref={subtitlesContainerRef} className={styles['subtitles-container']} onScroll={handleUserScroll}>

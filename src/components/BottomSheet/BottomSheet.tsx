@@ -15,9 +15,10 @@ type Props = {
     show: boolean,
     onClose: () => void,
     showOnDesktop?: boolean;
+    preventCloseOnTouch?: boolean;
 };
 
-const BottomSheet = ({ children, title, show, onClose, showOnDesktop }: Props) => {
+const BottomSheet = ({ children, title, show, onClose, showOnDesktop, preventCloseOnTouch }: Props) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const orientation = useOrientation();
     const [startOffset, setStartOffset] = useState(0);
@@ -83,7 +84,7 @@ const BottomSheet = ({ children, title, show, onClose, showOnDesktop }: Props) =
                         {title}
                     </div>
                 </div>
-                <div className={styles['content']} onClick={onCloseRequest}>
+                <div className={styles['content']} onClick={preventCloseOnTouch ? undefined : onCloseRequest}>
                     {children}
                 </div>
             </div>
