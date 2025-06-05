@@ -3,7 +3,7 @@
 const React = require('react');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
-const { CONSTANTS, comparatorWithPriorities, languages } = require('stremio/common');
+const { CONSTANTS, comparatorWithPriorities, languages, useProfile } = require('stremio/common');
 const { Button } = require('stremio/components');
 const { LiveSyncSubtitlesModal } = require('stremio/components/SubtitlesLiveSync');
 const DiscreteSelectInput = require('./DiscreteSelectInput');
@@ -21,6 +21,7 @@ const LANGUAGE_PRIORITIES = {
 };
 
 const SubtitlesMenu = React.memo((props) => {
+    const profile = useProfile();
     const [showLiveSyncPreview, setShowLiveSyncPreview] = React.useState(false);
     const subtitlesLanguages = React.useMemo(() => {
         return (Array.isArray(props.subtitlesTracks) ? props.subtitlesTracks : [])
@@ -242,7 +243,9 @@ const SubtitlesMenu = React.memo((props) => {
                 <div className={styles['settings-header']}>{t('PLAYER_SUBTITLES_SETTINGS')}</div>
                 <div className={styles['settings-list']}>
                     {
-                        typeof props.selectedExtraSubtitlesTrackId === 'string' ?
+                        typeof props.selectedExtraSubtitlesTrackId === 'string'
+                            && profile.settings.enableSubtitlesLiveSync
+                            && props.extraSubtitlesPreview.length > 0 ?
                             <Button className={styles['button-container']} onClick={(event) => {
                                 event.nativeEvent.subtitlesMenuClosePrevented = true;
                                 setShowLiveSyncPreview(true);
@@ -250,13 +253,17 @@ const SubtitlesMenu = React.memo((props) => {
                             }>Live Sync</Button>
                             : null
                     }
-                    <DiscreteSelectInput
-                        className={styles['discrete-input']}
-                        label={t('DELAY')}
-                        value={subtitlesDelay}
-                        disabled={subtitlesDelayDisabled}
-                        onChange={onSubtitlesDelayChanged}
-                    />
+                    {
+                        !profile.settings.enableSubtitlesLiveSync ?
+                            <DiscreteSelectInput
+                                className={styles['discrete-input']}
+                                label={t('DELAY')}
+                                value={subtitlesDelay}
+                                disabled={subtitlesDelayDisabled}
+                                onChange={onSubtitlesDelayChanged}
+                            />
+                            : null
+                    }
                     <DiscreteSelectInput
                         className={styles['discrete-input']}
                         label={t('SIZE')}

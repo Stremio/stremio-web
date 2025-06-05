@@ -48,6 +48,22 @@ const useProfileSettingsInputs = (profile) => {
         }
     }), [profile.settings]);
 
+    const enableSubtitlesLiveSyncToggle = React.useMemo(() => ({
+        checked: profile.settings.enableSubtitlesLiveSync,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        enableSubtitlesLiveSync: !profile.settings.enableSubtitlesLiveSync
+                    }
+                }
+            });
+        }
+    }), [profile.settings]);
+
     const quitOnCloseToggle = React.useMemo(() => ({
         checked: profile.settings.quitOnClose,
         onClick: () => {
@@ -360,6 +376,7 @@ const useProfileSettingsInputs = (profile) => {
     return {
         interfaceLanguageSelect,
         hideSpoilersToggle,
+        enableSubtitlesLiveSyncToggle,
         subtitlesLanguageSelect,
         subtitlesSizeSelect,
         subtitlesTextColorInput,

@@ -32,6 +32,7 @@ const Settings = () => {
     const {
         interfaceLanguageSelect,
         hideSpoilersToggle,
+        enableSubtitlesLiveSyncToggle,
         subtitlesLanguageSelect,
         subtitlesSizeSelect,
         subtitlesTextColorInput,
@@ -363,6 +364,16 @@ const Settings = () => {
                                 className={classnames(styles['option-input-container'], styles['toggle-container'])}
                                 tabIndex={-1}
                                 {...hideSpoilersToggle}
+                            />
+                        </div>
+                        <div className={styles['option-container']}>
+                            <div className={styles['option-name-container']}>
+                                <div className={styles['label']}>Enable Subtitles Live Sync</div>
+                            </div>
+                            <Toggle
+                                className={classnames(styles['option-input-container'], styles['toggle-container'])}
+                                tabIndex={-1}
+                                {...enableSubtitlesLiveSyncToggle}
                             />
                         </div>
                     </div>
