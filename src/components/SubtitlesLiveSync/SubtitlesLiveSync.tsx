@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
+import React, { FC, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import classnames from 'classnames';
 import BottomSheet from '../BottomSheet';
 import styles from './SubtitlesLiveSync.less';
@@ -13,11 +13,12 @@ type Subtitle = {
 
 type Props = {
     show: boolean;
-    subtitles: Subtitle[]
+    subtitles: Subtitle[];
+    videoTime: number;
     onDelayUpdated: (value: number) => void;
 };
 
-const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, onDelayUpdated }) => {
+const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, videoTime, onDelayUpdated }) => {
     const [isUserScrolling, setIsUserScrolling] = useState(false);
     const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
     const subtitlesContainerRef = useRef<HTMLDivElement>(null);
@@ -42,27 +43,25 @@ const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, onDelayUpdated }) 
         scrollTimeout.current = setTimeout(() => setIsUserScrolling(false), 1000);
     };
     const handleLineSelect = (line: Subtitle) => {
-        const currentLineTimeOffset = subtitles.find((line) => line.isCurrent)?.endTime;
         let delay = 0;
-        if (currentLineTimeOffset >= line.endTime) {
-            delay = line.endTime - currentLineTimeOffset;
+        if (videoTime >= line.endTime) {
+            delay = videoTime - line.endTime;
         } else {
-            delay = line.endTime - currentLineTimeOffset;
+            delay = -(line.endTime - videoTime);
         }
-        delay = Math.floor(delay / 250) * 250;
         onDelayUpdated(delay);
     };
-    useEffect(() => {
+    useLayoutEffect(() => {
         return () => {
             clearTimeout(scrollTimeout.current as NodeJS.Timeout);
         };
     }, []);
 
-    useEffect(() => {
-        if (!currentLineRef.current || isUserScrolling) return;
-
+    useLayoutEffect(() => {
         const container = subtitlesContainerRef.current;
         const lineEl = currentLineRef.current;
+
+        if (!lineEl || isUserScrolling) return;
 
         if (container && lineEl) {
             const containerHeight = container.clientHeight;
@@ -80,7 +79,7 @@ const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, onDelayUpdated }) 
         <div onMouseDown={(event) => { event.nativeEvent.subtitlesMenuClosePrevented = true; }}>
             <BottomSheet title={'Subtitles Live Sync'} show={show} onClose={() => null} showOnDesktop>
                 <div className={styles['content-container']}>
-                    <div className={styles['sub-title']}>Choose the line you just heard to sync the subtitles delay</div>
+                    <div className={styles['sub-title']}>Choose the line you just heard to sync the subtitles delay:</div>
                     <div ref={subtitlesContainerRef} className={styles['subtitles-container']} onScroll={handleUserScroll}>
                         {subtitles?.map((line) => renderSubtitleLine(line))}
                     </div>

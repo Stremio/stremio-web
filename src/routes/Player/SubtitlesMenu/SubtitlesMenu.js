@@ -152,16 +152,15 @@ const SubtitlesMenu = React.memo((props) => {
     const onExtraSubtitlesLiveSync = React.useCallback((delay) => {
         if (typeof props.selectedExtraSubtitlesTrackId === 'string') {
             if (props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay)) {
-                const extraDelay = props.extraSubtitlesDelay + delay;
                 if (typeof props.onExtraSubtitlesDelayChanged === 'function') {
-                    props.onExtraSubtitlesDelayChanged(extraDelay);
+                    props.onExtraSubtitlesDelayChanged(delay);
                 }
             }
         }
     }, [props.selectedExtraSubtitlesTrackId, props.extraSubtitlesDelay, props.onExtraSubtitlesDelayChanged]);
 
     if (showLiveSyncPreview) {
-        return <LiveSyncSubtitlesModal show={true} subtitles={props.extraSubtitlesPreview} onDelayUpdated={onExtraSubtitlesLiveSync} />;
+        return <LiveSyncSubtitlesModal show={true} subtitles={props.extraSubtitlesPreview} videoTime={props.videoTime} onDelayUpdated={onExtraSubtitlesLiveSync} />;
     }
 
     return (
@@ -300,6 +299,7 @@ SubtitlesMenu.displayName = 'MainNavBars';
 
 SubtitlesMenu.propTypes = {
     className: PropTypes.string,
+    videoTime: PropTypes.number,
     subtitlesTracks: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
         lang: PropTypes.string.isRequired,
