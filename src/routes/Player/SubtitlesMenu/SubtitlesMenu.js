@@ -63,6 +63,16 @@ const SubtitlesMenu = React.memo((props) => {
             .filter(({ lang }) => lang === selectedSubtitlesLanguage)
             .sort((t1, t2) => comparatorWithPriorities(ORIGIN_PRIORITIES)(t1.origin, t2.origin));
     }, [props.subtitlesTracks, props.extraSubtitlesTracks, selectedSubtitlesLanguage]);
+    const subtitlesDelayDisabled = React.useMemo(() => {
+        return typeof props.selectedExtraSubtitlesTrackId !== 'string'
+            || props.extraSubtitlesDelay === null
+            || isNaN(props.extraSubtitlesDelay);
+    }, [props.selectedExtraSubtitlesTrackId, props.extraSubtitlesDelay]);
+    const subtitlesDelay = React.useMemo(() => {
+        return typeof props.selectedExtraSubtitlesTrackId === 'string' && props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay)
+            ? `${(props.extraSubtitlesDelay / 1000).toFixed(2)}s`
+            : '--';
+    }, [props.selectedExtraSubtitlesTrackId, props.extraSubtitlesDelay]);
     const onMouseDown = React.useCallback((event) => {
         event.nativeEvent.subtitlesMenuClosePrevented = true;
     }, []);
@@ -166,10 +176,10 @@ const SubtitlesMenu = React.memo((props) => {
     return (
         <div className={classnames(props.className, styles['subtitles-menu-container'])} onMouseDown={onMouseDown}>
             <div className={styles['languages-container']}>
-                <div className={styles['languages-header']}>{ t('PLAYER_SUBTITLES_LANGUAGES') }</div>
+                <div className={styles['languages-header']}>{t('PLAYER_SUBTITLES_LANGUAGES')}</div>
                 <div className={styles['languages-list']}>
                     <Button title={t('OFF')} className={classnames(styles['language-option'], { 'selected': selectedSubtitlesLanguage === null })} onClick={subtitlesLanguageOnClick}>
-                        <div className={styles['language-label']}>{ t('OFF') }</div>
+                        <div className={styles['language-label']}>{t('OFF')}</div>
                         {
                             selectedSubtitlesLanguage === null ?
                                 <div className={styles['icon']} />
@@ -195,7 +205,7 @@ const SubtitlesMenu = React.memo((props) => {
                 </div>
             </div>
             <div className={styles['variants-container']}>
-                <div className={styles['variants-header']}>{ t('PLAYER_SUBTITLES_VARIANTS') }</div>
+                <div className={styles['variants-header']}>{t('PLAYER_SUBTITLES_VARIANTS')}</div>
                 {
                     subtitlesTracksForLanguage.length > 0 ?
                         <div className={styles['variants-list']}>
@@ -208,7 +218,7 @@ const SubtitlesMenu = React.memo((props) => {
                                             }
                                         </div>
                                         <div className={styles['variant-origin']}>
-                                            { t(track.origin) }
+                                            {t(track.origin)}
                                         </div>
                                     </div>
                                     {
@@ -223,7 +233,7 @@ const SubtitlesMenu = React.memo((props) => {
                         :
                         <div className={styles['no-variants-container']}>
                             <div className={styles['no-variants-label']}>
-                                { t('PLAYER_SUBTITLES_DISABLED') }
+                                {t('PLAYER_SUBTITLES_DISABLED')}
                             </div>
                         </div>
                 }
@@ -231,16 +241,20 @@ const SubtitlesMenu = React.memo((props) => {
             <div className={styles['subtitles-settings-container']}>
                 <div className={styles['settings-header']}>{t('PLAYER_SUBTITLES_SETTINGS')}</div>
                 <div className={styles['settings-list']}>
-                    <Button className={styles['button-container']} onClick={(event) => {
-                        event.nativeEvent.subtitlesMenuClosePrevented = true;
-                        setShowLiveSyncPreview(true);
+                    {
+                        typeof props.selectedExtraSubtitlesTrackId === 'string' ?
+                            <Button className={styles['button-container']} onClick={(event) => {
+                                event.nativeEvent.subtitlesMenuClosePrevented = true;
+                                setShowLiveSyncPreview(true);
+                            }
+                            }>Live Sync</Button>
+                            : null
                     }
-                    }>Live Sync</Button>
                     <DiscreteSelectInput
                         className={styles['discrete-input']}
                         label={t('DELAY')}
-                        value={typeof props.selectedExtraSubtitlesTrackId === 'string' && props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay) ? `${(props.extraSubtitlesDelay / 1000).toFixed(2)}s` : '--'}
-                        disabled={typeof props.selectedExtraSubtitlesTrackId !== 'string' || props.extraSubtitlesDelay === null || isNaN(props.extraSubtitlesDelay)}
+                        value={subtitlesDelay}
+                        disabled={subtitlesDelayDisabled}
                         onChange={onSubtitlesDelayChanged}
                     />
                     <DiscreteSelectInput
