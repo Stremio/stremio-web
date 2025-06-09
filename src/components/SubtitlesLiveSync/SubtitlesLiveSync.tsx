@@ -40,7 +40,7 @@ const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, videoTime, onDelay
     const handleUserScroll = () => {
         setIsUserScrolling(true);
         if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
-        scrollTimeout.current = setTimeout(() => setIsUserScrolling(false), 1000);
+        scrollTimeout.current = setTimeout(() => setIsUserScrolling(false), 10000);
     };
     const handleLineSelect = (line: Subtitle) => {
         let delay = 0;
@@ -59,6 +59,15 @@ const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, videoTime, onDelay
 
     useLayoutEffect(() => {
         const container = subtitlesContainerRef.current;
+        if (!container) return;
+
+        container.addEventListener('scroll', handleUserScroll, { passive: true });
+
+        return () => container.removeEventListener('scroll', handleUserScroll);
+    }, []);
+
+    useLayoutEffect(() => {
+        const container = subtitlesContainerRef.current;
         const lineEl = currentLineRef.current;
 
         if (!lineEl || isUserScrolling) return;
@@ -73,14 +82,21 @@ const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, videoTime, onDelay
                 behavior: 'smooth',
             });
         }
-    }, [subtitles, currentLineRef.current, subtitlesContainerRef.current, isUserScrolling]);
+    }, [currentLineRef.current, subtitlesContainerRef, isUserScrolling]);
 
     return (
         <div onMouseDown={(event) => { event.nativeEvent.subtitlesMenuClosePrevented = true; }}>
-            <BottomSheet title={'Subtitles Live Sync'} show={show} onClose={() => null} showOnDesktop preventCloseOnTouch>
+            <BottomSheet
+                title={'Subtitles Live Sync'}
+                show={show} onClose={() => null}
+                showOnDesktop
+                preventCloseOnTouch
+                closeButton
+                contentContainerStyles={styles['content-container-wrapper']}
+            >
                 <div className={styles['content-container']}>
                     <div className={styles['sub-title']}>Choose the line you just heard to sync the subtitles delay:</div>
-                    <div ref={subtitlesContainerRef} className={styles['subtitles-container']} onScroll={handleUserScroll}>
+                    <div ref={subtitlesContainerRef} className={styles['subtitles-container']}>
                         {subtitles?.map((line) => renderSubtitleLine(line))}
                     </div>
                 </div>
