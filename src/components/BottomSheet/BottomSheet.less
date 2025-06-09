@@ -46,6 +46,7 @@
 
         .heading {
             position: relative;
+            min-height: 4.5rem;
 
             .handle {
                 position: relative;
@@ -64,6 +65,19 @@
                     opacity: 0.3;
                 }
             }
+
+            .close-button-container {
+                position: absolute;
+                right: 2rem;
+                top: 0.5rem;
+                width: 2rem;
+                opacity: 0.3;
+                z-index: 2;
+
+                .icon {
+                    color: var(--primary-foreground-color);
+                }
+            }
         
             .title {
                 position: relative;
@@ -76,12 +90,27 @@
                 font-size: 1.25rem;
                 font-weight: 600;
                 color: var(--primary-foreground-color);
+
+                &-spacing {
+                    padding: 1rem 1.5rem;
+                }
             }
         }
 
         .content {
             position: relative;
             overflow-y: auto;
+        }
+    }
+
+    &.show-desktop {
+        .container {
+            .content {
+                overflow-y: hidden;    
+                display: flex;
+                flex: 1;
+                flex-direction: column;
+            }
         }
     }
 }
