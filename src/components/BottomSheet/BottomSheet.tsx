@@ -19,10 +19,9 @@ type Props = {
     showOnDesktop?: boolean;
     preventCloseOnTouch?: boolean;
     closeButton?: boolean;
-    contentContainerStyles?: string;
 };
 
-const BottomSheet = ({ children, title, show, onClose, showOnDesktop, preventCloseOnTouch, closeButton, contentContainerStyles }: Props) => {
+const BottomSheet = ({ children, title, show, onClose, showOnDesktop, preventCloseOnTouch, closeButton }: Props) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const orientation = useOrientation();
     const [startOffset, setStartOffset] = useState(0);

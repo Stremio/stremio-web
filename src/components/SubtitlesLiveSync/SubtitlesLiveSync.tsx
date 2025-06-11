@@ -92,7 +92,6 @@ const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, videoTime, onDelay
                 showOnDesktop
                 preventCloseOnTouch
                 closeButton
-                contentContainerStyles={styles['content-container-wrapper']}
             >
                 <div className={styles['content-container']}>
                     <div className={styles['sub-title']}>Choose the line you just heard to sync the subtitles delay:</div>
