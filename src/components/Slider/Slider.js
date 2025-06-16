@@ -8,7 +8,7 @@ const useAnimationFrame = require('stremio/common/useAnimationFrame');
 const useLiveRef = require('stremio/common/useLiveRef');
 const styles = require('./styles');
 
-const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, audioBoost }) => {
+const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, audioBoost, introOutro }) => {
     const minimumValueRef = useLiveRef(minimumValue !== null && !isNaN(minimumValue) ? minimumValue : 0);
     const maximumValueRef = useLiveRef(maximumValue !== null && !isNaN(maximumValue) ? maximumValue : 100);
     const valueRef = useLiveRef(value !== null && !isNaN(value) ? Math.min(maximumValueRef.current, Math.max(minimumValueRef.current, value)) : 0);
@@ -131,6 +131,12 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
     }, []);
     const thumbPosition = Math.max(0, Math.min(1, (valueRef.current - minimumValueRef.current) / (maximumValueRef.current - minimumValueRef.current)));
     const bufferedPosition = Math.max(0, Math.min(1, (bufferedRef.current - minimumValueRef.current) / (maximumValueRef.current - minimumValueRef.current)));
+    const introFromPosition = introOutro?.intro !== null && Math.max(0, Math.min(1, (introOutro?.intro.from - minimumValueRef.current) / (maximumValueRef.current - minimumValueRef.current)));
+    const introToPosition = introOutro?.intro !== null && Math.max(0, Math.min(1, (introOutro?.intro.to - minimumValueRef.current) / (maximumValueRef.current - minimumValueRef.current)));
+    const outroFromPosition = introOutro?.outro !== null && Math.max(0, Math.min(1, (introOutro?.outro - minimumValueRef.current) / (maximumValueRef.current - minimumValueRef.current)));
+    const showIntro = introOutro?.intro !== null && introFromPosition !== null && !isNaN(introFromPosition);
+    const showOutro = introOutro?.outro !== null && outroFromPosition !== null && !isNaN(outroFromPosition);
+
     return (
         <div ref={sliderContainerRef} className={classnames(className, styles['slider-container'], { 'disabled': disabled })} onMouseDown={onMouseDown} onTouchStart={onTouchStart}>
             <div className={styles['layer']}>
@@ -145,6 +151,22 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
                     style={{ '--mask-width': `calc(${thumbPosition} * 100%)` }}
                 />
             </div>
+            {
+                showIntro ?
+                    <div className={styles['layer']}>
+                        <div className={classnames(styles['intro'], { [styles['rounded']]: introFromPosition === 0 })} style={{ marginLeft: `calc(100% * ${introFromPosition})`, width: `calc(100% * (${introToPosition} - ${introFromPosition}))` }} />
+                        <div className={styles['marker']} style={{ marginLeft: `calc(100% * ${introFromPosition})`}} />
+                    </div>
+                    : null
+            }
+            {
+                showOutro ?
+                    <div className={styles['layer']}>
+                        <div className={styles['outro']} style={{ marginLeft: `calc(100% * ${outroFromPosition})`, width: `calc(100% * (1 - ${outroFromPosition}))` }} />
+                        <div className={styles['marker']} style={{ marginLeft: `calc(100% * ${outroFromPosition})`}} />
+                    </div>
+                    : null
+            }
             <div className={styles['layer']}>
                 <div className={styles['thumb']} style={{ marginLeft: `calc(100% * ${thumbPosition})` }} />
             </div>
@@ -161,7 +183,14 @@ Slider.propTypes = {
     disabled: PropTypes.bool,
     onSlide: PropTypes.func,
     onComplete: PropTypes.func,
-    audioBoost: PropTypes.bool
+    audioBoost: PropTypes.bool,
+    introOutro: PropTypes.shape({
+        intro: PropTypes.shape({
+            from: PropTypes.number,
+            to: PropTypes.number
+        }),
+        outro: PropTypes.number,
+    })
 };
 
 module.exports = Slider;
