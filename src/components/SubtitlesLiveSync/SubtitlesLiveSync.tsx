@@ -1,4 +1,5 @@
 import React, { FC, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import classnames from 'classnames';
 import BottomSheet from '../BottomSheet';
 import styles from './SubtitlesLiveSync.less';
@@ -19,6 +20,7 @@ type Props = {
 };
 
 const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, videoTime, onDelayUpdated }) => {
+    const { t } = useTranslation();
     const [isUserScrolling, setIsUserScrolling] = useState(false);
     const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
     const subtitlesContainerRef = useRef<HTMLDivElement>(null);
@@ -87,14 +89,14 @@ const LiveSyncSubtitlesModal: FC<Props> = ({ show, subtitles, videoTime, onDelay
     return (
         <div onMouseDown={(event) => { event.nativeEvent.subtitlesMenuClosePrevented = true; }}>
             <BottomSheet
-                title={'Subtitles Live Sync'}
+                title={t('SUBTITLES_LIVE_SYNC')}
                 show={show} onClose={() => null}
                 showOnDesktop
                 preventCloseOnTouch
                 closeButton
             >
                 <div className={styles['content-container']}>
-                    <div className={styles['sub-title']}>Choose the line you just heard to sync the subtitles delay:</div>
+                    <div className={styles['sub-title']}>{t('SUBTITLES_LIVE_SYNC_SUBTITLE')}</div>
                     <div ref={subtitlesContainerRef} className={styles['subtitles-container']}>
                         {subtitles?.map((line) => renderSubtitleLine(line))}
                     </div>

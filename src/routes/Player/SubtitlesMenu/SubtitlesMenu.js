@@ -250,7 +250,7 @@ const SubtitlesMenu = React.memo((props) => {
                                 event.nativeEvent.subtitlesMenuClosePrevented = true;
                                 setShowLiveSyncPreview(true);
                             }
-                            }>Live Sync</Button>
+                            }>{t('SUBTITLES_LIVE_SYNC_SHORT')}</Button>
                             : null
                     }
                     {

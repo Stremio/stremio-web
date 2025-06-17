@@ -368,7 +368,7 @@ const Settings = () => {
                         </div>
                         <div className={styles['option-container']}>
                             <div className={styles['option-name-container']}>
-                                <div className={styles['label']}>Enable Subtitles Live Sync</div>
+                                <div className={styles['label']}>{t('SETTINGS_SUBTITLES_LIVE_SYNC')}</div>
                             </div>
                             <Toggle
                                 className={classnames(styles['option-input-container'], styles['toggle-container'])}
