@@ -23,6 +23,7 @@ const StreamFilterPresets = ({ ctx, className }: Props) => {
     const open = () => {
         setCreate(true);
     };
+
     const close = () => {
         setCreate(false);
     };

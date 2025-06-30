@@ -13,7 +13,7 @@ export const useStreamPresets = (ctx: Ctx) => {
             action: 'Ctx',
             args: {
                 action: 'CreateStreamPreset',
-                args: streamPreset,
+                args: [streamPreset.name, streamPreset.keywords],
             },
         });
     }, []);
