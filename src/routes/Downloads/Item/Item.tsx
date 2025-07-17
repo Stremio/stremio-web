@@ -2,6 +2,7 @@
 
 import classNames from 'classnames';
 import React, { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import styles from './Item.less';
 import useDownloads from '../useDownloads';
 import { Button } from 'stremio/components';
@@ -13,6 +14,7 @@ type Props = DownloadInfo & {
 };
 
 const Item = ({ className, status, id, fileName, speed, total, progress, downloaded, error, deepLinks }: Props) => {
+    const { t } = useTranslation();
     const { removeDownload, pauseDownload, resumeDownload, getDownloadById } = useDownloads();
 
     const running = useMemo(() => status === 'running', [status]);
@@ -49,7 +51,7 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
                             error ?
                                 <div className={styles['error-container']}>
                                     <div className={styles['title']}>{fileName}</div>
-                                    <div className={classNames(styles['title'], styles['error'])}>{id} Error: {error}</div>
+                                    <div className={classNames(styles['title'], styles['error'])}>{id} {t('ERROR')}: {error}</div>
                                 </div>
                                 :
                                 fileName?.length ?
@@ -58,7 +60,7 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
                                         <div className={styles['progress']}>{progress.toFixed(1)}%</div>
                                     </>
                                     :
-                                    <div className={styles['title']}>Loading ...</div>
+                                    <div className={styles['title']}>{t('LOADING')}</div>
                         }
                     </div>
                     {
@@ -75,10 +77,10 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
 
                                         <Icon className={styles['icon']} name={'download'} />
                                         <div className={styles['label']}>
-                                            {bytes(downloaded)} of {bytes(total)}
+                                            {bytes(downloaded)} {t('OF')} {bytes(total)}
                                         </div>
                                     </div>
-                                    <div className={styles['speed']}>{bytes(speed)}/s</div>
+                                    <div className={styles['speed']}>{bytes(speed)}{t('PER_SECOND')}</div>
                                 </div>
                             </>
                             :
