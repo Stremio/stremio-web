@@ -43,4 +43,4 @@ const SortableItem = ({ id, className, children, style }: Props) => {
     );
 };
 
-export default memo(SortableItem); 
+export default memo(SortableItem);

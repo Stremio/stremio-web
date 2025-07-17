@@ -1,11 +1,10 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import React, { ReactNode, memo, useCallback } from 'react';
-import { DndContext, DragEndEvent, PointerSensor, SensorDescriptor, rectIntersection, useSensor, useSensors } from '@dnd-kit/core';
+import { DndContext, DragEndEvent, PointerSensor, rectIntersection, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, SortingStrategy, arrayMove, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 import classNames from 'classnames';
 import styles from './SortableArea.less';
-
 
 type SortableItem = {
     id: string;
@@ -72,4 +71,4 @@ const SortableArea = memo(({
     );
 });
 
-export default SortableArea; 
+export default SortableArea;
