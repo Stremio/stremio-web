@@ -23,6 +23,8 @@ type StreamingServerSettings = {
     cacheRoot: string,
     cacheSize: number,
     serverVersion: string,
+    remoteHttps: string | null,
+    transcodeProfile: string | null,
 };
 
 type SFile = {
@@ -108,6 +110,14 @@ type DownloadInfo = {
     }
 };
 
+type NetworkInfo = {
+    availableInterfaces: string[],
+};
+
+type DeviceInfo = {
+    availableHardwareAccelerations: string[],
+};
+
 type PlaybackDevice = {
     id: string,
     name: string,
@@ -131,4 +141,6 @@ type StreamingServer = {
     statistics: Loadable<Statistics> | null,
     playbackDevices: Loadable<PlaybackDevice[]> | null,
     downloads: Loadable<DownloadInfo[]> | null,
+    networkInfo: Loadable<NetworkInfo> | null,
+    deviceInfo: Loadable<DeviceInfo> | null,
 };
