@@ -1,5 +1,7 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
+@border-radius: 0.25rem;
+
 .create-preset {
     display: flex;
     flex-direction: column;
@@ -34,7 +36,7 @@
             width: fit-content;
             display: flex;
             align-items: center;
-            border-radius: 2.5rem;
+            border-radius: @border-radius;
             border: 2px solid transparent;
             background-color: var(--overlay-color);
             color: var(--primary-foreground-color);
@@ -88,7 +90,7 @@
             min-width: 15rem;
             display: flex;
             padding: 0.7rem 1.5rem;
-            border-radius: 2.5rem;
+            border-radius: @border-radius;
             border: 2px solid transparent;
             background-color: var(--overlay-color);
             color: var(--primary-foreground-color);
@@ -116,7 +118,7 @@
 
         .tag {
             padding: 0.625rem 1rem;
-            border-radius: var(--border-radius);
+            border-radius: @border-radius;
             background-color: var(--overlay-color);
             color: var(--primary-foreground-color);
             font-size: 0.875rem;

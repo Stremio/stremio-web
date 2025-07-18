@@ -90,6 +90,7 @@ type StreamingServerUrl = {
 };
 
 type StreamPreset = {
+    id: string,
     name: string,
     keywords: string[],
     selected?: boolean,

@@ -8,22 +8,23 @@ import styles from './Item.less';
 import classNames from 'classnames';
 
 type Props = {
+    id: string;
     name: string;
     keywords: string[];
     selected?: boolean;
-    onSelect: (name: string) => void;
-    onDelete: (name: string) => void;
+    onSelect: (id: string) => void;
+    onDelete: (id: string) => void;
 };
 
-const Item = memo(({ name, keywords, selected, onSelect, onDelete }: Props) => {
+const Item = memo(({ id, name, keywords, selected, onSelect, onDelete }: Props) => {
     const { t } = useTranslation();
 
     const handleSelect = () => {
-        onSelect(name);
+        onSelect(id);
     };
 
     const handleDelete = () => {
-        onDelete(name);
+        onDelete(id);
     };
 
     return (
@@ -32,6 +33,7 @@ const Item = memo(({ name, keywords, selected, onSelect, onDelete }: Props) => {
                 className={styles['selectable']}
                 selected={selected}
                 onChange={handleSelect}
+                toggleable
             />
             <div className={styles['info']}>
                 <div className={styles['name']}>{name}</div>
@@ -48,7 +50,7 @@ const Item = memo(({ name, keywords, selected, onSelect, onDelete }: Props) => {
                 onClick={handleDelete}
                 aria-label={`${t('DELETE')} ${name}`}
             >
-                <Icon name={'bin'} />
+                <Icon name={'bin'} className={styles['icon']} />
                 <div className={styles['label']}>{t('DELETE')}</div>
             </Button>
         </div>

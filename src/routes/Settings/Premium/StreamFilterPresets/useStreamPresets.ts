@@ -18,22 +18,22 @@ export const useStreamPresets = (ctx: Ctx) => {
         });
     }, []);
 
-    const onDelete = useCallback((name: string) => {
+    const onDelete = useCallback((id: string) => {
         core.transport.dispatch({
             action: 'Ctx',
             args: {
                 action: 'DeleteStreamPreset',
-                args: name,
+                args: id,
             },
         });
     }, []);
 
-    const onSelect = useCallback((name: string) => {
+    const onSelect = useCallback((id: string) => {
         core.transport.dispatch({
             action: 'Ctx',
             args: {
                 action: 'SelectStreamPreset',
-                args: name,
+                args: id,
             },
         });
     }, []);
