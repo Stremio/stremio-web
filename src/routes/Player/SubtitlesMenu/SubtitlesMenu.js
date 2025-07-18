@@ -6,9 +6,7 @@ const classnames = require('classnames');
 const { comparatorWithPriorities, languages, useProfile } = require('stremio/common');
 const { Button } = require('stremio/components');
 const { LiveSyncSubtitlesModal } = require('stremio/components/SubtitlesLiveSync');
-const DiscreteSelectInput = require('./DiscreteSelectInput');
 const { SUBTITLES_SIZES } = require('stremio/common/CONSTANTS');
-const { Button } = require('stremio/components');
 const styles = require('./styles');
 const { t } = require('i18next');
 const { default: Stepper } = require('./Stepper');
@@ -248,24 +246,17 @@ const SubtitlesMenu = React.memo((props) => {
                     }
                     {
                         !profile.settings.enableSubtitlesLiveSync ?
-                            <DiscreteSelectInput
-                                className={styles['discrete-input']}
-                                label={t('DELAY')}
-                                value={subtitlesDelay}
-                                disabled={subtitlesDelayDisabled}
+                            <Stepper
+                                className={styles['stepper']}
+                                label={'DELAY'}
+                                value={props.extraSubtitlesDelay / 1000}
+                                unit={'s'}
+                                step={0.25}
+                                disabled={props.extraSubtitlesDelay === null}
                                 onChange={onSubtitlesDelayChanged}
                             />
                             : null
                     }
-                    <Stepper
-                        className={styles['stepper']}
-                        label={'DELAY'}
-                        value={props.extraSubtitlesDelay / 1000}
-                        unit={'s'}
-                        step={0.25}
-                        disabled={props.extraSubtitlesDelay === null}
-                        onChange={onSubtitlesDelayChanged}
-                    />
                     <Stepper
                         className={styles['stepper']}
                         label={'SIZE'}

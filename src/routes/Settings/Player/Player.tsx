@@ -27,6 +27,7 @@ const Player = forwardRef<HTMLDivElement, Props>(({ profile }: Props, ref) => {
         playInBackgroundToggle,
         hardwareDecodingToggle,
         pauseOnMinimizeToggle,
+        enableSubtitlesLiveSyncToggle,
     } = usePlayerOptions(profile);
 
     return (
@@ -36,6 +37,12 @@ const Player = forwardRef<HTMLDivElement, Props>(({ profile }: Props, ref) => {
                     <MultiselectMenu
                         className={'multiselect'}
                         {...subtitlesLanguageSelect}
+                    />
+                </Option>
+                <Option label={'SETTINGS_ENABLE_SUBTITLES_LIVE_SYNC'}>
+                    <Toggle
+                        tabIndex={-1}
+                        {...enableSubtitlesLiveSyncToggle}
                     />
                 </Option>
                 <Option label={'SETTINGS_SUBTITLES_SIZE'}>
