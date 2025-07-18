@@ -11,10 +11,9 @@ import styles from './StreamFilterPresets.less';
 
 type Props = {
     ctx: Ctx;
-    className?: string;
 };
 
-const StreamFilterPresets = ({ ctx, className }: Props) => {
+const StreamFilterPresets = ({ ctx }: Props) => {
     const { t } = useTranslation();
     const { presets, onSelect, onDelete } = useStreamPresets(ctx);
 
@@ -29,7 +28,7 @@ const StreamFilterPresets = ({ ctx, className }: Props) => {
     };
 
     return (
-        <div className={className}>
+        <div>
             <div className={styles['presets-container']}>
                 <div className={styles['description']}>{t('SETTINGS_STREAM_PRESETS_DESCRIPTION')}</div>
                 <div className={styles['label']}>
