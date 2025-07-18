@@ -13,7 +13,7 @@ const ContentSettings = ({ ctx }: Props) => {
     const { updatePosition, updateVisibility, updateTitle, settings, categories } = useContentSettings(ctx);
 
     return (
-        <div className={styles['categories-container']}>
+        <div className={styles['content-settings']}>
             <Chips {...categories} type={'category'} scrollable={false} />
             <SortableList
                 className={styles['categories-content']}
