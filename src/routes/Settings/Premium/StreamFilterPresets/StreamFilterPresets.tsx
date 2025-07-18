@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from 'stremio/components';
 import { useStreamPresets } from './useStreamPresets';
@@ -26,11 +26,6 @@ const StreamFilterPresets = ({ ctx }: Props) => {
     const close = () => {
         setCreate(false);
     };
-
-    useEffect(() => {
-        console.log('presets updated:', presets.map(p => ({ id: p.id, name: p.name, selected: p.selected })));
-        console.log('streamPresets from ctx:', ctx.streamPresets);
-    }, [presets, ctx.streamPresets]);
 
     return (
         <div>
