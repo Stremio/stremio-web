@@ -19,6 +19,10 @@ const useContentSettings = (ctx: Ctx) => {
     const [group, setGroup] = useState(GROUPS[0]);
 
     const updatePosition = (key: string, position: number) => {
+        if (position < 0) {
+            return;
+        }
+
         core.transport.dispatch({
             action: 'Ctx',
             args: {
