@@ -27,7 +27,7 @@ const useContentSettings = (ctx: Ctx) => {
             action: 'Ctx',
             args: {
                 action: 'UpdateContentPosition',
-                args: [key, position],
+                args: { key: key, position: position },
             },
         });
     };
@@ -37,7 +37,7 @@ const useContentSettings = (ctx: Ctx) => {
             action: 'Ctx',
             args: {
                 action: 'UpdateContentVisibility',
-                args: [key, visibility],
+                args: { key: key, state: visibility },
             },
         });
     };
@@ -47,7 +47,7 @@ const useContentSettings = (ctx: Ctx) => {
             action: 'Ctx',
             args: {
                 action: 'UpdateContentTitle',
-                args: [key, title],
+                args: { key: key, name: title },
             },
         });
     };
