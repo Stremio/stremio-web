@@ -30,6 +30,8 @@ const Video = require('./Video');
 const { IntroOutroPopup } = require('./IntroOutroPopup');
 const { DISMISS_INTRO_TIME } = require('stremio/common/CONSTANTS');
 const { default: Indicator } = require('./Indicator/Indicator');
+const { IntroOutroPopup } = require('./IntroOutroPopup');
+const { DISMISS_INTRO_TIME } = require('stremio/common/CONSTANTS');
 
 const Player = ({ urlParams, queryParams }) => {
     const { t } = useTranslation();
