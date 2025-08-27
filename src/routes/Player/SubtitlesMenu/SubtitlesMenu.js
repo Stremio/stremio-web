@@ -65,16 +65,6 @@ const SubtitlesMenu = React.memo((props) => {
             .filter(({ lang }) => lang === selectedSubtitlesLanguage)
             .sort((t1, t2) => comparatorWithPriorities(ORIGIN_PRIORITIES)(t1.origin, t2.origin));
     }, [props.subtitlesTracks, props.extraSubtitlesTracks, selectedSubtitlesLanguage]);
-    const subtitlesDelayDisabled = React.useMemo(() => {
-        return typeof props.selectedExtraSubtitlesTrackId !== 'string'
-            || props.extraSubtitlesDelay === null
-            || isNaN(props.extraSubtitlesDelay);
-    }, [props.selectedExtraSubtitlesTrackId, props.extraSubtitlesDelay]);
-    const subtitlesDelay = React.useMemo(() => {
-        return typeof props.selectedExtraSubtitlesTrackId === 'string' && props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay)
-            ? `${(props.extraSubtitlesDelay / 1000).toFixed(2)}s`
-            : '--';
-    }, [props.selectedExtraSubtitlesTrackId, props.extraSubtitlesDelay]);
     const onMouseDown = React.useCallback((event) => {
         event.nativeEvent.subtitlesMenuClosePrevented = true;
     }, []);
