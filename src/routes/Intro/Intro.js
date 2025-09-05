@@ -289,8 +289,10 @@ const Intro = ({ queryParams }) => {
             switch (event) {
                 case 'UserAuthenticated': {
                     closeLoaderModal();
-                    if (routeFocused) {
+                    if (routeFocused && !queryParams.get('settings')) {
                         window.location = '#/';
+                    } else if (routeFocused && queryParams.get('settings')) {
+                        window.location = '#/settings';
                     }
                     break;
                 }
