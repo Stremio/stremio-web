@@ -27,7 +27,7 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_REPOS }}
       - name: Setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
       - name: Install NPM dependencies
