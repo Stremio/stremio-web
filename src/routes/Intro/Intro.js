@@ -257,23 +257,6 @@ const Intro = ({ queryParams }) => {
             dispatch({ type: 'set-form', form: queryParams.get('form') });
         }
     }, [queryParams]);
-
-    React.useEffect(() => {
-        const authKey = queryParams.get('auth-key');
-        if (authKey && routeFocused) {
-            openLoaderModal();
-            core.transport.dispatch({
-                action: 'Ctx',
-                args: {
-                    action: 'Authenticate',
-                    args: {
-                        type: 'LoginWithToken',
-                        token: authKey
-                    }
-                }
-            });
-        }
-    }, [queryParams, routeFocused]);
     React.useEffect(() => {
         if (routeFocused && typeof state.error === 'string' && state.error.length > 0) {
             errorRef.current.scrollIntoView();
@@ -299,7 +282,6 @@ const Intro = ({ queryParams }) => {
                 case 'Error': {
                     if (args.source.event === 'UserAuthenticated') {
                         closeLoaderModal();
-                        dispatch({ type: 'error', error: args.error || 'Authentication failed' });
                     }
 
                     break;
