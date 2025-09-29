@@ -29,6 +29,7 @@ import TextInput from './TextInput';
 import Toggle from './Toggle';
 import Transition from './Transition';
 import Video from './Video';
+import UserProfile from './UserProfile';
 
 export {
     AddonDetailsModal,
@@ -63,4 +64,5 @@ export {
     Toggle,
     Transition,
     Video,
+    UserProfile,
 };

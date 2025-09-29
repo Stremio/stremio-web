@@ -44,6 +44,10 @@ const routesRegexp = {
     player: {
         regexp: /^\/player\/([^/]*)(?:\/([^/]*)\/([^/]*)\/([^/]*)\/([^/]*)\/([^/]*))?$/,
         urlParamsNames: ['stream', 'streamTransportUrl', 'metaTransportUrl', 'type', 'id', 'videoId']
+    },
+    profiles: {
+        regexp: /^\/user-profiles$/,
+        urlParamsNames: []
     }
 };
 

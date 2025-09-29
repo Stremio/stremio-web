@@ -6,9 +6,9 @@ type Props = {
     className: string,
     src: string,
     alt: string,
-    fallbackSrc: string,
-    renderFallback: () => void,
-    onError: (event: React.SyntheticEvent<HTMLImageElement>) => void,
+    fallbackSrc?: string,
+    renderFallback?: () => void,
+    onError?: (event: React.SyntheticEvent<HTMLImageElement>) => void,
 };
 
 const Image = ({ className, src, alt, fallbackSrc, renderFallback, ...props }: Props) => {

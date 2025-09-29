@@ -1,0 +1,31 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
+
+.user-profiles-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100% - var(--safe-area-inset-bottom));
+    background-color: transparent;
+
+    .content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 0 var(--vertical-nav-bar-size);
+        margin-left: calc(-1 * var(--vertical-nav-bar-size));
+        color: var(--primary-foreground-color);
+
+        .title-container {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .profiles-wrapper {
+            display: flex;
+        }
+    }
+}
