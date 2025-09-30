@@ -446,7 +446,7 @@ const Player = ({ urlParams, queryParams }) => {
     }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro, settings.bingeWatching]);
 
     React.useEffect(() => {
-        if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null) {
+        if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null && player.seriesInfo !== null) {
             const from = player.introOutro?.intro?.from;
             const to = player.introOutro?.intro?.to;
             const outro = player.introOutro?.outro;
