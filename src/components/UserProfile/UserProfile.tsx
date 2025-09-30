@@ -1,8 +1,10 @@
 // Copyright (C) 2017-2025 Smart code 203358507
-import React from 'react';
+import React, { useState } from 'react';
 import classNames from 'classnames';
 import styles from './UserProfile.less';
 import Image from '../Image';
+import ModalDialog from '../ModalDialog';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     id: string,
@@ -16,19 +18,30 @@ type Props = {
 };
 
 const UserProfile = (props: Props) => {
+    const { t } = useTranslation();
+    const [pinModal, setPinModal] = useState(false);
+
     const renderAvatarFallback = React.useCallback(() => (
         <div className={styles['avatar-placeholder']}>
             {props.name?.slice(0, 1).toUpperCase()}
         </div>
     ), []);
 
+    const onClick = () => {
+        if (props.hasPin) {
+            setPinModal(true);
+        }
+        props.onClick && props.onClick();
+    };
+
     return <div
         className={
-            classNames(styles['user-profile'],
-            { [styles['horizontal']]: props.layout === 'horizontal'},
-            { [styles['selected']]: props.selected })
-        }
-        onClick={props.onClick}
+            classNames(
+                styles['user-profile'],
+                { [styles['horizontal']]: props.layout === 'horizontal'},
+                { [styles['selected']]: props.selected }
+            )}
+        onClick={onClick}
     >
         <Image
             className={styles['avatar']}
@@ -39,6 +52,17 @@ const UserProfile = (props: Props) => {
         <div className={styles['name']}>
             {props.name}
         </div>
+        {
+            props.hasPin && pinModal ?
+                <ModalDialog
+                    className={styles['profile-modal-container']}
+                    title={'Enter 4-digit PIN'}
+                    onCloseRequest={() => setPinModal(false)}>
+                    Enter PIN
+                </ModalDialog>
+                :
+                null
+        }
     </div>;
 };
 

@@ -5,6 +5,7 @@
     flex-direction: column;
     justify-content: center;
     padding: 1.5rem;
+    opacity: 0.5;
 
     .avatar {
         &-placeholder {
@@ -31,6 +32,8 @@
     }
 
     &.selected {
+        opacity: 1;
+
         .avatar {
             &-placeholder {
                 border: 2px solid #fff;
