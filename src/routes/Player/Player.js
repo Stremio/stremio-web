@@ -462,7 +462,6 @@ const Player = ({ urlParams, queryParams }) => {
                     if (!nextVideoPopupDismissed.current) {
                         setSkipIntroOutroType('outro');
                         openIntroOutroPopup();
-                        closeNextVideoPopup();
                     }
                 }
             } else {
