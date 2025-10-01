@@ -26,7 +26,6 @@ jobs:
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_REPOS }}
-
       - name: Setup node
         uses: actions/setup-node@v5
         with:
