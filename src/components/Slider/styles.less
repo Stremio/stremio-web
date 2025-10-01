@@ -88,12 +88,14 @@ html.active-slider-within {
     .marker {
         display: block;
         position: absolute;
+        z-index: 4;
+        pointer-events: none;
         width: 5px;
         height: 5px;
-        top: 7px;
-        left: -2px;
+        top: 25%;
+        left: calc(100% * var(--position, 0));
         background-color: var(--tertiary-accent-color);
-        transform: rotate(45deg);
+        transform: translate(-50%, -50%) rotate(45deg);
     }
 
     .track-after {

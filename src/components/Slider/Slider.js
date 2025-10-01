@@ -129,13 +129,26 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
             releaseThumb();
         };
     }, []);
-    const thumbPosition = Math.max(0, Math.min(1, (valueRef.current - minimumValueRef.current) / (maximumValueRef.current - minimumValueRef.current)));
-    const bufferedPosition = Math.max(0, Math.min(1, (bufferedRef.current - minimumValueRef.current) / (maximumValueRef.current - minimumValueRef.current)));
-    const introFromPosition = introOutro?.intro !== null && Math.max(0, Math.min(1, (introOutro?.intro.from - minimumValueRef.current) / (maximumValueRef.current - minimumValueRef.current)));
-    const introToPosition = introOutro?.intro !== null && Math.max(0, Math.min(1, (introOutro?.intro.to - minimumValueRef.current) / (maximumValueRef.current - minimumValueRef.current)));
-    const outroFromPosition = introOutro?.outro !== null && Math.max(0, Math.min(1, (introOutro?.outro - minimumValueRef.current) / (maximumValueRef.current - minimumValueRef.current)));
-    const showIntro = introOutro?.intro !== null && introFromPosition !== null && !isNaN(introFromPosition);
-    const showOutro = introOutro?.outro !== null && outroFromPosition !== null && !isNaN(outroFromPosition);
+    const clampToUnitInterval = (value) => Math.max(0, Math.min(1, value));
+    const range = (maximumValueRef.current - minimumValueRef.current) || 1;
+    const toPosition = (absValue) => clampToUnitInterval((absValue - minimumValueRef.current) / range);
+
+    const thumbPosition = clampToUnitInterval((valueRef.current - minimumValueRef.current) / range);
+    const bufferedPosition = clampToUnitInterval((bufferedRef.current - minimumValueRef.current) / range);
+
+    const hasIntro = Boolean(
+        introOutro?.intro &&
+        Number.isFinite(introOutro.intro.from) &&
+        Number.isFinite(introOutro.intro.to)
+    );
+    const introFromPosition = hasIntro ? toPosition(introOutro.intro.from) : null;
+    const introToPosition = hasIntro ? toPosition(introOutro.intro.to) : null;
+
+    const hasOutro = Number.isFinite(introOutro?.outro);
+    const outroFromPosition = hasOutro ? toPosition(introOutro.outro) : null;
+
+    const showIntro = hasIntro && Number.isFinite(introFromPosition) && Number.isFinite(introToPosition);
+    const showOutro = hasOutro && Number.isFinite(outroFromPosition);
 
     return (
         <div ref={sliderContainerRef} className={classnames(className, styles['slider-container'], { 'disabled': disabled })} onMouseDown={onMouseDown} onTouchStart={onTouchStart}>
@@ -155,7 +168,7 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
                 showIntro ?
                     <div className={styles['layer']}>
                         <div className={classnames(styles['intro'], { [styles['rounded']]: introFromPosition === 0 })} style={{ marginLeft: `calc(100% * ${introFromPosition})`, width: `calc(100% * (${introToPosition} - ${introFromPosition}))` }} />
-                        <div className={styles['marker']} style={{ marginLeft: `calc(100% * ${introFromPosition})`}} />
+                        <div className={styles['marker']} style={{ '--position': introFromPosition }} />
                     </div>
                     : null
             }
@@ -163,7 +176,7 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
                 showOutro ?
                     <div className={styles['layer']}>
                         <div className={styles['outro']} style={{ marginLeft: `calc(100% * ${outroFromPosition})`, width: `calc(100% * (1 - ${outroFromPosition}))` }} />
-                        <div className={styles['marker']} style={{ marginLeft: `calc(100% * ${outroFromPosition})`}} />
+                        <div className={styles['marker']} style={{ '--position': outroFromPosition }} />
                     </div>
                     : null
             }
