@@ -21,11 +21,39 @@
 
         .title-container {
             font-size: 2.5rem;
-            margin-bottom: 2rem;
+            margin-bottom: 5rem;
         }
 
         .profiles-wrapper {
             display: flex;
+            margin-bottom: 5rem;
+        }
+
+        .button {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            border-radius: 4rem;
+            padding: 1rem 2.5rem;
+            background-color: var(--overlay-color);
+            backdrop-filter: blur(5px);
+            transition: background-color 0.1s ease-out;
+
+            &:hover, &:focus {
+                outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+                background-color: transparent;
+            }
+
+            .label {
+                flex: 1;
+                font-size: 1rem;
+                font-weight: 500;
+                max-height: 2.4em;
+                text-align: center;
+                color: var(--primary-foreground-color);
+                opacity: 0.9;
+            }
         }
     }
 }

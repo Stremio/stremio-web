@@ -1,10 +1,12 @@
 // Copyright (C) 2017-2025 Smart code 203358507
+
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import styles from './UserProfile.less';
 import Image from '../Image';
 import ModalDialog from '../ModalDialog';
-import { useTranslation } from 'react-i18next';
+import PinCode from '../PinCode';
 
 type Props = {
     id: string,
@@ -34,6 +36,10 @@ const UserProfile = (props: Props) => {
         props.onClick && props.onClick();
     };
 
+    const onChangePin = (value: string) => {
+        console.log(value);
+    };
+
     return <div
         className={
             classNames(
@@ -56,9 +62,9 @@ const UserProfile = (props: Props) => {
             props.hasPin && pinModal ?
                 <ModalDialog
                     className={styles['profile-modal-container']}
-                    title={'Enter 4-digit PIN'}
-                    onCloseRequest={() => setPinModal(false)}>
-                    Enter PIN
+                    onCloseRequest={() => setPinModal(false)}
+                >
+                    <PinCode onChange={onChangePin} autoFocus />
                 </ModalDialog>
                 :
                 null
