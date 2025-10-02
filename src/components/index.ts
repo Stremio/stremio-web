@@ -30,6 +30,7 @@ import Toggle from './Toggle';
 import Transition from './Transition';
 import Video from './Video';
 import UserProfile from './UserProfile';
+import PinCode from './PinCode';
 
 export {
     AddonDetailsModal,
@@ -65,4 +66,5 @@ export {
     Transition,
     Video,
     UserProfile,
+    PinCode,
 };
