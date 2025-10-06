@@ -8,7 +8,7 @@
     opacity: 0.5;
 
     .avatar {
-        &-placeholder {
+        &, &-placeholder {
             display: flex;
             justify-content: center;
             align-items: center;
@@ -35,8 +35,8 @@
         opacity: 1;
 
         .avatar {
-            &-placeholder {
-                border: 2px solid #fff;
+            &, &-placeholder {
+                border: 2px solid var(--primary-foreground-color);
             }
         }
     }

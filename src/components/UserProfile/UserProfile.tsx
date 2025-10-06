@@ -23,6 +23,9 @@ const UserProfile = (props: Props) => {
     const { t } = useTranslation();
     const [pinModal, setPinModal] = useState(false);
 
+    const avatar = React.useMemo(() => props.avatar ?? require('/images/default_avatar.png'), [props.avatar]);
+
+    // TODO: remove if we're going to use the default avatar
     const renderAvatarFallback = React.useCallback(() => (
         <div className={styles['avatar-placeholder']}>
             {props.name?.slice(0, 1).toUpperCase()}
@@ -55,7 +58,7 @@ const UserProfile = (props: Props) => {
     >
         <Image
             className={styles['avatar']}
-            src={props.avatar || ''}
+            src={avatar}
             alt={' '}
             renderFallback={renderAvatarFallback}
         />

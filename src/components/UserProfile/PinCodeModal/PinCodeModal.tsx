@@ -13,7 +13,9 @@ type Props = {
 };
 
 const PinCodeModal = (props: Props) => {
+    const avatar = React.useMemo(() => props.avatar !== '' ? props.avatar : require('/images/default_avatar.png'), [props.avatar]);
 
+    // TODO: remove if we're going to use the default avatar
     const renderAvatarFallback = React.useCallback(() => (
         <div className={styles['avatar-placeholder']}>
             {props.name?.slice(0, 1).toUpperCase()}
@@ -23,7 +25,7 @@ const PinCodeModal = (props: Props) => {
     return <div className={styles['code-modal']}>
         <Image
             className={styles['avatar']}
-            src={props.avatar}
+            src={avatar}
             renderFallback={renderAvatarFallback}
         />
         <div className={styles['name']}>{props.name}</div>
