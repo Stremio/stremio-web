@@ -62,7 +62,11 @@ const routerViewsConfig = [
         {
             ...routesRegexp.profiles,
             component: routes.UserProfiles
-        }
+        },
+        {
+            ...routesRegexp.manage,
+            component: routes.ManageProfiles
+        },
     ]
 ];
 

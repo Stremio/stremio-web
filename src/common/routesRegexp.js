@@ -48,6 +48,10 @@ const routesRegexp = {
     profiles: {
         regexp: /^\/user-profiles$/,
         urlParamsNames: []
+    },
+    manage: {
+        regexp: /^\/manage-profiles(?:\/([^/]*))?$/,
+        urlParamsNames: ['id']
     }
 };
 
