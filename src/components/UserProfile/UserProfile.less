@@ -30,6 +30,25 @@
 
     &.horizontal {
         flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        max-width: 17rem;
+        padding: 0.5rem;
+        margin: 0.5rem 0;
+
+        .avatar {
+            &, &-placeholder {
+                width: 4rem;
+                height: 4rem;
+                font-size: 2.5rem;
+                border-radius: 2rem;
+                margin: 0 1rem 0 0;
+            }
+        }
+
+        .name {
+            font-size: 1.5rem;
+        }
     }
 
     &.selected {
@@ -38,6 +57,17 @@
         .avatar {
             &, &-placeholder {
                 border: 2px solid var(--primary-foreground-color);
+            }
+        }
+
+         &.horizontal {
+            background: var(--overlay-color);
+            border-radius: 4rem;
+
+            .avatar {
+                &, &-placeholder {
+                    border: none;
+                }
             }
         }
     }

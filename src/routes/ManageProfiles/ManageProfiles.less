@@ -7,23 +7,35 @@
     overflow-y: auto;
     width: 100%;
     padding: 0 1rem;
+    color: var(--primary-foreground-color);
 
-    .content {
+    .content-wrapper {
         display: flex;
         flex-direction: column;
         height: 100%;
         padding: 2rem 4rem;
 
         .title-container {
-            color: var(--primary-foreground-color);
-            flex: 1;
             font-size: 2rem;
             font-weight: 500;
             max-height: 2.4em;
         }
 
-        .profiles-wrapper {
+        .content {
             display: flex;
+
+            .profiles-wrapper {
+                display: flex;
+                flex-direction: column;
+                min-width: 22rem;
+                padding: 2rem 0;
+            }
+
+            .settings-wrapper {
+                display: flex;
+
+            }
         }
+
     }
 }
