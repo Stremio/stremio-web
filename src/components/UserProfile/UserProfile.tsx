@@ -17,6 +17,7 @@ type Props = {
     layout?: 'horizontal' | 'vertical',
     selected?: boolean,
     onClick?: () => void,
+    shouldShowPinModal?: boolean,
 };
 
 const UserProfile = (props: Props) => {
@@ -66,7 +67,7 @@ const UserProfile = (props: Props) => {
             {props.name}
         </div>
         {
-            props.hasPin && pinModal ?
+            props.shouldShowPinModal && props.hasPin && pinModal ?
                 <ModalDialog
                     className={styles['profile-modal-container']}
                     onCloseRequest={onCloseRequest}

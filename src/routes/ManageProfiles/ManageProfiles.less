@@ -1,0 +1,29 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
+
+.manage-profiles-container {
+    height: 100%;
+    overflow-y: auto;
+    width: 100%;
+    padding: 0 1rem;
+
+    .content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 2rem 4rem;
+
+        .title-container {
+            color: var(--primary-foreground-color);
+            flex: 1;
+            font-size: 2rem;
+            font-weight: 500;
+            max-height: 2.4em;
+        }
+
+        .profiles-wrapper {
+            display: flex;
+        }
+    }
+}

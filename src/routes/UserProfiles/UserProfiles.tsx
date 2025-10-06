@@ -20,7 +20,13 @@ const UserProfiles = () => {
             <div className={styles['content']}>
                 <div className={styles['title-container']}>Who&apos;s watching?</div>
                 <div className={styles['profiles-wrapper']}>
-                    {USER_PROFILES.map((profile) => <UserProfile key={profile.id} {...profile} selected={profile.id === selectedId} onClick={() => setSelectedId(profile.id)}/>)}
+                    {USER_PROFILES.map((profile) => <UserProfile
+                        key={profile.id}
+                        {...profile}
+                        selected={profile.id === selectedId}
+                        onClick={() => setSelectedId(profile.id)}
+                        shouldShowPinModal
+                    />)}
                 </div>
                 <Button className={styles['button']} onClick={navigateToProfiles}>
                     <div className={styles['label']}>Manage profiles</div>
