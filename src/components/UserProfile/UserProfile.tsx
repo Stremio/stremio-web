@@ -6,7 +6,7 @@ import classNames from 'classnames';
 import styles from './UserProfile.less';
 import Image from '../Image';
 import ModalDialog from '../ModalDialog';
-import PinCode from '../PinCode';
+import PinCodeModal from './PinCodeModal';
 
 type Props = {
     id: string,
@@ -30,7 +30,7 @@ const UserProfile = (props: Props) => {
     ), []);
 
     const onClick = () => {
-        if (props.hasPin) {
+        if (props.hasPin && !pinModal) {
             setPinModal(true);
         }
         props.onClick && props.onClick();
@@ -38,6 +38,10 @@ const UserProfile = (props: Props) => {
 
     const onChangePin = (value: string) => {
         console.log(value);
+    };
+
+    const onCloseRequest = () => {
+        setPinModal(false);
     };
 
     return <div
@@ -62,9 +66,9 @@ const UserProfile = (props: Props) => {
             props.hasPin && pinModal ?
                 <ModalDialog
                     className={styles['profile-modal-container']}
-                    onCloseRequest={() => setPinModal(false)}
+                    onCloseRequest={onCloseRequest}
                 >
-                    <PinCode onChange={onChangePin} autoFocus />
+                    <PinCodeModal name={props.name} avatar={props.avatar || ''} onChange={onChangePin} autoFocus />
                 </ModalDialog>
                 :
                 null
