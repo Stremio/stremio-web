@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import classNames from 'classnames';
+import Icon from '@stremio/stremio-icons/react';
 import { useBinaryState } from 'stremio/common';
 import { Button, Image, MainNavBars, PinCode, TextInput, Toggle, UserProfile } from 'stremio/components';
 import { USER_PROFILES } from 'stremio/common/CONSTANTS';
+import DeleteProfileModal from './DeleteProfileModal';
 import styles from './ManageProfiles.less';
-import Icon from '@stremio/stremio-icons/react';
 
 type Props = {
     urlParams: {
@@ -20,6 +21,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
 
     const [name, setName] = useState(profile?.name || '');
     const [cloneAddonsChecked,,, toggleCloneAddonsChecked] = useBinaryState(true);
+    const [confirmModal, openConfirmModal, closeConfirmModal] = useBinaryState(false);
 
     const avatar = React.useMemo(() => profile?.avatar ?? require('/images/default_avatar.png'), [profile?.avatar]);
 
@@ -88,13 +90,18 @@ const ManageProfiles = ({ urlParams }: Props) => {
                                 <PinCode size={'small'} />
                             </div>
                         </div>
-                        <Button className={styles['delete-profile']}>
+                        <Button className={styles['delete-profile']} onClick={openConfirmModal}>
                             <Icon className={styles['icon']} name="bin" />
                             <div className={styles['label']}>Delete profile</div>
                         </Button>
                     </div>
                 </div>
             </div>
+            {
+                confirmModal ?
+                    <DeleteProfileModal onCancel={closeConfirmModal} profile={profile} />
+                    : null
+            }
         </MainNavBars>
     );
 };

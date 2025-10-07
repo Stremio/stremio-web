@@ -1,0 +1,39 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+.delete-profile-modal {
+
+    .content {
+        color: var(--primary-foreground-color);
+    }
+    
+    .cancel-button {
+        background-color: transparent;
+        opacity: 0.3;
+
+        &:hover {
+            outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+            opacity: 1;
+        }
+
+        &:focus {
+            outline-color: var(--primary-foreground-color);
+        }
+
+        .cancel-button-label {
+            color: var(--primary-foreground-color);
+        }
+    }
+
+    .delete-button {
+        background-color: var(--overlay-color);
+    
+        &:hover {
+            outline: var(--focus-outline-size) solid var(--overlay-color);
+            background-color: transparent;
+        }
+
+        &:focus {
+            outline-color: var(--primary-foreground-color);
+        }
+    }
+}
