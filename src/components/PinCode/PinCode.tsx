@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import React, { FormEvent, KeyboardEvent, useEffect, useState } from 'react';
-import debounce from 'lodash/debounce';
+import debounce from 'lodash.debounce';
 import styles from './PinCode.less';
 import TextInput from '../TextInput';
 import classNames from 'classnames';
