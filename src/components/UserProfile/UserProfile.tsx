@@ -13,6 +13,7 @@ type Props = {
     name: string,
     avatar?: string | null,
     hasPin?: boolean,
+    isMaster?: boolean,
     size?: 'large' | 'small',
     layout?: 'horizontal' | 'vertical',
     selected?: boolean,
@@ -63,8 +64,17 @@ const UserProfile = (props: Props) => {
             alt={' '}
             renderFallback={renderAvatarFallback}
         />
-        <div className={styles['name']}>
-            {props.name}
+        <div className={styles['name-wrapper']}>
+            <div className={styles['name']}>
+                {props.name}
+            </div>
+            {
+                props.isMaster ?
+                    <div className={styles['master']}>
+                        Admin
+                    </div>
+                    : null
+            }
         </div>
         {
             props.shouldShowPinModal && props.hasPin && pinModal ?

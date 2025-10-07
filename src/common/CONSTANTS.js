@@ -121,6 +121,7 @@ const USER_PROFILES = [
         name: 'Papa',
         avatar: null,
         hasPin: true,
+        isMaster: true,
     },
     {
         id: '536f274e56',

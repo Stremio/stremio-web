@@ -3,7 +3,6 @@
 .user-profile {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     color: var(--primary-foreground-color);
     padding: 1.5rem;
     opacity: 0.5;
@@ -24,8 +23,20 @@
 
     .name {
         font-size: 2rem;
-        text-align: center;
         font-weight: 500;
+        text-align: center;
+
+        &-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+    .master {
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--primary-accent-color);
+        margin-top: 0.5rem;
     }
 
     &.horizontal {
@@ -48,6 +59,14 @@
 
         .name {
             font-size: 1.35rem;
+
+            &-wrapper {
+                align-items: flex-start;
+            }
+        }
+        .master {
+            font-size: 0.8rem;
+            margin-top: 0.2rem;
         }
     }
 
