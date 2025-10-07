@@ -6,6 +6,7 @@ import { useBinaryState } from 'stremio/common';
 import { Button, Image, MainNavBars, PinCode, TextInput, Toggle, UserProfile } from 'stremio/components';
 import { USER_PROFILES } from 'stremio/common/CONSTANTS';
 import styles from './ManageProfiles.less';
+import Icon from '@stremio/stremio-icons/react';
 
 type Props = {
     urlParams: {
@@ -78,11 +79,6 @@ const ManageProfiles = ({ urlParams }: Props) => {
                                     </div>
                                     <div className={styles['description']}>Choose whether to copy the addons from the Master account for easier setup and then make customizations</div>
                                 </div>
-                                <div className={styles['settings-box']}>
-                                    <div className={styles['title']}>Profile deletion</div>
-                                    <div className={styles['description']}>Description about deleting profile</div>
-                                    <Button className={styles['delete-profile']}>Delete profile</Button>
-                                </div>
                             </div>
                             <div className={styles['settings-box']}>
                                 <div className={classNames(styles['title'], styles['text-center'])}>Set a PIN</div>
@@ -92,6 +88,10 @@ const ManageProfiles = ({ urlParams }: Props) => {
                                 <PinCode size={'small'} />
                             </div>
                         </div>
+                        <Button className={styles['delete-profile']}>
+                            <Icon className={styles['icon']} name="bin" />
+                            <div className={styles['label']}>Delete profile</div>
+                        </Button>
                     </div>
                 </div>
             </div>
