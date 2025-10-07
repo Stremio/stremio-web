@@ -1,9 +1,11 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React, { useEffect } from 'react';
-import { MainNavBars, UserProfile } from 'stremio/components';
-import styles from './ManageProfiles.less';
+import React, { useEffect, useState } from 'react';
+import classNames from 'classnames';
+import { useBinaryState } from 'stremio/common';
+import { Button, Image, MainNavBars, PinCode, TextInput, Toggle, UserProfile } from 'stremio/components';
 import { USER_PROFILES } from 'stremio/common/CONSTANTS';
+import styles from './ManageProfiles.less';
 
 type Props = {
     urlParams: {
@@ -13,12 +15,24 @@ type Props = {
 
 const ManageProfiles = ({ urlParams }: Props) => {
     const profileId = urlParams.id;
+    const profile = React.useMemo(() => USER_PROFILES.find((acc) => acc.id === profileId), [profileId]);
+
+    const [name, setName] = useState(profile?.name || '');
+    const [cloneAddonsChecked,,, toggleCloneAddonsChecked] = useBinaryState(true);
+
+    const avatar = React.useMemo(() => profile?.avatar ?? require('/images/default_avatar.png'), [profile?.avatar]);
 
     useEffect(() => {
         if (!profileId) {
             navigateToProfile(USER_PROFILES[0].id);
         }
     }, [urlParams]);
+
+    useEffect(() => {
+        if (profile) {
+            setName(profile.name);
+        }
+    }, [profile]);
 
     const navigateToProfile = (id: string) => {
         window.location.replace(`#/manage-profiles/${id}`);
@@ -42,7 +56,42 @@ const ManageProfiles = ({ urlParams }: Props) => {
                         />)}
                     </div>
                     <div className={styles['settings-wrapper']}>
-                        settings
+                        <div className={styles['settings-title']}>Manage profile</div>
+                        <div className={styles['settings-row']}>
+                            <div className={styles['settings-col']}>
+                                <div className={styles['settings-box']}>
+                                    <div className={styles['name-row']}>
+                                        <Image
+                                            className={styles['avatar']}
+                                            src={avatar}
+                                            alt={' '} />
+                                        <div className={styles['settings-col']}>
+                                            <div className={styles['label']}>Profile name</div>
+                                            <TextInput className={styles['name-input']} value={name} onChange={(e) => setName(e.target.value)} />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className={styles['settings-box']}>
+                                    <div className={styles['addons-row']}>
+                                        <div className={styles['title']}>Clone addons</div>
+                                        <Toggle checked={cloneAddonsChecked} onClick={toggleCloneAddonsChecked} />
+                                    </div>
+                                    <div className={styles['description']}>Choose whether to copy the addons from the Master account for easier setup and then make customizations</div>
+                                </div>
+                                <div className={styles['settings-box']}>
+                                    <div className={styles['title']}>Profile deletion</div>
+                                    <div className={styles['description']}>Description about deleting profile</div>
+                                    <Button className={styles['delete-profile']}>Delete profile</Button>
+                                </div>
+                            </div>
+                            <div className={styles['settings-box']}>
+                                <div className={classNames(styles['title'], styles['text-center'])}>Set a PIN</div>
+                                <div className={classNames(styles['description'], styles['text-center'])}>Lorem ipsum</div>
+                                <PinCode size={'small'} />
+                                <div className={classNames(styles['title'], styles['text-center'])}>Repeat PIN</div>
+                                <PinCode size={'small'} />
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

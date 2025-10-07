@@ -28,12 +28,99 @@
                 display: flex;
                 flex-direction: column;
                 min-width: 22rem;
-                padding: 2rem 0;
+                padding: 3rem 0;
             }
 
-            .settings-wrapper {
-                display: flex;
+            .settings {
+                &-wrapper {
+                    display: flex;
+                    flex-direction: column;
+                    padding: 1rem 0;
+                    width: 60%;
+                }
+                &-title {
+                    font-size: 1.5rem;
+                    margin-bottom: 1.5rem;
+                    opacity: 0.3;
+                }
+                .description {
+                    font-size: 1.5rem;
+                    margin-bottom: 1.5rem;
+                    opacity: 0.3;
+                }
+                &-row {
+                    display: flex;
+                    align-items: stretch;
+                    flex: 1;
+                    gap: 1rem;
+                }
+                &-col {
+                    display: flex;
+                    flex-direction: column;
+                    flex: 2;
+                }
+                &-box {
+                    display: flex;
+                    flex-direction: column;
+                    background: var(--modal-background-color);
+                    padding: 2rem;
+                    margin-bottom: 1rem;
 
+                    .title {
+                        font-size: 1rem;
+                        margin: 0.5rem 0;
+                    }
+                    .text-center {
+                        text-align: center;
+                    }
+                    .description {
+                        font-size: 0.9rem;
+                        margin-bottom: 1rem;
+                        opacity: 0.4;
+                    }
+                    .name-row {
+                        display: flex;
+                        align-items: center;
+
+                        .avatar {
+                            width: 8rem;
+                            height: 8rem;
+                            border-radius: 4rem;
+                            border: 2px solid var(--overlay-color);
+                            object-fit: cover;
+                            margin-right: 3rem;
+                        }
+                        .label {
+                            font-size: 0.8rem;
+                            opacity: 0.4;
+                            margin-bottom: 0.5rem;
+                        }
+                        .name-input {
+                            background-color: var(--overlay-color);
+                            color: var(--primary-foreground-color);
+                            border: 2px solid transparent;
+                            width: 12rem;
+                            padding: 0.5rem 1rem;
+                            border-radius: 0.5rem;
+                            &:focus {
+                                outline: none;
+                                border-color: var(--color-placeholder);
+                            }
+                        }
+                    }
+                    .addons-row {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 1rem;
+                    }
+                    .delete-profile {
+                        font-size: 1rem;
+                        opacity: 0.7;
+                        margin-top: 1rem;
+                        color: var(--danger-accent-color);
+                    }
+                }
             }
         }
 
