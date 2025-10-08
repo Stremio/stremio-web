@@ -97,6 +97,7 @@ const PinCode = (props: Props) => {
                         className={classNames(styles['field'], { [styles['small']]: props.size === 'small'} )}
                         type="password"
                         value={values[i]}
+                        maxLength={1}
                         onInput={(e) => handleInput(i, e)}
                         onKeyDown={(e) => handleKeyDown(i, e)}
                     />

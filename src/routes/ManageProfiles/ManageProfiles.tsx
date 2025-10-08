@@ -17,6 +17,7 @@ type Props = {
 
 const ManageProfiles = ({ urlParams }: Props) => {
     const profileId = urlParams.id;
+    const isAddNewProfile = React.useMemo(() => profileId === 'add', [profileId]);
     const profile = React.useMemo(() => USER_PROFILES.find((acc) => acc.id === profileId), [profileId]);
 
     const [name, setName] = useState(profile?.name || '');
@@ -34,8 +35,10 @@ const ManageProfiles = ({ urlParams }: Props) => {
     useEffect(() => {
         if (profile) {
             setName(profile.name);
+        } else {
+            setName('');
         }
-    }, [profile]);
+    }, [profileId]);
 
     const navigateToProfile = (id: string) => {
         window.location.replace(`#/manage-profiles/${id}`);
@@ -57,9 +60,20 @@ const ManageProfiles = ({ urlParams }: Props) => {
                             onClick={() => navigateToProfile(profile.id)}
                             layout='horizontal'
                         />)}
+                        {
+                            USER_PROFILES.length < 5 ?
+                                <UserProfile
+                                    id="add"
+                                    name={'Add profile'}
+                                    selected={profileId === 'add'}
+                                    onClick={() => navigateToProfile('add')}
+                                    layout='horizontal'
+                                />
+                                : null
+                        }
                     </div>
                     <div className={styles['settings-wrapper']}>
-                        <div className={styles['settings-title']}>Manage profile</div>
+                        <div className={styles['settings-title']}>{isAddNewProfile? 'Add New Profile' : 'Manage profile'}</div>
                         <div className={styles['settings-row']}>
                             <div className={styles['settings-col']}>
                                 <div className={styles['settings-box']}>
@@ -90,10 +104,14 @@ const ManageProfiles = ({ urlParams }: Props) => {
                                 <PinCode size={'small'} />
                             </div>
                         </div>
-                        <Button className={styles['delete-profile']} onClick={openConfirmModal}>
-                            <Icon className={styles['icon']} name="bin" />
-                            <div className={styles['label']}>Delete profile</div>
-                        </Button>
+                        {
+                            !isAddNewProfile ?
+                                <Button className={styles['delete-profile']} onClick={openConfirmModal}>
+                                    <Icon className={styles['icon']} name="bin" />
+                                    <div className={styles['label']}>Delete profile</div>
+                                </Button>
+                                : null
+                        }
                     </div>
                 </div>
             </div>

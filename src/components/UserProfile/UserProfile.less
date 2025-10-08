@@ -3,6 +3,7 @@
 .user-profile {
     display: flex;
     flex-direction: column;
+    align-items: center;
     color: var(--primary-foreground-color);
     padding: 1.5rem;
     opacity: 0.5;
@@ -18,6 +19,14 @@
             font-size: 3rem;
             background: var(--overlay-color);
             margin-bottom: 2rem;
+
+            .add-icon {
+                width: 2rem;
+                height: 2rem;
+            }
+        }
+        &-placeholder {
+            border: 2px solid var(--overlay-color);
         }
     }
 
@@ -42,7 +51,6 @@
     &.horizontal {
         flex-direction: row;
         justify-content: flex-start;
-        align-items: center;
         max-width: 16rem;
         padding: 0.5rem;
         margin: 0.5rem 0;
@@ -54,6 +62,11 @@
                 font-size: 2.5rem;
                 border-radius: 2rem;
                 margin: 0 1rem 0 0;
+
+                .add-icon {
+                    width: 1rem;
+                    height: 1rem;
+                }
             }
         }
 

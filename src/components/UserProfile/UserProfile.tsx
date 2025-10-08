@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
-import styles from './UserProfile.less';
+import Icon from '@stremio/stremio-icons/react';
 import Image from '../Image';
 import ModalDialog from '../ModalDialog';
 import PinCodeModal from './PinCodeModal';
+import styles from './UserProfile.less';
 
 type Props = {
     id: string,
@@ -48,6 +49,23 @@ const UserProfile = (props: Props) => {
     const onCloseRequest = () => {
         setPinModal(false);
     };
+
+    if (props.id === 'add') return <div
+        className={
+            classNames(
+                styles['user-profile'],
+                { [styles['horizontal']]: props.layout === 'horizontal'},
+                { [styles['selected']]: props.selected }
+            )}
+        onClick={onClick}
+    >
+        <div className={styles['avatar-placeholder']}>
+            <Icon className={styles['add-icon']} name="add" />
+        </div>
+        <div className={styles['name-wrapper']}>
+            <div className={styles['name']}>{props.name}</div>
+        </div>
+    </div>;
 
     return <div
         className={

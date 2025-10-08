@@ -12,6 +12,10 @@ const UserProfiles = () => {
         window.location = `#/manage-profiles/${selectedId}`;
     };
 
+    const navToAddProfile = () => {
+        window.location = '#/manage-profiles/add';
+    };
+
     return (
         <MainNavBars
             className={styles['user-profiles-container']}
@@ -27,6 +31,11 @@ const UserProfiles = () => {
                         onClick={() => setSelectedId(profile.id)}
                         shouldShowPinModal
                     />)}
+                    {
+                        USER_PROFILES.length < 5 ?
+                            <UserProfile id="add" name={'Add profile'} onClick={navToAddProfile} />
+                            : null
+                    }
                 </div>
                 <Button className={styles['button']} onClick={navigateToProfiles}>
                     <div className={styles['label']}>Manage profiles</div>
