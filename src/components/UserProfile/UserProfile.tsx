@@ -28,6 +28,8 @@ const UserProfile = (props: Props) => {
 
     const avatar = React.useMemo(() => props.avatar ?? require('/images/default_avatar.png'), [props.avatar]);
 
+    const shouldShowEditIcon = React.useMemo(() => props.layout === 'horizontal' && props.id !== 'add' && props.selected, [props]);
+
     // TODO: remove if we're going to use the default avatar
     const renderAvatarFallback = React.useCallback(() => (
         <div className={styles['avatar-placeholder']}>
@@ -94,6 +96,7 @@ const UserProfile = (props: Props) => {
                     : null
             }
         </div>
+        { shouldShowEditIcon ? <Icon className={styles['edit-icon']} name="edit" /> : null }
         {
             props.shouldShowPinModal && props.hasPin && pinModal ?
                 <ModalDialog

@@ -39,19 +39,38 @@
                     padding: 1rem 0;
                     width: 60%;
                 }
+                &-header {
+                    display: flex;
+                    justify-content: space-between;
+                }
                 &-title {
                     font-size: 1.5rem;
                     margin-bottom: 1.5rem;
-                    opacity: 0.3;
+                    color: var(--color-placeholder-text)
+                }
+                &-notice {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+
+                    svg {
+                        width: 1rem;
+                        height: 1rem;
+                        color: var(--secondary-accent-color);
+                        margin-right: 0.5rem;
+                    }
+
+                    .notice {
+                        color: var(--color-placeholder-text)
+                    }
                 }
                 .description {
                     font-size: 1.5rem;
                     margin-bottom: 1.5rem;
-                    opacity: 0.3;
+                    color: var(--color-placeholder-text)
                 }
                 &-row {
                     display: flex;
-                    align-items: stretch;
                     flex: 1;
                     gap: 1rem;
                 }
@@ -62,11 +81,14 @@
                 }
                 &-box {
                     display: flex;
-                    flex: 1;
                     flex-direction: column;
                     background: var(--modal-background-color);
                     padding: 2rem;
                     margin-bottom: 1rem;
+
+                    &.code-wrapper {
+                        align-self: stretch;
+                    }
 
                     .title {
                         font-size: 1rem;
@@ -83,6 +105,7 @@
                     .name-row {
                         display: flex;
                         align-items: center;
+                        min-height: 9rem;
 
                         .avatar {
                             width: 8rem;
@@ -90,7 +113,23 @@
                             border-radius: 4rem;
                             border: 2px solid var(--overlay-color);
                             object-fit: cover;
-                            margin-right: 3rem;
+                            
+                            &-wrapper {
+                                display: inline-block;
+                                position: relative;
+                                margin-right: 3rem;
+
+                                .edit {
+                                    position: absolute;
+                                    bottom: 0;
+                                    right: 0.3rem;
+                                    border-radius: 1rem;
+                                    padding: 0.3rem;
+                                    height: 2rem;
+                                    width: 2rem;
+                                    background-color: #1f1d2f;
+                                }
+                            }
                         }
                         .label {
                             font-size: 0.8rem;
@@ -107,6 +146,43 @@
                             &:focus {
                                 outline: none;
                                 border-color: var(--color-placeholder);
+                            }
+                        }
+                    }
+                    .avatar-gallery {
+                        display: flex;
+                        flex-direction: column;
+
+                        .header {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            
+                            .title {
+                                color: var(--color-placeholder-text);
+                                font-size: 1rem;
+                                margin: 2rem 0;
+                            }
+
+                            .close {
+                                width: 1.5rem;
+                                height: 1.5rem;
+                                color: var(--color-placeholder-text);
+                            }
+                        }
+                        .content {
+                            display: flex;
+                            flex-wrap: wrap;
+                            gap: 1rem;
+
+                            .avatar {
+                                width: 5rem;
+                                height: 5rem;
+                                border-radius: 2.5rem;
+                                border: 2px solid var(--overlay-color);
+                                &.selected {
+                                    border: 2px solid var(--primary-foreground-color);
+                                }
                             }
                         }
                     }

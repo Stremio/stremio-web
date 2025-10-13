@@ -69,13 +69,15 @@ const NavMenuContent = ({ onClick }) => {
                     </div>
                     <div className={styles['buttons-container']}>
                         {
-                            isPremium ?
-                                <Button className={styles['button-container']} title={'Switch Account'} href={profile.auth === null ? '#/intro' : '#/user-profiles'}>
+                            isPremium && profile.auth !== null ?
+                                <Button className={styles['button-container']} title={'Switch Account'} href={'#/user-profiles'}>
+                                    <Icon name="replay-outline" />
                                     <div className={styles['label']}>Switch Account</div>
                                 </Button>
                                 : null
                         }
                         <Button className={styles['button-container']} title={profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')} href={profile.auth === null ? '#/intro' : null} onClick={profile.auth !== null ? logoutButtonOnClick : null}>
+                            <Icon name="exit-outline" />
                             <div className={styles['label']}>{profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')}</div>
                         </Button>
                     </div>
@@ -96,7 +98,7 @@ const NavMenuContent = ({ onClick }) => {
                 {
                     isPremium ?
                         <Button className={styles['nav-menu-option-container']} title={'Manage profiles'} href={'#/manage-profiles'}>
-                            <Icon className={styles['icon']} name={'person'} />
+                            <Icon className={styles['icon']} name={'person-outline-edit'} />
                             <div className={styles['nav-menu-option-label']}>Manage profiles</div>
                         </Button>
                         : null

@@ -64,6 +64,13 @@ const PinCode = (props: Props) => {
     };
 
     useEffect(() => {
+        const pin = values.join('');
+        if (pin !== props.value) {
+            setValues(props.value?.split('') || Array(CODE_LENGTH).fill(''));
+        }
+    }, [props.value]);
+
+    useEffect(() => {
         const pinCode = values.join('');
         props.onChange?.(pinCode);
     }, [values]);
