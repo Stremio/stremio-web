@@ -1,9 +1,9 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import React, { useState } from 'react';
-import { Button, MainNavBars, UserProfile } from 'stremio/components';
-import styles from './UserProfiles.less';
 import { USER_PROFILES } from 'stremio/common/CONSTANTS';
+import { UserProfile } from 'stremio/components';
+import styles from './UserProfiles.less';
 
 const UserProfiles = () => {
     const [selectedId, setSelectedId] = useState(USER_PROFILES[0].id);
@@ -17,9 +17,8 @@ const UserProfiles = () => {
     };
 
     return (
-        <MainNavBars
+        <div
             className={styles['user-profiles-container']}
-            route={'user-profiles'}
         >
             <div className={styles['content']}>
                 <div className={styles['title-container']}>Who&apos;s watching?</div>
@@ -32,16 +31,13 @@ const UserProfiles = () => {
                         shouldShowPinModal
                     />)}
                     {
-                        USER_PROFILES.length < 5 ?
+                        USER_PROFILES.length < 6 ?
                             <UserProfile id="add" name={'Add profile'} onClick={navToAddProfile} />
                             : null
                     }
                 </div>
-                <Button className={styles['button']} onClick={navigateToProfiles}>
-                    <div className={styles['label']}>Manage profiles</div>
-                </Button>
             </div>
-        </MainNavBars>
+        </div>
     );
 };
 

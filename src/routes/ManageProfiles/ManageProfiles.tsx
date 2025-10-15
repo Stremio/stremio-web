@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
-import { useBinaryState } from 'stremio/common';
+import { useBinaryState, usePlatform } from 'stremio/common';
 import { Button, Image, MainNavBars, PinCode, TextInput, Toggle, UserProfile } from 'stremio/components';
 import { USER_PROFILES } from 'stremio/common/CONSTANTS';
 import DeleteProfileModal from './DeleteProfileModal';
@@ -17,6 +17,7 @@ type Props = {
 
 const ManageProfiles = ({ urlParams }: Props) => {
     const profileId = urlParams.id;
+    const platform = usePlatform();
     const isAddNewProfile = React.useMemo(() => profileId === 'add', [profileId]);
     const profile = React.useMemo(() => USER_PROFILES.find((acc) => acc.id === profileId), [profileId]);
 
@@ -25,7 +26,6 @@ const ManageProfiles = ({ urlParams }: Props) => {
     const [confirmPin, setConfirmPin] = useState('');
     const [cloneAddonsChecked,,, toggleCloneAddonsChecked] = useBinaryState(true);
     const [confirmModal, openConfirmModal, closeConfirmModal] = useBinaryState(false);
-    const [editAvatar, openEditAvatar, closeEditAvatar] = useBinaryState(false);
     const [selectedAvatar, setSelectedAvatar] = useState(0);
 
     const avatar = React.useMemo(() => profile?.avatar ?? require('/images/default_avatar.png'), [profile?.avatar]);
@@ -64,16 +64,16 @@ const ManageProfiles = ({ urlParams }: Props) => {
                             {...profile}
                             selected={profile.id === profileId}
                             onClick={() => navigateToProfile(profile.id)}
-                            layout='horizontal'
+                            layout={platform.isMobile ? 'vertical' : 'horizontal'}
                         />)}
                         {
-                            USER_PROFILES.length < 5 ?
+                            USER_PROFILES.length < 6 ?
                                 <UserProfile
                                     id="add"
                                     name={'Add profile'}
                                     selected={profileId === 'add'}
                                     onClick={() => navigateToProfile('add')}
-                                    layout='horizontal'
+                                    layout={platform.isMobile ? 'vertical' : 'horizontal'}
                                 />
                                 : null
                         }
@@ -98,9 +98,8 @@ const ManageProfiles = ({ urlParams }: Props) => {
                                                 className={styles['avatar']}
                                                 src={avatar}
                                                 alt={' '}
-                                                onClick={openEditAvatar}
                                             />
-                                            <Button className={styles['edit']} onClick={openEditAvatar}>
+                                            <Button className={styles['edit']}>
                                                 <Icon name="edit" />
                                             </Button>
                                         </div>
@@ -109,58 +108,55 @@ const ManageProfiles = ({ urlParams }: Props) => {
                                             <TextInput className={styles['name-input']} value={name} onChange={(e) => setName(e.target.value)} />
                                         </div>
                                     </div>
-                                    {
-                                        editAvatar ?
-                                            <div className={styles['avatar-gallery']}>
-                                                <div className={styles['header']}>
-                                                    <div className={styles['title']}>Select profile avatar</div>
-                                                    <Button className={styles['close']} onClick={closeEditAvatar} >
-                                                        <Icon name="close"/>
-                                                    </Button>
-                                                </div>
-                                                <div className={styles['content']}>
-                                                    <Image
-                                                        className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === 0})}
-                                                        src={require('/images/default_avatar.png')}
-                                                        alt={' '}
-                                                        onClick={() => setSelectedAvatar(0)}
-                                                    />
-                                                    <Image
-                                                        className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === 1})}
-                                                        src={require('/images/default_avatar.png')}
-                                                        alt={' '}
-                                                        onClick={() => setSelectedAvatar(1)}
-                                                    />
-                                                    <Image
-                                                        className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === 2})}
-                                                        src={require('/images/default_avatar.png')}
-                                                        alt={' '}
-                                                        onClick={() => setSelectedAvatar(2)}
-                                                    />
-                                                    <Image
-                                                        className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === 3})}
-                                                        src={require('/images/default_avatar.png')}
-                                                        alt={' '}
-                                                        onClick={() => setSelectedAvatar(3)}
-                                                    />
-                                                    <Image
-                                                        className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === 4})}
-                                                        src={require('/images/default_avatar.png')}
-                                                        alt={' '}
-                                                        onClick={() => setSelectedAvatar(4)}
-                                                    />
-                                                </div>
-                                            </div>
-                                            : null
-                                    }
-                                </div>
-                                <div className={styles['settings-box']}>
-                                    <div className={styles['addons-row']}>
-                                        <div className={styles['title']}>Clone addons</div>
-                                        <Toggle checked={cloneAddonsChecked} onClick={toggleCloneAddonsChecked} />
+                                    <div className={styles['avatar-gallery']}>
+                                        <div className={styles['header']}>
+                                            <div className={styles['title']}>Select profile avatar</div>
+                                        </div>
+                                        <div className={styles['content']}>
+                                            <Image
+                                                className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === 0})}
+                                                src={require('/images/default_avatar.png')}
+                                                alt={' '}
+                                                onClick={() => setSelectedAvatar(0)}
+                                            />
+                                            <Image
+                                                className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === 1})}
+                                                src={require('/images/default_avatar.png')}
+                                                alt={' '}
+                                                onClick={() => setSelectedAvatar(1)}
+                                            />
+                                            <Image
+                                                className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === 2})}
+                                                src={require('/images/default_avatar.png')}
+                                                alt={' '}
+                                                onClick={() => setSelectedAvatar(2)}
+                                            />
+                                            <Image
+                                                className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === 3})}
+                                                src={require('/images/default_avatar.png')}
+                                                alt={' '}
+                                                onClick={() => setSelectedAvatar(3)}
+                                            />
+                                            <Image
+                                                className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === 4})}
+                                                src={require('/images/default_avatar.png')}
+                                                alt={' '}
+                                                onClick={() => setSelectedAvatar(4)}
+                                            />
+                                        </div>
                                     </div>
-                                    <div className={styles['description']}>Choose whether to copy the addons from the Master account for easier setup and then make customizations</div>
                                 </div>
+                                {
+                                    isAddNewProfile ?
+                                        <div className={styles['settings-box']}>
+                                            <div className={styles['addons-row']}>
+                                                <div className={styles['title']}>Clone addons</div>
+                                                <Toggle checked={cloneAddonsChecked} onClick={toggleCloneAddonsChecked} />
+                                            </div>
+                                            <div className={styles['description']}>Choose whether to copy the addons from the Master account for easier setup and then make customizations</div>
+                                        </div>
+                                        : null
+                                }
                             </div>
                             <div className={classNames(styles['settings-box'], styles['code-wrapper'])}>
                                 <div className={classNames(styles['title'], styles['text-center'])}>Set a PIN</div>

@@ -1,5 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
+@import (reference) '~stremio/common/screen-sizes.less';
 @import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 
 .manage-profiles-container {
@@ -211,5 +212,81 @@
             }
         }
 
+    }
+}
+
+
+@media only screen and (max-width: @medium) {
+    .manage-profiles-container {
+        .content-wrapper {
+            display: block;
+            overflow: scroll;
+
+            .content {
+                flex-direction: column;
+
+                .profiles-wrapper {
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                    justify-content: center;
+                }
+
+                .settings {
+                    &-wrapper {
+                        width: 100%;
+                    }
+                    &-row {
+                        flex-direction: column;
+                    }
+                    &-box {
+                        .name-row {
+                            .avatar {
+                                width: 7rem;
+                                height: 7rem;
+
+                                &-wrapper {
+                                    margin-right: 1.5rem;
+                                }
+                            }
+                            .name-input {
+                                width: 60%;
+                            }
+                        }
+                        .avatar-gallery {
+                            .content {
+                                flex-direction: row;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .manage-profiles-container {
+        .content-wrapper {
+
+            .content {
+                .settings {
+                    &-box {
+                        .name-row {
+                            .avatar {
+                                width: 5rem;
+                                height: 5rem;
+
+                                &-wrapper {
+                                    margin-right: 1.5rem;
+                                }
+                            }
+                            .name-input {
+                                width: 100%;
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

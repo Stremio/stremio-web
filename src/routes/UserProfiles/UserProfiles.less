@@ -1,5 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
+@import (reference) '~stremio/common/screen-sizes.less';
 @import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 
 .user-profiles-container {
@@ -26,6 +27,8 @@
 
         .profiles-wrapper {
             display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             margin-bottom: 5rem;
         }
 
@@ -53,6 +56,21 @@
                 text-align: center;
                 color: var(--primary-foreground-color);
                 opacity: 0.9;
+            }
+        }
+    }
+}
+
+
+@media only screen and (max-width: @medium) {
+    .user-profiles-container {
+        .content {
+            padding: 1rem;
+            margin: 0;
+
+            .title-container {
+                font-size: 2rem;
+                margin-bottom: 3rem;
             }
         }
     }

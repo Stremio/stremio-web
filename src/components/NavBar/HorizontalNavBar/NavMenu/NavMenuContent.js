@@ -20,7 +20,7 @@ const NavMenuContent = ({ onClick }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const profile = useProfile();
-    const { isPremium } = usePremium();
+    const { isPremium, isMasterAccount } = usePremium();
     const streamingServer = useStreamingServer();
     const { createTorrentFromMagnet } = useTorrent();
     const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
@@ -96,7 +96,7 @@ const NavMenuContent = ({ onClick }) => {
             }
             <div className={styles['nav-menu-section']}>
                 {
-                    isPremium ?
+                    isPremium && isMasterAccount ?
                         <Button className={styles['nav-menu-option-container']} title={'Manage profiles'} href={'#/manage-profiles'}>
                             <Icon className={styles['icon']} name={'person-outline-edit'} />
                             <div className={styles['nav-menu-option-label']}>Manage profiles</div>
