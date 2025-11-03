@@ -7,8 +7,7 @@ const usePremium = () => {
     const premiumExpire = profile.auth?.user.premium_expire;
     let isPremium = false;
 
-    // TODO: use this flag temporarily
-    const isMasterAccount = true;
+    const isMasterAccount = !profile.auth?.user.parentId;
 
     if (premiumExpire) {
         const expiresIn = new Date(premiumExpire);
