@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { usePremium } from 'stremio/common';
 import { ModalDialog } from 'stremio/components';
 import styles from './DeleteProfileModal.less';
 
@@ -15,9 +16,10 @@ type Props = {
 
 const DeleteProfileModal = (props: Props) => {
     const { t } = useTranslation();
+    const { deleteProfile } = usePremium();
 
     const confirmDeletion = React.useCallback(() => {
-        console.log(`Deleting profile ${props.profile?.name}`);
+        deleteProfile(props.profile?.id || '');
     }, [props.profile]);
 
     const modalButtons = React.useMemo(() => {

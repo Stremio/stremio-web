@@ -8,10 +8,6 @@ import styles from './UserProfiles.less';
 const UserProfiles = () => {
     const [selectedId, setSelectedId] = useState(USER_PROFILES[0].id);
 
-    const navigateToProfiles = () => {
-        window.location = `#/manage-profiles/${selectedId}`;
-    };
-
     const navToAddProfile = () => {
         window.location = '#/manage-profiles/add';
     };

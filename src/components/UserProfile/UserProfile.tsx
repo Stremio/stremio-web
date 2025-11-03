@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
+import { usePremium } from 'stremio/common';
 import Image from '../Image';
 import ModalDialog from '../ModalDialog';
 import PinCodeModal from './PinCodeModal';
@@ -24,28 +25,26 @@ type Props = {
 
 const UserProfile = (props: Props) => {
     const { t } = useTranslation();
+    const { authenticateProfile } = usePremium();
     const [pinModal, setPinModal] = useState(false);
 
     const avatar = React.useMemo(() => props.avatar ?? require('/images/default_avatar.png'), [props.avatar]);
 
     const shouldShowEditIcon = React.useMemo(() => props.layout === 'horizontal' && props.id !== 'add' && props.selected, [props]);
 
-    // TODO: remove if we're going to use the default avatar
-    const renderAvatarFallback = React.useCallback(() => (
-        <div className={styles['avatar-placeholder']}>
-            {props.name?.slice(0, 1).toUpperCase()}
-        </div>
-    ), []);
-
     const onClick = () => {
         if (props.hasPin && !pinModal) {
             setPinModal(true);
+        } else {
+            authenticateProfile(props.id, '');
         }
         props.onClick && props.onClick();
     };
 
     const onChangePin = (value: string) => {
-        console.log(value);
+        if (value.length === 4) {
+            authenticateProfile(props.id, value);
+        }
     };
 
     const onCloseRequest = () => {
@@ -81,8 +80,6 @@ const UserProfile = (props: Props) => {
         <Image
             className={styles['avatar']}
             src={avatar}
-            alt={' '}
-            renderFallback={renderAvatarFallback}
         />
         <div className={styles['name-wrapper']}>
             <div className={styles['name']}>

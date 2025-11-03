@@ -97,7 +97,6 @@ const ManageProfiles = ({ urlParams }: Props) => {
                                             <Image
                                                 className={styles['avatar']}
                                                 src={avatar}
-                                                alt={' '}
                                             />
                                             <Button className={styles['edit']}>
                                                 <Icon name="edit" />
