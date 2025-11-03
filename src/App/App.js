@@ -162,6 +162,12 @@ const App = () => {
                     action: 'PullUserFromAPI'
                 }
             });
+            // services.core.transport.dispatch({
+            //     action: 'Ctx',
+            //     args: {
+            //         action: 'GetProfiles'
+            //     }
+            // });
             services.core.transport.dispatch({
                 action: 'Ctx',
                 args: {
