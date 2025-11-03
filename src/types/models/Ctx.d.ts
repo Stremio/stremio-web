@@ -11,6 +11,7 @@ type Auth = {
         },
         isNewUser: boolean,
         premium_expire: Date | null,
+        parentId: string
     },
 };
 
@@ -49,6 +50,15 @@ type Settings = {
 type Profile = {
     auth: Auth | null,
     settings: Settings,
+    userProfiles: UserProfile[] | null,
+};
+
+type UserProfile = {
+    profileId: string,
+    profileName: string,
+    accountPin?: string,
+    avatar?: string | null,
+    profilePin: string,
 };
 
 type Notifications = {
