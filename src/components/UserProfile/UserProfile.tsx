@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
-import { usePremium } from 'stremio/common';
+import usePremium from 'stremio/common/usePremium';
 import Image from '../Image';
 import ModalDialog from '../ModalDialog';
 import PinCodeModal from './PinCodeModal';
