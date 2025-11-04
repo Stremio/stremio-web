@@ -88,7 +88,7 @@ const UserProfile = (props: Props) => {
             {
                 props.isMaster ?
                     <div className={styles['master']}>
-                        Admin
+                        {t('PREMIUM_ADMIN')}
                     </div>
                     : null
             }

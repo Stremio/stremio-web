@@ -64,15 +64,15 @@ const NavMenuContent = ({ onClick }) => {
                 />
                 <div className={styles['user-info-details']}>
                     <div className={styles['email-container']}>
-                        { isPremium && <div className={styles['premium-label']}>Premium</div>}
+                        { isPremium && <div className={styles['premium-label']}>{t('PREMIUM_LABEL')}</div>}
                         <div className={styles['email-label']}>{profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}</div>
                     </div>
                     <div className={styles['buttons-container']}>
                         {
                             isPremium && profile.auth !== null ?
-                                <Button className={styles['button-container']} title={'Switch Account'} href={'#/user-profiles'}>
+                                <Button className={styles['button-container']} title={t('PREMIUM_SWITCH_ACCOUNT')} href={'#/user-profiles'}>
                                     <Icon name="replay-outline" />
-                                    <div className={styles['label']}>Switch Account</div>
+                                    <div className={styles['label']}>{t('PREMIUM_SWITCH_ACCOUNT')}</div>
                                 </Button>
                                 : null
                         }
@@ -97,9 +97,9 @@ const NavMenuContent = ({ onClick }) => {
             <div className={styles['nav-menu-section']}>
                 {
                     isPremium && isMasterAccount ?
-                        <Button className={styles['nav-menu-option-container']} title={'Manage profiles'} href={'#/manage-profiles'}>
+                        <Button className={styles['nav-menu-option-container']} title={t('PREMIUM_MANAGE_PROFILES')} href={'#/manage-profiles'}>
                             <Icon className={styles['icon']} name={'person-outline-edit'} />
-                            <div className={styles['nav-menu-option-label']}>Manage profiles</div>
+                            <div className={styles['nav-menu-option-label']}>{t('PREMIUM_MANAGE_PROFILES')}</div>
                         </Button>
                         : null
                 }

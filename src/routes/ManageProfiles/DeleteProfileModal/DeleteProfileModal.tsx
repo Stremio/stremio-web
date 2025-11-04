@@ -33,7 +33,7 @@ const DeleteProfileModal = (props: Props) => {
             },
             {
                 className: styles['delete-button'],
-                label: t('DELETE'),
+                label: t('BUTTON_DELETE'),
                 props: {
                     onClick: confirmDeletion
                 }
@@ -43,12 +43,12 @@ const DeleteProfileModal = (props: Props) => {
 
     return <ModalDialog
         className={styles['delete-profile-modal']}
-        title={`Deleting profile ${props.profile?.name}`}
+        title={t('PREMIUM_DELETE_PROFILE_TITLE', { name: props.profile?.name })}
         buttons={modalButtons}
         onCloseRequest={props.onCancel}
     >
         <div className={styles['content']}>
-            Are you sure you want to delete this profile?
+            {t('PREMIUM_DELETE_CONFIRMATION')}
         </div>
     </ModalDialog>;
 };

@@ -1,7 +1,8 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React, { useEffect, useState } from 'react';
 import classNames from 'classnames';
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { useBinaryState, usePlatform } from 'stremio/common';
 import { Button, Image, MainNavBars, PinCode, TextInput, Toggle, UserProfile } from 'stremio/components';
@@ -16,6 +17,7 @@ type Props = {
 };
 
 const ManageProfiles = ({ urlParams }: Props) => {
+    const { t } = useTranslation();
     const profileId = urlParams.id;
     const platform = usePlatform();
     const isAddNewProfile = React.useMemo(() => profileId === 'add', [profileId]);
@@ -56,7 +58,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
             route={'manage-profiles'}
         >
             <div className={styles['content-wrapper']}>
-                <div className={styles['title-container']}>Manage Profiles</div>
+                <div className={styles['title-container']}>{t('PREMIUM_MANAGE_PROFILES')}</div>
                 <div className={styles['content']}>
                     <div className={styles['profiles-wrapper']}>
                         {USER_PROFILES.map((profile) => <UserProfile
@@ -70,7 +72,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
                             USER_PROFILES.length < 6 ?
                                 <UserProfile
                                     id="add"
-                                    name={'Add profile'}
+                                    name={t('PREMIUM_ADD_PROFILE')}
                                     selected={profileId === 'add'}
                                     onClick={() => navigateToProfile('add')}
                                     layout={platform.isMobile ? 'vertical' : 'horizontal'}
@@ -80,14 +82,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
                     </div>
                     <div className={styles['settings-wrapper']}>
                         <div className={styles['settings-header']}>
-                            <div className={styles['settings-title']}>{isAddNewProfile? 'Add New Profile' : 'Manage profile'}</div>
-                            {
-                                !isAddNewProfile ? <div className={styles['settings-notice']}>
-                                    <Icon name="checkmark" />
-                                    <div className={styles['notice']}>The changes are saved automatically</div>
-                                </div>
-                                    :null
-                            }
+                            <div className={styles['settings-title']}>{isAddNewProfile? t('PREMIUM_ADD_PROFILE_TITLE') : t('PREMIUM_MANAGE_PROFILE_TITLE')}</div>
                         </div>
                         <div className={styles['settings-row']}>
                             <div className={styles['settings-col']}>
@@ -103,13 +98,13 @@ const ManageProfiles = ({ urlParams }: Props) => {
                                             </Button>
                                         </div>
                                         <div className={styles['settings-col']}>
-                                            <div className={styles['label']}>Profile name</div>
+                                            <div className={styles['label']}>{t('PREMIUM_PROFILE_NAME')}</div>
                                             <TextInput className={styles['name-input']} value={name} onChange={(e) => setName(e.target.value)} />
                                         </div>
                                     </div>
                                     <div className={styles['avatar-gallery']}>
                                         <div className={styles['header']}>
-                                            <div className={styles['title']}>Select profile avatar</div>
+                                            <div className={styles['title']}>{t('PREMIUM_SELECT_AVATAR')}</div>
                                         </div>
                                         <div className={styles['content']}>
                                             <Image
@@ -149,19 +144,19 @@ const ManageProfiles = ({ urlParams }: Props) => {
                                     isAddNewProfile ?
                                         <div className={styles['settings-box']}>
                                             <div className={styles['addons-row']}>
-                                                <div className={styles['title']}>Clone addons</div>
+                                                <div className={styles['title']}>{t('PREMIUM_CLONE_ADDONS')}</div>
                                                 <Toggle checked={cloneAddonsChecked} onClick={toggleCloneAddonsChecked} />
                                             </div>
-                                            <div className={styles['description']}>Choose whether to copy the addons from the Master account for easier setup and then make customizations</div>
+                                            <div className={styles['description']}>{t('PREMIUM_CLONE_ADDONS_P1')}</div>
                                         </div>
                                         : null
                                 }
                             </div>
                             <div className={classNames(styles['settings-box'], styles['code-wrapper'])}>
-                                <div className={classNames(styles['title'], styles['text-center'])}>Set a PIN</div>
-                                <div className={classNames(styles['description'], styles['text-center'])}>Lorem ipsum</div>
+                                <div className={classNames(styles['title'], styles['text-center'])}>{t('PREMIUM_SET_PIN')}</div>
+                                <div className={classNames(styles['description'], styles['text-center'])}>{t('PREMIUM_SET_PIN_P1')}</div>
                                 <PinCode value={pin} size={'small'} onChange={setPin} />
-                                <div className={classNames(styles['title'], styles['text-center'])}>Repeat PIN</div>
+                                <div className={classNames(styles['title'], styles['text-center'])}>{t('PREMIUM_CONFIRM_PIN')}</div>
                                 <PinCode value={confirmPin} size={'small'} onChange={setConfirmPin} />
                             </div>
                         </div>
@@ -169,7 +164,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
                             !isAddNewProfile ?
                                 <Button className={styles['delete-profile']} onClick={openConfirmModal}>
                                     <Icon className={styles['icon']} name="bin" />
-                                    <div className={styles['label']}>Delete profile</div>
+                                    <div className={styles['label']}>{t('PREMIUM_DELETE_PROFILE_BUTTON')}</div>
                                 </Button>
                                 : null
                         }
