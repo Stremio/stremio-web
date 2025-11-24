@@ -15,6 +15,7 @@ const usePremium = () => {
         isPremium = expiresIn.getTime() > currentTime.getTime();
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const authenticateProfile = (profile_id: string, pin: string) => {
         // return core.transport.dispatch({
         //     action: 'Ctx',
@@ -26,10 +27,13 @@ const usePremium = () => {
         //         }
         //     }
         // });
+
+        // eslint-disable-next-line no-console
         console.log('Authenticating profile');
         return Promise.resolve();
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const createProfile = (profile_name: string, addon_collection: any[], birthday: Date, avatar: string, profile_pin: string) => {
         // return core.transport.dispatch({
         //     action: 'Ctx',
@@ -45,10 +49,12 @@ const usePremium = () => {
         //     }
         // });
 
+        // eslint-disable-next-line no-console
         console.log(`Creating profile for ${profile_name}`);
         return Promise.resolve();
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const updateProfile = (profile_id: string, profile_name: string, avatar: string, profile_pin: string) => {
         // return core.transport.dispatch({
         //     action: 'Ctx',
@@ -63,6 +69,7 @@ const usePremium = () => {
         //     }
         // });
 
+        // eslint-disable-next-line no-console
         console.log(`Editing profile for ${profile_name}`);
         return Promise.resolve();
     };
@@ -78,6 +85,7 @@ const usePremium = () => {
         //     }
         // });
 
+        // eslint-disable-next-line no-console
         console.log(`Deleting profile with ID ${profile_id}`);
         return Promise.resolve();
     };
