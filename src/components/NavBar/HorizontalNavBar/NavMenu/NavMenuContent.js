@@ -71,13 +71,13 @@ const NavMenuContent = ({ onClick }) => {
                         {
                             isPremium && profile.auth !== null ?
                                 <Button className={styles['button-container']} title={t('PREMIUM_SWITCH_ACCOUNT')} href={'#/user-profiles'}>
-                                    <Icon name="replay-outline" />
+                                    <Icon name="replay" />
                                     <div className={styles['label']}>{t('PREMIUM_SWITCH_ACCOUNT')}</div>
                                 </Button>
                                 : null
                         }
                         <Button className={styles['button-container']} title={profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')} href={profile.auth === null ? '#/intro' : null} onClick={profile.auth !== null ? logoutButtonOnClick : null}>
-                            <Icon name="exit-outline" />
+                            <Icon name="exit" />
                             <div className={styles['label']}>{profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')}</div>
                         </Button>
                     </div>
