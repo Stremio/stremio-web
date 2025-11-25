@@ -8,24 +8,25 @@ import Image from 'stremio/components/Image';
 
 type Props = {
     name: string,
-    avatar: string,
     onChange: (value: string) => void,
     autoFocus: boolean,
 };
 
 const PinCodeModal = (props: Props) => {
     const { t } = useTranslation();
-    const avatar = React.useMemo(() => props.avatar !== '' ? props.avatar : require('/images/default_avatar.png'), [props.avatar]);
 
-    return <div className={styles['code-modal']}>
-        <Image
-            className={styles['avatar']}
-            src={avatar}
-        />
-        <div className={styles['name']}>{props.name}</div>
-        <div className={styles['title']}>{t('PREMIUM_ENTER_PIN')}</div>
-        <PinCode onChange={props.onChange} autoFocus={props.autoFocus} />
-    </div>;
+    return (
+        <div className={styles['code-modal']}>
+            <Image
+                className={styles['avatar']}
+                src={require('/images/default_avatar.png')}
+            />
+            <div className={styles['name']}>{props.name}</div>
+            <div className={styles['title']}>{t('PREMIUM_ENTER_PIN')}</div>
+            <PinCode onChange={props.onChange} autoFocus={props.autoFocus} />
+        </div>
+    )
+    ;
 };
 
 export default PinCodeModal;

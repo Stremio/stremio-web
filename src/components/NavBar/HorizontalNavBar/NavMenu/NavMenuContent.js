@@ -7,7 +7,6 @@ const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useServices } = require('stremio/services');
 const { Button } = require('stremio/components');
-const { default: usePremium } = require('stremio/common/usePremium');
 const { default: useFullscreen } = require('stremio/common/useFullscreen');
 const useProfile = require('stremio/common/useProfile');
 const usePWA = require('stremio/common/usePWA');
@@ -20,7 +19,6 @@ const NavMenuContent = ({ onClick }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const profile = useProfile();
-    const { isPremium, isMasterAccount } = usePremium();
     const streamingServer = useStreamingServer();
     const { createTorrentFromMagnet } = useTorrent();
     const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
@@ -64,12 +62,12 @@ const NavMenuContent = ({ onClick }) => {
                 />
                 <div className={styles['user-info-details']}>
                     <div className={styles['email-container']}>
-                        { isPremium && <div className={styles['premium-label']}>{t('PREMIUM_LABEL')}</div>}
+                        { profile.hasPremium && <div className={styles['premium-label']}>{t('PREMIUM_LABEL')}</div>}
                         <div className={styles['email-label']}>{profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}</div>
                     </div>
                     <div className={styles['buttons-container']}>
                         {
-                            isPremium && profile.auth !== null ?
+                            profile.hasPremium && profile.auth !== null ?
                                 <Button className={styles['button-container']} title={t('PREMIUM_SWITCH_ACCOUNT')} href={'#/user-profiles'}>
                                     <Icon name="replay" />
                                     <div className={styles['label']}>{t('PREMIUM_SWITCH_ACCOUNT')}</div>
@@ -96,7 +94,7 @@ const NavMenuContent = ({ onClick }) => {
             }
             <div className={styles['nav-menu-section']}>
                 {
-                    isPremium && isMasterAccount ?
+                    profile.hasPremium && !profile.auth.user.parentId ?
                         <Button className={styles['nav-menu-option-container']} title={t('PREMIUM_MANAGE_PROFILES')} href={'#/manage-profiles'}>
                             <Icon className={styles['icon']} name={'person-outline-edit'} />
                             <div className={styles['nav-menu-option-label']}>{t('PREMIUM_MANAGE_PROFILES')}</div>

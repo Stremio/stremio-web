@@ -4,9 +4,8 @@ import classNames from 'classnames';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { useBinaryState, usePlatform } from 'stremio/common';
+import { useBinaryState, useModelState, usePlatform, useProfiles } from 'stremio/common';
 import { Button, Image, MainNavBars, PinCode, TextInput, Toggle, UserProfile } from 'stremio/components';
-import { USER_PROFILES } from 'stremio/common/CONSTANTS';
 import DeleteProfileModal from './DeleteProfileModal';
 import styles from './ManageProfiles.less';
 
@@ -20,8 +19,10 @@ const ManageProfiles = ({ urlParams }: Props) => {
     const { t } = useTranslation();
     const profileId = urlParams.id;
     const platform = usePlatform();
+    const ctx = useModelState({ model: 'ctx' });
+    const { userProfiles, deleteProfile, createProfile } = useProfiles(ctx);
     const isAddNewProfile = React.useMemo(() => profileId === 'add', [profileId]);
-    const profile = React.useMemo(() => USER_PROFILES.find((acc) => acc.id === profileId), [profileId]);
+    const profile = React.useMemo(() => userProfiles.find((acc) => acc._id === profileId), [userProfiles, profileId]);
 
     const [name, setName] = useState(profile?.name || '');
     const [pin, setPin] = useState('');
@@ -32,11 +33,20 @@ const ManageProfiles = ({ urlParams }: Props) => {
 
     const avatar = React.useMemo(() => profile?.avatar ?? require('/images/default_avatar.png'), [profile?.avatar]);
 
-    useEffect(() => {
-        if (!profileId) {
-            navigateToProfile(USER_PROFILES[0].id);
+    const handleCreateProfile = () => {
+        if (pin && pin !== confirmPin) {
+            console.error('Pins do not match');
+            return;
         }
-    }, [urlParams]);
+
+        createProfile(cloneAddonsChecked, name, pin);
+    };
+
+    useEffect(() => {
+        if (!profileId && userProfiles.length > 0) {
+            navigateToProfile(userProfiles[0]._id);
+        }
+    }, [urlParams, userProfiles]);
 
     useEffect(() => {
         if (profile) {
@@ -61,15 +71,15 @@ const ManageProfiles = ({ urlParams }: Props) => {
                 <div className={styles['title-container']}>{t('PREMIUM_MANAGE_PROFILES')}</div>
                 <div className={styles['content']}>
                     <div className={styles['profiles-wrapper']}>
-                        {USER_PROFILES.map((profile) => <UserProfile
-                            key={profile.id}
+                        {userProfiles.map((profile) => <UserProfile
+                            key={profile._id}
                             {...profile}
-                            selected={profile.id === profileId}
-                            onClick={() => navigateToProfile(profile.id)}
+                            selected={profile._id === profileId}
+                            onClick={() => navigateToProfile(profile._id)}
                             layout={platform.isMobile ? 'vertical' : 'horizontal'}
                         />)}
                         {
-                            USER_PROFILES.length < 6 ?
+                            userProfiles.length < 6 ?
                                 <UserProfile
                                     id="add"
                                     name={t('PREMIUM_ADD_PROFILE')}
@@ -162,9 +172,17 @@ const ManageProfiles = ({ urlParams }: Props) => {
                         </div>
                         {
                             !isAddNewProfile ?
-                                <Button className={styles['delete-profile']} onClick={openConfirmModal}>
-                                    <Icon className={styles['icon']} name="bin" />
+                                <Button className={styles['action-profile']} onClick={openConfirmModal}>
+                                    <Icon className={styles['icon']} name={'bin'} />
                                     <div className={styles['label']}>{t('PREMIUM_DELETE_PROFILE_BUTTON')}</div>
+                                </Button>
+                                : null
+                        }
+                        {
+                            isAddNewProfile ?
+                                <Button className={styles['action-profile']} onClick={handleCreateProfile}>
+                                    <Icon className={styles['icon']} name={'save'} />
+                                    <div className={styles['label']}>{t('PREMIUM_SAVE_PROFILE_BUTTON')}</div>
                                 </Button>
                                 : null
                         }
@@ -173,7 +191,11 @@ const ManageProfiles = ({ urlParams }: Props) => {
             </div>
             {
                 confirmModal ?
-                    <DeleteProfileModal onCancel={closeConfirmModal} profile={profile} />
+                    <DeleteProfileModal
+                        onCancel={closeConfirmModal}
+                        deleteProfile={deleteProfile}
+                        profile={profile}
+                    />
                     : null
             }
         </MainNavBars>

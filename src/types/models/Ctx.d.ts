@@ -52,14 +52,7 @@ type Profile = {
     auth: Auth | null,
     settings: Settings,
     userProfiles: UserProfile[] | null,
-};
-
-type UserProfile = {
-    profileId: string,
-    profileName: string,
-    accountPin?: string,
-    avatar?: string | null,
-    profilePin: string,
+    hasPremium: boolean,
 };
 
 type Notifications = {
@@ -90,9 +83,34 @@ type StreamingServerUrl = {
 
 type StreamingServerUrls = StreamingServerUrl[];
 
+type ContentSetting = {
+    key: string,
+    group: string,
+    title: string | null,
+    position: number,
+    hidden: boolean,
+    addon: Addon,
+    catalog: any,
+};
+
+type ContentSettings = ContentSetting[];
+
+type UserProfile = {
+    _id: string;
+    name: string;
+    avatar?: string;
+    hasPin: boolean;
+    isMaster?: boolean;
+    selected?: boolean;
+};
+
+type UserProfiles = UserProfile[];
+
 type Ctx = {
     profile: Profile,
     notifications: Notifications,
     searchHistory: SearchHistory,
     streamingServerUrls: StreamingServerUrls,
+    contentSettings: ContentSettings,
+    userProfiles: UserProfiles,
 };

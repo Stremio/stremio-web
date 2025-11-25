@@ -172,12 +172,6 @@ const App = () => {
                     args: {}
                 }
             });
-            // services.core.transport.dispatch({
-            //     action: 'Ctx',
-            //     args: {
-            //         action: 'GetProfiles'
-            //     }
-            // });
             services.core.transport.dispatch({
                 action: 'Ctx',
                 args: {
