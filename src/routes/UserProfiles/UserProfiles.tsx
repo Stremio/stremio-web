@@ -11,7 +11,7 @@ import { useModelState } from 'stremio/common';
 const UserProfiles = () => {
     const { t } = useTranslation();
     const ctx = useModelState({ model: 'ctx' });
-    const { userProfiles, switchProfile } = useProfiles(ctx);
+    const { userProfiles, switchProfile } = useProfiles(ctx as Ctx);
 
     // const onAdd = () => {
     //     window.location.href = '#/manage-profiles/add';
