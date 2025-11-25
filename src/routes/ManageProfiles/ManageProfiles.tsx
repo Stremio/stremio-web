@@ -4,9 +4,11 @@ import classNames from 'classnames';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { useBinaryState, useModelState, usePlatform, useProfiles } from 'stremio/common';
-import { Button, Image, MainNavBars, PinCode, TextInput, Toggle, UserProfile } from 'stremio/components';
+import { useBinaryState, useModelState, useProfiles } from 'stremio/common';
+import { Button, Image, MainNavBars, PinCode, TextInput, Toggle } from 'stremio/components';
+import AddProfile from './AddProfile';
 import DeleteProfileModal from './DeleteProfileModal';
+import UserProfile from './UserProfile';
 import styles from './ManageProfiles.less';
 
 type Props = {
@@ -18,9 +20,8 @@ type Props = {
 const ManageProfiles = ({ urlParams }: Props) => {
     const { t } = useTranslation();
     const profileId = urlParams.id;
-    const platform = usePlatform();
     const ctx = useModelState({ model: 'ctx' });
-    const { userProfiles, deleteProfile, createProfile } = useProfiles(ctx);
+    const { userProfiles, deleteProfile, createProfile } = useProfiles(ctx as Ctx);
     const isAddNewProfile = React.useMemo(() => profileId === 'add', [profileId]);
     const profile = React.useMemo(() => userProfiles.find((acc) => acc._id === profileId), [userProfiles, profileId]);
 
@@ -45,7 +46,8 @@ const ManageProfiles = ({ urlParams }: Props) => {
 
     useEffect(() => {
         if (!profileId && userProfiles.length > 0) {
-            navigateToProfile(userProfiles[0]._id);
+            const navToProfile = userProfiles.find((profile) => profile.selected) || userProfiles[0];
+            navigateToProfile(navToProfile?._id );
         }
     }, [urlParams, userProfiles]);
 
@@ -77,16 +79,12 @@ const ManageProfiles = ({ urlParams }: Props) => {
                             {...profile}
                             selected={profile._id === profileId}
                             onClick={() => navigateToProfile(profile._id)}
-                            layout={platform.isMobile ? 'vertical' : 'horizontal'}
                         />)}
                         {
                             userProfiles.length < 6 ?
-                                <UserProfile
-                                    id="add"
-                                    name={t('PREMIUM_ADD_PROFILE')}
+                                <AddProfile
                                     selected={profileId === 'add'}
                                     onClick={() => navigateToProfile('add')}
-                                    layout={platform.isMobile ? 'vertical' : 'horizontal'}
                                 />
                                 : null
                         }

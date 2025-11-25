@@ -1,0 +1,83 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.add-profile {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    color: var(--primary-foreground-color);
+    opacity: 0.5;
+    max-width: 16rem;
+    padding: 0.5rem;
+    margin: 0.5rem 0;
+
+    .icon-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 4rem;
+        height: 4rem;
+        background: var(--overlay-color);
+        font-size: 2.5rem;
+        border-radius: 2rem;
+        margin: 0 1rem 0 0;
+        border: 2px solid var(--overlay-color);
+
+        .add-icon {
+            width: 3rem;
+            height: 3rem;
+        }
+    }
+
+    .label {
+        font-size: 1.35rem;
+        font-weight: 500;
+
+        &-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    &.selected {
+        background: var(--overlay-color);
+        border-radius: 4rem;
+        opacity: 1;
+
+        .icon-wrapper {
+            border: none;
+        }
+    }
+}
+
+@media only screen and (max-width: @medium) {
+    .add-profile {
+        .icon-wrapper {
+            width: 7rem;
+            height: 7rem;
+            border-radius: 3.5rem;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+        .label {
+            font-size: 1.5rem;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .add-profile {
+        .icon-wrapper {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 2rem;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        .label {
+            font-size: 1.25rem;
+        }
+    }
+}
