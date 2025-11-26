@@ -28,6 +28,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
     const [pin, setPin] = useState('');
     const [confirmPin, setConfirmPin] = useState('');
     const [cloneAddonsChecked,,, toggleCloneAddonsChecked] = useBinaryState(true);
+    const [canManageAddonsChecked,,, toggleCanManageAddonsChecked] = useBinaryState(true);
     const [confirmModal, openConfirmModal, closeConfirmModal] = useBinaryState(false);
     const [selectedAvatar, setSelectedAvatar] = useState(0);
 
@@ -158,6 +159,10 @@ const ManageProfiles = ({ urlParams }: Props) => {
                                                 <Toggle checked={cloneAddonsChecked} onClick={toggleCloneAddonsChecked} />
                                             </div>
                                             <div className={styles['description']}>{t('PREMIUM_CLONE_ADDONS_P1')}</div>
+                                            <div className={styles['addons-row']}>
+                                                <div className={styles['title']}>{t('PREMIUM_ALLOW_MANAGE_ADDONS')}</div>
+                                                <Toggle checked={canManageAddonsChecked} onClick={toggleCanManageAddonsChecked} />
+                                            </div>
                                         </div>
                                         : null
                                 }

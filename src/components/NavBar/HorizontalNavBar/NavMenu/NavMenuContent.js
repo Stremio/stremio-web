@@ -94,7 +94,7 @@ const NavMenuContent = ({ onClick }) => {
             }
             <div className={styles['nav-menu-section']}>
                 {
-                    profile.hasPremium && !profile.auth.user.parentId ?
+                    profile.hasPremium && !profile.auth.user.parent_id ?
                         <Button className={styles['nav-menu-option-container']} title={t('PREMIUM_MANAGE_PROFILES')} href={'#/manage-profiles'}>
                             <Icon className={styles['icon']} name={'person-outline-edit'} />
                             <div className={styles['nav-menu-option-label']}>{t('PREMIUM_MANAGE_PROFILES')}</div>

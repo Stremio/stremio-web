@@ -29,7 +29,6 @@ const UserProfiles = () => {
                             <UserProfile
                                 key={profile._id}
                                 {...profile}
-                                selected={profile._id === ctx.profile.auth.user._id}
                                 onClick={switchProfile}
                             />
                         );

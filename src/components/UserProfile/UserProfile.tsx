@@ -9,7 +9,7 @@ import PinCodeModal from './PinCodeModal';
 import styles from './UserProfile.less';
 
 type Props = UserProfile & {
-    onClick: (profileId: string, pin?: string) => Promise<void>;
+    onClick: (profileId?: string, pin?: string) => Promise<void>;
 };
 
 const UserProfile = (props: Props) => {
@@ -19,6 +19,8 @@ const UserProfile = (props: Props) => {
     const onClick = () => {
         if (props.hasPin && !pinModal) {
             setPinModal(true);
+        } else if (props.isMaster) {
+            props.onClick();
         } else {
             props.onClick(props._id);
         }

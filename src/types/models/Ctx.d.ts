@@ -11,7 +11,7 @@ type Auth = {
         },
         isNewUser: boolean,
         premium_expire: Date | null,
-        parentId: string
+        parent_id: string
     },
 };
 
