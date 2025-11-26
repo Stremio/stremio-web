@@ -4,14 +4,15 @@ import classNames from 'classnames';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import styles from './AddProfile.less';
+import styles from './AddProfileButton.less';
 
 type Props = {
-    selected: boolean;
-    onClick: () => Promise<void>;
+    layout?: 'horizontal' | 'vertical';
+    selected?: boolean;
+    onClick: () => void;
 };
 
-const AddProfile = (props: Props) => {
+const AddProfileButton = (props: Props) => {
     const { t } = useTranslation();
 
     const onClick = () => {
@@ -22,7 +23,7 @@ const AddProfile = (props: Props) => {
 
     return (
         <div
-            className={classNames(styles['add-profile'], { [styles['selected']]: props.selected })}
+            className={classNames(styles['add-profile'], { [styles['selected']]: props.selected, [styles['horizontal']]: props.layout === 'horizontal' })}
             onClick={onClick}
         >
             <div className={styles['icon-wrapper']}>
@@ -35,4 +36,4 @@ const AddProfile = (props: Props) => {
     );
 };
 
-export default AddProfile;
+export default AddProfileButton;

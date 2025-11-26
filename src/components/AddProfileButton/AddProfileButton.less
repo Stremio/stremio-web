@@ -3,26 +3,23 @@
 
 .add-profile {
     display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
+    flex-direction: column;
     align-items: center;
     color: var(--primary-foreground-color);
+    padding: 1.5rem;
     opacity: 0.5;
-    max-width: 16rem;
-    padding: 0.5rem;
-    margin: 0.5rem 0;
 
     .icon-wrapper {
         display: flex;
         justify-content: center;
         align-items: center;
-        width: 4rem;
-        height: 4rem;
+        width: 8rem;
+        height: 8rem;
+        border-radius: 4rem;
+        font-size: 3rem;
         background: var(--overlay-color);
-        font-size: 2.5rem;
-        border-radius: 2rem;
-        margin: 0 1rem 0 0;
         border: 2px solid var(--overlay-color);
+        margin-bottom: 2rem;
 
         .add-icon {
             width: 3rem;
@@ -31,23 +28,60 @@
     }
 
     .label {
-        font-size: 1.35rem;
+        font-size: 2rem;
         font-weight: 500;
+        text-align: center;
 
         &-wrapper {
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
+            align-items: center;
+        }
+    }
+
+    &.horizontal {
+        flex-direction: row;
+        justify-content: flex-start;
+        max-width: 16rem;
+        padding: 0.5rem;
+        margin: 0.5rem 0;
+
+        .icon-wrapper {
+            width: 4rem;
+            height: 4rem;
+            font-size: 2.5rem;
+            border-radius: 2rem;
+            margin: 0 1rem 0 0;
+
+            .add-icon {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+        }
+
+        .label {
+            font-size: 1.35rem;
+
+            &-wrapper {
+                align-items: flex-start;
+            }
         }
     }
 
     &.selected {
-        background: var(--overlay-color);
-        border-radius: 4rem;
         opacity: 1;
 
         .icon-wrapper {
-            border: none;
+            border: 2px solid var(--primary-foreground-color);
+        }
+
+         &.horizontal {
+            background: var(--overlay-color);
+            border-radius: 4rem;
+
+            .icon-wrapper {
+                border: none;
+            }
         }
     }
 }
@@ -60,6 +94,11 @@
             border-radius: 3.5rem;
             font-size: 2.5rem;
             margin-bottom: 2rem;
+
+            .add-icon {
+                width: 2rem;
+                height: 2rem;
+            }
         }
         .label {
             font-size: 1.5rem;
@@ -75,6 +114,11 @@
             border-radius: 2rem;
             font-size: 2rem;
             margin-bottom: 1rem;
+
+            .add-icon {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
         }
         .label {
             font-size: 1.25rem;

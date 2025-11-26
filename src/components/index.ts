@@ -30,6 +30,7 @@ import TextInput from './TextInput';
 import Toggle from './Toggle';
 import Transition from './Transition';
 import Video from './Video';
+import AddProfileButton from './AddProfileButton';
 import UserProfile from './UserProfile';
 import PinCode from './PinCode';
 
@@ -67,6 +68,7 @@ export {
     Toggle,
     Transition,
     Video,
+    AddProfileButton,
     UserProfile,
     PinCode,
 };

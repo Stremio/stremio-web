@@ -5,8 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { useBinaryState, useModelState, useProfiles } from 'stremio/common';
-import { Button, Image, MainNavBars, PinCode, TextInput, Toggle } from 'stremio/components';
-import AddProfile from './AddProfile';
+import { AddProfileButton, Button, Image, MainNavBars, PinCode, TextInput, Toggle } from 'stremio/components';
 import DeleteProfileModal from './DeleteProfileModal';
 import UserProfile from './UserProfile';
 import styles from './ManageProfiles.less';
@@ -82,9 +81,10 @@ const ManageProfiles = ({ urlParams }: Props) => {
                         />)}
                         {
                             userProfiles.length < 6 ?
-                                <AddProfile
+                                <AddProfileButton
                                     selected={profileId === 'add'}
                                     onClick={() => navigateToProfile('add')}
+                                    layout={'horizontal'}
                                 />
                                 : null
                         }

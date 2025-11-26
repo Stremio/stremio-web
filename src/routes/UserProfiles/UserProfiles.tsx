@@ -3,7 +3,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import useProfiles from 'stremio/common/useProfiles';
-import { UserProfile } from 'stremio/components';
+import { AddProfileButton, UserProfile } from 'stremio/components';
 import { UserProfile as Profile } from 'stremio/types/models/Ctx';
 import styles from './UserProfiles.less';
 import { useModelState } from 'stremio/common';
@@ -13,9 +13,9 @@ const UserProfiles = () => {
     const ctx = useModelState({ model: 'ctx' });
     const { userProfiles, switchProfile } = useProfiles(ctx as Ctx);
 
-    // const onAdd = () => {
-    //     window.location.href = '#/manage-profiles/add';
-    // };
+    const onAdd = () => {
+        window.location.href = '#/manage-profiles/add';
+    };
 
     return (
         <div className={styles['user-profiles-container']}>
@@ -33,8 +33,12 @@ const UserProfiles = () => {
                             />
                         );
                     })}
+                    {
+                        userProfiles.length < 6 ?
+                            <AddProfileButton onClick={onAdd} />
+                            : null
+                    }
                 </div>
-                {/* here add the placeholder for the add profile button */}
             </div>
         </div>
     );
