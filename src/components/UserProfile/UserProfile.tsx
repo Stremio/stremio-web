@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
+import { usePlatform } from 'stremio/common/Platform';
+import BottomSheet from '../BottomSheet';
 import Image from '../Image';
 import ModalDialog from '../ModalDialog';
 import PinCodeModal from './PinCodeModal';
@@ -14,6 +16,7 @@ type Props = UserProfile & {
 
 const UserProfile = (props: Props) => {
     const { t } = useTranslation();
+    const platform = usePlatform();
     const [pinModal, setPinModal] = useState(false);
 
     const onClick = () => {
@@ -52,7 +55,7 @@ const UserProfile = (props: Props) => {
                 }
             </div>
             {
-                props.hasPin && pinModal ?
+                props.hasPin && pinModal && !platform.isMobile ?
                     <ModalDialog className={styles['profile-modal-container']} onCloseRequest={onCloseRequest}>
                         <PinCodeModal
                             name={props.name}
@@ -62,6 +65,13 @@ const UserProfile = (props: Props) => {
                     </ModalDialog>
                     : null
             }
+            <BottomSheet show={props.hasPin && pinModal && platform.isMobile} onClose={onCloseRequest}>
+                <PinCodeModal
+                    name={props.name}
+                    onChange={onChange}
+                    autoFocus
+                />
+            </BottomSheet>
         </div>
     );
 };
