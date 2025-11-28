@@ -51,7 +51,6 @@ type Settings = {
 type Profile = {
     auth: Auth | null,
     settings: Settings,
-    userProfiles: UserProfile[] | null,
     hasPremium: boolean,
 };
 
