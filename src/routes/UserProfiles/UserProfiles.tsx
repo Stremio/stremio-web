@@ -2,16 +2,16 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { withCoreSuspender } from 'stremio/common';
+import { Profile } from './Profile';
 import useProfiles from 'stremio/common/useProfiles';
-import { AddProfileButton, UserProfile } from 'stremio/components';
-import { UserProfile as Profile } from 'stremio/types/models/Ctx';
 import styles from './UserProfiles.less';
-import { useModelState } from 'stremio/common';
+
+import { Placeholder } from './Placeholder';
 
 const UserProfiles = () => {
     const { t } = useTranslation();
-    const ctx = useModelState({ model: 'ctx' });
-    const { userProfiles, switchProfile } = useProfiles(ctx as Ctx);
+    const { userProfiles, switchProfile } = useProfiles();
 
     const onAdd = () => {
         window.location.href = '#/manage-profiles/add';
@@ -24,9 +24,9 @@ const UserProfiles = () => {
                     {t('PREMIUM_SWITCH_ACCOUNT_TITLE')}
                 </div>
                 <div className={styles['profiles-wrapper']}>
-                    {userProfiles.map((profile: Profile) => {
+                    {userProfiles.map((profile: UserProfile) => {
                         return (
-                            <UserProfile
+                            <Profile
                                 key={profile._id}
                                 {...profile}
                                 onClick={switchProfile}
@@ -35,7 +35,7 @@ const UserProfiles = () => {
                     })}
                     {
                         userProfiles.length < 6 ?
-                            <AddProfileButton onClick={onAdd} />
+                            <Placeholder onClick={onAdd} />
                             : null
                     }
                 </div>
@@ -44,4 +44,4 @@ const UserProfiles = () => {
     );
 };
 
-export default UserProfiles;
+export default withCoreSuspender(UserProfiles);

@@ -4,22 +4,25 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import { usePlatform } from 'stremio/common/Platform';
-import BottomSheet from '../BottomSheet';
-import Image from '../Image';
-import ModalDialog from '../ModalDialog';
-import PinCodeModal from './PinCodeModal';
-import styles from './UserProfile.less';
+import styles from './Profile.less';
+import { BottomSheet, Image, ModalDialog, PinCodeModal } from 'stremio/components';
 
 type Props = UserProfile & {
     onClick: (profileId?: string, pin?: string) => Promise<void>;
 };
 
-const UserProfile = (props: Props) => {
+const Profile = (props: Props) => {
     const { t } = useTranslation();
     const platform = usePlatform();
     const [pinModal, setPinModal] = useState(false);
 
+    // this needs to be refactored too much ifs
+    // new action from core will always take the id and pin if needed
     const onClick = () => {
+        if (props.selected) {
+            window.location.href = '/#';
+            return;
+        }
         if (props.hasPin && !pinModal) {
             setPinModal(true);
         } else if (props.isMaster) {
@@ -42,15 +45,15 @@ const UserProfile = (props: Props) => {
 
     return (
         <div
-            className={classNames(styles['user-profile'], { [styles['selected']]: props.selected })}
+            className={classNames(styles['profile'], { [styles['selected']]: props.selected })}
             onClick={onClick}
         >
             <Image className={styles['avatar']} src={require('/images/default_avatar.png')} />
-            <div className={styles['name-wrapper']}>
-                <div className={styles['name']}>{props.name}</div>
+            <div className={styles['content']}>
+                <div className={styles['header']}>{props.name}</div>
                 {
                     props.isMaster ?
-                        <div className={styles['master']}>{t('PREMIUM_ADMIN')}</div>
+                        <div className={styles['label']}>{t('PREMIUM_ADMIN')}</div>
                         : null
                 }
             </div>
@@ -65,7 +68,7 @@ const UserProfile = (props: Props) => {
                     </ModalDialog>
                     : null
             }
-            <BottomSheet show={props.hasPin && pinModal && platform.isMobile} onClose={onCloseRequest}>
+            <BottomSheet title='Input Pin' show={props.hasPin && pinModal && platform.isMobile} onClose={onCloseRequest}>
                 <PinCodeModal
                     name={props.name}
                     onChange={onChange}
@@ -76,4 +79,4 @@ const UserProfile = (props: Props) => {
     );
 };
 
-export default UserProfile;
+export default Profile;

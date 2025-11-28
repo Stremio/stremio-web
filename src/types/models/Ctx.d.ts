@@ -101,6 +101,7 @@ type UserProfile = {
     hasPin: boolean;
     isMaster?: boolean;
     selected?: boolean;
+    canManageAddons: boolean;
 };
 
 type UserProfiles = UserProfile[];

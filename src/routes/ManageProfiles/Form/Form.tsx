@@ -1,0 +1,234 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+import classNames from 'classnames';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import Icon from '@stremio/stremio-icons/react';
+import { useBinaryState, useProfiles } from 'stremio/common';
+import { Button, Image, PinCode, TextInput, Toggle } from 'stremio/components';
+import ConfirmDeletion from './ConfirmDeletion';
+import Box from './Box';
+import Row from './Row';
+import Column from './Column';
+import AvatarGallery from './AvatarGallery';
+import styles from './Form.less';
+
+type FormData = {
+    name: string;
+    pin: string;
+    confirmPin: string;
+    selectedAvatar: number;
+    cloneAddons: boolean;
+    canManageAddons: boolean;
+};
+
+// this might be removed
+const initialFormData: FormData = {
+    name: '',
+    pin: '',
+    confirmPin: '',
+    selectedAvatar: 0,
+    cloneAddons: true,
+    canManageAddons: true,
+};
+
+type Props = {
+    profile: UserProfile | undefined;
+    isAddNewProfile: boolean;
+    avatar: string;
+    profileId: string | null;
+};
+
+const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
+    const { t } = useTranslation();
+    const { deleteProfile, createProfile, updateProfile } = useProfiles();
+
+
+    // simplify this
+    const [formData, setFormData] = useState<FormData>(() =>
+        profile && !isAddNewProfile
+            ? { ...initialFormData, name: profile.name, canManageAddons: profile.canManageAddons ?? true }
+            : initialFormData
+    );
+    const [showDeleteConfirmation, openDeleteConfirmation, closeDeleteConfirmation] = useBinaryState(false);
+
+    // simplify this
+    const hasChanges = React.useMemo(() => {
+        if (isAddNewProfile) {
+            return formData.name.trim() !== '';
+        }
+        if (!profile) return false;
+
+        return (
+            formData.name !== profile.name ||
+            formData.pin !== '' ||
+            formData.confirmPin !== '' ||
+            formData.canManageAddons !== (profile.canManageAddons ?? true)
+        );
+    }, [formData, profile, isAddNewProfile]);
+
+    // simplify this
+    const updateFormField = useCallback(<K extends keyof FormData>(field: K, value: FormData[K]) => {
+        setFormData((prev) => ({ ...prev, [field]: value }));
+    }, []);
+
+    // simplify this
+    const handleFieldChange = useCallback(<K extends keyof FormData>(field: K) => {
+        return (value: FormData[K]) => {
+            updateFormField(field, value);
+        };
+    }, [updateFormField]);
+
+    // simplify this
+    const handleToggle = useCallback(<K extends keyof FormData>(field: K) => {
+        return () => {
+            setFormData((prev) => ({ ...prev, [field]: !prev[field] as FormData[K] }));
+        };
+    }, []);
+
+    // simplify this
+    const handleTextInputChange = useCallback((field: keyof FormData) => {
+        return (e: React.ChangeEvent<HTMLInputElement>) => {
+            updateFormField(field, e.target.value as FormData[typeof field]);
+        };
+    }, [updateFormField]);
+
+    const handleAvatarSelect = useCallback((idx: number) => {
+        return () => updateFormField('selectedAvatar', idx);
+    }, [updateFormField]);
+
+    const handleSave = useCallback(() => {
+        if (formData.pin && formData.pin !== formData.confirmPin) {
+            console.error('Pins do not match');
+            return;
+        }
+
+        if (isAddNewProfile) {
+            createProfile(formData.cloneAddons, formData.canManageAddons, formData.name, formData.pin);
+        } else if (profile) {
+            updateProfile(profile._id, formData.canManageAddons, formData.name, formData.pin);
+        }
+    }, [formData, isAddNewProfile, profile]);
+
+    const handleDeleteConfirm = useCallback(() => {
+        if (profile) {
+            deleteProfile(profile._id);
+            closeDeleteConfirmation();
+        }
+    }, [profile, closeDeleteConfirmation]);
+
+    useEffect(() => {
+        if (profile && !isAddNewProfile) {
+            setFormData((prev) => ({ ...prev, name: profile.name, pin: '', confirmPin: '', canManageAddons: profile.canManageAddons ?? true }));
+        } else {
+            setFormData(initialFormData);
+        }
+        closeDeleteConfirmation();
+    }, [profileId, profile, isAddNewProfile, closeDeleteConfirmation]);
+
+    return (
+        <div className={styles['form']}>
+            <div className={styles['header']}>
+                <div className={styles['title']}>{isAddNewProfile ? t('PREMIUM_ADD_PROFILE_TITLE') : t('PREMIUM_MANAGE_PROFILE_TITLE')}</div>
+            </div>
+            <Row settings>
+                <Column>
+                    <Box>
+                        <div className={styles['name-row']}>
+                            <div className={styles['avatar-wrapper']}>
+                                <Image
+                                    className={styles['avatar']}
+                                    src={avatar}
+                                    alt=""
+                                />
+                                <Button className={styles['edit']}>
+                                    <Icon name={'edit'} />
+                                </Button>
+                            </div>
+                            <Column>
+                                <div className={styles['label']}>{t('PREMIUM_PROFILE_NAME')}</div>
+                                <TextInput
+                                    className={styles['name-input']}
+                                    value={formData.name}
+                                    onChange={handleTextInputChange('name')}
+                                />
+                            </Column>
+                        </div>
+                        <AvatarGallery
+                            selectedAvatar={formData.selectedAvatar}
+                            onAvatarSelect={handleAvatarSelect}
+                        />
+                    </Box>
+                    {
+                        isAddNewProfile ?
+                            <Box>
+                                <Row addons>
+                                    <div className={styles['title']}>{t('PREMIUM_CLONE_ADDONS')}</div>
+                                    <Toggle
+                                        checked={formData.cloneAddons}
+                                        onClick={handleToggle('cloneAddons')}
+                                    />
+                                </Row>
+                                <div className={styles['description']}>{t('PREMIUM_CLONE_ADDONS_P1')}</div>
+                                <Row addons>
+                                    <div className={styles['title']}>{t('PREMIUM_ALLOW_MANAGE_ADDONS')}</div>
+                                    <Toggle
+                                        checked={formData.canManageAddons}
+                                        onClick={handleToggle('canManageAddons')}
+                                    />
+                                </Row>
+                            </Box>
+                            : null
+                    }
+                    {
+                        !isAddNewProfile && !profile?.isMaster ?
+                            <Box>
+                                <Row addons>
+                                    <div className={styles['title']}>{t('PREMIUM_ALLOW_MANAGE_ADDONS')}</div>
+                                    <Toggle
+                                        checked={formData.canManageAddons}
+                                        onClick={handleToggle('canManageAddons')}
+                                    />
+                                </Row>
+                            </Box>
+                            : null
+                    }
+                </Column>
+                <Box>
+                    <div className={classNames(styles['title'], styles['text-center'])}>{profile?.hasPin ? t('PREMIUM_CHANGE_PIN') : t('PREMIUM_SET_PIN')}</div>
+                    <div className={classNames(styles['description'], styles['text-center'])}>{profile?.hasPin ? t('PREMIUM_CHANGE_PIN_P1') : t('PREMIUM_SET_PIN_P1')}</div>
+                    <PinCode value={formData.pin} size={'small'} onChange={handleFieldChange('pin')} />
+                    <div className={classNames(styles['title'], styles['text-center'])}>{t('PREMIUM_CONFIRM_PIN')}</div>
+                    <PinCode value={formData.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
+                </Box>
+            </Row>
+            {
+                !isAddNewProfile && !profile?.isMaster && !showDeleteConfirmation ?
+                    <Button className={styles['action-profile']} onClick={openDeleteConfirmation}>
+                        <Icon className={styles['icon']} name={'bin'} />
+                        <div className={styles['label']}>{t('PREMIUM_DELETE_PROFILE_BUTTON')}</div>
+                    </Button>
+                    : null
+            }
+            {
+                !isAddNewProfile && showDeleteConfirmation ?
+                    <ConfirmDeletion
+                        onCancel={closeDeleteConfirmation}
+                        onConfirm={handleDeleteConfirm}
+                    />
+                    : null
+            }
+            {
+                hasChanges ?
+                    <Button className={styles['action-profile']} onClick={handleSave}>
+                        <Icon className={styles['icon']} name={'save'} />
+                        <div className={styles['label']}>{t('PREMIUM_SAVE_PROFILE_BUTTON')}</div>
+                    </Button>
+                    : null
+            }
+        </div>
+    );
+};
+
+export default Form;
+

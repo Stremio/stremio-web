@@ -1,0 +1,37 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.row {
+    display: flex;
+    flex: 1;
+    gap: 1rem;
+
+    &.addons {
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0;
+        flex: none;
+        gap: 0;
+    }
+
+    &.settings {
+        flex: 1;
+        gap: 1rem;
+    }
+}
+
+@media only screen and (max-width: @small) {
+    .row {
+        flex-direction: column;
+
+        &.addons {
+            flex-direction: row;
+        }
+
+        &.settings {
+            flex-direction: column;
+        }
+    }
+}
+

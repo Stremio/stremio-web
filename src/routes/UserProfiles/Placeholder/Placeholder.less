@@ -1,7 +1,8 @@
 // Copyright (C) 2017-2025 Smart code 203358507
+
 @import (reference) '~stremio/common/screen-sizes.less';
 
-.add-profile {
+.placeholder {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -9,7 +10,7 @@
     padding: 1.5rem;
     opacity: 0.5;
 
-    .icon-wrapper {
+    .icon-container {
         display: flex;
         justify-content: center;
         align-items: center;
@@ -21,7 +22,7 @@
         border: 2px solid var(--overlay-color);
         margin-bottom: 2rem;
 
-        .add-icon {
+        .icon {
             width: 3rem;
             height: 3rem;
         }
@@ -31,72 +32,26 @@
         font-size: 2rem;
         font-weight: 500;
         text-align: center;
-
-        &-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-    }
-
-    &.horizontal {
-        flex-direction: row;
-        justify-content: flex-start;
-        max-width: 16rem;
-        padding: 0.5rem;
-        margin: 0.5rem 0;
-
-        .icon-wrapper {
-            width: 4rem;
-            height: 4rem;
-            font-size: 2.5rem;
-            border-radius: 2rem;
-            margin: 0 1rem 0 0;
-
-            .add-icon {
-                width: 1.5rem;
-                height: 1.5rem;
-            }
-        }
-
-        .label {
-            font-size: 1.35rem;
-
-            &-wrapper {
-                align-items: flex-start;
-                padding-right: 1rem;
-            }
-        }
     }
 
     &.selected {
         opacity: 1;
 
-        .icon-wrapper {
+        .icon-container {
             border: 2px solid var(--primary-foreground-color);
-        }
-
-         &.horizontal {
-            background: var(--overlay-color);
-            border-radius: 4rem;
-
-            .icon-wrapper {
-                border: none;
-            }
         }
     }
 }
 
 @media only screen and (max-width: @medium) {
-    .add-profile {
-        .icon-wrapper {
-            width: 5rem;
-            height: 5rem;
-            border-radius: 2.5rem;
+    .placeholder {
+        .icon-container {
+            width: 7rem;
+            height: 7rem;
             font-size: 2.25rem;
             margin-bottom: 2rem;
 
-            .add-icon {
+            .icon {
                 width: 2rem;
                 height: 2rem;
             }
@@ -108,15 +63,15 @@
 }
 
 @media only screen and (max-width: @minimum) {
-    .add-profile {
-        .icon-wrapper {
+    .placeholder {
+        .icon-container {
             width: 4rem;
             height: 4rem;
             border-radius: 2rem;
             font-size: 2rem;
             margin-bottom: 1rem;
 
-            .add-icon {
+            .icon {
                 width: 1.5rem;
                 height: 1.5rem;
             }
