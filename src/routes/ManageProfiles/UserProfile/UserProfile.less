@@ -19,6 +19,7 @@
             align-items: center;
             width: 4rem;
             height: 4rem;
+            flex-shrink: 0;
             background: var(--overlay-color);
             font-size: 2.5rem;
             border-radius: 2rem;
@@ -42,6 +43,7 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
+            padding-right: 1rem;
         }
     }
     .master {
@@ -76,11 +78,11 @@
     .user-profile {
         .avatar {
             &, &-placeholder {
-                width: 7rem;
-                height: 7rem;
-                border-radius: 3.5rem;
-                font-size: 2.5rem;
-                margin-bottom: 2rem;
+                width: 5rem;
+                height: 5rem;
+                border-radius: 2.5rem;
+                font-size: 2.25rem;
+                margin-bottom: 0;
             }
         }
         .name {
@@ -97,7 +99,6 @@
                 height: 4rem;
                 border-radius: 2rem;
                 font-size: 2rem;
-                margin-bottom: 1rem;
             }
         }
         .name {
