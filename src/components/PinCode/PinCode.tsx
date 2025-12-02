@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React, { FormEvent, KeyboardEvent, useEffect, useState } from 'react';
+import React, { FormEvent, KeyboardEvent, useEffect, useMemo, useState } from 'react';
 import debounce from 'lodash.debounce';
 import styles from './PinCode.less';
 import TextInput from '../TextInput';
@@ -28,7 +28,7 @@ const PinCode = (props: Props) => {
         onSubmit();
     }, SUBMIT_THRESHOLD), []);
 
-    const hasError = props.error && props.error.length > 0;
+    const hasError = useMemo(() => props.error && props.error.length > 0, [props.error]);
 
     const handleInput = (index: number, e: FormEvent<HTMLInputElement>) => {
         const target = e.target as HTMLInputElement;

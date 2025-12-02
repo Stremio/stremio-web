@@ -23,18 +23,17 @@ const Profile = (props: Props) => {
             window.location.href = '/#';
             return;
         }
-        if (props.hasPin && !pinModal) {
-            setPinModal(true);
-        } else if (props.isMaster) {
-            props.onClick();
+        if (props.hasPin) {
+            !pinModal && setPinModal(true);
         } else {
-            props.onClick(props._id);
+            props.isMaster ? props.onClick() : props.onClick(props._id);
         }
     };
 
     const onChange = (value: string) => {
-        if (value.length === 4) {
-            props.onClick(props._id, value);
+        const pinCode = value.trim();
+        if (pinCode.length === 4) {
+            props.onClick(props._id, pinCode);
             setPinModal(false);
         }
     };
