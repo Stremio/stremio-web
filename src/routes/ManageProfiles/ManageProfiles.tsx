@@ -18,10 +18,15 @@ const ManageProfiles = ({ urlParams }: Props) => {
     const { t } = useTranslation();
     const { userProfiles } = useProfiles();
 
-    // get rid of this from here
     const profileId = urlParams.id;
     const isAddNewProfile = React.useMemo(() => profileId === 'add', [profileId]);
-    const profile = React.useMemo(() => userProfiles.find((acc) => acc._id === profileId), [userProfiles, profileId]);
+    const profile = React.useMemo(() => {
+        let selectedProfile = userProfiles.find((acc) => acc._id === profileId);
+        if (!selectedProfile && !profileId) {
+            selectedProfile = userProfiles.find((acc) => acc.isMaster);
+        }
+        return selectedProfile;
+    }, [userProfiles, profileId]);
     const avatar = React.useMemo(() => profile?.avatar ?? require('/images/default_avatar.png'), [profile?.avatar]);
 
     return (
@@ -34,7 +39,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
                 <div className={styles['content']}>
                     <Profiles
                         profiles={userProfiles}
-                        selected={profileId}
+                        selected={profile?._id || profileId}
                     />
                     <Form
                         profile={profile}
