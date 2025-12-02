@@ -22,7 +22,6 @@ type FormData = {
     canManageAddons: boolean;
 };
 
-// this might be removed
 const initialFormData: FormData = {
     name: '',
     pin: '',
@@ -43,8 +42,6 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
     const { t } = useTranslation();
     const { deleteProfile, createProfile, updateProfile } = useProfiles();
 
-
-    // simplify this
     const [formData, setFormData] = useState<FormData>(() =>
         profile && !isAddNewProfile
             ? { ...initialFormData, name: profile.name, canManageAddons: profile.canManageAddons ?? true }
@@ -52,7 +49,6 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
     );
     const [showDeleteConfirmation, openDeleteConfirmation, closeDeleteConfirmation] = useBinaryState(false);
 
-    // simplify this
     const hasChanges = React.useMemo(() => {
         if (isAddNewProfile) {
             return formData.name.trim() !== '';
@@ -67,26 +63,22 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
         );
     }, [formData, profile, isAddNewProfile]);
 
-    // simplify this
     const updateFormField = useCallback(<K extends keyof FormData>(field: K, value: FormData[K]) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
     }, []);
 
-    // simplify this
     const handleFieldChange = useCallback(<K extends keyof FormData>(field: K) => {
         return (value: FormData[K]) => {
             updateFormField(field, value);
         };
     }, [updateFormField]);
 
-    // simplify this
     const handleToggle = useCallback(<K extends keyof FormData>(field: K) => {
         return () => {
             setFormData((prev) => ({ ...prev, [field]: !prev[field] as FormData[K] }));
         };
     }, []);
 
-    // simplify this
     const handleTextInputChange = useCallback((field: keyof FormData) => {
         return (e: React.ChangeEvent<HTMLInputElement>) => {
             updateFormField(field, e.target.value as FormData[typeof field]);
