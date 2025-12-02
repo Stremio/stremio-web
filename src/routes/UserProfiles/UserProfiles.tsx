@@ -21,7 +21,7 @@ const UserProfiles = () => {
         <div className={styles['user-profiles-container']}>
             <div className={styles['content']}>
                 <div className={styles['title-container']}>
-                    {t('PREMIUM_SWITCH_ACCOUNT_TITLE')}
+                    {t('USER_PROFILES_SWITCH_PROFILE_TITLE')}
                 </div>
                 <div className={styles['profiles-wrapper']}>
                     {userProfiles.map((profile: UserProfile) => {

@@ -28,7 +28,7 @@ const Placeholder = (props: Props) => {
             <div className={styles['icon-container']}>
                 <Icon className={styles['icon']} name={'add'} />
             </div>
-            <div className={styles['label']}>{t('PREMIUM_ADD_PROFILE')}</div>
+            <div className={styles['label']}>{t('USER_PROFILES_ADD_PROFILE')}</div>
         </div>
     );
 };

@@ -17,7 +17,7 @@ const AvatarGallery = ({ selectedAvatar, onAvatarSelect }: Props) => {
     return (
         <div className={styles['avatar-gallery']}>
             <div className={styles['header']}>
-                <div className={styles['title']}>{t('PREMIUM_SELECT_AVATAR')}</div>
+                <div className={styles['title']}>{t('USER_PROFILES_SELECT_AVATAR')}</div>
             </div>
             <div className={styles['content']}>
                 {[0, 1, 2, 3, 4].map((idx) => (

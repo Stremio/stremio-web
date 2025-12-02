@@ -62,15 +62,15 @@ const NavMenuContent = ({ onClick }) => {
                 />
                 <div className={styles['user-info-details']}>
                     <div className={styles['email-container']}>
-                        { profile.hasPremium && <div className={styles['premium-label']}>{t('PREMIUM_LABEL')}</div>}
+                        { profile.hasPremium && <div className={styles['premium-label']}>{t('USER_PROFILES_LABEL')}</div>}
                         <div className={styles['email-label']}>{profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}</div>
                     </div>
                     <div className={styles['buttons-container']}>
                         {
                             profile.hasPremium && profile.auth !== null ?
-                                <Button className={styles['button-container']} title={t('PREMIUM_SWITCH_ACCOUNT')} href={'#/user-profiles'}>
+                                <Button className={styles['button-container']} title={t('USER_PROFILES_SWITCH_PROFILE')} href={'#/user-profiles'}>
                                     <Icon name="replay" />
-                                    <div className={styles['label']}>{t('PREMIUM_SWITCH_ACCOUNT')}</div>
+                                    <div className={styles['label']}>{t('USER_PROFILES_SWITCH_PROFILE')}</div>
                                 </Button>
                                 : null
                         }
@@ -95,9 +95,9 @@ const NavMenuContent = ({ onClick }) => {
             <div className={styles['nav-menu-section']}>
                 {
                     profile.hasPremium && !profile.auth.user.parent_id ?
-                        <Button className={styles['nav-menu-option-container']} title={t('PREMIUM_MANAGE_PROFILES')} href={'#/manage-profiles'}>
+                        <Button className={styles['nav-menu-option-container']} title={t('USER_PROFILES_MANAGE_PROFILES')} href={'#/manage-profiles'}>
                             <Icon className={styles['icon']} name={'person-outline-edit'} />
-                            <div className={styles['nav-menu-option-label']}>{t('PREMIUM_MANAGE_PROFILES')}</div>
+                            <div className={styles['nav-menu-option-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
                         </Button>
                         : null
                 }

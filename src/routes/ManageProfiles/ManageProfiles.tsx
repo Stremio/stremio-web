@@ -30,7 +30,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
             route={'manage-profiles'}
         >
             <div className={styles['content-wrapper']}>
-                <div className={styles['title']}>{t('PREMIUM_MANAGE_PROFILES')}</div>
+                <div className={styles['title']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
                 <div className={styles['content']}>
                     <Profiles
                         profiles={userProfiles}

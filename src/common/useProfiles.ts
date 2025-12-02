@@ -26,13 +26,13 @@ const useProfiles = () => {
         return result;
     };
 
-    const updateProfile = (profile_id: string, canManageAddons?: boolean, name?: string, pin?: string) => {
+    const updateProfile = (profileId: string, canManageAddons?: boolean, name?: string, pin?: string) => {
         const result = core.transport.dispatch({
             action: 'Ctx',
             args: {
                 action: 'UpdateProfile',
                 args: {
-                    profile_id: profile_id,
+                    profile_id: profileId,
                     name: name,
                     pin: pin,
                     can_manage_addons: canManageAddons,
@@ -43,13 +43,13 @@ const useProfiles = () => {
         return result;
     };
 
-    const deleteProfile = (profile_id: string) => {
+    const deleteProfile = (profileId: string) => {
         const result = core.transport.dispatch({
             action: 'Ctx',
             args: {
                 action: 'DeleteProfile',
                 args: {
-                    profile_id,
+                    profile_id: profileId,
                 },
             },
         });
@@ -57,13 +57,13 @@ const useProfiles = () => {
         return result;
     };
 
-    const switchProfile = (profile_id?: string, pin?: string) => {
+    const switchProfile = (profileId?: string, pin?: string) => {
         return core.transport.dispatch({
             action: 'Ctx',
             args: {
                 action: 'SwitchProfile',
                 args: {
-                    profile_id: profile_id,
+                    profile_id: profileId,
                     pin: pin,
                 },
             },

@@ -17,7 +17,7 @@ const ConfirmDeletion = ({ onCancel, onConfirm }: Props) => {
     return (
         <div className={styles['confirmation']}>
             <div className={styles['message']}>
-                {t('PREMIUM_DELETE_CONFIRMATION')}
+                {t('USER_PROFILES_DELETE_CONFIRMATION')}
             </div>
             <div className={styles['buttons']}>
                 <Button className={styles['cancel']} onClick={onCancel}>

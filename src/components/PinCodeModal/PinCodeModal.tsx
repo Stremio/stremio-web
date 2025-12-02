@@ -22,7 +22,7 @@ const PinCodeModal = (props: Props) => {
                 src={require('/images/default_avatar.png')}
             />
             <div className={styles['name']}>{props.name}</div>
-            <div className={styles['title']}>{t('PREMIUM_ENTER_PIN')}</div>
+            <div className={styles['title']}>{t('USER_PROFILES_ENTER_PIN')}</div>
             <PinCode onChange={props.onChange} autoFocus={props.autoFocus} />
         </div>
     )

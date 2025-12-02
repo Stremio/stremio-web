@@ -53,7 +53,7 @@ const Profile = (props: Props) => {
                 <div className={styles['header']}>{props.name}</div>
                 {
                     props.isMaster ?
-                        <div className={styles['label']}>{t('PREMIUM_ADMIN')}</div>
+                        <div className={styles['label']}>{t('USER_PROFILES_ADMIN')}</div>
                         : null
                 }
             </div>
