@@ -28,6 +28,7 @@ const Settings = () => {
 
     const sections = useMemo(() => ([
         { ref: generalSectionRef, id: SECTIONS.GENERAL },
+        { id: SECTIONS.MANAGE_PROFILES, url: '#/settings/manage-profiles' },
         { ref: playerSectionRef, id: SECTIONS.PLAYER },
         { ref: streamingServerSectionRef, id: SECTIONS.STREAMING },
         { ref: shortcutsSectionRef, id: SECTIONS.SHORTCUTS },
@@ -41,7 +42,7 @@ const Settings = () => {
             setSelectedSectionId(sections[sections.length - 1].id);
         } else {
             for (let i = sections.length - 1; i >= 0; i--) {
-                if (sections[i].ref.current!.offsetTop - container!.offsetTop <= container!.scrollTop) {
+                if (sections[i].ref && sections[i].ref.current!.offsetTop - container!.offsetTop <= container!.scrollTop) {
                     setSelectedSectionId(sections[i].id);
                     break;
                 }
@@ -54,11 +55,15 @@ const Settings = () => {
             return section.id === event.currentTarget.dataset.section;
         });
 
-        const container = sectionsContainerRef.current;
-        section && container!.scrollTo({
-            top: section.ref.current!.offsetTop - container!.offsetTop,
-            behavior: 'smooth'
-        });
+        if (section && !section.ref && section.url) {
+            window.location.href = section.url;
+        } else {
+            const container = sectionsContainerRef.current;
+            section && container!.scrollTo({
+                top: section.ref.current!.offsetTop - container!.offsetTop,
+                behavior: 'smooth'
+            });
+        }
     }, []);
 
     const onContainerScroll = useCallback(throttle(() => {
