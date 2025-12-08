@@ -37,6 +37,10 @@ const routesRegexp = {
         regexp: /^\/addons(?:\/([^/]*)(?:\/([^/]*)\/([^/]*))?)?$/,
         urlParamsNames: ['type', 'transportUrl', 'catalogId']
     },
+    manage: {
+        regexp: /^\/settings\/manage-profiles(?:\/([^/]*))?$/,
+        urlParamsNames: ['id']
+    },
     settings: {
         regexp: /^\/settings$/,
         urlParamsNames: []
@@ -48,10 +52,6 @@ const routesRegexp = {
     profiles: {
         regexp: /^\/user-profiles$/,
         urlParamsNames: []
-    },
-    manage: {
-        regexp: /^\/manage-profiles(?:\/([^/]*))?$/,
-        urlParamsNames: ['id']
     }
 };
 

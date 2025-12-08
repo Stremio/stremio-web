@@ -14,7 +14,7 @@ const UserProfiles = () => {
     const { userProfiles, switchProfile } = useProfiles();
 
     const onAdd = () => {
-        window.location.href = '#/manage-profiles/add';
+        window.location.replace('#/settings/manage-profiles/add');
     };
 
     return (
