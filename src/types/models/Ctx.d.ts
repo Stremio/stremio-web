@@ -102,6 +102,8 @@ type UserProfile = {
     isMaster?: boolean;
     selected?: boolean;
     canManageAddons: boolean;
+    lastActivity?: string;
+    sessionExpired: boolean;
 };
 
 type UserProfiles = UserProfile[];

@@ -60,6 +60,11 @@ const ServicesToaster = () => {
                 }
                 case 'ProfileSwitched': {
                     window.location.href = '#/';
+                    break;
+                }
+                case 'ProfileSessionExpired': {
+                    window.location.href = '#/user-profiles';
+                    break;
                 }
             }
         };

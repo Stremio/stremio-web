@@ -1,21 +1,50 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React from 'react';
+import React, { useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { withCoreSuspender } from 'stremio/common';
+import { useServices } from 'stremio/services';
 import { Profile } from './Profile';
+import { Placeholder } from './Placeholder';
 import useProfiles from 'stremio/common/useProfiles';
 import styles from './UserProfiles.less';
 
-import { Placeholder } from './Placeholder';
-
 const UserProfiles = () => {
     const { t } = useTranslation();
-    const { userProfiles, switchProfile } = useProfiles();
+    const { core } = useServices();
+    const { currentProfile, userProfiles, switchProfile } = useProfiles();
 
-    const onAdd = () => {
+    useEffect(() => {
+        if (!currentProfile?.sessionExpired || !currentProfile?.hasPin) {
+            return;
+        }
+
+        const handleHashChange = () => {
+            const currentHash = window.location.hash;
+            if (!currentHash.includes('user-profiles')) {
+                window.location.href = '#/user-profiles';
+            }
+        };
+
+        window.addEventListener('hashchange', handleHashChange);
+
+        return () => {
+            window.removeEventListener('hashchange', handleHashChange);
+        };
+    }, [currentProfile]);
+
+    const onAdd = useCallback(() => {
         window.location.replace('#/settings/manage-profiles/add');
-    };
+    }, []);
+
+    const onLogout = useCallback(() => {
+        core.transport.dispatch({
+            action: 'Ctx',
+            args: {
+                action: 'Logout'
+            }
+        });
+    }, []);
 
     return (
         <div className={styles['user-profiles-container']}>
@@ -35,7 +64,10 @@ const UserProfiles = () => {
                     })}
                     {
                         userProfiles.length < 6 ?
-                            <Placeholder onClick={onAdd} />
+                            currentProfile?.isMaster ?
+                                <Placeholder onClick={onAdd} variant={'add'} />
+                                :
+                                <Placeholder onClick={onLogout} variant={'logout'} />
                             : null
                     }
                 </div>

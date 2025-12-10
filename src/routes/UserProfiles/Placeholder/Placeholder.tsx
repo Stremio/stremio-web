@@ -8,6 +8,7 @@ import styles from './Placeholder.less';
 
 type Props = {
     selected?: boolean;
+    variant?: 'add' | 'logout';
     onClick: () => void;
 };
 
@@ -26,9 +27,9 @@ const Placeholder = (props: Props) => {
             onClick={onClick}
         >
             <div className={styles['icon-container']}>
-                <Icon className={styles['icon']} name={'add'} />
+                <Icon className={styles['icon']} name={props.variant === 'logout' ? 'exit' : 'add'} />
             </div>
-            <div className={styles['label']}>{t('USER_PROFILES_ADD_PROFILE')}</div>
+            <div className={styles['label']}>{props.variant === 'logout' ? t('LOG_OUT') : t('USER_PROFILES_ADD_PROFILE')}</div>
         </div>
     );
 };

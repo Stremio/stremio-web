@@ -10,6 +10,10 @@ const useProfiles = () => {
         return ctx.userProfiles;
     }, [ctx.userProfiles]);
 
+    const currentProfile = useMemo(() => {
+        return userProfiles.find((profile: UserProfile) => profile.selected);
+    }, [userProfiles]);
+
     const createProfile = (cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string) => {
         const result = core.transport.dispatch({
             action: 'Ctx',
@@ -72,6 +76,7 @@ const useProfiles = () => {
 
     return {
         userProfiles,
+        currentProfile,
         createProfile,
         updateProfile,
         deleteProfile,
