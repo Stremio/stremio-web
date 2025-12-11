@@ -6,6 +6,7 @@
     display: flex;
     flex-direction: column;
     padding: 1rem 0;
+    width: 55%;
 
     .header {
         display: flex;
@@ -107,7 +108,7 @@
     }
 }
 
-@media only screen and (max-width: @small) {
+@media only screen and (max-width: @medium) {
     .form {
         width: 100%;
 
@@ -121,6 +122,17 @@
                 }
             }
 
+            .name-input {
+                width: 40%;
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @small) {
+    .form {
+        padding: 0;
+        .name-row {
             .name-input {
                 width: 60%;
             }

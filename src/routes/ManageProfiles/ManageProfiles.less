@@ -30,53 +30,15 @@
     }
 }
 
-@media only screen and (max-width: @small) {
+@media only screen and (max-width: @medium) {
     .manage-profiles-container {
         .content-wrapper {
             display: block;
             overflow: scroll;
 
             .content {
+                gap: 1rem;
                 flex-direction: column;
-
-                .profiles-wrapper {
-                    flex-direction: row;
-                    flex-wrap: wrap;
-                    justify-content: center;
-                    gap: 1rem;
-                }
-
-                .settings {
-                    &-wrapper {
-                        width: 100%;
-                    }
-
-                    &-row {
-                        flex-direction: column;
-                    }
-
-                    &-box {
-                        .name-row {
-                            .avatar {
-                                width: 7rem;
-                                height: 7rem;
-
-                                &-wrapper {
-                                    margin-right: 1.5rem;
-                                }
-                            }
-
-                            .name-input {
-                                width: 60%;
-                            }
-                        }
-                        .avatar-gallery {
-                            .content {
-                                flex-direction: row;
-                            }
-                        }
-                    }
-                }
             }
         }
     }

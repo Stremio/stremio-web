@@ -5,13 +5,26 @@
 .profiles {
     display: flex;
     flex-direction: column;
-    min-width: 22rem;
+    width: 22rem;
     padding: 2rem 0;
 }
 
-@media @phone-portrait {
-    .profiles { 
+@media only screen and (max-width: @medium) {
+    .profiles {
+        flex-direction: row;
+        flex-wrap: wrap;
         width: 100%;
+        gap: 1rem;
+        border-bottom: 1px solid var(--overlay-color);
+    }
+} 
+
+@media @phone-portrait {
+    .profiles {
+        flex-direction: column;
+        width: 100%;
+        padding: 1rem 0;
+        gap: 0;
     }
 }
 

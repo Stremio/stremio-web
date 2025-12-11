@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2025 Smart code 203358507
+@import (reference) '~stremio/common/screen-sizes.less';
 
 .box {
     display: flex;
@@ -9,3 +10,8 @@
     border-radius: 0.25rem;
 }
 
+@media only screen and (max-width: @small) {
+    .box {
+        padding: 1.25rem;
+    }
+}

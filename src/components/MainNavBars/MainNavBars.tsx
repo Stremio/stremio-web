@@ -19,16 +19,17 @@ type Props = {
     route?: string,
     query?: string,
     children?: React.ReactNode,
+    backButton?: boolean,
 };
 
-const MainNavBars = memo(({ className, route, query, children }: Props) => {
+const MainNavBars = memo(({ className, route, query, children, backButton = false }: Props) => {
     return (
         <div className={classnames(className, styles['main-nav-bars-container'])}>
             <HorizontalNavBar
                 className={styles['horizontal-nav-bar']}
                 route={route}
                 query={query}
-                backButton={false}
+                backButton={backButton}
                 searchBar={true}
                 fullscreenButton={true}
                 navMenu={true}

@@ -17,7 +17,7 @@ type FormData = {
     name: string;
     pin: string;
     confirmPin: string;
-    selectedAvatar: number;
+    selectedAvatar: string | number;
     cloneAddons: boolean;
     canManageAddons: boolean;
 };
@@ -44,7 +44,7 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
 
     const [formData, setFormData] = useState<FormData>(() =>
         profile && !isAddNewProfile
-            ? { ...initialFormData, name: profile.name, canManageAddons: profile.canManageAddons ?? true }
+            ? { ...initialFormData, name: profile.name, selectedAvatar: avatar || 0, canManageAddons: profile.canManageAddons ?? true }
             : initialFormData
     );
     const [showDeleteConfirmation, openDeleteConfirmation, closeDeleteConfirmation] = useBinaryState(false);
@@ -57,11 +57,17 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
 
         return (
             formData.name !== profile.name ||
+            formData.selectedAvatar !== 0 || // TODO: fix this when avatar logic is confirmed
             formData.pin !== '' ||
             formData.confirmPin !== '' ||
             formData.canManageAddons !== (profile.canManageAddons ?? true)
         );
     }, [formData, profile, isAddNewProfile]);
+
+    const selectedAvatar = React.useMemo(() => {
+        const chosenAvatar = require(`/images/avatar-${formData.selectedAvatar}.png`);
+        return typeof avatar === 'string' && avatar === chosenAvatar ? avatar : chosenAvatar;
+    }, [formData.selectedAvatar]);
 
     const updateFormField = useCallback(<K extends keyof FormData>(field: K, value: FormData[K]) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
@@ -111,7 +117,8 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
 
     useEffect(() => {
         if (profile && !isAddNewProfile) {
-            setFormData((prev) => ({ ...prev, name: profile.name, pin: '', confirmPin: '', canManageAddons: profile.canManageAddons ?? true }));
+            // TODO: fix avatar in ManageProfiles
+            setFormData((prev) => ({ ...prev, name: profile.name, selectedAvatar: 0, pin: '', confirmPin: '', canManageAddons: profile.canManageAddons ?? true }));
         } else {
             setFormData(initialFormData);
         }
@@ -130,7 +137,7 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
                             <div className={styles['avatar-wrapper']}>
                                 <Image
                                     className={styles['avatar']}
-                                    src={avatar}
+                                    src={selectedAvatar}
                                     alt=""
                                 />
                                 <Button className={styles['edit']}>

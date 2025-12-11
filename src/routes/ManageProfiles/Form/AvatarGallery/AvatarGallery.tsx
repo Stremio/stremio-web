@@ -20,11 +20,11 @@ const AvatarGallery = ({ selectedAvatar, onAvatarSelect }: Props) => {
                 <div className={styles['title']}>{t('USER_PROFILES_SELECT_AVATAR')}</div>
             </div>
             <div className={styles['content']}>
-                {[0, 1, 2, 3, 4].map((idx) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((idx) => (
                     <Image
                         key={idx}
                         className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === idx })}
-                        src={require('/images/default_avatar.png')}
+                        src={require(`/images/avatar-${idx}.png`)}
                         alt={' '}
                         onClick={onAvatarSelect(idx)}
                     />

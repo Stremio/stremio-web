@@ -27,12 +27,12 @@ const ManageProfiles = ({ urlParams }: Props) => {
         }
         return selectedProfile;
     }, [userProfiles, profileId]);
-    const avatar = React.useMemo(() => profile?.avatar ?? require('/images/default_avatar.png'), [profile?.avatar]);
 
     return (
         <MainNavBars
             className={styles['manage-profiles-container']}
             route={'settings/manage-profiles'}
+            backButton
         >
             <div className={styles['content-wrapper']}>
                 <div className={styles['title']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
@@ -44,7 +44,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
                     <Form
                         profile={profile}
                         isAddNewProfile={isAddNewProfile}
-                        avatar={avatar}
+                        avatar={profile?.avatar}
                         profileId={profileId}
                     />
                 </div>
