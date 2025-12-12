@@ -10,8 +10,8 @@ const useProfiles = () => {
         return ctx.userProfiles;
     }, [ctx.userProfiles]);
 
-    const currentProfile = useMemo(() => {
-        return userProfiles.find((profile: UserProfile) => profile.selected);
+    const currentProfile: UserProfile | null = useMemo(() => {
+        return userProfiles.find((profile: UserProfile) => profile.selected) || null;
     }, [userProfiles]);
 
     const createProfile = (cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string) => {

@@ -1,8 +1,8 @@
 .menu {
     &-holder {
         position: absolute;
-        top: 2rem;
-        right: 2rem;
+        top: 0.5rem;
+        right: 1rem;
         display: flex;
         cursor: pointer;
         overflow: visible;
@@ -11,7 +11,7 @@
     &-toggle {
         display: flex;
         align-items: center;
-        padding: 1rem;
+        padding: 0.75rem;
         background: var(--overlay-color);
         gap: 1rem;
         border-radius: 2rem;
@@ -30,21 +30,6 @@
             &.open {
                 transform: rotate(-180deg);
             }
-        }
-    }
-
-    &-dropdown {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--modal-background-color);
-        overflow: hidden;
-        border-radius: 0.5rem;
-        margin-top: 0.5rem;
-        height: 0;
-        transition: all .3s ease-in-out;
-        &.open {
-            height: 4rem;
         }
     }
 }

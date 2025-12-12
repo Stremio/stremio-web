@@ -57,7 +57,7 @@ const NavMenuContent = ({ onClick }) => {
                             profile.auth.user.avatar ?
                                 `url('${profile.auth.user.avatar}')`
                                 :
-                                `url('${require('/images/default_avatar.png')}')`
+                                `url('${require('/images/avatar-0.png')}')`
                     }}
                 />
                 <div className={styles['user-info-details']}>

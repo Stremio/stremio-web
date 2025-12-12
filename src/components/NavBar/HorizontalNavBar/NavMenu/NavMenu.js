@@ -6,11 +6,13 @@ const classnames = require('classnames');
 const { useRouteFocused } = require('stremio-router');
 const Popup = require('stremio/components/Popup');
 const useBinaryState = require('stremio/common/useBinaryState');
+const useProfile = require('stremio/common/useProfile');
 const NavMenuContent = require('./NavMenuContent');
 const styles = require('./styles.less');
 
 const NavMenu = (props) => {
     const routeFocused = useRouteFocused();
+    const profile = useProfile();
     const [menuOpen, , closeMenu, toggleMenu] = useBinaryState(false);
     const popupLabelOnClick = React.useCallback((event) => {
         if (!event.nativeEvent.togglePopupPrevented) {
@@ -20,12 +22,18 @@ const NavMenu = (props) => {
     const popupMenuOnClick = React.useCallback((event) => {
         event.nativeEvent.togglePopupPrevented = true;
     }, []);
+    const avatar = React.useMemo(() => {
+        return profile.avatar || require('/images/avatar-0.png');
+    }, [profile]);
     const renderLabel = React.useMemo(() => ({ ref, className, children }) => (
         props.renderLabel({
             ref,
             className: classnames(className, { 'active': menuOpen }),
             onClick: popupLabelOnClick,
             children,
+            profile,
+            avatar,
+            menuOpen
         })
     ), [menuOpen, popupLabelOnClick, props.renderLabel]);
     const renderMenu = React.useCallback(() => (
