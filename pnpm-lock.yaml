@@ -29,9 +29,9 @@ importers:
       '@stremio/stremio-colors':
         specifier: 5.2.0
         version: 5.2.0
-      '@stremio/stremio-core-web':
-        specifier: ../stremio-core-premium/stremio-core-web
-        version: link:../stremio-core-premium/stremio-core-web
+      '@stremio/stremio-core-web-premium':
+        specifier: 0.1.0
+        version: 0.1.0
       '@stremio/stremio-icons':
         specifier: 5.8.0
         version: 5.8.0
@@ -832,6 +832,10 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
+  '@babel/runtime@7.24.1':
+    resolution: {integrity: sha512-+BIznRzyqBf+2wCTxcKE3wDjfGeCoVE61KSHGpkzqrLi8qxqFwBeUFyId2cxkTmm55fzDGnm0+yCxaxygrLUnQ==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/runtime@7.26.0':
     resolution: {integrity: sha512-FDSOghenHTiToteC/QRlv2q3DhPZ/oOXTBoirfWNx1Cx3TMVcGWQtMMmQcSvb/JjpNeGzx8Pq/b4fKEJuWm1sw==}
     engines: {node: '>=6.9.0'}
@@ -1343,6 +1347,9 @@ packages:
 
   '@stremio/stremio-colors@5.2.0':
     resolution: {integrity: sha512-dYlPgu9W/H7c9s1zmW5tiDnRenaUa4Hg1QCyOg1lhOcgSfM/bVTi5nnqX+IfvGTTUNA0zgzh8hI3o3miwnZxTg==}
+
+  '@stremio/stremio-core-web-premium@0.1.0':
+    resolution: {integrity: sha512-T5izVtOu5DLlFSXbRNMIi7VL5z+ClNujhhvOletmFMenVhHgW7qApyL8lGpVOjyxEFvK2lEUR0iYZd1lwTZLZg==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-core-web-premium/0.1.0/b76f00e759e7cd0d3190b43c3a2067e22c3121aa}
 
   '@stremio/stremio-icons@5.8.0':
     resolution: {integrity: sha512-IVUvQbIWfA4YEHCTed7v/sdQJCJ+OOCf84LTWpkE2W6GLQ+15WHcMEJrVkE1X3ekYJnGg3GjT0KLO6tKSU0P4w==}
@@ -5924,6 +5931,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/runtime@7.24.1':
+    dependencies:
+      regenerator-runtime: 0.14.1
+
   '@babel/runtime@7.26.0':
     dependencies:
       regenerator-runtime: 0.14.1
@@ -6630,6 +6641,10 @@ snapshots:
       '@sinonjs/commons': 3.0.1
 
   '@stremio/stremio-colors@5.2.0': {}
+
+  '@stremio/stremio-core-web-premium@0.1.0':
+    dependencies:
+      '@babel/runtime': 7.24.1
 
   '@stremio/stremio-icons@5.8.0': {}
 
