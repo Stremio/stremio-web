@@ -12,6 +12,7 @@ const DeepLinkHandler = require('./DeepLinkHandler');
 const SearchParamsHandler = require('./SearchParamsHandler');
 const { default: UpdaterBanner } = require('./UpdaterBanner');
 const { default: ShortcutsModal } = require('./ShortcutsModal');
+const { default: ProfileRedirectHandler } = require('./ProfileRedirectHandler');
 const ErrorDialog = require('./ErrorDialog');
 const withProtectedRoutes = require('./withProtectedRoutes');
 const routerViewsConfig = require('./routerViewsConfig');
@@ -217,6 +218,7 @@ const App = () => {
                                                 {
                                                     shortcutModalOpen && <ShortcutsModal onClose={closeShortcutsModal}/>
                                                 }
+                                                <ProfileRedirectHandler />
                                                 <ServicesToaster />
                                                 <DeepLinkHandler />
                                                 <SearchParamsHandler />

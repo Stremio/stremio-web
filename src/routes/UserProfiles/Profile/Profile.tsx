@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import classNames from 'classnames';
 import { usePlatform } from 'stremio/common/Platform';
-import styles from './Profile.less';
 import { BottomSheet, Image, ModalDialog, PinCodeModal } from 'stremio/components';
+import classNames from 'classnames';
+import styles from './Profile.less';
 
 type Props = UserProfile & {
     onClick: (profileId?: string, pin?: string) => Promise<void>;
@@ -16,7 +16,7 @@ const Profile = (props: Props) => {
     const platform = usePlatform();
     const [pinModal, setPinModal] = useState(false);
 
-    // this needs to be refactored too much ifs
+    // this needs to be refactored too many ifs
     // new action from core will always take the id and pin if needed
     const onClick = () => {
         if (props.selected && !props.hasPin) {
