@@ -19,7 +19,7 @@ const PinCodeModal = (props: Props) => {
         <div className={styles['code-modal']}>
             <Image
                 className={styles['avatar']}
-                src={require('/images/default_avatar.png')}
+                src={require('/images/avatar-0.png')}
             />
             <div className={styles['name']}>{props.name}</div>
             <div className={styles['title']}>{t('USER_PROFILES_ENTER_PIN')}</div>

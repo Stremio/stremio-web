@@ -24,7 +24,7 @@ const Profiles = ({ selected, profiles }: Props) => {
             })}
             {
                 profiles.length < 6 ?
-                    <Placeholder selected={selected === 'add'}/>
+                    <Placeholder selected={selected === 'add'} />
                     : null
             }
         </div>

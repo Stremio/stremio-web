@@ -20,7 +20,7 @@ const Profile = (props: Props) => {
             className={classNames(styles['profile'], { [styles['selected']]: props.selected })}
             onClick={onClick}
         >
-            <Image className={styles['avatar']} src={require('/images/default_avatar.png')} alt={'Avatar'} />
+            <Image className={styles['avatar']} src={require('/images/avatar-0.png')} alt={'Avatar'} />
             <div className={styles['content']}>
                 <div className={styles['name']}>{props.name}</div>
                 {

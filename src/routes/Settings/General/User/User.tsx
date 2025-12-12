@@ -19,7 +19,7 @@ const User = ({ profile }: Props) => {
             profile.auth.user.avatar ?
                 `url('${profile.auth.user.avatar}')`
                 :
-                `url('${require('/images/default_avatar.png')}')`
+                `url('${require('/images/avatar-0.png')}')`
     ), [profile.auth]);
 
     const onLogout = useCallback(() => {
