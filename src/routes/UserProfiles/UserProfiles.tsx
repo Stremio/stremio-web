@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { withCoreSuspender } from 'stremio/common';
 import useProfiles from 'stremio/common/useProfiles';
@@ -11,25 +11,6 @@ import styles from './UserProfiles.less';
 const UserProfiles = () => {
     const { t } = useTranslation();
     const { currentProfile, userProfiles, switchProfile } = useProfiles();
-
-    useEffect(() => {
-        if (!currentProfile?.sessionExpired || !currentProfile?.hasPin) {
-            return;
-        }
-
-        const handleHashChange = () => {
-            const currentHash = window.location.hash;
-            if (!currentHash.includes('user-profiles')) {
-                window.location.href = '#/user-profiles';
-            }
-        };
-
-        window.addEventListener('hashchange', handleHashChange);
-
-        return () => {
-            window.removeEventListener('hashchange', handleHashChange);
-        };
-    }, [currentProfile]);
 
     return (
         <div className={styles['user-profiles-container']}>
