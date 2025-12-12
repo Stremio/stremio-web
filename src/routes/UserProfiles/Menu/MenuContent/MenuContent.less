@@ -1,0 +1,106 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+:import('~stremio/components/Popup/styles.less') {
+    popup-menu-container: menu-container;
+}
+
+@mobile-height: calc(var(--small-viewport-height) - var(--horizontal-nav-bar-size) - var(--vertical-nav-bar-size));
+@height: calc(var(--small-viewport-height) - var(--horizontal-nav-bar-size));
+
+.menu-container {
+    width: 22rem;
+    max-height: calc(@height - 1rem);
+    overflow-y: auto;
+    border-radius: var(--border-radius);
+    background-color: var(--modal-background-color);
+
+    .user-info-container {
+        display: flex;
+        padding: 1.5rem 1rem;
+
+        .avatar-container {
+            flex: none;
+            height: 4rem;
+            width: 4rem;
+            border-radius: 50%;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-origin: content-box;
+            background-clip: content-box;
+            background-color: var(--primary-foreground-color);
+            opacity: 0.9;
+        }
+
+        .user-info-details {
+            flex: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-left: 1rem;
+
+            .email-container {
+                flex: none;
+                margin-bottom: 0.5rem;
+
+                .premium-label {
+                    display: inline-block;
+                    background-color: var(--tertiary-accent-color);
+                    color: var(--secondary-foreground-color);
+                    padding: 1px 6px;
+                    border-radius: 6px;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                }
+
+                .email-label {
+                    flex: 1;
+                    color: var(--primary-foreground-color);
+                }
+            }
+
+            .buttons-container {
+                display: flex;
+                gap: 2rem;
+
+                .button-container {
+                    display: flex;
+                    align-items: center;
+                    flex: none;
+
+                    svg {
+                        width: 1rem;
+                        height: 1rem;
+                        margin-right: 0.5rem;
+                        color: var(--primary-foreground-color);
+                    }
+
+                    &:hover, &:focus {
+                        outline: none;
+
+                        .label {
+                            text-decoration: underline;
+                        }
+                    }
+
+                    .label {
+                        flex: 1;
+                        font-size: 0.9rem;
+                        font-weight: 500;
+                        color: var(--primary-foreground-color);
+                    }
+                }
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .menu-container {
+        max-height: calc(@mobile-height - 1rem);
+    }
+}

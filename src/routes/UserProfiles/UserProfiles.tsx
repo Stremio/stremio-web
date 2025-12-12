@@ -1,11 +1,11 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { withCoreSuspender } from 'stremio/common';
-import { Profile } from './Profile';
-import { Placeholder } from './Placeholder';
 import useProfiles from 'stremio/common/useProfiles';
+import Menu from './Menu';
+import { Profile } from './Profile';
 import styles from './UserProfiles.less';
 
 const UserProfiles = () => {
@@ -31,10 +31,6 @@ const UserProfiles = () => {
         };
     }, [currentProfile]);
 
-    const onAdd = useCallback(() => {
-        window.location.replace('#/settings/manage-profiles/add');
-    }, []);
-
     return (
         <div className={styles['user-profiles-container']}>
             <div className={styles['content']}>
@@ -51,12 +47,8 @@ const UserProfiles = () => {
                             />
                         );
                     })}
-                    {
-                        userProfiles.length < 6 && currentProfile?.isMaster ?
-                            <Placeholder onClick={onAdd} />
-                            : null
-                    }
                 </div>
+                <Menu profile={currentProfile} />
             </div>
         </div>
     );
