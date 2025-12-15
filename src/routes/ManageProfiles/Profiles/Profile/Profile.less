@@ -14,14 +14,16 @@
     gap: 1rem;
 
     .avatar {
-        width: 4rem;
-        height: 4rem;
-        border-radius: 2rem;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 1.5rem;
     }
 
     .content {
+        flex: 1;
+
         .name {
-            font-size: clamp(1rem, 2.5vw, 1.35rem);
+            font-size: clamp(0.8rem, 2.5vw, 1.1rem);
             font-weight: 500;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -54,7 +56,7 @@
     }
 }
 
-@media only screen and (max-width: @medium) {
+@media only screen and (max-width: @minimum) {
     .user-profile {
         gap: 0.75rem;
         padding: 0.5rem;
@@ -66,7 +68,7 @@
     }
 }
 
-@media only screen and (max-width: @minimum) {
+@media only screen and (max-width: @xxsmall) {
     .user-profile {
         gap: 0.5rem;
         padding: 0.4rem;

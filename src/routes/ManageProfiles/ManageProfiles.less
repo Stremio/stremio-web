@@ -4,20 +4,17 @@
 @import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 
 .manage-profiles-container {
-    height: 100%;
-    overflow-y: auto;
+    height: calc(100% - var(--safe-area-inset-bottom));
     width: 100%;
-    padding: 0 1rem;
     color: var(--primary-foreground-color);
 
     .content-wrapper {
-        display: flex;
-        flex-direction: column;
         height: 100%;
-        padding: 2rem 4rem;
+        padding: 1rem 2rem;
+        overflow: scroll;
 
         .title {
-            font-size: 2rem;
+            font-size: 1.5rem;
             font-weight: 500;
             max-height: 2.4em;
         }
@@ -30,7 +27,7 @@
     }
 }
 
-@media only screen and (max-width: @medium) {
+@media only screen and (max-width: @minimum) {
     .manage-profiles-container {
         .content-wrapper {
             display: block;
