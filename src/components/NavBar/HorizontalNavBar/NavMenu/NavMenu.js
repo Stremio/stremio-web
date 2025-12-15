@@ -8,6 +8,7 @@ const Popup = require('stremio/components/Popup');
 const useBinaryState = require('stremio/common/useBinaryState');
 const useProfile = require('stremio/common/useProfile');
 const NavMenuContent = require('./NavMenuContent');
+const { default: SimplifiedMenuContent } = require('./SimplifiedMenuContent');
 const styles = require('./styles.less');
 
 const NavMenu = (props) => {
@@ -36,9 +37,11 @@ const NavMenu = (props) => {
             menuOpen
         })
     ), [menuOpen, popupLabelOnClick, props.renderLabel]);
-    const renderMenu = React.useCallback(() => (
-        <NavMenuContent onClick={popupMenuOnClick} />
-    ), []);
+    const renderMenu = React.useCallback(() => {
+        return props.simplified ?
+            <SimplifiedMenuContent onClick={popupMenuOnClick} />
+            : <NavMenuContent onClick={popupMenuOnClick} />;
+    }, [props.simplified]);
     React.useEffect(() => {
         if (!routeFocused) {
             closeMenu();
@@ -57,7 +60,8 @@ const NavMenu = (props) => {
 };
 
 NavMenu.propTypes = {
-    renderLabel: PropTypes.func
+    renderLabel: PropTypes.func,
+    simplified: PropTypes.bool,
 };
 
 module.exports = NavMenu;

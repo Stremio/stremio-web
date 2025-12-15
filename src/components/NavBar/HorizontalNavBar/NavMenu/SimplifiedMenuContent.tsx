@@ -8,13 +8,13 @@ import { useServices } from 'stremio/services';
 import { Button } from 'stremio/components';
 import useProfile from 'stremio/common/useProfile';
 import { withCoreSuspender } from 'stremio/common/CoreSuspender';
-import styles from './MenuContent.less';
+import styles from './styles.less';
 
 type Props = {
     onClick: () => void;
 };
 
-const MenuContent = ({ onClick }: Props) => {
+const SimplifiedMenuContent = ({ onClick }: Props) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const profile = useProfile();
@@ -29,7 +29,7 @@ const MenuContent = ({ onClick }: Props) => {
     }, []);
 
     return (
-        <div className={classnames(styles['menu-container'], 'animation-fade-in' )} onClick={onClick}>
+        <div className={classnames(styles['nav-menu-container'], 'animation-fade-in' )} onClick={onClick}>
             <div className={styles['user-info-container']}>
                 <div
                     className={styles['avatar-container']}
@@ -57,8 +57,8 @@ const MenuContent = ({ onClick }: Props) => {
     );
 };
 
-const MenuContentFallback = () => (
-    <div className={styles['menu-container']} />
+const SimplifiedMenuContentFallback = () => (
+    <div className={styles['nav-menu-container']} />
 );
 
-export default withCoreSuspender(MenuContent, MenuContentFallback);
+export default withCoreSuspender(SimplifiedMenuContent, SimplifiedMenuContentFallback);

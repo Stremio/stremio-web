@@ -64,7 +64,7 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
                 }
                 {
                     navMenu ?
-                        <NavMenu renderLabel={renderNavMenuLabel} />
+                        <NavMenu renderLabel={renderNavMenuLabel} simplified={props.simplified} />
                         :
                         null
                 }
@@ -83,7 +83,8 @@ HorizontalNavBar.propTypes = {
     backButton: PropTypes.bool,
     searchBar: PropTypes.bool,
     fullscreenButton: PropTypes.bool,
-    navMenu: PropTypes.bool
+    navMenu: PropTypes.bool,
+    simplified: PropTypes.bool,
 };
 
 module.exports = HorizontalNavBar;

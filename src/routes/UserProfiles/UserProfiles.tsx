@@ -4,16 +4,21 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { withCoreSuspender } from 'stremio/common';
 import useProfiles from 'stremio/common/useProfiles';
-import Menu from './Menu';
+import { HorizontalNavBar } from 'stremio/components';
 import { Profile } from './Profile';
 import styles from './UserProfiles.less';
 
 const UserProfiles = () => {
     const { t } = useTranslation();
-    const { currentProfile, userProfiles, switchProfile } = useProfiles();
+    const { userProfiles, switchProfile } = useProfiles();
 
     return (
         <div className={styles['user-profiles-container']}>
+            <HorizontalNavBar
+                className={styles['horizontal-nav-bar']}
+                navMenu
+                simplified
+            />
             <div className={styles['content']}>
                 <div className={styles['title-container']}>
                     {t('USER_PROFILES_SWITCH_PROFILE_TITLE')}
@@ -29,7 +34,6 @@ const UserProfiles = () => {
                         );
                     })}
                 </div>
-                <Menu profile={currentProfile} />
             </div>
         </div>
     );
