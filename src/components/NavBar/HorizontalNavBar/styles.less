@@ -57,6 +57,7 @@
     .buttons-container {
         display: flex;
         flex-direction: row;
+        align-items: center;
         gap: 0.5rem;
         overflow: visible;
 
@@ -149,6 +150,16 @@
     }
 }
 
+@media only screen and (max-width: @medium) {
+    .horizontal-nav-bar-container {
+        .buttons-container {
+            .menu-toggle {
+                margin: 1rem;
+            }
+        }
+    }
+}
+
 @media only screen and (max-width: @minimum) {
     .horizontal-nav-bar-container {
         justify-content: space-between;
@@ -156,6 +167,12 @@
 
         .logo-container {
             width: var(--horizontal-nav-bar-size);
+        }
+
+        .buttons-container {
+            .menu-toggle {
+                border-radius: 4rem;
+            }
         }
 
         .button-container {
