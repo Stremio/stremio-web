@@ -99,12 +99,11 @@ const ModalDialog = ({ className, title, buttons, children, dataset, onCloseRequ
                                                 null
                                         }
                                     </Button>
-                                ))}
-                            </div>
-                            :
-                            null
-                    }
-                </div>
+                            ))}
+                        </div>
+                        :
+                        null
+                }
             </div>
         </Modal>
     );
