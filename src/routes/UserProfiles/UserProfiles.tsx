@@ -16,8 +16,8 @@ const UserProfiles = () => {
         <div className={styles['user-profiles-container']}>
             <HorizontalNavBar
                 className={styles['horizontal-nav-bar']}
-                navMenu
-                simplified
+                navMenu={true}
+                simplified={true}
             />
             <div className={styles['content']}>
                 <div className={styles['title-container']}>

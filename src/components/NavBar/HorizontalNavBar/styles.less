@@ -77,7 +77,6 @@
                 padding: 0.75rem;
                 gap: 1rem;
                 border-radius: 0.75rem;
-                margin-bottom: 1rem;
                 transition: all 0.3s ease-in-out;
 
                 .avatar {
@@ -150,16 +149,6 @@
     }
 }
 
-@media only screen and (max-width: @medium) {
-    .horizontal-nav-bar-container {
-        .buttons-container {
-            .menu-toggle {
-                margin: 1rem;
-            }
-        }
-    }
-}
-
 @media only screen and (max-width: @minimum) {
     .horizontal-nav-bar-container {
         justify-content: space-between;
@@ -171,6 +160,7 @@
 
         .buttons-container {
             .menu-toggle {
+                margin: 0 1rem;
                 border-radius: 4rem;
             }
         }
