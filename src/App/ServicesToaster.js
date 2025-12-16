@@ -62,10 +62,6 @@ const ServicesToaster = () => {
                     window.location.href = '#/';
                     break;
                 }
-                case 'ProfileSessionExpired': {
-                    window.location.href = '#/user-profiles';
-                    break;
-                }
             }
         };
         const onDragAndDropError = (error) => {
