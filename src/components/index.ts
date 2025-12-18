@@ -18,7 +18,6 @@ import MetaRow from './MetaRow';
 import ModalDialog from './ModalDialog';
 import Multiselect from './Multiselect';
 import MultiselectMenu from './MultiselectMenu';
-import MultiChoiceButton from './MultiChoiceButton';
 import { HorizontalNavBar, VerticalNavBar } from './NavBar';
 import NumberInput from './NumberInput';
 import Popup from './Popup';
@@ -55,7 +54,6 @@ export {
     ModalDialog,
     Multiselect,
     MultiselectMenu,
-    MultiChoiceButton,
     HorizontalNavBar,
     VerticalNavBar,
     NumberInput,
