@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
-const { Intro } = require('stremio/routes');
+const { Intro, UserProfiles } = require('stremio/routes');
 const { useProfile } = require('stremio/common');
 
 const withProtectedRoutes = (Component) => {
@@ -17,6 +17,10 @@ const withProtectedRoutes = (Component) => {
         const onRouteChange = React.useCallback((routeConfig) => {
             if (profile.auth !== null && routeConfig.component === Intro) {
                 window.location.replace('#/');
+                return true;
+            }
+            if (profile.auth === null && routeConfig.component === UserProfiles) {
+                window.location.replace('#/intro');
                 return true;
             }
         }, [profile]);
