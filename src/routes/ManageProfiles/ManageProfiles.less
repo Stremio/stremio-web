@@ -10,19 +10,20 @@
 
     .content-wrapper {
         height: 100%;
+        overflow: hidden;
         padding: 1rem 2rem;
-        overflow: scroll;
 
         .title {
             font-size: 1.5rem;
             font-weight: 500;
-            max-height: 2.4em;
+            height: 2rem;
         }
 
         .content {
             display: flex;
             align-items: flex-start;
             gap: 2rem;
+            height: calc(100vh - var(--horizontal-nav-bar-size) - 6rem);
         }
     }
 }
@@ -36,6 +37,7 @@
             .content {
                 gap: 1rem;
                 flex-direction: column;
+                height: auto;
             }
         }
     }
