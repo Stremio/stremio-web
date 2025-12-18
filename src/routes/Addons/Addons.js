@@ -5,7 +5,7 @@ const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
-const { usePlatform, useBinaryState, withCoreSuspender } = require('stremio/common');
+const { usePlatform, useBinaryState, withCoreSuspender, useProfiles } = require('stremio/common');
 const { AddonDetailsModal, Button, Image, MainNavBars, ModalDialog, SearchBar, SharePrompt, TextInput, MultiselectMenu } = require('stremio/components');
 const { useServices } = require('stremio/services');
 const Addon = require('./Addon');
@@ -20,6 +20,7 @@ const Addons = ({ urlParams, queryParams }) => {
     const { t } = useTranslation();
     const platform = usePlatform();
     const { core } = useServices();
+    const { currentProfile } = useProfiles();
     const installedAddons = useInstalledAddons(urlParams);
     const remoteAddons = useRemoteAddons(urlParams);
     const [addonDetailsTransportUrl, setAddonDetailsTransportUrl] = useAddonDetailsTransportUrl(urlParams, queryParams);
@@ -32,6 +33,9 @@ const Addons = ({ urlParams, queryParams }) => {
             setAddonDetailsTransportUrl(addAddonUrlInputRef.current.value);
         }
     }, [setAddonDetailsTransportUrl]);
+
+    const canManageAddons = React.useMemo(() => currentProfile.canManageAddons, [currentProfile]);
+
     const addAddonModalButtons = React.useMemo(() => {
         return [
             {
@@ -114,10 +118,14 @@ const Addons = ({ urlParams, queryParams }) => {
                         />
                     ))}
                     <div className={styles['spacing']} />
-                    <Button className={styles['add-button-container']} title={t('ADD_ADDON')} onClick={openAddAddonModal}>
-                        <Icon className={styles['icon']} name={'add'} />
-                        <div className={styles['add-button-label']}>{t('ADD_ADDON')}</div>
-                    </Button>
+                    {
+                        canManageAddons ?
+                            <Button className={styles['add-button-container']} title={t('ADD_ADDON')} onClick={openAddAddonModal}>
+                                <Icon className={styles['icon']} name={'add'} />
+                                <div className={styles['add-button-label']}>{t('ADD_ADDON')}</div>
+                            </Button>
+                            :null
+                    }
                     <SearchBar
                         className={styles['search-bar']}
                         title={t('ADDON_SEARCH')}
@@ -162,6 +170,7 @@ const Addons = ({ urlParams, queryParams }) => {
                                                     onOpen={onAddonOpen}
                                                     onShare={onAddonShare}
                                                     dataset={{ addon }}
+                                                    canManage={canManageAddons}
                                                 />
                                             ))
                                     }
@@ -202,6 +211,7 @@ const Addons = ({ urlParams, queryParams }) => {
                                                         onOpen={onAddonOpen}
                                                         onShare={onAddonShare}
                                                         dataset={{ addon }}
+                                                        canManage={canManageAddons}
                                                     />
                                                 ))
                                         }

@@ -6,11 +6,12 @@ const PropTypes = require('prop-types');
 const ModalDialog = require('stremio/components/ModalDialog');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
 const { usePlatform } = require('stremio/common/Platform');
+const useProfile = require('stremio/common/useProfile');
+const { default: useProfiles } = require('stremio/common/useProfiles');
 const { useServices } = require('stremio/services');
 const AddonDetailsWithRemoteAndLocalAddon = withRemoteAndLocalAddon(require('./AddonDetails'));
 const useAddonDetails = require('./useAddonDetails');
 const styles = require('./styles');
-const useProfile = require('stremio/common/useProfile');
 
 function withRemoteAndLocalAddon(AddonDetails) {
     const withRemoteAndLocalAddon = ({ remoteAddon, localAddon, ...props }) => {
@@ -48,16 +49,17 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const profile = useProfile();
+    const { userProfiles, currentProfile } = useProfiles();
     const platform = usePlatform();
     const addonDetails = useAddonDetails(transportUrl);
     const [applyForAll, setApplyForAll] = React.useState(false);
-    const addonCheckboxes = React.useMemo(() => profile.hasPremium ? [
+    const addonCheckboxes = React.useMemo(() => profile.hasPremium && userProfiles.length > 1 && currentProfile.isMaster ? [
         {
-            label: addonDetails.localAddon !== null ? t('ADDON_UNINSTALL_ALL_PROFILES') : t('ADDON_INSTALL_ALL_PROFILES'),
+            label: t('ADDON_APPLY_FOR_ALL_PROFILES'),
             checked: applyForAll,
             onChange: () => setApplyForAll((value) => !value),
         }
-    ] : [], [profile, addonDetails, applyForAll, setApplyForAll]);
+    ] : [], [profile, userProfiles, currentProfile, applyForAll, setApplyForAll]);
     const modalButtons = React.useMemo(() => {
         const cancelButton = {
             className: styles['cancel-button'],
@@ -166,8 +168,8 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                 })
                 :
                 null;
-        return configureButton && toggleButton ? [cancelButton, configureButton, toggleButton] : configureButton ? [cancelButton, configureButton] : toggleButton ? [cancelButton, toggleButton] : [cancelButton];
-    }, [applyForAll, addonDetails, onCloseRequest]);
+        return !currentProfile.canManageAddons ? [cancelButton] : configureButton && toggleButton ? [cancelButton, configureButton, toggleButton] : configureButton ? [cancelButton, configureButton] : toggleButton ? [cancelButton, toggleButton] : [cancelButton];
+    }, [applyForAll, currentProfile, addonDetails, onCloseRequest]);
     const modalBackground = React.useMemo(() => {
         return addonDetails.remoteAddon?.content.type === 'Ready' ? addonDetails.remoteAddon.content.content.manifest.background : null;
     }, [addonDetails.remoteAddon]);

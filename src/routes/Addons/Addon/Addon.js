@@ -8,7 +8,7 @@ const { default: Icon } = require('@stremio/stremio-icons/react');
 const { Button, Image } = require('stremio/components');
 const styles = require('./styles');
 
-const Addon = ({ className, id, name, version, logo, description, types, behaviorHints, installed, onInstall, onUninstall, onConfigure, onOpen, onShare, dataset }) => {
+const Addon = ({ className, id, name, version, logo, description, types, behaviorHints, installed, onInstall, onUninstall, onConfigure, onOpen, onShare, dataset, canManage }) => {
     const { t } = useTranslation();
     const onInstallClick = React.useCallback((event) => {
         event.stopPropagation();
@@ -116,21 +116,24 @@ const Addon = ({ className, id, name, version, logo, description, types, behavio
             <div className={styles['buttons-container']}>
                 <div className={styles['action-buttons-container']}>
                     {
-                        !behaviorHints.configurationRequired && behaviorHints.configurable ?
+                        canManage && !behaviorHints.configurationRequired && behaviorHints.configurable ?
                             <Button className={styles['configure-button-container']} title={t('ADDON_CONFIGURE')} tabIndex={-1} onClick={configureButtonOnClick}>
                                 <Icon className={styles['icon']} name={'settings'} />
                             </Button>
                             :
                             null
                     }
-                    <Button
-                        className={installed ? styles['uninstall-button-container'] : styles['install-button-container']}
-                        title={installed ? t('ADDON_UNINSTALL') : behaviorHints.configurationRequired ? t('ADDON_CONFIGURE') : t('ADDON_INSTALL')}
-                        tabIndex={-1}
-                        onClick={installed ? onUninstallClick : behaviorHints.configurationRequired ? configureButtonOnClick : onInstallClick}
-                    >
-                        <div className={styles['label']}>{installed ? t('ADDON_UNINSTALL') : behaviorHints.configurationRequired ? t('ADDON_CONFIGURE') : t('ADDON_INSTALL')}</div>
-                    </Button>
+                    { canManage ?
+                        <Button
+                            className={installed ? styles['uninstall-button-container'] : styles['install-button-container']}
+                            title={installed ? t('ADDON_UNINSTALL') : behaviorHints.configurationRequired ? t('ADDON_CONFIGURE') : t('ADDON_INSTALL')}
+                            tabIndex={-1}
+                            onClick={installed ? onUninstallClick : behaviorHints.configurationRequired ? configureButtonOnClick : onInstallClick}
+                        >
+                            <div className={styles['label']}>{installed ? t('ADDON_UNINSTALL') : behaviorHints.configurationRequired ? t('ADDON_CONFIGURE') : t('ADDON_INSTALL')}</div>
+                        </Button>
+                        : null
+                    }
                 </div>
                 <Button className={styles['share-button-container']} title={t('SHARE_ADDON')} tabIndex={-1} onClick={shareButtonOnClick}>
                     <Icon className={styles['icon']} name={'share'} />
@@ -162,7 +165,8 @@ Addon.propTypes = {
     onConfigure: PropTypes.func,
     onOpen: PropTypes.func,
     onShare: PropTypes.func,
-    dataset: PropTypes.object
+    dataset: PropTypes.object,
+    canManage: PropTypes.bool,
 };
 
 module.exports = Addon;
