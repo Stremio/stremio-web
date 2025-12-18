@@ -1,5 +1,5 @@
 import React from 'react';
-import { useProfile, useProfiles, withCoreSuspender } from 'stremio/common';
+import { useProfiles, withCoreSuspender } from 'stremio/common';
 
 declare global {
     interface Window {
@@ -8,11 +8,10 @@ declare global {
 }
 
 const ProfileRedirectHandler = () => {
-    const profile = useProfile();
     const { userProfiles, currentProfile } = useProfiles();
 
     React.useEffect(() => {
-        if (profile.auth === null || window.__hasCheckedProfileSelection) {
+        if (window.__hasCheckedProfileSelection) {
             return;
         }
 
@@ -20,12 +19,12 @@ const ProfileRedirectHandler = () => {
 
         if (userProfiles && userProfiles.length > 1) {
             const currentHash = window.location.hash.slice(1);
-
+            
             if (currentHash !== '/user-profiles') {
                 window.location.replace('#/user-profiles');
             }
         }
-    }, [profile, userProfiles, currentProfile]);
+    }, [userProfiles, currentProfile]);
 
     return null;
 };
