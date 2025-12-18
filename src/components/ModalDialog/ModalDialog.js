@@ -6,11 +6,12 @@ const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { useRouteFocused, useModalsContainer } = require('stremio-router');
 const { default: Button } = require('stremio/components/Button');
+const { default: Checkbox } = require('stremio/components/Checkbox');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { Modal } = require('stremio-router');
 const styles = require('./styles');
 
-const ModalDialog = ({ className, title, buttons, children, dataset, onCloseRequest, background, ...props }) => {
+const ModalDialog = ({ className, title, buttons, checkboxes, children, dataset, onCloseRequest, background, ...props }) => {
     const { t } = useTranslation();
     const routeFocused = useRouteFocused();
     const modalsContainer = useModalsContainer();
@@ -77,6 +78,15 @@ const ModalDialog = ({ className, title, buttons, children, dataset, onCloseRequ
                     </div>
                 </div>
                 {
+                    Array.isArray(checkboxes) && checkboxes.length > 0 ?
+                        <div className={styles['checkboxes-container']}>
+                            {checkboxes.map(({ label, checked, onChange}, i) => (
+                                <Checkbox key={i} label={label} checked={checked} onChange={onChange} />
+                            ))}
+                        </div>
+                        : null
+                }
+                {
                     Array.isArray(buttons) && buttons.length > 0 ?
                         <div className={styles['buttons-container']}>
                             {buttons.map(({ className, label, icon, props, render }, index) => (
@@ -113,6 +123,12 @@ ModalDialog.propTypes = {
     className: PropTypes.string,
     title: PropTypes.string,
     background: PropTypes.string,
+    checkboxes:  PropTypes.arrayOf(PropTypes.shape({
+        label: PropTypes.string,
+        checked: PropTypes.bool,
+        onChange: PropTypes.func,
+        props: PropTypes.object
+    })),
     buttons: PropTypes.arrayOf(PropTypes.shape({
         className: PropTypes.string,
         label: PropTypes.string,

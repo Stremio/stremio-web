@@ -4,7 +4,6 @@ const React = require('react');
 const { useTranslation } = require('react-i18next');
 const PropTypes = require('prop-types');
 const ModalDialog = require('stremio/components/ModalDialog');
-const { default: MultiChoiceButton } = require('stremio/components/MultiChoiceButton');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
 const { usePlatform } = require('stremio/common/Platform');
 const { useServices } = require('stremio/services');
@@ -51,6 +50,14 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
     const profile = useProfile();
     const platform = usePlatform();
     const addonDetails = useAddonDetails(transportUrl);
+    const [applyForAll, setApplyForAll] = React.useState(false);
+    const addonCheckboxes = React.useMemo(() => profile.hasPremium ? [
+        {
+            label: addonDetails.localAddon !== null ? t('ADDON_UNINSTALL_ALL_PROFILES') : t('ADDON_INSTALL_ALL_PROFILES'),
+            checked: applyForAll,
+            onChange: () => setApplyForAll((value) => !value),
+        }
+    ] : [], [profile, addonDetails, applyForAll, setApplyForAll]);
     const modalButtons = React.useMemo(() => {
         const cancelButton = {
             className: styles['cancel-button'],
@@ -89,14 +96,20 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
             :
             null;
         const toggleButton = addonDetails.localAddon !== null ?
-            (profile.hasPremium ? {
+            ({
                 className: styles['uninstall-button'],
-                label: t('ADDON_UNINSTALL'),
-                render: () => (
-                    <MultiChoiceButton
-                        className={styles['uninstall-button']}
-                        label={t('ADDON_UNINSTALL')}
-                        onClick={(event) => {
+                label: applyForAll ? t('ADDON_UNINSTALL_ALL_PROFILES') : t('ADDON_UNINSTALL'),
+                props: {
+                    onClick: (event) => {
+                        if (applyForAll) {
+                            core.transport.dispatch({
+                                action: 'Ctx',
+                                args: {
+                                    action: 'UninstallAddonAllProfiles',
+                                    args: addonDetails.localAddon
+                                }
+                            });
+                        } else {
                             core.transport.dispatch({
                                 action: 'Ctx',
                                 args: {
@@ -104,42 +117,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                                     args: addonDetails.localAddon
                                 }
                             });
-                            if (typeof onCloseRequest === 'function') {
-                                onCloseRequest({ type: 'uninstall', nativeEvent: null });
-                            }
-                        }}
-                        options={[
-                            {
-                                label: t('ADDON_UNINSTALL_ALL_PROFILES') || 'Uninstall from all profiles',
-                                value: 'all',
-                                onClick: () => {
-                                    core.transport.dispatch({
-                                        action: 'Ctx',
-                                        args: {
-                                            action: 'UninstallAddonAllProfiles',
-                                            args: addonDetails.localAddon
-                                        }
-                                    });
-                                    if (typeof onCloseRequest === 'function') {
-                                        onCloseRequest({ type: 'uninstall', nativeEvent: null });
-                                    }
-                                }
-                            }
-                        ]}
-                    />
-                )
-            } : {
-                className: styles['uninstall-button'],
-                label: t('ADDON_UNINSTALL'),
-                props: {
-                    onClick: (event) => {
-                        core.transport.dispatch({
-                            action: 'Ctx',
-                            args: {
-                                action: 'UninstallAddon',
-                                args: addonDetails.localAddon
-                            }
-                        });
+                        }
                         if (typeof onCloseRequest === 'function') {
                             onCloseRequest({
                                 type: 'uninstall',
@@ -154,14 +132,20 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
             addonDetails.remoteAddon !== null &&
                 addonDetails.remoteAddon.content.type === 'Ready' &&
                 !addonDetails.remoteAddon.content.content.manifest.behaviorHints.configurationRequired ?
-                (profile.hasPremium ? {
+                ({
                     className: styles['install-button'],
-                    label: t('ADDON_INSTALL'),
-                    render: () => (
-                        <MultiChoiceButton
-                            className={styles['install-button']}
-                            label={t('ADDON_INSTALL')}
-                            onClick={(event) => {
+                    label: applyForAll ? t('ADDON_INSTALL_ALL_PROFILES') : t('ADDON_INSTALL'),
+                    props: {
+                        onClick: (event) => {
+                            if (applyForAll) {
+                                core.transport.dispatch({
+                                    action: 'Ctx',
+                                    args: {
+                                        action: 'InstallAddonAllProfiles',
+                                        args: addonDetails.remoteAddon.content.content
+                                    }
+                                });
+                            } else {
                                 core.transport.dispatch({
                                     action: 'Ctx',
                                     args: {
@@ -169,42 +153,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                                         args: addonDetails.remoteAddon.content.content
                                     }
                                 });
-                                if (typeof onCloseRequest === 'function') {
-                                    onCloseRequest({ type: 'install', nativeEvent: null });
-                                }
-                            }}
-                            options={[
-                                {
-                                    label: t('ADDON_INSTALL_ALL_PROFILES') || 'Install for all profiles',
-                                    value: 'all',
-                                    onClick: () => {
-                                        core.transport.dispatch({
-                                            action: 'Ctx',
-                                            args: {
-                                                action: 'InstallAddonAllProfiles',
-                                                args: addonDetails.remoteAddon.content.content
-                                            }
-                                        });
-                                        if (typeof onCloseRequest === 'function') {
-                                            onCloseRequest({ type: 'install', nativeEvent: null });
-                                        }
-                                    }
-                                }
-                            ]}
-                        />
-                    )
-                } : {
-                    className: styles['install-button'],
-                    label: t('ADDON_INSTALL'),
-                    props: {
-                        onClick: (event) => {
-                            core.transport.dispatch({
-                                action: 'Ctx',
-                                args: {
-                                    action: 'InstallAddon',
-                                    args: addonDetails.remoteAddon.content.content
-                                }
-                            });
+                            }
                             if (typeof onCloseRequest === 'function') {
                                 onCloseRequest({
                                     type: 'install',
@@ -218,12 +167,12 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                 :
                 null;
         return configureButton && toggleButton ? [cancelButton, configureButton, toggleButton] : configureButton ? [cancelButton, configureButton] : toggleButton ? [cancelButton, toggleButton] : [cancelButton];
-    }, [addonDetails, onCloseRequest]);
+    }, [applyForAll, addonDetails, onCloseRequest]);
     const modalBackground = React.useMemo(() => {
         return addonDetails.remoteAddon?.content.type === 'Ready' ? addonDetails.remoteAddon.content.content.manifest.background : null;
     }, [addonDetails.remoteAddon]);
     return (
-        <ModalDialog className={styles['addon-details-modal-container']} title={t('STREMIO_COMMUNITY_ADDON')} buttons={modalButtons} background={modalBackground} onCloseRequest={onCloseRequest}>
+        <ModalDialog className={styles['addon-details-modal-container']} title={t('STREMIO_COMMUNITY_ADDON')} checkboxes={addonCheckboxes} buttons={modalButtons} background={modalBackground} onCloseRequest={onCloseRequest}>
             {
                 addonDetails.selected === null ?
                     <div className={styles['addon-details-message-container']}>
