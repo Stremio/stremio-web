@@ -57,6 +57,7 @@ type Catalog<T, D = any> = {
     label?: string,
     name?: string,
     type?: string,
+    title: string | null,
     content: T,
     installed?: boolean,
     deepLinks?: D,

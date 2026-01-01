@@ -25,6 +25,7 @@ import RadioButton from './RadioButton';
 import SearchBar from './SearchBar';
 import SharePrompt from './SharePrompt';
 import Slider from './Slider';
+import SortableList from './SortableList';
 import ShortcutsGroup from './ShortcutsGroup';
 import TextInput from './TextInput';
 import Toggle from './Toggle';
@@ -62,6 +63,7 @@ export {
     SearchBar,
     SharePrompt,
     Slider,
+    SortableList,
     ShortcutsGroup,
     TextInput,
     Toggle,

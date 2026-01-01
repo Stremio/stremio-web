@@ -51,7 +51,9 @@ type Settings = {
 type Profile = {
     auth: Auth | null,
     settings: Settings,
+    addons: Addon[],
     hasPremium: boolean,
+    addonsLocked: boolean,
 };
 
 type Notifications = {
@@ -75,24 +77,24 @@ type SearchHistoryItem = {
 
 type SearchHistory = SearchHistoryItem[];
 
+type ContentSetting = {
+    key: string,
+    addon: Addon,
+    catalog: ResourceRequestPath,
+    group: string,
+    position: number,
+    hidden: boolean,
+    title: string | null,
+};
+
+type ContentSettings = ContentSetting[];
+
 type StreamingServerUrl = {
     url: string,
     mtime: Date,
 };
 
 type StreamingServerUrls = StreamingServerUrl[];
-
-type ContentSetting = {
-    key: string,
-    group: string,
-    title: string | null,
-    position: number,
-    hidden: boolean,
-    addon: Addon,
-    catalog: any,
-};
-
-type ContentSettings = ContentSetting[];
 
 type UserProfile = {
     _id: string;
