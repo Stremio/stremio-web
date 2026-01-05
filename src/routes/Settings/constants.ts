@@ -1,8 +1,8 @@
 const SECTIONS = {
     GENERAL: 'general',
-    MANAGE_PROFILES: 'manage_profiles',
     PLAYER: 'player',
     PREMIUM: 'premium',
+    MANAGE_PROFILES: 'manage_profiles',
     STREAMING: 'streaming',
     SHORTCUTS: 'shortcuts',
 };

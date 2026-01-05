@@ -19,9 +19,9 @@ const ProfileRedirectHandler = () => {
 
         if (userProfiles && userProfiles.length > 1) {
             const currentHash = window.location.hash.slice(1);
-            
-            if (currentHash !== '/user-profiles') {
-                window.location.replace('#/user-profiles');
+
+            if (currentHash !== '/settings/user-profiles') {
+                window.location.replace('#/settings/user-profiles');
             }
         }
     }, [userProfiles, currentProfile]);

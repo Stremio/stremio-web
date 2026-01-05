@@ -50,7 +50,7 @@ const routesRegexp = {
         urlParamsNames: ['stream', 'streamTransportUrl', 'metaTransportUrl', 'type', 'id', 'videoId']
     },
     profiles: {
-        regexp: /^\/user-profiles$/,
+        regexp: /^\/settings\/user-profiles$/,
         urlParamsNames: []
     }
 };

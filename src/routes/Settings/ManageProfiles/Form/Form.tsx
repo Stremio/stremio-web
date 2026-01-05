@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import classNames from 'classnames';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { useBinaryState, useProfiles } from 'stremio/common';
@@ -11,6 +11,8 @@ import Box from './Box';
 import Row from './Row';
 import Column from './Column';
 import AvatarGallery from './AvatarGallery';
+import ProfileAddons from './ProfileAddons';
+import ProfileContentSettings from './ProfileContentSettings';
 import styles from './Form.less';
 
 type FormData = {
@@ -34,17 +36,17 @@ const initialFormData: FormData = {
 type Props = {
     profile: UserProfile | undefined;
     isAddNewProfile: boolean;
-    avatar: string;
-    profileId: string | null;
+    profileId: string;
+    contentSettings?: ContentSettings;
 };
 
-const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
+const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) => {
     const { t } = useTranslation();
-    const { deleteProfile, createProfile, updateProfile } = useProfiles();
+    const { deleteProfile, createProfile, updateProfile, userProfiles } = useProfiles();
 
     const [formData, setFormData] = useState<FormData>(() =>
         profile && !isAddNewProfile
-            ? { ...initialFormData, name: profile.name, selectedAvatar: avatar || 0, canManageAddons: profile.canManageAddons ?? true }
+            ? { ...initialFormData, name: profile.name, selectedAvatar: profile.avatar || 0, canManageAddons: profile.canManageAddons ?? true }
             : initialFormData
     );
     const [showDeleteConfirmation, openDeleteConfirmation, closeDeleteConfirmation] = useBinaryState(false);
@@ -66,7 +68,7 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
 
     const selectedAvatar = React.useMemo(() => {
         const chosenAvatar = require(`/images/avatar-${formData.selectedAvatar}.png`);
-        return typeof avatar === 'string' && avatar === chosenAvatar ? avatar : chosenAvatar;
+        return typeof profile?.avatar === 'string' && profile.avatar === chosenAvatar ? profile.avatar : chosenAvatar;
     }, [formData.selectedAvatar]);
 
     const updateFormField = useCallback(<K extends keyof FormData>(field: K, value: FormData[K]) => {
@@ -103,10 +105,14 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
 
         if (isAddNewProfile) {
             createProfile(formData.cloneAddons, formData.canManageAddons, formData.name, formData.pin);
+            const master = userProfiles.find((p: UserProfile) => p.isMaster);
+            if (master) {
+                window.location.hash = `#/settings/manage-profiles/${master._id}`;
+            }
         } else if (profile) {
             updateProfile(profile._id, formData.canManageAddons, formData.name, formData.pin);
         }
-    }, [formData, isAddNewProfile, profile]);
+    }, [formData, isAddNewProfile, profile, userProfiles, createProfile, updateProfile]);
 
     const handleDeleteConfirm = useCallback(() => {
         if (profile) {
@@ -124,6 +130,10 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
         }
         closeDeleteConfirmation();
     }, [profileId, profile, isAddNewProfile, closeDeleteConfirmation]);
+
+    const addons = useMemo(() => {
+        return profile?.addons;
+    }, [profile?.addons]);
 
     return (
         <div className={styles['form']}>
@@ -201,6 +211,20 @@ const Form = ({ profile, isAddNewProfile, avatar, profileId }: Props) => {
                     <PinCode value={formData.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
                 </Box>
             </Row>
+            {
+                !isAddNewProfile && !profile?.isMaster && profile?._id ?
+                    <Box className={styles['management-section']}>
+                        <ProfileAddons
+                            profileId={profile._id}
+                            addons={addons}
+                        />
+                        <ProfileContentSettings
+                            profileId={profile._id}
+                            contentSettings={contentSettings}
+                        />
+                    </Box>
+                    : null
+            }
             {
                 !isAddNewProfile && !profile?.isMaster && !showDeleteConfirmation ?
                     <Button className={styles['action-profile']} onClick={openDeleteConfirmation}>

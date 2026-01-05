@@ -1,8 +1,9 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProfiles, withCoreSuspender } from 'stremio/common';
+import useProfilesManager from 'stremio/common/useProfilesManager';
 import { MainNavBars } from 'stremio/components';
 import Profiles from './Profiles';
 import Form from './Form';
@@ -10,23 +11,34 @@ import styles from './ManageProfiles.less';
 
 type Props = {
     urlParams: {
-        id: string | null,
+        id: string,
     }
 };
 
 const ManageProfiles = ({ urlParams }: Props) => {
     const { t } = useTranslation();
     const { userProfiles } = useProfiles();
-
     const profileId = urlParams.id;
-    const isAddNewProfile = React.useMemo(() => profileId === 'add', [profileId]);
-    const profile = React.useMemo(() => {
-        let selectedProfile = userProfiles.find((acc) => acc._id === profileId);
-        if (!selectedProfile && !profileId) {
-            selectedProfile = userProfiles.find((acc) => acc.isMaster);
+    const profilesManager = useProfilesManager(profileId);
+
+    const isAddNewProfile = useMemo(() => profileId === 'add', [profileId]);
+
+    const profile = useMemo(() => {
+        return profilesManager?.profileData?.profile;
+    }, [profilesManager]);
+
+    const contentSettings = useMemo(() => {
+        return profilesManager?.profileData?.contentSettings;
+    }, [profilesManager]);
+
+    React.useEffect(() => {
+        if (!profileId && userProfiles) {
+            const master = userProfiles.find((p) => p.isMaster);
+            if (master) {
+                window.location.replace(`#/settings/manage-profiles/${master._id}`);
+            }
         }
-        return selectedProfile;
-    }, [userProfiles, profileId]);
+    }, [profileId, userProfiles]);
 
     return (
         <MainNavBars
@@ -39,12 +51,12 @@ const ManageProfiles = ({ urlParams }: Props) => {
                 <div className={styles['content']}>
                     <Profiles
                         profiles={userProfiles}
-                        selected={profile?._id || profileId}
+                        selected={profileId}
                     />
                     <Form
                         profile={profile}
+                        contentSettings={contentSettings}
                         isAddNewProfile={isAddNewProfile}
-                        avatar={profile?.avatar}
                         profileId={profileId}
                     />
                 </div>

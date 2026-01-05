@@ -6,8 +6,8 @@ import Placeholder from './Placeholder';
 import styles from './Profiles.less';
 
 type Props = {
-    selected: string;
-    profiles: UserProfiles;
+    selected: string | null;
+    profiles: UserProfile[];
 };
 
 const Profiles = ({ selected, profiles }: Props) => {

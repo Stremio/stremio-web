@@ -106,6 +106,8 @@ type UserProfile = {
     canManageAddons: boolean;
     lastActivity?: string;
     sessionExpired: boolean;
+    addons?: Addon[];
+    contentSettings?: ContentSettings;
 };
 
 type UserProfiles = UserProfile[];

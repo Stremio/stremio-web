@@ -16,7 +16,7 @@ const useProfiles = () => {
 
     const createProfile = (cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string) => {
         const result = core.transport.dispatch({
-            action: 'Ctx',
+            action: 'ProfilesManager',
             args: {
                 action: 'CreateProfile',
                 args: {
@@ -32,7 +32,7 @@ const useProfiles = () => {
 
     const updateProfile = (profileId: string, canManageAddons?: boolean, name?: string, pin?: string) => {
         const result = core.transport.dispatch({
-            action: 'Ctx',
+            action: 'ProfilesManager',
             args: {
                 action: 'UpdateProfile',
                 args: {
@@ -49,7 +49,7 @@ const useProfiles = () => {
 
     const deleteProfile = (profileId: string) => {
         const result = core.transport.dispatch({
-            action: 'Ctx',
+            action: 'ProfilesManager',
             args: {
                 action: 'DeleteProfile',
                 args: {
@@ -63,12 +63,38 @@ const useProfiles = () => {
 
     const switchProfile = (profileId?: string, pin?: string) => {
         return core.transport.dispatch({
-            action: 'Ctx',
+            action: 'ProfilesManager',
             args: {
                 action: 'SwitchProfile',
                 args: {
                     profile_id: profileId,
                     pin: pin,
+                },
+            },
+        });
+    };
+
+    const installAddonForProfile = (profileId: string, addon: Addon) => {
+        return core.transport.dispatch({
+            action: 'ProfilesManager',
+            args: {
+                action: 'InstallAddonForProfile',
+                args: {
+                    profile_id: profileId,
+                    addon: addon,
+                },
+            },
+        });
+    };
+
+    const uninstallAddonForProfile = (profileId: string, addon: Addon) => {
+        return core.transport.dispatch({
+            action: 'ProfilesManager',
+            args: {
+                action: 'UninstallAddonForProfile',
+                args: {
+                    profile_id: profileId,
+                    addon: addon,
                 },
             },
         });
@@ -81,6 +107,8 @@ const useProfiles = () => {
         updateProfile,
         deleteProfile,
         switchProfile,
+        installAddonForProfile,
+        uninstallAddonForProfile,
     };
 };
 

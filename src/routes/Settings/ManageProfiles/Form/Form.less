@@ -106,6 +106,15 @@
             font-size: 1rem;
         }
     }
+
+    .management-section {
+        display: flex;
+        flex-direction: row !important;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+        padding: 1rem;
+        border-radius: 0.5rem;
+    }
 }
 
 @media only screen and (max-width: @medium) {
@@ -125,6 +134,10 @@
             .name-input {
                 width: 40%;
             }
+        }
+
+        .management-section {
+            flex-direction: column;
         }
     }
 }

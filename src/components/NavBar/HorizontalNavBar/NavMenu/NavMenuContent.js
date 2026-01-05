@@ -70,7 +70,7 @@ const NavMenuContent = ({ onClick }) => {
                     <div className={styles['buttons-container']}>
                         {
                             profile.hasPremium && profile.auth !== null ?
-                                <Button className={styles['button-container']} title={t('USER_PROFILES_SWITCH_PROFILE')} href={'#/user-profiles'}>
+                                <Button className={styles['button-container']} title={t('USER_PROFILES_SWITCH_PROFILE')} href={'#/settings/user-profiles'}>
                                     <Icon name="replay" />
                                     <div className={styles['label']}>{t('USER_PROFILES_SWITCH_PROFILE')}</div>
                                 </Button>
