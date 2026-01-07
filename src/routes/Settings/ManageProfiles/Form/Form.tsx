@@ -1,10 +1,10 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import classNames from 'classnames';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { useBinaryState, useProfiles } from 'stremio/common';
+import { useBinaryState } from 'stremio/common';
 import { Button, Image, PinCode, TextInput, Toggle } from 'stremio/components';
 import ConfirmDeletion from './ConfirmDeletion';
 import Box from './Box';
@@ -13,25 +13,9 @@ import Column from './Column';
 import AvatarGallery from './AvatarGallery';
 import ProfileAddons from './ProfileAddons';
 import ProfileContentSettings from './ProfileContentSettings';
+import { useFormState } from './useFormState';
+import { useFormActions } from './useFormActions';
 import styles from './Form.less';
-
-type FormData = {
-    name: string;
-    pin: string;
-    confirmPin: string;
-    selectedAvatar: string | number;
-    cloneAddons: boolean;
-    canManageAddons: boolean;
-};
-
-const initialFormData: FormData = {
-    name: '',
-    pin: '',
-    confirmPin: '',
-    selectedAvatar: 0,
-    cloneAddons: true,
-    canManageAddons: true,
-};
 
 type Props = {
     profile: UserProfile | undefined;
@@ -42,98 +26,37 @@ type Props = {
 
 const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) => {
     const { t } = useTranslation();
-    const { deleteProfile, createProfile, updateProfile, userProfiles } = useProfiles();
 
-    const [formData, setFormData] = useState<FormData>(() =>
-        profile && !isAddNewProfile
-            ? { ...initialFormData, name: profile.name, selectedAvatar: profile.avatar || 0, canManageAddons: profile.canManageAddons ?? true }
-            : initialFormData
-    );
     const [showDeleteConfirmation, openDeleteConfirmation, closeDeleteConfirmation] = useBinaryState(false);
 
-    const hasChanges = React.useMemo(() => {
-        if (isAddNewProfile) {
-            return formData.name.trim() !== '';
-        }
-        if (!profile) return false;
+    const {
+        formData,
+        hasChanges,
+        selectedAvatar,
+        handleFieldChange,
+        handleToggle,
+        handleTextInputChange,
+        handleAvatarSelect,
+        clearPinFields,
+        resetForm,
+    } = useFormState({ profile, isAddNewProfile, profileId });
 
-        return (
-            formData.name !== profile.name ||
-            formData.selectedAvatar !== 0 || // TODO: fix this when avatar logic is confirmed
-            formData.pin !== '' ||
-            formData.confirmPin !== '' ||
-            formData.canManageAddons !== (profile.canManageAddons ?? true)
-        );
-    }, [formData, profile, isAddNewProfile]);
-
-    const selectedAvatar = React.useMemo(() => {
-        const chosenAvatar = require(`/images/avatar-${formData.selectedAvatar}.png`);
-        return typeof profile?.avatar === 'string' && profile.avatar === chosenAvatar ? profile.avatar : chosenAvatar;
-    }, [formData.selectedAvatar]);
-
-    const updateFormField = useCallback(<K extends keyof FormData>(field: K, value: FormData[K]) => {
-        setFormData((prev) => ({ ...prev, [field]: value }));
-    }, []);
-
-    const handleFieldChange = useCallback(<K extends keyof FormData>(field: K) => {
-        return (value: FormData[K]) => {
-            updateFormField(field, value);
-        };
-    }, [updateFormField]);
-
-    const handleToggle = useCallback(<K extends keyof FormData>(field: K) => {
-        return () => {
-            setFormData((prev) => ({ ...prev, [field]: !prev[field] as FormData[K] }));
-        };
-    }, []);
-
-    const handleTextInputChange = useCallback((field: keyof FormData) => {
-        return (e: React.ChangeEvent<HTMLInputElement>) => {
-            updateFormField(field, e.target.value as FormData[typeof field]);
-        };
-    }, [updateFormField]);
-
-    const handleAvatarSelect = useCallback((idx: number) => {
-        return () => updateFormField('selectedAvatar', idx);
-    }, [updateFormField]);
-
-    const handleSave = useCallback(() => {
-        if (formData.pin && formData.pin !== formData.confirmPin) {
-            console.error('Pins do not match');
-            return;
-        }
-
-        if (isAddNewProfile) {
-            createProfile(formData.cloneAddons, formData.canManageAddons, formData.name, formData.pin);
-            const master = userProfiles.find((p: UserProfile) => p.isMaster);
-            if (master) {
-                window.location.hash = `#/settings/manage-profiles/${master._id}`;
-            }
-        } else if (profile) {
-            updateProfile(profile._id, formData.canManageAddons, formData.name, formData.pin);
-        }
-    }, [formData, isAddNewProfile, profile, userProfiles, createProfile, updateProfile]);
-
-    const handleDeleteConfirm = useCallback(() => {
-        if (profile) {
-            deleteProfile(profile._id);
-            closeDeleteConfirmation();
-        }
-    }, [profile, closeDeleteConfirmation]);
-
-    useEffect(() => {
-        if (profile && !isAddNewProfile) {
-            // TODO: fix avatar in ManageProfiles
-            setFormData((prev) => ({ ...prev, name: profile.name, selectedAvatar: 0, pin: '', confirmPin: '', canManageAddons: profile.canManageAddons ?? true }));
-        } else {
-            setFormData(initialFormData);
-        }
-        closeDeleteConfirmation();
-    }, [profileId, profile, isAddNewProfile, closeDeleteConfirmation]);
+    const { handleSave, handleDeleteConfirm } = useFormActions({
+        formData,
+        isAddNewProfile,
+        profile,
+        clearPinFields,
+        resetForm,
+        closeDeleteConfirmation,
+    });
 
     const addons = useMemo(() => {
         return profile?.addons;
     }, [profile?.addons]);
+
+    React.useEffect(() => {
+        closeDeleteConfirmation();
+    }, [profileId, closeDeleteConfirmation]);
 
     return (
         <div className={styles['form']}>
@@ -254,4 +177,3 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
 };
 
 export default Form;
-
