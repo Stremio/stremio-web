@@ -30,19 +30,19 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
     const [showDeleteConfirmation, openDeleteConfirmation, closeDeleteConfirmation] = useBinaryState(false);
 
     const {
-        formData,
+        data,
         hasChanges,
         selectedAvatar,
         handleFieldChange,
         handleToggle,
-        handleTextInputChange,
-        handleAvatarSelect,
+        handleInput,
+        handleAvatar,
         clearPinFields,
         resetForm,
     } = useFormState({ profile, isAddNewProfile, profileId });
 
     const { handleSave, handleDeleteConfirm } = useFormActions({
-        formData,
+        data,
         isAddNewProfile,
         profile,
         clearPinFields,
@@ -81,14 +81,14 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
                                 <div className={styles['label']}>{t('USER_PROFILES_PROFILE_NAME')}</div>
                                 <TextInput
                                     className={styles['name-input']}
-                                    value={formData.name}
-                                    onChange={handleTextInputChange('name')}
+                                    value={data.name}
+                                    onChange={handleInput('name')}
                                 />
                             </Column>
                         </div>
                         <AvatarGallery
-                            selectedAvatar={formData.selectedAvatar}
-                            onAvatarSelect={handleAvatarSelect}
+                            selectedAvatar={data.selectedAvatar}
+                            onAvatarSelect={handleAvatar}
                         />
                     </Box>
                     {
@@ -97,7 +97,7 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
                                 <Row addons>
                                     <div className={styles['title']}>{t('USER_PROFILES_CLONE_ADDONS')}</div>
                                     <Toggle
-                                        checked={formData.cloneAddons}
+                                        checked={data.cloneAddons}
                                         onClick={handleToggle('cloneAddons')}
                                     />
                                 </Row>
@@ -105,7 +105,7 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
                                 <Row addons>
                                     <div className={styles['title']}>{t('USER_PROFILES_ALLOW_MANAGE_ADDONS')}</div>
                                     <Toggle
-                                        checked={formData.canManageAddons}
+                                        checked={data.canManageAddons}
                                         onClick={handleToggle('canManageAddons')}
                                     />
                                 </Row>
@@ -118,7 +118,7 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
                                 <Row addons>
                                     <div className={styles['title']}>{t('USER_PROFILES_ALLOW_MANAGE_ADDONS')}</div>
                                     <Toggle
-                                        checked={formData.canManageAddons}
+                                        checked={data.canManageAddons}
                                         onClick={handleToggle('canManageAddons')}
                                     />
                                 </Row>
@@ -129,9 +129,9 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
                 <Box>
                     <div className={classNames(styles['title'], styles['text-center'])}>{profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN') : t('USER_PROFILES_SET_PIN')}</div>
                     <div className={classNames(styles['description'], styles['text-center'])}>{profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN_DESCRIPTION') : t('USER_PROFILES_SET_PIN_DESCRIPTION')}</div>
-                    <PinCode value={formData.pin} size={'small'} onChange={handleFieldChange('pin')} />
+                    <PinCode value={data.pin} size={'small'} onChange={handleFieldChange('pin')} />
                     <div className={classNames(styles['title'], styles['text-center'])}>{t('USER_PROFILES_CONFIRM_PIN')}</div>
-                    <PinCode value={formData.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
+                    <PinCode value={data.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
                 </Box>
             </Row>
             {
