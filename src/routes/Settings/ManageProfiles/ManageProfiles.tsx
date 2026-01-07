@@ -18,7 +18,16 @@ type Props = {
 const ManageProfiles = ({ urlParams }: Props) => {
     const { t } = useTranslation();
     const { userProfiles } = useProfiles();
-    const profileId = urlParams.id;
+    const urlProfileId = urlParams.id;
+
+    const profileId = useMemo(() => {
+        if (urlProfileId) {
+            return urlProfileId;
+        }
+        const master = userProfiles?.find((p) => p.isMaster);
+        return master?._id;
+    }, [urlProfileId, userProfiles]);
+
     const profilesManager = useProfilesManager(profileId);
 
     const isAddNewProfile = useMemo(() => profileId === 'add', [profileId]);
@@ -32,13 +41,10 @@ const ManageProfiles = ({ urlParams }: Props) => {
     }, [profilesManager]);
 
     React.useEffect(() => {
-        if (!profileId && userProfiles) {
-            const master = userProfiles.find((p) => p.isMaster);
-            if (master) {
-                window.location.replace(`#/settings/manage-profiles/${master._id}`);
-            }
+        if (!urlProfileId && profileId && profileId !== 'add') {
+            window.location.replace(`#/settings/manage-profiles/${profileId}`);
         }
-    }, [profileId, userProfiles]);
+    }, [urlProfileId, profileId]);
 
     return (
         <MainNavBars

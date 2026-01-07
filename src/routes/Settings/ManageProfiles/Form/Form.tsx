@@ -36,7 +36,7 @@ const initialFormData: FormData = {
 type Props = {
     profile: UserProfile | undefined;
     isAddNewProfile: boolean;
-    profileId: string;
+    profileId?: string;
     contentSettings?: ContentSettings;
 };
 

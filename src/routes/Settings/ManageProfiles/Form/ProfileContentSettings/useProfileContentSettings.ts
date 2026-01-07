@@ -40,7 +40,7 @@ const useProfileContentSettings = (contentSettings: ContentSettings, profileId: 
         onSelect: setGroup,
     }), [group, translate]);
 
-    const updatePosition = useCallback((key: string, newPosition: number) => {
+    const updatePosition = (key: string, newPosition: number) => {
         if (newPosition < 0) return;
         core.transport.dispatch({
             action: 'ProfilesManager',
@@ -49,9 +49,9 @@ const useProfileContentSettings = (contentSettings: ContentSettings, profileId: 
                 args: { profile_id: profileId, key, position: newPosition },
             },
         });
-    }, []);
+    };
 
-    const updateVisibility = useCallback((key: string, visibility: boolean) => {
+    const updateVisibility = (key: string, visibility: boolean) => {
         core.transport.dispatch({
             action: 'ProfilesManager',
             args: {
@@ -59,9 +59,9 @@ const useProfileContentSettings = (contentSettings: ContentSettings, profileId: 
                 args: { profile_id: profileId, key, state: visibility },
             },
         });
-    }, []);
+    };
 
-    const updateTitle = useCallback((key: string, title: string | null) => {
+    const updateTitle = (key: string, title: string | null) => {
         core.transport.dispatch({
             action: 'ProfilesManager',
             args: {
@@ -69,7 +69,7 @@ const useProfileContentSettings = (contentSettings: ContentSettings, profileId: 
                 args: { profile_id: profileId, key, title },
             },
         });
-    }, []);
+    };
 
     return {
         items,

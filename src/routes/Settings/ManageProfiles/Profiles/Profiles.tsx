@@ -6,7 +6,7 @@ import Placeholder from './Placeholder';
 import styles from './Profiles.less';
 
 type Props = {
-    selected: string | null;
+    selected?: string;
     profiles: UserProfile[];
 };
 
