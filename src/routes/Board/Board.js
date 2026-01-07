@@ -73,7 +73,7 @@ const Board = () => {
                                         className={classnames(styles['board-row'], styles[`board-row-${catalog.content.content[0].posterShape}`], 'animation-fade-in')}
                                         catalog={catalog}
                                         itemComponent={MetaItem}
-                                        openCustomize={openCustomize}
+                                        openCustomize={profile.canManageAddons ? openCustomize : null}
                                         ctx={ctx}
                                     />
                                 );

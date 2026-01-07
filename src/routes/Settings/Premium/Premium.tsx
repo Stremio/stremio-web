@@ -1,19 +1,39 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import React, { forwardRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import useProfiles from 'stremio/common/useProfiles';
 import { ContentSettings } from './ContentSettings';
-import { Category, Section } from '../components';
+import { Category, Section, Link } from '../components';
 
 type Props = {
     ctx: Ctx;
 };
 
 const Premium = forwardRef<HTMLDivElement, Props>(({ ctx }: Props, ref) => {
+    const { t } = useTranslation();
+    const { currentProfile } = useProfiles();
+
     return (
         <Section ref={ref} label={'SETTINGS_NAV_PREMIUM'}>
-            <Category icon={'addons'} label={'SETTINGS_SECTION_CUSTOMIZE_ADDONS'}>
-                <ContentSettings ctx={ctx} />
-            </Category>
+            {
+                currentProfile?.isMaster ?
+                    <Category icon={'person-outline-edit'} label={'USER_PROFILES_MANAGE_PROFILES'}>
+                        <Link
+                            label={t('MANAGE_YOUR_PROFILES')}
+                            href={'#/settings/manage-profiles'}
+                            target={'_self'}
+                        />
+                    </Category>
+                    : null
+            }
+            {
+                currentProfile?.canManageAddons ?
+                    <Category icon={'addons'} label={'SETTINGS_SECTION_CUSTOMIZE_ADDONS'}>
+                        <ContentSettings ctx={ctx} />
+                    </Category>
+                    : null
+            }
         </Section>
     );
 });

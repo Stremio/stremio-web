@@ -9,7 +9,6 @@ const { useServices } = require('stremio/services');
 const { Button } = require('stremio/components');
 const { default: useFullscreen } = require('stremio/common/useFullscreen');
 const useProfile = require('stremio/common/useProfile');
-const { default: useProfiles } = require('stremio/common/useProfiles');
 const usePWA = require('stremio/common/usePWA');
 const useTorrent = require('stremio/common/useTorrent');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
@@ -20,7 +19,6 @@ const NavMenuContent = ({ onClick }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const profile = useProfile();
-    const { currentProfile } = useProfiles();
     const streamingServer = useStreamingServer();
     const { createTorrentFromMagnet } = useTorrent();
     const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
@@ -107,13 +105,10 @@ const NavMenuContent = ({ onClick }) => {
                     <Icon className={styles['icon']} name={'settings'} />
                     <div className={styles['nav-menu-option-label']}>{ t('SETTINGS') }</div>
                 </Button>
-                {
-                    profile.hasPremium && !currentProfile.canManageAddons ?
-                        null
-                        : <Button className={styles['nav-menu-option-container']} title={ t('ADDONS') } href={'#/addons'}>
-                            <Icon className={styles['icon']} name={'addons-outline'} />
-                            <div className={styles['nav-menu-option-label']}>{ t('ADDONS') }</div>
-                        </Button>}
+                <Button className={styles['nav-menu-option-container']} title={ t('ADDONS') } href={'#/addons'}>
+                    <Icon className={styles['icon']} name={'addons-outline'} />
+                    <div className={styles['nav-menu-option-label']}>{ t('ADDONS') }</div>
+                </Button>
                 <Button className={styles['nav-menu-option-container']} title={ t('PLAY_URL_MAGNET_LINK') } onClick={onPlayMagnetLinkClick}>
                     <Icon className={styles['icon']} name={'magnet-link'} />
                     <div className={styles['nav-menu-option-label']}>{ t('PLAY_URL_MAGNET_LINK') }</div>

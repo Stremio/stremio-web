@@ -35,7 +35,7 @@ const Settings = () => {
             { ref: playerSectionRef, id: SECTIONS.PLAYER },
         ];
 
-        const premiumSection = profile?.hasPremium ? [{ ref: premiumSectionRef, id: SECTIONS.PREMIUM }, { id: SECTIONS.MANAGE_PROFILES, url: '#/settings/manage-profiles' }] : [];
+        const premiumSection = profile?.hasPremium ? [{ ref: premiumSectionRef, id: SECTIONS.PREMIUM }] : [];
 
         const endSections = [
             { ref: streamingServerSectionRef, id: SECTIONS.STREAMING },
@@ -66,11 +66,9 @@ const Settings = () => {
             return section.id === event.currentTarget.dataset.section;
         });
 
-        if (section && !section.ref && section.url) {
-            window.location.href = section.url;
-        } else {
+        if (section) {
             const container = sectionsContainerRef.current;
-            section && container!.scrollTo({
+            container!.scrollTo({
                 top: section.ref.current!.offsetTop - container!.offsetTop,
                 behavior: 'smooth'
             });

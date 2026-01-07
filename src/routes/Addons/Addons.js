@@ -9,6 +9,7 @@ const { usePlatform, useBinaryState, withCoreSuspender } = require('stremio/comm
 const { AddonDetailsModal, Button, Image, MainNavBars, ModalDialog, SearchBar, SharePrompt, TextInput, MultiselectMenu } = require('stremio/components');
 const { useServices } = require('stremio/services');
 const Addon = require('./Addon');
+const { default: useProfiles } = require('stremio/common/useProfiles');
 const useInstalledAddons = require('./useInstalledAddons');
 const useRemoteAddons = require('./useRemoteAddons');
 const useAddonDetailsTransportUrl = require('./useAddonDetailsTransportUrl');
@@ -22,6 +23,7 @@ const Addons = ({ urlParams, queryParams }) => {
     const { core } = useServices();
     const installedAddons = useInstalledAddons(urlParams);
     const remoteAddons = useRemoteAddons(urlParams);
+    const { currentProfile } = useProfiles();
     const [addonDetailsTransportUrl, setAddonDetailsTransportUrl] = useAddonDetailsTransportUrl(urlParams, queryParams);
     const selectInputs = useSelectableInputs(installedAddons, remoteAddons);
     const [filtersModalOpen, openFiltersModal, closeFiltersModal] = useBinaryState(false);
@@ -102,6 +104,17 @@ const Addons = ({ urlParams, queryParams }) => {
         setSearch('');
         clearSharedAddon();
     }, [urlParams, queryParams]);
+
+    if (currentProfile && !currentProfile.canManageAddons) {
+        return (
+            <MainNavBars className={styles['addons-container']} route={'addons'}>
+                <div className={styles['message-container']}>
+                    {t('YOU_DO_NOT_HAVE_ACCESS_TO_THIS_ASK_YOUR_ACCOUNT_OWNER_TO_MANAGE_YOUR_ADDONS')}
+                </div>
+            </MainNavBars>
+        );
+    }
+
     return (
         <MainNavBars className={styles['addons-container']} route={'addons'}>
             <div className={styles['addons-content']}>
