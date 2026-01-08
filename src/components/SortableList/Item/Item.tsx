@@ -59,7 +59,7 @@ const Item = ({ id, icon, label, active, onActiveChanged, onLabelChanged }: Prop
             <div className={styles['info']}>
                 {
                     icon ?
-                        <Image className={styles['icon']} src={icon} />
+                        <Image className={styles['icon']} src={icon} alt={'icon'} />
                         :
                         <Icon className={styles['icon']} name={'addons'} />
                 }

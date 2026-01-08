@@ -6,10 +6,9 @@
     display: flex;
     flex-direction: column;
     flex: 1;
+    gap: 1rem;
 
     .header {
-        margin-bottom: 1rem;
-
         .title {
             font-size: 1rem;
             color: var(--color-placeholder-text);
@@ -19,8 +18,8 @@
     .list {
         display: flex;
         flex-direction: column;
-        min-height: 25rem;
-        max-height: 28rem;
+        max-height: 25rem;
+        min-height: 20rem;
         width: 100%;
         overflow-y: auto;
         scroll-behavior: auto;
@@ -30,7 +29,10 @@
 
     .footer {
         display: flex;
+        flex-direction: column;
         justify-content: flex-start;
+        gap: 1rem;
+        margin: auto 0 0 0;
 
         .add-button {
             display: flex;

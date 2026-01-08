@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import classNames from 'classnames';
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { useBinaryState } from 'stremio/common';
@@ -52,7 +52,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
         return profile?.addons;
     }, [profile?.addons]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         closeConfirmation();
     }, [profileId, closeConfirmation]);
 
@@ -134,11 +134,12 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
             </Box>
             {
                 !addMode && !profile?.isMaster && profile?._id ?
-                    <Box className={styles['management-section']}>
+                    <Box row>
                         <Addons
                             profileId={profile._id}
                             addons={addons}
                         />
+                        <hr />
                         <ContentSettings
                             profileId={profile._id}
                             contentSettings={contentSettings}

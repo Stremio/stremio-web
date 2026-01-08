@@ -63,11 +63,11 @@ const Addons = ({ profileId, addons }: Props) => {
                 {addons?.map((addon) => (
                     <Item key={addon.transportUrl} {...addon} handleUninstall={handleUninstall} />
                 ))}
+            </div>
+            <div className={styles['footer']}>
                 {addMode && (
                     <Add onCancel={onCancel} onAddUrl={handleAddUrl} />
                 )}
-            </div>
-            <div className={styles['footer']}>
                 <Button
                     className={styles['add-button']}
                     onClick={onAdd}
