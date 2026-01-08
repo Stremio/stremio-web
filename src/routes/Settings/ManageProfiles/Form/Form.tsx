@@ -137,12 +137,12 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                     <Box row>
                         <Addons
                             profileId={profile._id}
-                            addons={addons}
+                            addons={addons as Addon[]}
                         />
                         <hr />
                         <ContentSettings
                             profileId={profile._id}
-                            contentSettings={contentSettings}
+                            contentSettings={contentSettings as ContentSetting[]}
                         />
                     </Box>
                     : null
