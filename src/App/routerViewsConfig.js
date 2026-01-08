@@ -50,15 +50,7 @@ const routerViewsConfig = [
         {
             ...routesRegexp.settings,
             component: routes.Settings
-        }
-    ],
-    [
-        {
-            ...routesRegexp.player,
-            component: routes.Player
-        }
-    ],
-    [
+        },
         {
             ...routesRegexp.profiles,
             component: routes.UserProfiles
@@ -66,7 +58,13 @@ const routerViewsConfig = [
         {
             ...routesRegexp.manage,
             component: routes.ManageProfiles
-        },
+        }
+    ],
+    [
+        {
+            ...routesRegexp.player,
+            component: routes.Player
+        }
     ]
 ];
 
