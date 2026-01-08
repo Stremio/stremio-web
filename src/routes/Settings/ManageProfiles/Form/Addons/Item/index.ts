@@ -1,3 +1,3 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-export { default } from './ProfileAddons';
+export { default } from './Item';

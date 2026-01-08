@@ -4,14 +4,14 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Button } from 'stremio/components';
-import styles from './ConfirmDeletion.less';
+import styles from './Confirmation.less';
 
 type Props = {
     onCancel: () => void;
     onConfirm: () => void;
 };
 
-const ConfirmDeletion = ({ onCancel, onConfirm }: Props) => {
+const Confirmation = ({ onCancel, onConfirm }: Props) => {
     const { t } = useTranslation();
 
     return (
@@ -32,5 +32,5 @@ const ConfirmDeletion = ({ onCancel, onConfirm }: Props) => {
     );
 };
 
-export default ConfirmDeletion;
+export default Confirmation;
 

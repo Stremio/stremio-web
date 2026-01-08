@@ -1,19 +1,20 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useServices } from 'stremio/services';
-import { Button, Image } from 'stremio/components';
+import { Button } from 'stremio/components';
 import Icon from '@stremio/stremio-icons/react';
-import AddAddonItem from './AddAddonItem';
-import styles from './ProfileAddons.less';
+import Item from './Item';
+import Add from './Add';
+import styles from './Addons.less';
 
 type Props = {
     profileId: string;
     addons: Addon[];
 };
 
-const ProfileAddons = ({ profileId, addons }: Props) => {
+const Addons = ({ profileId, addons }: Props) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const [addMode, setAddMode] = useState(false);
@@ -26,7 +27,7 @@ const ProfileAddons = ({ profileId, addons }: Props) => {
         setAddMode(false);
     };
 
-    const handleAddUrl = useCallback((addon: Addon) => {
+    const handleAddUrl = (addon: Addon) => {
         core.transport.dispatch({
             action: 'ProfilesManager',
             args: {
@@ -38,7 +39,7 @@ const ProfileAddons = ({ profileId, addons }: Props) => {
             },
         });
         setAddMode(false);
-    }, [profileId]);
+    };
 
     const handleUninstall = (addon: Addon) => {
         core.transport.dispatch({
@@ -60,37 +61,15 @@ const ProfileAddons = ({ profileId, addons }: Props) => {
             </div>
             <div className={styles['list']}>
                 {addons?.map((addon) => (
-                    <div key={addon.transportUrl} className={styles['item']}>
-                        <div className={styles['content']}>
-                            {
-                                addon.manifest.logo ?
-                                    <Image
-                                        className={styles['icon']}
-                                        src={addon.manifest.logo}
-                                        alt={addon.manifest.name}
-                                    />
-                                    :
-                                    <Icon className={styles['icon']} name={'addons'} />
-                            }
-                            <div className={styles['title']}>{addon.manifest.name}</div>
-                        </div>
-                        {!addon.flags?.protected && (
-                            <Button
-                                className={styles['action']}
-                                onClick={() => handleUninstall(addon)}
-                            >
-                                <Icon className={styles['icon']} name={'bin'} />
-                            </Button>
-                        )}
-                    </div>
+                    <Item key={addon.transportUrl} {...addon} handleUninstall={handleUninstall} />
                 ))}
                 {addMode && (
-                    <AddAddonItem onCancel={onCancel} onAddUrl={handleAddUrl} />
+                    <Add onCancel={onCancel} onAddUrl={handleAddUrl} />
                 )}
             </div>
             <div className={styles['footer']}>
                 <Button
-                    className={styles['add-addon']}
+                    className={styles['add-button']}
                     onClick={onAdd}
                 >
                     <Icon name={'add'} className={styles['icon']} />
@@ -101,4 +80,4 @@ const ProfileAddons = ({ profileId, addons }: Props) => {
     );
 };
 
-export default ProfileAddons;
+export default Addons;

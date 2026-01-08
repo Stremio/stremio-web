@@ -6,28 +6,26 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { useBinaryState } from 'stremio/common';
 import { Button, Image, PinCode, TextInput, Toggle } from 'stremio/components';
-import ConfirmDeletion from './ConfirmDeletion';
-import Box from './Box';
-import Row from './Row';
-import Column from './Column';
-import AvatarGallery from './AvatarGallery';
-import ProfileAddons from './ProfileAddons';
-import ProfileContentSettings from './ProfileContentSettings';
 import { useFormState } from './useFormState';
 import { useFormActions } from './useFormActions';
+import Confirmation from './Confirmation';
+import Box from './Box';
+import Avatars from './Avatars';
+import Addons from './Addons';
+import ContentSettings from './ContentSettings';
 import styles from './Form.less';
 
 type Props = {
-    profile: UserProfile | undefined;
-    isAddNewProfile: boolean;
+    profile: UserProfile;
+    addMode: boolean;
     profileId?: string;
     contentSettings?: ContentSettings;
 };
 
-const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) => {
+const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
     const { t } = useTranslation();
 
-    const [showDeleteConfirmation, openDeleteConfirmation, closeDeleteConfirmation] = useBinaryState(false);
+    const [showConfirmation, openConfirmation, closeConfirmation] = useBinaryState(false);
 
     const {
         data,
@@ -35,19 +33,19 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
         selectedAvatar,
         handleFieldChange,
         handleToggle,
-        handleInput,
         handleAvatar,
+        handleInput,
         clearPinFields,
         resetForm,
-    } = useFormState({ profile, isAddNewProfile, profileId });
+    } = useFormState({ profile, addMode, profileId });
 
-    const { handleSave, handleDeleteConfirm } = useFormActions({
+    const { handleSave, handleDelete } = useFormActions({
         data,
-        isAddNewProfile,
+        addMode,
         profile,
         clearPinFields,
         resetForm,
-        closeDeleteConfirmation,
+        closeConfirmation,
     });
 
     const addons = useMemo(() => {
@@ -55,77 +53,77 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
     }, [profile?.addons]);
 
     React.useEffect(() => {
-        closeDeleteConfirmation();
-    }, [profileId, closeDeleteConfirmation]);
+        closeConfirmation();
+    }, [profileId, closeConfirmation]);
 
     return (
         <div className={styles['form']}>
             <div className={styles['header']}>
-                <div className={styles['title']}>{isAddNewProfile ? t('USER_PROFILES_ADD_PROFILE_TITLE') : t('USER_PROFILES_MANAGE_PROFILE_TITLE')}</div>
+                <div className={styles['title']}>{addMode ? t('USER_PROFILES_ADD_PROFILE_TITLE') : t('USER_PROFILES_MANAGE_PROFILE_TITLE')}</div>
             </div>
-            <Row settings>
-                <Column>
+            <Box row settings transparent>
+                <Box column transparent>
                     <Box>
                         <div className={styles['name-row']}>
                             <div className={styles['avatar-wrapper']}>
                                 <Image
                                     className={styles['avatar']}
                                     src={selectedAvatar}
-                                    alt=""
+                                    alt={''}
                                 />
                                 <Button className={styles['edit']}>
                                     <Icon name={'edit'} />
                                 </Button>
                             </div>
-                            <Column>
+                            <Box column transparent>
                                 <div className={styles['label']}>{t('USER_PROFILES_PROFILE_NAME')}</div>
                                 <TextInput
                                     className={styles['name-input']}
                                     value={data.name}
                                     onChange={handleInput('name')}
                                 />
-                            </Column>
+                            </Box>
                         </div>
-                        <AvatarGallery
+                        <Avatars
                             selectedAvatar={data.selectedAvatar}
                             onAvatarSelect={handleAvatar}
                         />
                     </Box>
                     {
-                        isAddNewProfile ?
+                        addMode ?
                             <Box>
-                                <Row addons>
+                                <Box addons transparent>
                                     <div className={styles['title']}>{t('USER_PROFILES_CLONE_ADDONS')}</div>
                                     <Toggle
                                         checked={data.cloneAddons}
                                         onClick={handleToggle('cloneAddons')}
                                     />
-                                </Row>
+                                </Box>
                                 <div className={styles['description']}>{t('USER_PROFILES_CLONE_ADDONS_DESCRIPTION')}</div>
-                                <Row addons>
+                                <Box addons transparent>
                                     <div className={styles['title']}>{t('USER_PROFILES_ALLOW_MANAGE_ADDONS')}</div>
                                     <Toggle
                                         checked={data.canManageAddons}
                                         onClick={handleToggle('canManageAddons')}
                                     />
-                                </Row>
+                                </Box>
                             </Box>
                             : null
                     }
                     {
-                        !isAddNewProfile && !profile?.isMaster ?
+                        !addMode && !profile?.isMaster ?
                             <Box>
-                                <Row addons>
+                                <Box addons transparent>
                                     <div className={styles['title']}>{t('USER_PROFILES_ALLOW_MANAGE_ADDONS')}</div>
                                     <Toggle
                                         checked={data.canManageAddons}
                                         onClick={handleToggle('canManageAddons')}
                                     />
-                                </Row>
+                                </Box>
                             </Box>
                             : null
                     }
-                </Column>
+                </Box>
                 <Box>
                     <div className={classNames(styles['title'], styles['text-center'])}>{profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN') : t('USER_PROFILES_SET_PIN')}</div>
                     <div className={classNames(styles['description'], styles['text-center'])}>{profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN_DESCRIPTION') : t('USER_PROFILES_SET_PIN_DESCRIPTION')}</div>
@@ -133,15 +131,15 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
                     <div className={classNames(styles['title'], styles['text-center'])}>{t('USER_PROFILES_CONFIRM_PIN')}</div>
                     <PinCode value={data.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
                 </Box>
-            </Row>
+            </Box>
             {
-                !isAddNewProfile && !profile?.isMaster && profile?._id ?
+                !addMode && !profile?.isMaster && profile?._id ?
                     <Box className={styles['management-section']}>
-                        <ProfileAddons
+                        <Addons
                             profileId={profile._id}
                             addons={addons}
                         />
-                        <ProfileContentSettings
+                        <ContentSettings
                             profileId={profile._id}
                             contentSettings={contentSettings}
                         />
@@ -149,18 +147,18 @@ const Form = ({ profile, isAddNewProfile, profileId, contentSettings }: Props) =
                     : null
             }
             {
-                !isAddNewProfile && !profile?.isMaster && !showDeleteConfirmation ?
-                    <Button className={styles['action-profile']} onClick={openDeleteConfirmation}>
+                !addMode && !profile?.isMaster && !showConfirmation ?
+                    <Button className={styles['action-profile']} onClick={openConfirmation}>
                         <Icon className={styles['icon']} name={'bin'} />
                         <div className={styles['label']}>{t('USER_PROFILES_DELETE_PROFILE_BUTTON')}</div>
                     </Button>
                     : null
             }
             {
-                !isAddNewProfile && showDeleteConfirmation ?
-                    <ConfirmDeletion
-                        onCancel={closeDeleteConfirmation}
-                        onConfirm={handleDeleteConfirm}
+                !addMode && showConfirmation ?
+                    <Confirmation
+                        onCancel={closeConfirmation}
+                        onConfirm={handleDelete}
                     />
                     : null
             }

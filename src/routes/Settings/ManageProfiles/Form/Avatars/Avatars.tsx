@@ -1,17 +1,17 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import classNames from 'classnames';
 import React from 'react';
+import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { Image } from 'stremio/components';
-import styles from './AvatarGallery.less';
+import styles from './Avatars.less';
 
 type Props = {
     selectedAvatar: number;
     onAvatarSelect: (idx: number) => () => void;
 };
 
-const AvatarGallery = ({ selectedAvatar, onAvatarSelect }: Props) => {
+const Avatars = ({ selectedAvatar, onAvatarSelect }: Props) => {
     const { t } = useTranslation();
 
     return (
@@ -34,5 +34,5 @@ const AvatarGallery = ({ selectedAvatar, onAvatarSelect }: Props) => {
     );
 };
 
-export default AvatarGallery;
+export default Avatars;
 

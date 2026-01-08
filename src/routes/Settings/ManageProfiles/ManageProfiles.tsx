@@ -3,8 +3,8 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProfiles, withCoreSuspender } from 'stremio/common';
-import useProfilesManager from 'stremio/common/useProfilesManager';
 import { MainNavBars } from 'stremio/components';
+import useProfilesManager from 'stremio/common/useProfilesManager';
 import Profiles from './Profiles';
 import Form from './Form';
 import styles from './ManageProfiles.less';
@@ -18,19 +18,18 @@ type Props = {
 const ManageProfiles = ({ urlParams }: Props) => {
     const { t } = useTranslation();
     const { userProfiles } = useProfiles();
-    const urlProfileId = urlParams.id;
 
     const profileId = useMemo(() => {
-        if (urlProfileId) {
-            return urlProfileId;
+        if (urlParams.id) {
+            return urlParams.id;
         }
         const master = userProfiles?.find((p) => p.isMaster);
         return master?._id;
-    }, [urlProfileId, userProfiles]);
+    }, [urlParams.id, userProfiles]);
 
     const profilesManager = useProfilesManager(profileId);
 
-    const isAddNewProfile = useMemo(() => profileId === 'add', [profileId]);
+    const addMode = useMemo(() => profileId === 'add', [profileId]);
 
     const profile = useMemo(() => {
         return profilesManager?.profileData?.profile;
@@ -41,10 +40,10 @@ const ManageProfiles = ({ urlParams }: Props) => {
     }, [profilesManager]);
 
     React.useEffect(() => {
-        if (!urlProfileId && profileId && profileId !== 'add') {
+        if (!urlParams.id && profileId && profileId !== 'add') {
             window.location.replace(`#/settings/manage-profiles/${profileId}`);
         }
-    }, [urlProfileId, profileId]);
+    }, [urlParams.id, profileId]);
 
     return (
         <MainNavBars
@@ -62,7 +61,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
                     <Form
                         profile={profile}
                         contentSettings={contentSettings}
-                        isAddNewProfile={isAddNewProfile}
+                        isAddNewProfile={addMode}
                         profileId={profileId}
                     />
                 </div>

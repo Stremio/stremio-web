@@ -10,7 +10,10 @@ type Props = {
 };
 
 const ContentSettings = ({ ctx }: Props) => {
-    const { updatePosition, updateVisibility, updateTitle, settings, categories } = useContentSettings(ctx);
+    const { updatePosition, updateVisibility, updateTitle, settings, categories } = useContentSettings({
+        contentSettings: ctx.contentSettings,
+        variant: 'ctx',
+    });
 
     return (
         <div className={styles['content-settings']}>

@@ -1,10 +1,12 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+import { useMemo } from 'react';
 import { useServices } from 'stremio/services';
 import useModelState from './useModelState';
-import { useMemo } from 'react';
 
 const useProfiles = () => {
     const { core } = useServices();
-    const ctx: Ctx = useModelState({ model: 'ctx' });
+    const ctx = useModelState({ model: 'ctx' }) as Ctx;
 
     const userProfiles = useMemo(() => {
         return ctx.userProfiles;

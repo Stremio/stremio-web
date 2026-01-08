@@ -1,23 +1,23 @@
 import React from 'react';
 import { Chips, SortableList } from 'stremio/components';
 import useTranslate from 'stremio/common/useTranslate';
-import useProfileContentSettings from './useProfileContentSettings';
-import styles from './ProfileContentSettings.less';
+import { useContentSettings } from 'stremio/common';
+import styles from './ContentSettings.less';
 
 type Props = {
     contentSettings: ContentSettings;
     profileId: string;
 };
 
-const ProfileContentSettings = ({ contentSettings, profileId }: Props) => {
+const ContentSettings = ({ contentSettings, profileId }: Props) => {
     const translate = useTranslate();
     const {
-        items,
+        settings,
         categories,
         updatePosition,
         updateVisibility,
         updateTitle,
-    } = useProfileContentSettings(contentSettings, profileId);
+    } = useContentSettings({ contentSettings, variant: 'profilesManager', profileId });
 
     return (
         <div className={styles['profile-content-settings']}>
@@ -27,7 +27,7 @@ const ProfileContentSettings = ({ contentSettings, profileId }: Props) => {
             <Chips {...categories} type={'category'} scrollable={false} />
             <SortableList
                 className={styles['categories-content']}
-                items={items}
+                items={settings}
                 onPositionChanged={updatePosition}
                 onActiveChanged={updateVisibility}
                 onLabelChanged={updateTitle}
@@ -36,4 +36,4 @@ const ProfileContentSettings = ({ contentSettings, profileId }: Props) => {
     );
 };
 
-export default ProfileContentSettings;
+export default ContentSettings;

@@ -1,12 +1,35 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useServices } from 'stremio/services';
 import useTranslate from 'stremio/common/useTranslate';
 
 const GROUPS = ['Board', 'Search', 'Streams'];
 
-const useContentSettings = (ctx: Ctx) => {
+const CONTENT_SETTINGS_ACTIONS = {
+    ctx: {
+        action: 'Ctx',
+        updatePosition: 'UpdateContentPosition',
+        updateVisibility: 'UpdateContentVisibility',
+        updateTitle: 'UpdateContentTitle',
+    },
+    profilesManager: {
+        action: 'ProfilesManager',
+        updatePosition: 'UpdateContentPositionForProfile',
+        updateVisibility: 'UpdateContentVisibilityForProfile',
+        updateTitle: 'UpdateContentTitleForProfile',
+    },
+};
+
+type ActionVariant = keyof typeof CONTENT_SETTINGS_ACTIONS;
+
+type Props = {
+    contentSettings: ContentSettings;
+    variant: ActionVariant;
+    profileId?: string;
+};
+
+const useContentSettings = ({ contentSettings, variant, profileId }: Props) => {
     const t = useTranslate();
     const { core } = useServices();
 
@@ -18,39 +41,45 @@ const useContentSettings = (ctx: Ctx) => {
 
     const [group, setGroup] = useState(GROUPS[0]);
 
-    const updatePosition = (key: string, position: number) => {
-        if (position < 0) {
-            return;
+    const actions = CONTENT_SETTINGS_ACTIONS[variant];
+
+    const args = useCallback((args: Record<string, unknown>) => {
+        if (variant === 'profilesManager' && profileId) {
+            return { profile_id: profileId, ...args };
         }
+        return args;
+    }, [variant, profileId]);
 
+    const updatePosition = useCallback((key: string, position: number) => {
+        if (position < 0) return;
         core.transport.dispatch({
-            action: 'Ctx',
+            action: actions.action,
             args: {
-                action: 'UpdateContentPosition',
-                args: { key: key, position: position },
+                action: actions.updatePosition,
+                args: args({ key, position }),
             },
         });
-    };
+    }, [actions, args]);
 
-    const updateVisibility = (key: string, visibility: boolean) => {
+    const updateVisibility = useCallback((key: string, visibility: boolean) => {
         core.transport.dispatch({
-            action: 'Ctx',
+            action: actions.action,
             args: {
-                action: 'UpdateContentVisibility',
-                args: { key: key, state: visibility },
+                action: actions.updateVisibility,
+                args: args({ key, state: visibility }),
             },
         });
-    };
+    }, [actions, args]);
 
-    const updateTitle = (key: string, title: string | null) => {
+    const updateTitle = useCallback((key: string, title: string | null) => {
         core.transport.dispatch({
-            action: 'Ctx',
+            action: actions.action,
             args: {
-                action: 'UpdateContentTitle',
-                args: { key: key, name: title },
+                action: actions.updateTitle,
+                args: args({ key, title }),
             },
         });
-    };
+    }, [actions, args]);
 
     const categories = useMemo(() => ({
         options: GROUPS.map((id) => ({
@@ -63,7 +92,7 @@ const useContentSettings = (ctx: Ctx) => {
     }), [group]);
 
     const settings = useMemo(() => (
-        ctx.contentSettings
+        contentSettings
             .filter((settings) => settings.group === group)
             .map(({ key, addon, catalog, position, hidden, title }) => ({
                 id: key,
@@ -72,7 +101,7 @@ const useContentSettings = (ctx: Ctx) => {
                 position,
                 active: !hidden,
             }))
-    ), [ctx.contentSettings, group]);
+    ), [contentSettings, group]);
 
     return {
         categories,

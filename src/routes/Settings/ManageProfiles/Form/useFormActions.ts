@@ -6,20 +6,20 @@ import type { Data } from './useFormState';
 
 type Props = {
     data: Data;
-    isAddNewProfile: boolean;
+    addMode: boolean;
     profile: UserProfile | undefined;
     clearPinFields: () => void;
     resetForm: () => void;
-    closeDeleteConfirmation: () => void;
+    closeConfirmation: () => void;
 };
 
 export const useFormActions = ({
     data,
-    isAddNewProfile,
+    addMode,
     profile,
     clearPinFields,
     resetForm,
-    closeDeleteConfirmation,
+    closeConfirmation,
 }: Props) => {
     const { deleteProfile, createProfile, updateProfile, userProfiles } = useProfiles();
 
@@ -36,19 +36,17 @@ export const useFormActions = ({
             return;
         }
 
-        if (isAddNewProfile) {
+        if (addMode) {
             createProfile(data.cloneAddons, data.canManageAddons, data.name, data.pin);
-            // Clear form state immediately after profile creation to reset PIN fields
             resetForm();
             navigateToMasterProfile();
         } else if (profile) {
             updateProfile(profile._id, data.canManageAddons, data.name, data.pin);
-            // Clear PIN fields after successful update
             clearPinFields();
         }
     }, [
         data,
-        isAddNewProfile,
+        addMode,
         profile,
         createProfile,
         updateProfile,
@@ -57,16 +55,16 @@ export const useFormActions = ({
         navigateToMasterProfile,
     ]);
 
-    const handleDeleteConfirm = useCallback(() => {
+    const handleDelete = useCallback(() => {
         if (profile) {
             deleteProfile(profile._id);
-            closeDeleteConfirmation();
+            closeConfirmation();
             navigateToMasterProfile();
         }
-    }, [profile, closeDeleteConfirmation, deleteProfile, navigateToMasterProfile]);
+    }, [profile, closeConfirmation, deleteProfile, navigateToMasterProfile]);
 
     return {
         handleSave,
-        handleDeleteConfirm,
+        handleDelete,
     };
 };

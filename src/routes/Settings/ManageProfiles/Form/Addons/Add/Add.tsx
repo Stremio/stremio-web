@@ -2,21 +2,11 @@
 
 import React, { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Icon from '@stremio/stremio-icons/react';
 import { Button, TextInput } from 'stremio/components';
-const useAddonDetails = require('stremio/components/AddonDetailsModal/useAddonDetails');
-import styles from './AddAddonItem.less';
-
-type AddonDetailsState = {
-    selected: { transportUrl: string } | null;
-    remoteAddon: {
-        content: {
-            type: 'Loading' | 'Ready' | 'Err';
-            content: Addon | { message: string };
-        };
-    } | null;
-    localAddon: Addon | null;
-};
+import useAddonDetails from 'stremio/components/AddonDetailsModal/useAddonDetails';
+import classNames from 'classnames';
+import Icon from '@stremio/stremio-icons/react';
+import styles from './Add.less';
 
 type Props = {
     onCancel: () => void;
@@ -28,7 +18,7 @@ const AddAddonItem = ({ onCancel, onAddUrl }: Props) => {
     const [inputValue, setInputValue] = useState('');
     const [transportUrl, setTransportUrl] = useState<string | null>(null);
 
-    const addonDetails = useAddonDetails(transportUrl) as AddonDetailsState;
+    const addonDetails = useAddonDetails(transportUrl);
 
     const handleValueChange = useCallback(({ target }: ChangeEvent<HTMLInputElement>) => {
         setInputValue(target.value);
@@ -49,7 +39,7 @@ const AddAddonItem = ({ onCancel, onAddUrl }: Props) => {
     }, [transportUrl, addonDetails.remoteAddon, onAddUrl]);
 
     return (
-        <div className={styles['add-item']}>
+        <div className={classNames(styles['add-item'],styles['item'])}>
             <TextInput
                 className={styles['input']}
                 value={inputValue}

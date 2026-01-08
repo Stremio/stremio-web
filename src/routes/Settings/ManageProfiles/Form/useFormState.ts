@@ -21,14 +21,14 @@ const initialData: Data = {
 };
 
 type Props = {
+    addMode: boolean;
     profile: UserProfile | undefined;
-    isAddNewProfile: boolean;
     profileId?: string;
 };
 
-export const useFormState = ({ profile, isAddNewProfile, profileId }: Props) => {
+export const useFormState = ({ addMode, profile, profileId }: Props) => {
     const [data, setData] = useState<Data>(() =>
-        profile && !isAddNewProfile
+        profile && !addMode
             ? { ...initialData, name: profile.name, selectedAvatar: profile.avatar || 0, canManageAddons: profile.canManageAddons ?? true }
             : initialData
     );
@@ -69,7 +69,7 @@ export const useFormState = ({ profile, isAddNewProfile, profileId }: Props) => 
 
     // Sync form state when profile changes
     useEffect(() => {
-        if (profile && !isAddNewProfile) {
+        if (profile && !addMode) {
             // TODO: fix avatar in ManageProfiles
             setData((prev) => ({
                 ...prev,
@@ -82,10 +82,10 @@ export const useFormState = ({ profile, isAddNewProfile, profileId }: Props) => 
         } else {
             setData(initialData);
         }
-    }, [profileId, profile, isAddNewProfile]);
+    }, [profileId, profile, addMode]);
 
     const hasChanges = (() => {
-        if (isAddNewProfile) {
+        if (addMode) {
             return data.name.trim() !== '';
         }
         if (!profile) return false;

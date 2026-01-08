@@ -9,10 +9,57 @@
     padding: 2rem;
     margin-bottom: 1rem;
     border-radius: 0.25rem;
+
+    &.row {
+        flex-direction: row;
+        flex: 1;
+        gap: 1rem;
+    }
+
+    &.column {
+        flex: 2;
+    }
+
+    &.addons {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0;
+        flex: none;
+        gap: 0;
+    }
+
+    &.settings {
+        flex: 1;
+        gap: 1rem;
+    }
+
+    &.transparent {
+        background: transparent;
+        padding: 0;
+        margin-bottom: 0;
+        border-radius: 0;
+    }
 }
 
 @media only screen and (max-width: @small) {
     .box {
         padding: 1.25rem;
+
+        &.row {
+            flex-direction: column;
+        }
+
+        &.addons {
+            flex-direction: row;
+        }
+
+        &.settings {
+            flex-direction: column;
+        }
+
+        &.transparent {
+            padding: 0;
+        }
     }
 }
