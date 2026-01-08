@@ -61,7 +61,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
                     <Form
                         profile={profile}
                         contentSettings={contentSettings}
-                        isAddNewProfile={addMode}
+                        addMode={addMode}
                         profileId={profileId}
                     />
                 </div>
