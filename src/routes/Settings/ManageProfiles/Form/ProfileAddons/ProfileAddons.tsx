@@ -74,12 +74,14 @@ const ProfileAddons = ({ profileId, addons }: Props) => {
                             }
                             <div className={styles['title']}>{addon.manifest.name}</div>
                         </div>
-                        <Button
-                            className={styles['action']}
-                            onClick={() => handleUninstall(addon)}
-                        >
-                            <Icon className={styles['icon']} name={'bin'} />
-                        </Button>
+                        {!addon.flags?.protected && (
+                            <Button
+                                className={styles['action']}
+                                onClick={() => handleUninstall(addon)}
+                            >
+                                <Icon className={styles['icon']} name={'bin'} />
+                            </Button>
+                        )}
                     </div>
                 ))}
                 {addMode && (
