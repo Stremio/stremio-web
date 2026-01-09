@@ -1,7 +1,10 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useServices } from 'stremio/services';
+import { useAvatar } from 'stremio/common/useAvatar';
+import { useProfiles } from 'stremio/common/useProfiles';
 import { Link } from '../../components';
+import { Avatar } from 'stremio/components';
 import styles from './User.less';
 
 type Props = {
@@ -11,16 +14,13 @@ type Props = {
 const User = ({ profile }: Props) => {
     const { t } = useTranslation();
     const { core } = useServices();
+    const { currentProfile } = useProfiles();
 
-    const avatar = useMemo(() => (
-        !profile.auth ?
-            `url('${require('/images/anonymous.png')}')`
-            :
-            profile.auth.user.avatar ?
-                `url('${profile.auth.user.avatar}')`
-                :
-                `url('${require('/images/avatar-0.png')}')`
-    ), [profile.auth]);
+    const { avatarUrl } = useAvatar({
+        profileAvatar: currentProfile?.avatar,
+        userAvatar: profile.auth?.user?.avatar,
+        anonymous: !profile.auth
+    });
 
     const onLogout = useCallback(() => {
         core.transport.dispatch({
@@ -34,10 +34,7 @@ const User = ({ profile }: Props) => {
     return (
         <div className={styles['user']}>
             <div className={styles['user-info-content']}>
-                <div
-                    className={styles['avatar-container']}
-                    style={{ backgroundImage: avatar }}
-                />
+                <Avatar className={styles['avatar-container']} src={avatarUrl} />
                 <div className={styles['email-logout-container']}>
                     <div className={styles['email-label-container']} title={profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}>
                         <div className={styles['email-label']}>

@@ -3,11 +3,12 @@
 import classNames from 'classnames';
 import React, { useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import Icon from '@stremio/stremio-icons/react';
 import { useBinaryState } from 'stremio/common';
-import { Button, Image, PinCode, TextInput, Toggle } from 'stremio/components';
+import { Button, PinCode, TextInput, Toggle } from 'stremio/components';
+import { Avatar } from 'stremio/components';
 import { useFormState } from './useFormState';
 import { useFormActions } from './useFormActions';
+import Icon from '@stremio/stremio-icons/react';
 import Confirmation from './Confirmation';
 import Box from './Box';
 import Avatars from './Avatars';
@@ -30,13 +31,13 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
     const {
         data,
         hasChanges,
-        selectedAvatar,
         handleFieldChange,
         handleToggle,
         handleAvatar,
         handleInput,
         clearPinFields,
         resetForm,
+        avatarUrl,
     } = useFormState({ profile, addMode, profileId });
 
     const { handleSave, handleDelete } = useFormActions({
@@ -66,10 +67,9 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                     <Box>
                         <div className={styles['name-row']}>
                             <div className={styles['avatar-wrapper']}>
-                                <Image
+                                <Avatar
                                     className={styles['avatar']}
-                                    src={selectedAvatar}
-                                    alt={''}
+                                    src={avatarUrl}
                                 />
                                 <Button className={styles['edit']}>
                                     <Icon name={'edit'} />
@@ -85,8 +85,8 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                             </Box>
                         </div>
                         <Avatars
-                            selectedAvatar={data.selectedAvatar}
                             onAvatarSelect={handleAvatar}
+                            selectedAvatar={data.selectedAvatar}
                         />
                     </Box>
                     {
@@ -125,10 +125,16 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                     }
                 </Box>
                 <Box>
-                    <div className={classNames(styles['title'], styles['text-center'])}>{profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN') : t('USER_PROFILES_SET_PIN')}</div>
-                    <div className={classNames(styles['description'], styles['text-center'])}>{profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN_DESCRIPTION') : t('USER_PROFILES_SET_PIN_DESCRIPTION')}</div>
+                    <div className={classNames(styles['title'], styles['text-center'])}>
+                        {profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN') : t('USER_PROFILES_SET_PIN')}
+                    </div>
+                    <div className={classNames(styles['description'], styles['text-center'])}>
+                        {profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN_DESCRIPTION') : t('USER_PROFILES_SET_PIN_DESCRIPTION')}
+                    </div>
                     <PinCode value={data.pin} size={'small'} onChange={handleFieldChange('pin')} />
-                    <div className={classNames(styles['title'], styles['text-center'])}>{t('USER_PROFILES_CONFIRM_PIN')}</div>
+                    <div className={classNames(styles['title'], styles['text-center'])}>
+                        {t('USER_PROFILES_CONFIRM_PIN')}
+                    </div>
                     <PinCode value={data.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
                 </Box>
             </Box>

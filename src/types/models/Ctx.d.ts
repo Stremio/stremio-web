@@ -99,7 +99,7 @@ type StreamingServerUrls = StreamingServerUrl[];
 type UserProfile = {
     _id: string;
     name: string;
-    avatar?: string;
+    avatar?: number;
     hasPin: boolean;
     isMaster?: boolean;
     selected?: boolean;

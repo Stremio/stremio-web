@@ -5,6 +5,7 @@ const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { Button, Image } = require('stremio/components');
+const { default: Avatar } = require('stremio/components/Avatar');
 const { default: useFullscreen } = require('stremio/common/useFullscreen');
 const usePWA = require('stremio/common/usePWA');
 const SearchBar = require('./SearchBar');
@@ -18,9 +19,9 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
     }, []);
     const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
     const [isIOSPWA] = usePWA();
-    const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, profile, avatar, menuOpen }) => (
+    const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, avatar, menuOpen }) => (
         <Button ref={ref} className={classnames(className, styles['menu-toggle'], styles['menu-button-container'])} tabIndex={-1} onClick={onClick}>
-            <Image src={avatar} alt={profile?.name || ''} className={styles['avatar']} />
+            <Avatar src={avatar} className={styles['avatar']} small />
             <Icon name={'caret-down'} className={classnames(styles['icon'], { [styles['open']]: menuOpen })} />
             {children}
         </Button>

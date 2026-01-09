@@ -1,3 +1,5 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
 import AddonDetailsModal from './AddonDetailsModal';
 import BottomSheet from './BottomSheet';
 import Button from './Button';
@@ -33,8 +35,10 @@ import Transition from './Transition';
 import Video from './Video';
 import PinCode from './PinCode';
 import PinCodeModal from './PinCodeModal';
+import Avatar from './Avatar';
 
 export {
+    Avatar,
     AddonDetailsModal,
     BottomSheet,
     Button,

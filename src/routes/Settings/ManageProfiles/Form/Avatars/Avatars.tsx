@@ -3,13 +3,16 @@
 import React from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
-import { Image } from 'stremio/components';
+import { Avatar } from 'stremio/components';
+import { getAvatarUrl } from 'stremio/common/useAvatar';
 import styles from './Avatars.less';
 
 type Props = {
-    selectedAvatar: number;
-    onAvatarSelect: (idx: number) => () => void;
+    selectedAvatar: number | null;
+    onAvatarSelect: (avatarIdx: number) => () => void;
 };
+
+const avatarIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 const Avatars = ({ selectedAvatar, onAvatarSelect }: Props) => {
     const { t } = useTranslation();
@@ -20,12 +23,11 @@ const Avatars = ({ selectedAvatar, onAvatarSelect }: Props) => {
                 <div className={styles['title']}>{t('USER_PROFILES_SELECT_AVATAR')}</div>
             </div>
             <div className={styles['content']}>
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((idx) => (
-                    <Image
+                {avatarIndices.map((idx) => (
+                    <Avatar
                         key={idx}
                         className={classNames(styles['avatar'], { [styles['selected']]: selectedAvatar === idx })}
-                        src={require(`/images/avatar-${idx}.png`)}
-                        alt={' '}
+                        src={getAvatarUrl(idx)}
                         onClick={onAvatarSelect(idx)}
                     />
                 ))}
@@ -35,4 +37,3 @@ const Avatars = ({ selectedAvatar, onAvatarSelect }: Props) => {
 };
 
 export default Avatars;
-

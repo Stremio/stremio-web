@@ -36,12 +36,14 @@ export const useFormActions = ({
             return;
         }
 
+        const avatar = data.selectedAvatar !== null ? data.selectedAvatar : undefined;
+
         if (addMode) {
-            createProfile(data.cloneAddons, data.canManageAddons, data.name, data.pin);
+            createProfile(data.cloneAddons, data.canManageAddons, data.name, data.pin, avatar);
             resetForm();
             navigateToMasterProfile();
         } else if (profile) {
-            updateProfile(profile._id, data.canManageAddons, data.name, data.pin);
+            updateProfile(profile._id, data.canManageAddons, data.name, data.pin, avatar);
             clearPinFields();
         }
     }, [

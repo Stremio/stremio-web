@@ -1,12 +1,13 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import { useState, useCallback, useEffect } from 'react';
+import { useAvatar } from 'stremio/common/useAvatar';
 
 export type Data = {
     name: string;
     pin: string;
     confirmPin: string;
-    selectedAvatar: string | number;
+    selectedAvatar: number | null;
     cloneAddons: boolean;
     canManageAddons: boolean;
 };
@@ -15,7 +16,7 @@ const initialData: Data = {
     name: '',
     pin: '',
     confirmPin: '',
-    selectedAvatar: 0,
+    selectedAvatar: null,
     cloneAddons: true,
     canManageAddons: true,
 };
@@ -29,7 +30,7 @@ type Props = {
 export const useFormState = ({ addMode, profile, profileId }: Props) => {
     const [data, setData] = useState<Data>(() =>
         profile && !addMode
-            ? { ...initialData, name: profile.name, selectedAvatar: profile.avatar || 0, canManageAddons: profile.canManageAddons ?? true }
+            ? { ...initialData, name: profile.name, selectedAvatar: profile.avatar ?? null, canManageAddons: profile.canManageAddons ?? true }
             : initialData
     );
 
@@ -55,8 +56,8 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         };
     }, [updateField]);
 
-    const handleAvatar = useCallback((idx: number) => {
-        return () => updateField('selectedAvatar', idx);
+    const handleAvatar = useCallback((avatarIdx: number) => {
+        return () => updateField('selectedAvatar', avatarIdx);
     }, [updateField]);
 
     const clearPinFields = useCallback(() => {
@@ -70,11 +71,10 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
     // Sync form state when profile changes
     useEffect(() => {
         if (profile && !addMode) {
-            // TODO: fix avatar in ManageProfiles
             setData((prev) => ({
                 ...prev,
                 name: profile.name,
-                selectedAvatar: 0,
+                selectedAvatar: profile.avatar !== undefined ? profile.avatar : null,
                 pin: '',
                 confirmPin: '',
                 canManageAddons: profile.canManageAddons ?? true,
@@ -82,7 +82,7 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         } else {
             setData(initialData);
         }
-    }, [profileId, profile, addMode]);
+    }, [profileId, profile?.name, profile?.avatar, profile?.canManageAddons, addMode]);
 
     const hasChanges = (() => {
         if (addMode) {
@@ -90,9 +90,12 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         }
         if (!profile) return false;
 
+        const currentAvatar = data.selectedAvatar;
+        const profileAvatar = profile.avatar !== undefined ? profile.avatar : null;
+
         const checks = [
             data.name !== profile.name,
-            data.selectedAvatar !== 0, // TODO: fix this when avatar logic is confirmed
+            currentAvatar !== profileAvatar,
             data.pin !== '',
             data.confirmPin !== '',
             data.canManageAddons !== (profile.canManageAddons ?? true)
@@ -101,20 +104,19 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         return checks.some(Boolean);
     })();
 
-    const selectedAvatar = (() => {
-        const chosenAvatar = require(`/images/avatar-${data.selectedAvatar}.png`);
-        return typeof profile?.avatar === 'string' && profile.avatar === chosenAvatar ? profile.avatar : chosenAvatar;
-    })();
+    const { avatarUrl } = useAvatar({
+        profileAvatar: data.selectedAvatar !== null ? data.selectedAvatar : undefined,
+    });
 
     return {
         data,
         hasChanges,
-        selectedAvatar,
         handleFieldChange,
         handleToggle,
         handleAvatar,
         handleInput,
         clearPinFields,
         resetForm,
+        avatarUrl,
     };
 };

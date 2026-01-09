@@ -4,12 +4,17 @@ import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import styles from './Profile.less';
-import { Image } from 'stremio/components';
+import { Avatar } from 'stremio/components';
+import { useAvatar } from 'stremio/common/useAvatar';
 
 type Props = UserProfile;
 
 const Profile = (props: Props) => {
     const { t } = useTranslation();
+
+    const { avatarUrl } = useAvatar({
+        profileAvatar: props.avatar,
+    });
 
     const onClick = useCallback(() => {
         window.location.replace(`#/settings/manage-profiles/${props._id}`);
@@ -20,7 +25,10 @@ const Profile = (props: Props) => {
             className={classNames(styles['profile'], { [styles['selected']]: props.selected })}
             onClick={onClick}
         >
-            <Image className={styles['avatar']} src={require('/images/avatar-0.png')} alt={'Avatar'} />
+            <Avatar
+                className={styles['avatar']}
+                src={avatarUrl}
+            />
             <div className={styles['content']}>
                 <div className={styles['name']}>{props.name}</div>
                 {
