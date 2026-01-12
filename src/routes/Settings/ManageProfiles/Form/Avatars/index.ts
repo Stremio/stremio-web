@@ -2,5 +2,6 @@
 
 import Avatars from './Avatars';
 
-export default Avatars;
+export { getAvatarUrl } from 'stremio/common';
 
+export default Avatars;

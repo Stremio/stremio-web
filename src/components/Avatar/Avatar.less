@@ -1,0 +1,25 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+.avatar {
+    background-size: cover;
+    background-position: center;
+    border-radius: 50%;
+    
+    &.placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        .icon {
+            width: 70%;
+            opacity: 0.6;
+            color: var(--primary-foreground-color);
+        }
+    }
+    
+    &.small {
+        .icon {
+            width: 50%;
+        }
+    }
+}

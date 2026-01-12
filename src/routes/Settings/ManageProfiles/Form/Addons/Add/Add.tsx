@@ -39,7 +39,7 @@ const AddAddonItem = ({ onCancel, onAddUrl }: Props) => {
     }, [transportUrl, addonDetails.remoteAddon, onAddUrl]);
 
     return (
-        <div className={classNames(styles['add-item'],styles['item'])}>
+        <div className={classNames(styles['add-item'], styles['item'])}>
             <TextInput
                 className={styles['input']}
                 value={inputValue}

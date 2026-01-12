@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useServices } from 'stremio/services';
 import useModelState from './useModelState';
 
-const useProfiles = () => {
+export const useProfiles = () => {
     const { core } = useServices();
     const ctx = useModelState({ model: 'ctx' }) as Ctx;
 
@@ -12,11 +12,11 @@ const useProfiles = () => {
         return ctx.userProfiles;
     }, [ctx.userProfiles]);
 
-    const currentProfile: UserProfile | null = useMemo(() => {
-        return userProfiles.find((profile: UserProfile) => profile.selected) || null;
+    const currentProfile = useMemo(() => {
+        return userProfiles.find((profile: UserProfile) => profile.selected);
     }, [userProfiles]);
 
-    const createProfile = (cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string) => {
+    const createProfile = (cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string, avatar?: number) => {
         const result = core.transport.dispatch({
             action: 'ProfilesManager',
             args: {
@@ -26,13 +26,14 @@ const useProfiles = () => {
                     clone_addons: cloneAddons,
                     pin: pin,
                     can_manage_addons: canManageAddons,
+                    avatar: avatar,
                 },
             },
         });
         return result;
     };
 
-    const updateProfile = (profileId: string, canManageAddons?: boolean, name?: string, pin?: string) => {
+    const updateProfile = (profileId: string, canManageAddons?: boolean, name?: string, pin?: string, avatar?: number) => {
         const result = core.transport.dispatch({
             action: 'ProfilesManager',
             args: {
@@ -42,6 +43,7 @@ const useProfiles = () => {
                     name: name,
                     pin: pin,
                     can_manage_addons: canManageAddons,
+                    avatar: avatar,
                 },
             },
         });
@@ -113,5 +115,3 @@ const useProfiles = () => {
         uninstallAddonForProfile,
     };
 };
-
-export default useProfiles;

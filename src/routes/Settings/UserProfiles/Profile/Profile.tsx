@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from 'stremio/common/Platform';
-import { BottomSheet, Image, ModalDialog, PinCodeModal } from 'stremio/components';
+import { Avatar, BottomSheet, ModalDialog, PinCodeModal } from 'stremio/components';
+import { useAvatar } from 'stremio/common/useAvatar';
 import classNames from 'classnames';
 import styles from './Profile.less';
 
@@ -15,6 +16,10 @@ const Profile = (props: Props) => {
     const { t } = useTranslation();
     const platform = usePlatform();
     const [pinModal, setPinModal] = useState(false);
+
+    const { avatarUrl } = useAvatar({
+        profileAvatar: props.avatar,
+    });
 
     // this needs to be refactored too many ifs
     // new action from core will always take the id and pin if needed
@@ -47,7 +52,7 @@ const Profile = (props: Props) => {
             className={classNames(styles['profile'], { [styles['selected']]: props.selected })}
             onClick={onClick}
         >
-            <Image className={styles['avatar']} src={require('/images/avatar-0.png')} />
+            <Avatar src={avatarUrl} className={styles['avatar']} small />
             <div className={styles['content']}>
                 <div className={styles['header']}>{props.name}</div>
                 {

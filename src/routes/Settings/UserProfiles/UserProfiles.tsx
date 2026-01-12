@@ -2,8 +2,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { withCoreSuspender } from 'stremio/common';
-import useProfiles from 'stremio/common/useProfiles';
+import { useProfiles, withCoreSuspender } from 'stremio/common';
 import { HorizontalNavBar } from 'stremio/components';
 import { Profile } from './Profile';
 import styles from './UserProfiles.less';

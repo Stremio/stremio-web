@@ -2,7 +2,7 @@
 
 import React, { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import useProfiles from 'stremio/common/useProfiles';
+import { useProfiles } from 'stremio/common/useProfiles';
 import { ContentSettings } from './ContentSettings';
 import { Category, Section, Link } from '../components';
 

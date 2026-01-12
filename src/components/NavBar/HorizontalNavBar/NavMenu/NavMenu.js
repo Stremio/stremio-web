@@ -7,6 +7,8 @@ const { useRouteFocused } = require('stremio-router');
 const Popup = require('stremio/components/Popup');
 const useBinaryState = require('stremio/common/useBinaryState');
 const useProfile = require('stremio/common/useProfile');
+const { useAvatar } = require('stremio/common/useAvatar');
+const { useProfiles } = require('stremio/common/useProfiles');
 const NavMenuContent = require('./NavMenuContent');
 const { default: SimplifiedMenuContent } = require('./SimplifiedMenuContent');
 const styles = require('./styles.less');
@@ -14,6 +16,7 @@ const styles = require('./styles.less');
 const NavMenu = (props) => {
     const routeFocused = useRouteFocused();
     const profile = useProfile();
+    const { currentProfile } = useProfiles();
     const [menuOpen, , closeMenu, toggleMenu] = useBinaryState(false);
     const popupLabelOnClick = React.useCallback((event) => {
         if (!event.nativeEvent.togglePopupPrevented) {
@@ -23,9 +26,11 @@ const NavMenu = (props) => {
     const popupMenuOnClick = React.useCallback((event) => {
         event.nativeEvent.togglePopupPrevented = true;
     }, []);
-    const avatar = React.useMemo(() => {
-        return profile.avatar || require('/images/avatar-0.png');
-    }, [profile]);
+    const { avatarUrl } = useAvatar({
+        profileAvatar: currentProfile?.avatar,
+        userAvatar: profile.auth?.user?.avatar,
+        anonymous: !profile.auth
+    });
     const renderLabel = React.useMemo(() => ({ ref, className, children }) => (
         props.renderLabel({
             ref,
@@ -33,10 +38,10 @@ const NavMenu = (props) => {
             onClick: popupLabelOnClick,
             children,
             profile,
-            avatar,
+            avatar: avatarUrl,
             menuOpen
         })
-    ), [menuOpen, popupLabelOnClick, props.renderLabel]);
+    ), [menuOpen, popupLabelOnClick, props.renderLabel, avatarUrl]);
     const renderMenu = React.useCallback(() => {
         return props.simplified ?
             <SimplifiedMenuContent onClick={popupMenuOnClick} />
