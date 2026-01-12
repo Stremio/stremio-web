@@ -84,7 +84,7 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         }
     }, [profileId, profile, addMode]);
 
-    const hasChanges = (() => {
+    const hasProfileChanges = (() => {
         if (addMode) {
             return data.name.trim() !== '';
         }
@@ -94,8 +94,7 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
             data.name !== profile.name,
             data.selectedAvatar !== 0, // TODO: fix this when avatar logic is confirmed
             data.pin !== '',
-            data.confirmPin !== '',
-            data.canManageAddons !== (profile.canManageAddons ?? true)
+            data.confirmPin !== ''
         ];
 
         return checks.some(Boolean);
@@ -108,7 +107,7 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
 
     return {
         data,
-        hasChanges,
+        hasProfileChanges,
         selectedAvatar,
         handleFieldChange,
         handleToggle,

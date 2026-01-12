@@ -29,7 +29,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
 
     const {
         data,
-        hasChanges,
+        hasProfileChanges,
         selectedAvatar,
         handleFieldChange,
         handleToggle,
@@ -54,6 +54,9 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
 
     useEffect(() => {
         closeConfirmation();
+        if (profileId === 'add') {
+            resetForm();
+        }
     }, [profileId, closeConfirmation]);
 
     return (
@@ -89,40 +92,6 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                             onAvatarSelect={handleAvatar}
                         />
                     </Box>
-                    {
-                        addMode ?
-                            <Box>
-                                <Box addons transparent>
-                                    <div className={styles['title']}>{t('USER_PROFILES_CLONE_ADDONS')}</div>
-                                    <Toggle
-                                        checked={data.cloneAddons}
-                                        onClick={handleToggle('cloneAddons')}
-                                    />
-                                </Box>
-                                <div className={styles['description']}>{t('USER_PROFILES_CLONE_ADDONS_DESCRIPTION')}</div>
-                                <Box addons transparent>
-                                    <div className={styles['title']}>{t('USER_PROFILES_ALLOW_MANAGE_ADDONS')}</div>
-                                    <Toggle
-                                        checked={data.canManageAddons}
-                                        onClick={handleToggle('canManageAddons')}
-                                    />
-                                </Box>
-                            </Box>
-                            : null
-                    }
-                    {
-                        !addMode && !profile?.isMaster ?
-                            <Box>
-                                <Box addons transparent>
-                                    <div className={styles['title']}>{t('USER_PROFILES_ALLOW_MANAGE_ADDONS')}</div>
-                                    <Toggle
-                                        checked={data.canManageAddons}
-                                        onClick={handleToggle('canManageAddons')}
-                                    />
-                                </Box>
-                            </Box>
-                            : null
-                    }
                 </Box>
                 <Box>
                     <div className={classNames(styles['title'], styles['text-center'])}>{profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN') : t('USER_PROFILES_SET_PIN')}</div>
@@ -132,6 +101,53 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                     <PinCode value={data.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
                 </Box>
             </Box>
+            <div className={styles['button-container']}>
+                <Button className={styles['button']} onClick={handleSave} disabled={!hasProfileChanges}>
+                    <Icon className={styles['icon']} name={'save'} />
+                    <div className={styles['label']}>{t('USER_PROFILES_SAVE_PROFILE_BUTTON')}</div>
+                </Button>
+            </div>
+            {
+                !profile.isMaster ?
+                    <div className={styles['header']}>
+                        <div className={styles['title']}>Customize addons &amp; catalogs</div>
+                    </div>
+                    : null
+            }
+            {
+                addMode ?
+                    <Box>
+                        <Box addons transparent>
+                            <div className={styles['title']}>{t('USER_PROFILES_CLONE_ADDONS')}</div>
+                            <Toggle
+                                checked={data.cloneAddons}
+                                onClick={handleToggle('cloneAddons')}
+                            />
+                        </Box>
+                        <div className={styles['description']}>{t('USER_PROFILES_CLONE_ADDONS_DESCRIPTION')}</div>
+                        <Box addons transparent>
+                            <div className={styles['title']}>{t('USER_PROFILES_ALLOW_MANAGE_ADDONS')}</div>
+                            <Toggle
+                                checked={data.canManageAddons}
+                                onClick={handleToggle('canManageAddons')}
+                            />
+                        </Box>
+                    </Box>
+                    : null
+            }
+            {
+                !addMode && !profile?.isMaster ?
+                    <Box>
+                        <Box addons transparent>
+                            <div className={styles['title']}>{t('USER_PROFILES_ALLOW_MANAGE_ADDONS')}</div>
+                            <Toggle
+                                checked={data.canManageAddons}
+                                onClick={handleToggle('canManageAddons')}
+                            />
+                        </Box>
+                    </Box>
+                    : null
+            }
             {
                 !addMode && !profile?.isMaster && profile?._id ?
                     <Box row>
@@ -142,7 +158,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                         <hr />
                         <ContentSettings
                             profileId={profile._id}
-                            contentSettings={contentSettings as ContentSetting[]}
+                            contentSettings={contentSettings as ContentSettings}
                         />
                     </Box>
                     : null
@@ -161,14 +177,6 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                         onCancel={closeConfirmation}
                         onConfirm={handleDelete}
                     />
-                    : null
-            }
-            {
-                hasChanges ?
-                    <Button className={styles['action-profile']} onClick={handleSave}>
-                        <Icon className={styles['icon']} name={'save'} />
-                        <div className={styles['label']}>{t('USER_PROFILES_SAVE_PROFILE_BUTTON')}</div>
-                    </Button>
                     : null
             }
         </div>
