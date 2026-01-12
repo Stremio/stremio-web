@@ -97,7 +97,8 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
             data.name !== profile.name,
             currentAvatar !== profileAvatar,
             data.pin !== '',
-            data.confirmPin !== ''
+            data.confirmPin !== '',
+            data.canManageAddons !== profile.canManageAddons,
         ];
 
         return checks.some(Boolean);

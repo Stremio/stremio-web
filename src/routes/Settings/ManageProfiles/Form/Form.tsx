@@ -107,19 +107,6 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                     <PinCode value={data.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
                 </Box>
             </Box>
-            <div className={styles['button-container']}>
-                <Button className={styles['button']} onClick={handleSave} disabled={!hasProfileChanges}>
-                    <Icon className={styles['icon']} name={'save'} />
-                    <div className={styles['label']}>{t('USER_PROFILES_SAVE_PROFILE_BUTTON')}</div>
-                </Button>
-            </div>
-            {
-                !profile.isMaster ?
-                    <div className={styles['header']}>
-                        <div className={styles['title']}>{t('USER_PROFILES_CUSTOMIZE_ADDONS_CONTENT')}</div>
-                    </div>
-                    : null
-            }
             {
                 addMode ?
                     <Box>
@@ -152,6 +139,21 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                             />
                         </Box>
                     </Box>
+                    : null
+            }
+
+            <div className={styles['button-container']}>
+                <Button className={styles['button']} onClick={handleSave} disabled={!hasProfileChanges}>
+                    <Icon className={styles['icon']} name={'save'} />
+                    <div className={styles['label']}>{t('USER_PROFILES_SAVE_PROFILE_BUTTON')}</div>
+                </Button>
+            </div>
+
+            {
+                !profile.isMaster && !addMode ?
+                    <div className={styles['header']}>
+                        <div className={styles['title']}>{t('USER_PROFILES_CUSTOMIZE_ADDONS_CONTENT')}</div>
+                    </div>
                     : null
             }
             {
