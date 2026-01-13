@@ -3,13 +3,12 @@
 import { useMemo } from 'react';
 import { useProfiles } from './useProfiles';
 
-const PROFILE_AVATAR_BASE_URL = 'https://www.stremio.com/images/';
+const PROFILE_AVATAR_BASE_URL = 'https://www.stremio.com/images/avatars/avatar';
 
 export const getAvatarUrl = (avatarIdx?: number) => {
     if (avatarIdx === undefined || avatarIdx < 0 || avatarIdx > 11) return null;
 
-    // testing only change to use const
-    return require(`/images/avatar-${avatarIdx}.png`);
+    return `${PROFILE_AVATAR_BASE_URL}-${avatarIdx}.png`;
 };
 
 type Props = {

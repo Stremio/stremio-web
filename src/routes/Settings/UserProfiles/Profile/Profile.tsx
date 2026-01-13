@@ -66,6 +66,7 @@ const Profile = (props: Props) => {
                     <ModalDialog className={styles['profile-modal-container']} onCloseRequest={onCloseRequest}>
                         <PinCodeModal
                             name={props.name}
+                            avatar={avatarUrl}
                             onChange={onChange}
                             autoFocus
                         />
@@ -75,6 +76,7 @@ const Profile = (props: Props) => {
             <BottomSheet title='Input Pin' show={props.hasPin && pinModal && platform.isMobile} onClose={onCloseRequest}>
                 <PinCodeModal
                     name={props.name}
+                    avatar={avatarUrl}
                     onChange={onChange}
                     autoFocus
                 />

@@ -33,7 +33,7 @@ const Avatar = ({ className, style = {}, src, small, children, onClick }: Props)
             style={style}
             onClick={onClick}
         >
-            <Icon className={styles['icon']} name="person-outline" />
+            <Icon className={styles['icon']} name={'person-outline'} />
             {children}
         </div>
     );
