@@ -65,16 +65,16 @@ const Addons = ({ profileId, addons }: Props) => {
                 ))}
             </div>
             <div className={styles['footer']}>
-                {addMode && (
+                {addMode ?
                     <Add onCancel={onCancel} onAddUrl={handleAddUrl} />
-                )}
-                <Button
-                    className={styles['add-button']}
-                    onClick={onAdd}
-                >
-                    <Icon name={'add'} className={styles['icon']} />
-                    {t('ADD_ADDON')}
-                </Button>
+                    : <Button
+                        className={styles['add-button']}
+                        onClick={onAdd}
+                    >
+                        <Icon name={'add'} className={styles['icon']} />
+                        {t('ADD_ADDON')}
+                    </Button>
+                }
             </div>
         </div>
     );

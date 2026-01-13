@@ -6,6 +6,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 12rem;
     color: var(--primary-foreground-color);
     padding: 1.5rem;
     opacity: 0.5;
@@ -36,6 +37,11 @@
             font-size: 2rem;
             font-weight: 500;
             text-align: center;
+            display: -webkit-box;
+            line-clamp: 2;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .label {
@@ -74,6 +80,8 @@
 
 @media only screen and (max-width: @minimum) {
     .profile {
+        width: 11rem;
+
         .avatar {
             width: 4rem;
             height: 4rem;

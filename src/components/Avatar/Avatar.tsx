@@ -19,9 +19,10 @@ const Avatar = ({ className, style = {}, src, small, children, onClick }: Props)
         return (
             <div
                 className={classnames(styles['avatar'], className)}
-                style={{ ...style, backgroundImage: `url('${src}')` }}
+                style={style}
                 onClick={onClick}
             >
+                <img className={styles['img']} src={src} />
                 {children}
             </div>
         );

@@ -111,16 +111,20 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                 addMode ?
                     <Box>
                         <Box addons transparent>
-                            <div className={styles['title']}>{t('USER_PROFILES_CLONE_ADDONS')}</div>
+                            <div className={styles['clone-addons']}>
+                                <div className={styles['title']}>{t('USER_PROFILES_CLONE_ADDONS')}</div>
+                                <div className={styles['description']}>{t('USER_PROFILES_CLONE_ADDONS_DESCRIPTION')}</div>
+                            </div>
                             <Toggle
+                                className={styles['toggle']}
                                 checked={data.cloneAddons}
                                 onClick={handleToggle('cloneAddons')}
                             />
                         </Box>
-                        <div className={styles['description']}>{t('USER_PROFILES_CLONE_ADDONS_DESCRIPTION')}</div>
                         <Box addons transparent>
                             <div className={styles['title']}>{t('USER_PROFILES_ALLOW_MANAGE_ADDONS')}</div>
                             <Toggle
+                                className={styles['toggle']}
                                 checked={data.canManageAddons}
                                 onClick={handleToggle('canManageAddons')}
                             />

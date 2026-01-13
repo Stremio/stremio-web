@@ -30,8 +30,11 @@
             font-size: clamp(0.8rem, 2.5vw, 1.1rem);
             font-weight: 500;
             overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            display: -webkit-box;
+            line-clamp: 2;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
             margin-right: 1rem;
         }
 

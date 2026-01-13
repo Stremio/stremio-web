@@ -20,6 +20,10 @@
         opacity: 0.6;
         cursor: grab;
         touch-action: none;
+
+        &-container {
+            min-width: 1.5rem;
+        }
     }
 
     .info {
@@ -45,6 +49,8 @@
             font-size: 1rem;
             color: var(--primary-foreground-color);
             cursor: pointer;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .text-input {
