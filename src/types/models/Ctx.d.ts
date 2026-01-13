@@ -19,6 +19,7 @@ type Settings = {
     autoFrameRateMatching: boolean,
     bingeWatching: boolean,
     hardwareDecoding: boolean,
+    videoMode: string | null,
     escExitFullscreen: boolean,
     interfaceLanguage: string,
     quitOnClose: boolean,
@@ -48,6 +49,9 @@ type Settings = {
 type Profile = {
     auth: Auth | null,
     settings: Settings,
+    addons: Addon[],
+    hasPremium: boolean,
+    addonsLocked: boolean,
 };
 
 type Notifications = {
@@ -71,6 +75,16 @@ type SearchHistoryItem = {
 
 type SearchHistory = SearchHistoryItem[];
 
+type ContentSettings = {
+    key: string,
+    addon: Addon,
+    catalog: ResourceRequestPath,
+    group: string,
+    position: number,
+    hidden: boolean,
+    title: string | null,
+}[];
+
 type StreamingServerUrl = {
     url: string,
     mtime: Date,
@@ -82,5 +96,6 @@ type Ctx = {
     profile: Profile,
     notifications: Notifications,
     searchHistory: SearchHistory,
+    contentSettings: ContentSettings,
     streamingServerUrls: StreamingServerUrls,
 };
