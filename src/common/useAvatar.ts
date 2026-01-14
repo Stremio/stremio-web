@@ -29,16 +29,18 @@ export const useAvatar = ({ profileAvatar, userAvatar, anonymous = false }: Prop
             };
         }
 
+        if (profileAvatar) {
+            const profileAvatarUrl = getAvatarUrl(profileAvatar);
+            if (profileAvatarUrl) {
+                return {
+                    avatarUrl: profileAvatarUrl,
+                };
+            }
+        }
+
         if (userAvatar) {
             return {
                 avatarUrl: userAvatar,
-            };
-        }
-
-        const profileAvatarUrl = getAvatarUrl(profileAvatar);
-        if (profileAvatarUrl) {
-            return {
-                avatarUrl: profileAvatarUrl,
             };
         }
 

@@ -16,6 +16,14 @@ const User = ({ profile }: Props) => {
     const { core } = useServices();
     const { currentProfile } = useProfiles();
 
+    const profileName = React.useMemo(() => {
+        if (!profile.auth) return t('ANONYMOUS_USER');
+
+        if (profile.hasPremium && currentProfile?.name) return currentProfile.name;
+
+        return profile.auth.user.email;
+    }, [profile, currentProfile]);
+
     const { avatarUrl } = useAvatar({
         profileAvatar: currentProfile?.avatar,
         userAvatar: profile.auth?.user?.avatar,
@@ -36,9 +44,9 @@ const User = ({ profile }: Props) => {
             <div className={styles['user-info-content']}>
                 <Avatar className={styles['avatar-container']} src={avatarUrl} />
                 <div className={styles['email-logout-container']}>
-                    <div className={styles['email-label-container']} title={profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}>
+                    <div className={styles['email-label-container']} title={profileName}>
                         <div className={styles['email-label']}>
-                            {profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}
+                            {profileName}
                         </div>
                     </div>
                     {

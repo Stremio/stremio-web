@@ -45,7 +45,7 @@ const SimplifiedMenuContent = ({ onClick }: Props) => {
                 <div className={styles['user-info-details']}>
                     <div className={styles['email-container']}>
                         { profile.hasPremium && <div className={styles['premium-label']}>{t('USER_PROFILES_LABEL')}</div>}
-                        <div className={styles['email-label']}>{profile?.auth?.user.email}</div>
+                        <div className={styles['email-label']}>{currentProfile?.name}</div>
                     </div>
                     <div className={styles['buttons-container']}>
                         <Button className={styles['button-container']} title={profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')} href={profile.auth === null ? '#/intro' : null} onClick={profile.auth !== null ? logoutButtonOnClick : undefined}>

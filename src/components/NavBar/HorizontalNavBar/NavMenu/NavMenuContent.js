@@ -38,6 +38,14 @@ const NavMenuContent = ({ onClick }) => {
         userAvatar: profile.auth?.user?.avatar,
         anonymous: profile.auth === null
     });
+    const profileName = React.useMemo(() => {
+        if (!profile.auth) return t('ANONYMOUS_USER');
+
+        if (profile.hasPremium && currentProfile.name) return currentProfile.name;
+
+        return profile.auth.user.email;
+    }, [profile, currentProfile]);
+
     const logoutButtonOnClick = React.useCallback(() => {
         core.transport.dispatch({
             action: 'Ctx',
@@ -61,7 +69,7 @@ const NavMenuContent = ({ onClick }) => {
                 <div className={styles['user-info-details']}>
                     <div className={styles['email-container']}>
                         { profile.hasPremium && <div className={styles['premium-label']}>{t('USER_PROFILES_LABEL')}</div>}
-                        <div className={styles['email-label']}>{profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}</div>
+                        <div className={styles['email-label']}>{profileName}</div>
                     </div>
                     <div className={styles['buttons-container']}>
                         {
