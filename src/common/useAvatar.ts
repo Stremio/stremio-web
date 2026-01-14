@@ -43,7 +43,7 @@ export const useAvatar = ({ profileAvatar, userAvatar, anonymous = false }: Prop
         }
 
         return {
-            avatarUrl: require('/images/default_avatar.png'),
+            avatarUrl: require('/images/avatar_fallback.png'),
         };
     }, [profileAvatar, userAvatar, anonymous]);
 };
