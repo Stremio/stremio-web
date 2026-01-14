@@ -1,8 +1,9 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import { useCallback } from 'react';
-import { useProfiles } from 'stremio/common';
+import { useProfiles, useToast } from 'stremio/common';
 import type { Data } from './useFormState';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     data: Data;
@@ -22,17 +23,36 @@ export const useFormActions = ({
     closeConfirmation,
 }: Props) => {
     const { deleteProfile, createProfile, updateProfile, userProfiles } = useProfiles();
+    const toast = useToast();
+    const { t } = useTranslation();
 
     const navigateToMasterProfile = useCallback(() => {
         const master = userProfiles.find((p: UserProfile) => p.isMaster);
         if (master) {
-            window.location.hash = `#/settings/manage-profiles/${master._id}`;
+            window.location.replace(`#/settings/manage-profiles/${master._id}`);
         }
     }, [userProfiles]);
 
     const handleSave = useCallback(() => {
+        if (data.pin.length !== 4 || data.confirmPin.length !== 4) {
+            toast.show({
+                type: 'error',
+                title: t('USER_PROFILES_PIN_ERROR_TITLE'),
+                message: t('USER_PROFILES_PIN_LENGTH_ERROR'),
+                timeout: 4000
+            });
+            clearPinFields();
+            return;
+        }
+
         if (data.pin && data.pin !== data.confirmPin) {
-            console.error('Pins do not match');
+            toast.show({
+                type: 'error',
+                title: t('USER_PROFILES_PIN_ERROR_TITLE'),
+                message: t('USER_PROFILES_PIN_MATCH_ERROR'),
+                timeout: 4000
+            });
+            clearPinFields();
             return;
         }
 

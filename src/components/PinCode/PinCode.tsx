@@ -32,8 +32,16 @@ const PinCode = (props: Props) => {
 
     const handleInput = (index: number, e: FormEvent<HTMLInputElement>) => {
         const target = e.target as HTMLInputElement;
+        const value = target.value;
+        const lastChar = value.slice(-1);
+
+        if (!/^\d$/.test(lastChar)) {
+            target.value = values[index] ?? '';
+            return;
+        }
+
         const newValues = [...values];
-        newValues[index] = target.value.slice(-1);
+        newValues[index] = lastChar;
         setValues(newValues);
 
         if (target.value && index < CODE_LENGTH - 1) {
@@ -66,7 +74,11 @@ const PinCode = (props: Props) => {
     useEffect(() => {
         const pin = values.join('');
         if (pin !== props.value) {
-            setValues(props.value?.split('') || Array(CODE_LENGTH).fill(''));
+            if (props.value === '' || !props.value) {
+                setValues(Array(CODE_LENGTH).fill(''));
+            } else {
+                setValues(props.value.split(''));
+            }
         }
     }, [props.value]);
 

@@ -36,7 +36,7 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
 
     const updateField = useCallback((field: keyof Data, value: Data[keyof Data]) => {
         setData((prev) => ({ ...prev, [field]: value }));
-    }, []);
+    }, [setData]);
 
     const handleFieldChange = useCallback((field: keyof Data) => {
         return (value: Data[keyof Data]) => {
@@ -48,7 +48,7 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         return () => {
             setData((prev) => ({ ...prev, [field]: !prev[field] as Data[K] }));
         };
-    }, []);
+    }, [setData]);
 
     const handleInput = useCallback((field: keyof Data) => {
         return (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -62,11 +62,11 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
 
     const clearPinFields = useCallback(() => {
         setData((prev) => ({ ...prev, pin: '', confirmPin: '' }));
-    }, []);
+    }, [setData]);
 
     const resetForm = useCallback(() => {
         setData(initialData);
-    }, []);
+    }, [setData]);
 
     // Sync form state when profile changes
     useEffect(() => {
