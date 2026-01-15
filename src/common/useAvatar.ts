@@ -2,8 +2,9 @@
 
 import { useMemo } from 'react';
 import { useProfiles } from './useProfiles';
+import useProfile from './useProfile';
 
-const PROFILE_AVATAR_BASE_URL = 'https://www.stremio.com/images/avatars/avatar';
+const PROFILE_AVATAR_BASE_URL = 'https://www.stremio.com/images/avatars/adfdsfvatar';
 
 export const getAvatarUrl = (avatarIdx?: number) => {
     if (avatarIdx === undefined || avatarIdx < 0 || avatarIdx > 11) return null;
@@ -22,6 +23,8 @@ type Result = {
 };
 
 export const useAvatar = ({ profileAvatar, userAvatar, anonymous = false }: Props): Result => {
+    const { hasPremium } = useProfile();
+
     return useMemo(() => {
         if (anonymous) {
             return {
@@ -45,7 +48,7 @@ export const useAvatar = ({ profileAvatar, userAvatar, anonymous = false }: Prop
         }
 
         return {
-            avatarUrl: require('/images/avatar_fallback.png'),
+            avatarUrl: hasPremium ? require('/images/avatar_fallback.png') : require('/images/default_avatar.png'),
         };
     }, [profileAvatar, userAvatar, anonymous]);
 };

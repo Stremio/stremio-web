@@ -3,6 +3,7 @@
 import React from 'react';
 import classnames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
+import useProfile from 'stremio/common/useProfile';
 import styles from './Avatar.less';
 
 type Props = {
@@ -15,8 +16,12 @@ type Props = {
 };
 
 const AVATAR_FALLBACK = require('/images/avatar_fallback.png');
+const DEFAULT_AVATAR = require('/images/default_avatar.png');
 
 const Avatar = ({ className, style = {}, src, small, children, onClick }: Props) => {
+    const { hasPremium } = useProfile();
+    const onErrorSrc = hasPremium ? AVATAR_FALLBACK : DEFAULT_AVATAR;
+
     if (src) {
         return (
             <div
@@ -24,7 +29,7 @@ const Avatar = ({ className, style = {}, src, small, children, onClick }: Props)
                 style={style}
                 onClick={onClick}
             >
-                <img className={styles['img']} src={src} onError={(e) => e.currentTarget.src = AVATAR_FALLBACK } />
+                <img className={styles['img']} src={src} onError={(e) => e.currentTarget.src = onErrorSrc } />
                 {children}
             </div>
         );
