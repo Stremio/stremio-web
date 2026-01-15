@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useProfiles } from './useProfiles';
 import useProfile from './useProfile';
 
-const PROFILE_AVATAR_BASE_URL = 'https://www.stremio.com/images/avatars/adfdsfvatar';
+const PROFILE_AVATAR_BASE_URL = 'https://www.stremio.com/images/avatars/avatar';
 
 export const getAvatarUrl = (avatarIdx?: number) => {
     if (avatarIdx === undefined || avatarIdx < 0 || avatarIdx > 11) return null;
