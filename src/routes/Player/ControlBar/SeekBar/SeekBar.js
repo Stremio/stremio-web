@@ -10,7 +10,7 @@ const { Button, Slider } = require('stremio/components');
 const formatTime = require('./formatTime');
 const styles = require('./styles');
 
-const SeekBar = ({ className, time, duration, buffered, onSeekRequested }) => {
+const SeekBar = ({ className, time, duration, buffered, onSeekRequested, introOutro }) => {
     const disabled = time === null || isNaN(time) || duration === null || isNaN(duration);
     const routeFocused = useRouteFocused();
     const [seekTime, setSeekTime] = React.useState(null);
@@ -58,6 +58,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested }) => {
                 disabled={disabled}
                 onSlide={onSlide}
                 onComplete={onComplete}
+                introOutro={introOutro}
             />
             <Button onClick={toggleRemainingTimeMode} tabIndex={-1}>
                 <div className={styles['label']}>
@@ -75,7 +76,14 @@ SeekBar.propTypes = {
     time: PropTypes.number,
     duration: PropTypes.number,
     buffered: PropTypes.number,
-    onSeekRequested: PropTypes.func
+    onSeekRequested: PropTypes.func,
+    introOutro: PropTypes.shape({
+        intro: PropTypes.shape({
+            from: PropTypes.number,
+            to: PropTypes.number,
+        }),
+        outro: PropTypes.number,
+    })
 };
 
 module.exports = SeekBar;
