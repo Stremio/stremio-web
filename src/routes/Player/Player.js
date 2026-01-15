@@ -28,6 +28,8 @@ const useVideo = require('./useVideo');
 const styles = require('./styles');
 const Video = require('./Video');
 const { default: Indicator } = require('./Indicator/Indicator');
+const { IntroOutroPopup } = require('./IntroOutroPopup');
+const { DISMISS_INTRO_TIME } = require('stremio/common/CONSTANTS');
 
 const Player = ({ urlParams, queryParams }) => {
     const { t } = useTranslation();
@@ -57,6 +59,7 @@ const Player = ({ urlParams, queryParams }) => {
     const errorRef = React.useRef();
 
     const [immersed, setImmersed] = React.useState(true);
+    const [skipIntroOutroType, setSkipIntroOutroType] = React.useState('intro');
     const setImmersedDebounced = React.useCallback(debounce(setImmersed, 3000), []);
     const [, , , toggleFullscreen] = useFullscreen();
 
@@ -66,6 +69,7 @@ const Player = ({ urlParams, queryParams }) => {
     const [speedMenuOpen, , closeSpeedMenu, toggleSpeedMenu] = useBinaryState(false);
     const [statisticsMenuOpen, , closeStatisticsMenu, toggleStatisticsMenu] = useBinaryState(false);
     const [nextVideoPopupOpen, openNextVideoPopup, closeNextVideoPopup] = useBinaryState(false);
+    const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(false);
     const [sideDrawerOpen, , closeSideDrawer, toggleSideDrawer] = useBinaryState(false);
 
     const menusOpen = React.useMemo(() => {
@@ -82,8 +86,8 @@ const Player = ({ urlParams, queryParams }) => {
     }, []);
 
     const overlayHidden = React.useMemo(() => {
-        return immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen && !nextVideoPopupOpen;
-    }, [immersed, casting, video.state.paused, menusOpen, nextVideoPopupOpen]);
+        return immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen && !nextVideoPopupOpen && !introOutroPopupOpen;
+    }, [immersed, casting, video.state.paused, menusOpen, nextVideoPopupOpen, introOutroPopupOpen]);
 
     const nextVideoPopupDismissed = React.useRef(false);
     const defaultSubtitlesSelected = React.useRef(false);
@@ -252,6 +256,19 @@ const Player = ({ urlParams, queryParams }) => {
         nextVideoPopupDismissed.current = true;
     }, []);
 
+    const onIntroOutroButtonClicked = React.useCallback(() => {
+        skipIntroOutroType === 'intro' ?
+            onSeekRequested(player.introOutro.intro.to)
+            : onSeekRequested(video.state.duration);
+        if (skipIntroOutroType === 'outro') nextVideoPopupDismissed.current = true;
+        closeIntroOutroPopup();
+    }, [skipIntroOutroType, player.introOutro, video.state.duration]);
+
+    const onDismissIntroOutroPopup = React.useCallback(() => {
+        closeIntroOutroPopup();
+        nextVideoPopupDismissed.current = true;
+    }, []);
+
     const onNextVideoRequested = React.useCallback(() => {
         if (player.nextVideo !== null) {
             nextVideo();
@@ -412,11 +429,46 @@ const Player = ({ urlParams, queryParams }) => {
     }, [video.state.videoParams]);
 
     React.useEffect(() => {
-        if (!!settings.bingeWatching && player.nextVideo !== null && !nextVideoPopupDismissed.current) {
-            if (video.state.time !== null && video.state.duration !== null && video.state.time < video.state.duration && (video.state.duration - video.state.time) <= settings.nextVideoNotificationDuration) {
-                openNextVideoPopup();
+        const outro = player.introOutro?.outro;
+        const time = video.state?.time;
+        const duration = video.state?.duration;
+
+        if (player.nextVideo !== null && !nextVideoPopupDismissed.current) {
+            if (settings.bingeWatching) {
+                if (outro !== null && time >= outro) {
+                    openNextVideoPopup();
+                } else if (time !== null && duration !== null && time < duration && (duration - time) <= settings.nextVideoNotificationDuration) {
+                    openNextVideoPopup();
+                } else {
+                    closeNextVideoPopup();
+                }
+            }
+        } else {
+            closeNextVideoPopup();
+        }
+    }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro, settings.bingeWatching]);
+
+    React.useEffect(() => {
+        if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null && player.seriesInfo !== null) {
+            const from = player.introOutro?.intro?.from;
+            const to = player.introOutro?.intro?.to;
+            const outro = player.introOutro?.outro;
+            const time = video.state.time;
+
+            if (from !== null && (time >= from && time < to && time < (from + DISMISS_INTRO_TIME))) {
+                setSkipIntroOutroType('intro');
+                openIntroOutroPopup();
+            } else if (from !== null && (time > (from + DISMISS_INTRO_TIME) && time < outro)) {
+                closeIntroOutroPopup();
+            } else if (outro !== null && time >= outro) {
+                if (!settings.bingeWatching || player.nextVideo === null) {
+                    if (!nextVideoPopupDismissed.current) {
+                        setSkipIntroOutroType('outro');
+                        openIntroOutroPopup();
+                    }
+                }
             } else {
-                closeNextVideoPopup();
+                closeIntroOutroPopup();
             }
         }
         if (player.nextVideo) {
@@ -897,6 +949,17 @@ const Player = ({ urlParams, queryParams }) => {
                         nextVideo={player.nextVideo}
                         onDismiss={onDismissNextVideoPopup}
                         onNextVideoRequested={onNextVideoRequested}
+                    />
+                    :
+                    null
+            }
+            {
+                introOutroPopupOpen ?
+                    <IntroOutroPopup
+                        className={classnames(styles['layer'], styles['menu-layer'])}
+                        onClick={onIntroOutroButtonClicked}
+                        onDismiss={onDismissIntroOutroPopup}
+                        type={skipIntroOutroType}
                     />
                     :
                     null
