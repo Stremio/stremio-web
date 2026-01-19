@@ -156,7 +156,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
             {
                 !profile?.isMaster && !addMode ?
                     <div className={styles['header']}>
-                        <div className={styles['title']}>{t('USER_PROFILES_CUSTOMIZE_ADDONS_CONTENT')}</div>
+                        <div className={styles['title']}>{t('USER_PROFILES_CUSTOMIZE_ADDONS_CATALOGS')}</div>
                     </div>
                     : null
             }
