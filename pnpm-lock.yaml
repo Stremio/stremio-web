@@ -47,6 +47,9 @@ importers:
       buffer:
         specifier: 6.0.3
         version: 6.0.3
+      bytes:
+        specifier: ^3.1.2
+        version: 3.1.2
       classnames:
         specifier: 2.5.1
         version: 2.5.1
@@ -129,6 +132,9 @@ importers:
       '@stylistic/eslint-plugin-jsx':
         specifier: ^4.4.1
         version: 4.4.1(eslint@9.36.0(jiti@1.21.7))
+      '@types/bytes':
+        specifier: ^3.1.5
+        version: 3.1.5
       '@types/hat':
         specifier: ^0.0.4
         version: 0.0.4
@@ -1386,6 +1392,9 @@ packages:
 
   '@types/bonjour@3.5.13':
     resolution: {integrity: sha512-z9fJ5Im06zvUL548KvYNecEVlA7cVDkGUi6kZusb04mpyEFKCIZJvloCcmpmLaIahDpOQGHaHmG6imtPMmPXGQ==}
+
+  '@types/bytes@3.1.5':
+    resolution: {integrity: sha512-VgZkrJckypj85YxEsEavcMmmSOIzkUHqWmM4CCyia5dc54YwsXzJ5uT4fYxBQNEXx+oF1krlhgCbvfubXqZYsQ==}
 
   '@types/connect-history-api-fallback@1.5.4':
     resolution: {integrity: sha512-n6Cr2xS1h4uAulPRdlw6Jl6s1oG8KrVilPN2yUITEs+K48EzMJJ3W1xy8K5eWuFvjp3R74AOIGSmp2UfBJ8HFw==}
@@ -6709,6 +6718,8 @@ snapshots:
   '@types/bonjour@3.5.13':
     dependencies:
       '@types/node': 24.5.2
+
+  '@types/bytes@3.1.5': {}
 
   '@types/connect-history-api-fallback@1.5.4':
     dependencies:
