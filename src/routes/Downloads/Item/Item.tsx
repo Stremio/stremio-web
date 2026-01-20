@@ -79,7 +79,7 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
                                             {bytes(downloaded)} {t('OF')} {bytes(total)}
                                         </div>
                                     </div>
-                                    <div className={styles['speed']}>{bytes(speed)}{t('PER_SECOND')}</div>
+                                    <div className={styles['speed']}>{bytes(speed)}/s</div>
                                 </div>
                             </>
                             :
