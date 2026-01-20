@@ -25,7 +25,6 @@ type Props = {
 };
 
 const Checkbox = React.forwardRef<HTMLInputElement, Props>(({ name, disabled, className, label, href, link, onChange, error, checked }, ref) => {
-
     const handleSelect = useCallback((event: ChangeEvent<HTMLInputElement>) => {
         if (!disabled && onChange) {
             onChange({

@@ -27,6 +27,7 @@ const ControlBar = ({
     nextVideo,
     stream,
     statistics,
+    introOutro,
     onPlayRequested,
     onPauseRequested,
     onNextVideoRequested,
@@ -112,6 +113,7 @@ const ControlBar = ({
                 duration={duration}
                 buffered={buffered}
                 onSeekRequested={onSeekRequested}
+                introOutro={introOutro}
             />
             <div className={styles['control-bar-buttons-container']}>
                 <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onClick={onPlayPauseButtonClick}>
@@ -200,6 +202,13 @@ ControlBar.propTypes = {
     nextVideo: PropTypes.object,
     stream: PropTypes.object,
     statistics: PropTypes.object,
+    introOutro: PropTypes.shape({
+        intro: PropTypes.shape({
+            from: PropTypes.number,
+            to: PropTypes.number,
+        }),
+        outro: PropTypes.number,
+    }),
     onPlayRequested: PropTypes.func,
     onPauseRequested: PropTypes.func,
     onNextVideoRequested: PropTypes.func,

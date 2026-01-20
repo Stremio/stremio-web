@@ -4,7 +4,7 @@ import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from '
 import classnames from 'classnames';
 import throttle from 'lodash.throttle';
 import { useRouteFocused } from 'stremio-router';
-import { useProfile, useStreamingServer, withCoreSuspender } from 'stremio/common';
+import { useModelState, useProfile, useStreamingServer, withCoreSuspender } from 'stremio/common';
 import { MainNavBars } from 'stremio/components';
 import { SECTIONS } from './constants';
 import Menu from './Menu';
@@ -14,24 +14,36 @@ import Streaming from './Streaming';
 import Shortcuts from './Shortcuts';
 import Info from './Info';
 import styles from './Settings.less';
+import Premium from './Premium';
 
 const Settings = () => {
     const { routeFocused } = useRouteFocused();
     const profile = useProfile();
+    const ctx = useModelState({ model: 'ctx' });
     const streamingServer = useStreamingServer();
 
     const sectionsContainerRef = useRef<HTMLDivElement>(null);
     const generalSectionRef = useRef<HTMLDivElement>(null);
     const playerSectionRef = useRef<HTMLDivElement>(null);
+    const premiumSectionRef = useRef<HTMLDivElement>(null);
     const streamingServerSectionRef = useRef<HTMLDivElement>(null);
     const shortcutsSectionRef = useRef<HTMLDivElement>(null);
 
-    const sections = useMemo(() => ([
-        { ref: generalSectionRef, id: SECTIONS.GENERAL },
-        { ref: playerSectionRef, id: SECTIONS.PLAYER },
-        { ref: streamingServerSectionRef, id: SECTIONS.STREAMING },
-        { ref: shortcutsSectionRef, id: SECTIONS.SHORTCUTS },
-    ]), []);
+    const sections = useMemo(() => {
+        const baseSections = [
+            { ref: generalSectionRef, id: SECTIONS.GENERAL },
+            { ref: playerSectionRef, id: SECTIONS.PLAYER },
+        ];
+
+        const premiumSection = profile?.hasPremium ? [{ ref: premiumSectionRef, id: SECTIONS.PREMIUM }] : [];
+
+        const endSections = [
+            { ref: streamingServerSectionRef, id: SECTIONS.STREAMING },
+            { ref: shortcutsSectionRef, id: SECTIONS.SHORTCUTS },
+        ];
+
+        return [...baseSections, ...premiumSection, ...endSections];
+    }, [profile?.hasPremium]);
 
     const [selectedSectionId, setSelectedSectionId] = useState(SECTIONS.GENERAL);
 
@@ -78,8 +90,8 @@ const Settings = () => {
                     selected={selectedSectionId}
                     streamingServer={streamingServer}
                     onSelect={onMenuSelect}
+                    profile={profile}
                 />
-
                 <div ref={sectionsContainerRef} className={styles['sections-container']} onScroll={onContainerScroll}>
                     <General
                         ref={generalSectionRef}
@@ -89,6 +101,14 @@ const Settings = () => {
                         ref={playerSectionRef}
                         profile={profile}
                     />
+                    {
+                        profile.hasPremium ?
+                            <Premium
+                                ref={premiumSectionRef}
+                                ctx={ctx}
+                            />
+                            : null
+                    }
                     <Streaming
                         ref={streamingServerSectionRef}
                         profile={profile}
