@@ -23,23 +23,20 @@ const Downloads = () => {
                 premium && profile.auth !== null && streamingServer?.settings?.type === 'Ready' ?
                     <>
                         <div className={styles['header']}>
-                            <div className={styles['heading']}>{t('DOWNLOADS')}</div>
-                            <div className={styles['header-content']}>
-                                <HorizontalScroll className={styles['choices']}>
-                                    {sortChips.options.map(({ value, label }) => (
-                                        <Chip
-                                            key={value}
-                                            label={label}
-                                            value={value}
-                                            type={'chip'}
-                                            active={sortChips.selected.includes(value)}
-                                            onSelect={sortChips.onSelect}
-                                        />
-                                    ))
-                                    }
-                                </HorizontalScroll>
-                                <SearchBar {...sortSearch} className={styles['search-bar']} />
-                            </div>
+                            <HorizontalScroll className={styles['choices']}>
+                                {sortChips.options.map(({ value, label }) => (
+                                    <Chip
+                                        key={value}
+                                        label={label}
+                                        value={value}
+                                        type={'chip'}
+                                        active={sortChips.selected.includes(value)}
+                                        onSelect={sortChips.onSelect}
+                                    />
+                                ))
+                                }
+                            </HorizontalScroll>
+                            <SearchBar {...sortSearch} className={styles['search-bar']} />
                         </div>
                         <div className={styles['content']}>
                             {filteredDownloads.map((download) => (

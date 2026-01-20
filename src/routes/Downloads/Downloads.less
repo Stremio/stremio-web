@@ -7,32 +7,20 @@
 
     .header {
         display: flex;
-        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
         padding: 1.5rem;
 
-        .heading {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: var(--primary-foreground-color);
-            margin-bottom: 2rem;
-        }
-
-        .header-content {
+        .choices {
             display: flex;
-            justify-content: space-between;
-            gap: 1.5rem;
-
-            .choices {
-                display: flex;
-                gap: 1rem;
-                width: 100%;
-            }
-
-            .search-bar {
-                min-width: 20rem;
-            }
+            gap: 1rem;
+            width: 100%;
         }
-    }
+
+        .search-bar {
+            min-width: 20rem;
+        }
+}
 
     .content {
         padding: 0 1.5rem;
