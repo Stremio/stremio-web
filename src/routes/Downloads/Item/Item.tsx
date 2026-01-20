@@ -32,7 +32,7 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
         removeDownload(id);
     }, [id]);
 
-    const handleOpen = React.useCallback(() => {
+    const handlePlay = React.useCallback(() => {
         window.location.href = deepLinks.player;
     }, [deepLinks]);
 
@@ -57,14 +57,14 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
                                 fileName?.length ?
                                     <>
                                         <div className={styles['title']}>{fileName}</div>
-                                        <div className={styles['progress']}>{progress.toFixed(1)}%</div>
+                                        {!ready && <div className={styles['progress']}>{progress.toFixed(1)}%</div>}
                                     </>
                                     :
                                     <div className={styles['title']}>{t('LOADING')}</div>
                         }
                     </div>
                     {
-                        !error ?
+                        !error && !ready ?
                             <>
                                 <div className={styles['bar']}>
                                     <div
@@ -74,7 +74,6 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
                                 </div>
                                 <div className={styles['footer']}>
                                     <div className={styles['info']}>
-
                                         <Icon className={styles['icon']} name={'download'} />
                                         <div className={styles['label']}>
                                             {bytes(downloaded)} {t('OF')} {bytes(total)}
@@ -83,6 +82,19 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
                                     <div className={styles['speed']}>{bytes(speed)}{t('PER_SECOND')}</div>
                                 </div>
                             </>
+                            :
+                            null
+                    }
+                    {
+                        !error && ready ?
+                            <div className={styles['footer']}>
+                                <div className={styles['info']}>
+                                    <Icon className={styles['icon']} name={'local-import'} />
+                                    <div className={styles['label']}>
+                                        {bytes(total)}
+                                    </div>
+                                </div>
+                            </div>
                             :
                             null
                     }
@@ -104,8 +116,8 @@ const Item = ({ className, status, id, fileName, speed, total, progress, downloa
                 }
                 {
                     ready && !error ?
-                        <Button onClick={handleOpen}>
-                            <Icon className={styles['icon']} name={'local-import'} />
+                        <Button onClick={handlePlay}>
+                            <Icon className={classNames(styles['icon'], styles['play'])} name={'play'} />
                         </Button>
                         :
                         null

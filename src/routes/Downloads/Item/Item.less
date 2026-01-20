@@ -128,9 +128,38 @@
                 }
             }
 
+            &.play {
+                &:hover {
+                    color: var(--primary-accent-color);
+                }
+            }
+
             &:hover {
                 opacity: 1;
                 background-color: var(--overlay-color);
+            }
+        }
+    }
+
+    &.finished {
+        .content {
+            .statistics {
+                .footer {
+                    .info {
+                        .icon {
+                            width: 1rem;
+                            height: 1rem;
+                            color: var(--primary-accent-color);
+                            opacity: 0.8;
+                        }
+                    }
+                }
+            }
+        }
+
+        .actions {
+            .icon.play-circle {
+                opacity: 0.8;
             }
         }
     }
