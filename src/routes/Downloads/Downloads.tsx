@@ -20,7 +20,7 @@ const Downloads = () => {
     return (
         <MainNavBars className={styles['downloads']} route={'downloads'}>
             {
-                premium && profile.auth !== null && streamingServer.settings.type === 'Ready' ?
+                premium && profile.auth !== null && streamingServer?.settings?.type === 'Ready' ?
                     <>
                         <div className={styles['header']}>
                             <div className={styles['heading']}>{t('DOWNLOADS')}</div>
@@ -31,6 +31,7 @@ const Downloads = () => {
                                             key={value}
                                             label={label}
                                             value={value}
+                                            type={'chip'}
                                             active={sortChips.selected.includes(value)}
                                             onSelect={sortChips.onSelect}
                                         />
