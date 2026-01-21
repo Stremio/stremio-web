@@ -63,6 +63,41 @@ html.active-slider-within {
         background-color: var(--overlay-color);
     }
 
+    .intro, .outro {
+        position: relative;
+        z-index: 3;
+        flex: none;
+        height: var(--track-size);
+        background-color: var(--tertiary-accent-color);
+        opacity: 0.3;
+        overflow: visible;
+        width: 100%;
+    }
+
+    .intro {
+        &.rounded {
+            border-radius: 0.5rem 0 0 0.5rem;
+        }
+    }
+
+    .outro {
+        flex: 1;
+        border-radius: 0 0.5rem 0.5rem 0;
+    }
+
+    .marker {
+        display: block;
+        position: absolute;
+        z-index: 4;
+        pointer-events: none;
+        width: 5px;
+        height: 5px;
+        top: 40%;
+        left: calc(100% * var(--position, 0));
+        background-color: var(--tertiary-accent-color);
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+
     .track-after {
         z-index: 2;
         flex: none;
@@ -82,7 +117,7 @@ html.active-slider-within {
     }
 
     .thumb {
-        z-index: 3;
+        z-index: 4;
         flex: none;
         width: var(--thumb-size);
         height: var(--thumb-size);

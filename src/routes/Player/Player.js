@@ -8,7 +8,7 @@ const langs = require('langs');
 const { useTranslation } = require('react-i18next');
 const { useRouteFocused } = require('stremio-router');
 const { useServices } = require('stremio/services');
-const { onFileDrop, useSettings, useFullscreen, useBinaryState, useToast, useStreamingServer, withCoreSuspender, CONSTANTS, useShell } = require('stremio/common');
+const { onFileDrop, useSettings, useFullscreen, useBinaryState, useToast, useStreamingServer, withCoreSuspender, CONSTANTS, useShell, usePlatform } = require('stremio/common');
 const { HorizontalNavBar, Transition, ContextMenu } = require('stremio/components');
 const BufferingLoader = require('./BufferingLoader');
 const VolumeChangeIndicator = require('./VolumeChangeIndicator');
@@ -28,6 +28,8 @@ const useVideo = require('./useVideo');
 const styles = require('./styles');
 const Video = require('./Video');
 const { default: Indicator } = require('./Indicator/Indicator');
+const { IntroOutroPopup } = require('./IntroOutroPopup');
+const { DISMISS_INTRO_TIME } = require('stremio/common/CONSTANTS');
 
 const Player = ({ urlParams, queryParams }) => {
     const { t } = useTranslation();
@@ -43,6 +45,7 @@ const Player = ({ urlParams, queryParams }) => {
     const statistics = useStatistics(player, streamingServer);
     const video = useVideo();
     const routeFocused = useRouteFocused();
+    const platform = usePlatform();
     const toast = useToast();
 
     const [seeking, setSeeking] = React.useState(false);
@@ -56,6 +59,7 @@ const Player = ({ urlParams, queryParams }) => {
     const errorRef = React.useRef();
 
     const [immersed, setImmersed] = React.useState(true);
+    const [skipIntroOutroType, setSkipIntroOutroType] = React.useState('intro');
     const setImmersedDebounced = React.useCallback(debounce(setImmersed, 3000), []);
     const [, , , toggleFullscreen] = useFullscreen();
 
@@ -65,6 +69,7 @@ const Player = ({ urlParams, queryParams }) => {
     const [speedMenuOpen, , closeSpeedMenu, toggleSpeedMenu] = useBinaryState(false);
     const [statisticsMenuOpen, , closeStatisticsMenu, toggleStatisticsMenu] = useBinaryState(false);
     const [nextVideoPopupOpen, openNextVideoPopup, closeNextVideoPopup] = useBinaryState(false);
+    const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(false);
     const [sideDrawerOpen, , closeSideDrawer, toggleSideDrawer] = useBinaryState(false);
 
     const menusOpen = React.useMemo(() => {
@@ -81,8 +86,8 @@ const Player = ({ urlParams, queryParams }) => {
     }, []);
 
     const overlayHidden = React.useMemo(() => {
-        return immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen && !nextVideoPopupOpen;
-    }, [immersed, casting, video.state.paused, menusOpen, nextVideoPopupOpen]);
+        return immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen && !nextVideoPopupOpen && !introOutroPopupOpen;
+    }, [immersed, casting, video.state.paused, menusOpen, nextVideoPopupOpen, introOutroPopupOpen]);
 
     const nextVideoPopupDismissed = React.useRef(false);
     const defaultSubtitlesSelected = React.useRef(false);
@@ -251,6 +256,19 @@ const Player = ({ urlParams, queryParams }) => {
         nextVideoPopupDismissed.current = true;
     }, []);
 
+    const onIntroOutroButtonClicked = React.useCallback(() => {
+        skipIntroOutroType === 'intro' ?
+            onSeekRequested(player.introOutro.intro.to)
+            : onSeekRequested(video.state.duration);
+        if (skipIntroOutroType === 'outro') nextVideoPopupDismissed.current = true;
+        closeIntroOutroPopup();
+    }, [skipIntroOutroType, player.introOutro, video.state.duration]);
+
+    const onDismissIntroOutroPopup = React.useCallback(() => {
+        closeIntroOutroPopup();
+        nextVideoPopupDismissed.current = true;
+    }, []);
+
     const onNextVideoRequested = React.useCallback(() => {
         if (player.nextVideo !== null) {
             nextVideo();
@@ -345,6 +363,8 @@ const Player = ({ urlParams, queryParams }) => {
                 forceTranscoding: forceTranscoding || casting,
                 maxAudioChannels: settings.surroundSound ? 32 : 2,
                 hardwareDecoding: settings.hardwareDecoding,
+                videoMode: settings.videoMode,
+                platform: platform.name,
                 streamingServerURL: streamingServer.baseUrl ?
                     casting ?
                         streamingServer.baseUrl
@@ -409,13 +429,51 @@ const Player = ({ urlParams, queryParams }) => {
     }, [video.state.videoParams]);
 
     React.useEffect(() => {
-        if (!!settings.bingeWatching && player.nextVideo !== null && !nextVideoPopupDismissed.current) {
-            if (video.state.time !== null && video.state.duration !== null && video.state.time < video.state.duration && (video.state.duration - video.state.time) <= settings.nextVideoNotificationDuration) {
-                openNextVideoPopup();
+        const outro = player.introOutro?.outro;
+        const time = video.state?.time;
+        const duration = video.state?.duration;
+
+        if (player.nextVideo !== null && !nextVideoPopupDismissed.current) {
+            if (settings.bingeWatching) {
+                if (outro !== null && time >= outro) {
+                    openNextVideoPopup();
+                } else if (time !== null && duration !== null && time < duration && (duration - time) <= settings.nextVideoNotificationDuration) {
+                    openNextVideoPopup();
+                } else {
+                    closeNextVideoPopup();
+                }
+            }
+        } else {
+            closeNextVideoPopup();
+        }
+    }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro, settings.bingeWatching]);
+
+    React.useEffect(() => {
+        if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null && player.seriesInfo !== null) {
+            const from = player.introOutro?.intro?.from;
+            const to = player.introOutro?.intro?.to;
+            const outro = player.introOutro?.outro;
+            const time = video.state.time;
+
+            if (from !== null && (time >= from && time < to && time < (from + DISMISS_INTRO_TIME))) {
+                setSkipIntroOutroType('intro');
+                openIntroOutroPopup();
+            } else if (from !== null && (time > (from + DISMISS_INTRO_TIME) && time < outro)) {
+                closeIntroOutroPopup();
+            } else if (outro !== null && time >= outro) {
+                if (!settings.bingeWatching || player.nextVideo === null) {
+                    if (!nextVideoPopupDismissed.current) {
+                        setSkipIntroOutroType('outro');
+                        openIntroOutroPopup();
+                    }
+                }
             } else {
-                closeNextVideoPopup();
+                closeIntroOutroPopup();
             }
         }
+    }, [video.state.time, video.state.duration, player.introOutro, player.nextVideo, settings.bingeWatching]);
+
+    React.useEffect(() => {
         if (player.nextVideo) {
             // This is a workaround for the fact that when we call onEnded nextVideo from the player is already set to null since core unloads the stream
             // we explicitly set it to a global variable so we can access it in the onEnded function
@@ -531,6 +589,53 @@ const Player = ({ urlParams, queryParams }) => {
             onPauseRequested();
         }
     }, [settings.pauseOnMinimize, shell.windowClosed, shell.windowHidden]);
+
+    // Media Session PlaybackState
+    React.useEffect(() => {
+        if (!navigator.mediaSession) return;
+
+        const playbackState = !video.state.paused ? 'playing' : 'paused';
+        navigator.mediaSession.playbackState = playbackState;
+
+        return () => navigator.mediaSession.playbackState = 'none';
+    }, [video.state.paused]);
+
+    // Media Session Metadata
+    React.useEffect(() => {
+        if (!navigator.mediaSession) return;
+
+        const metaItem = player.metaItem && player.metaItem?.type === 'Ready' ? player.metaItem.content : null;
+        const videoId = player.selected ? player.selected?.streamRequest?.path?.id : null;
+        const video = metaItem ? metaItem.videos.find(({ id }) => id === videoId) : null;
+
+        const videoInfo = video && video.season && video.episode ? ` (${video.season}x${video.episode})`: null;
+        const videoTitle = video ? `${video.title}${videoInfo}` : null;
+        const metaTitle = metaItem ? metaItem.name : null;
+        const imageUrl = metaItem ? metaItem.logo : null;
+
+        const title = videoTitle ?? metaTitle;
+        const artist = videoTitle ? metaTitle : undefined;
+        const artwork = imageUrl ? [{ src: imageUrl }] : undefined;
+
+        if (title) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title,
+                artist,
+                artwork,
+            });
+        }
+    }, [player.metaItem, player.selected]);
+
+    // Media Session Actions
+    React.useEffect(() => {
+        if (!navigator.mediaSession) return;
+
+        navigator.mediaSession.setActionHandler('play', onPlayRequested);
+        navigator.mediaSession.setActionHandler('pause', onPauseRequested);
+
+        const nexVideoCallback = player.nextVideo ? onNextVideoRequested : null;
+        navigator.mediaSession.setActionHandler('nexttrack', nexVideoCallback);
+    }, [player.nextVideo, onPlayRequested, onPauseRequested, onNextVideoRequested]);
 
     React.useLayoutEffect(() => {
         const onKeyDown = (event) => {
@@ -817,6 +922,7 @@ const Player = ({ urlParams, queryParams }) => {
                 nextVideo={player.nextVideo}
                 stream={player.selected !== null ? player.selected.stream : null}
                 statistics={statistics}
+                introOutro={player?.introOutro}
                 onPlayRequested={onPlayRequested}
                 onPauseRequested={onPauseRequested}
                 onNextVideoRequested={onNextVideoRequested}
@@ -847,6 +953,17 @@ const Player = ({ urlParams, queryParams }) => {
                         nextVideo={player.nextVideo}
                         onDismiss={onDismissNextVideoPopup}
                         onNextVideoRequested={onNextVideoRequested}
+                    />
+                    :
+                    null
+            }
+            {
+                introOutroPopupOpen ?
+                    <IntroOutroPopup
+                        className={classnames(styles['layer'], styles['menu-layer'])}
+                        onClick={onIntroOutroButtonClicked}
+                        onDismiss={onDismissIntroOutroPopup}
+                        type={skipIntroOutroType}
                     />
                     :
                     null

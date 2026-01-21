@@ -3,7 +3,7 @@ type LibraryItemPlayer = Pick<LibraryItem, '_id'> & {
 };
 
 type VideoPlayer = Video & {
-    upcomming: boolean,
+    upcoming: boolean,
     watched: boolean,
     progress: boolean | null,
     scheduled: boolean,
@@ -30,8 +30,18 @@ type SeriesInfo = {
     season: number,
 };
 
+type IntroOutro = {
+    intro: {
+        from: number,
+        to: number,
+        duration: number | null,
+    },
+    outro: number,
+};
+
 type Player = {
     addon: Addon | null,
+    introOutro: IntroOutro | null,
     libraryItem: LibraryItemPlayer | null,
     metaItem: Loadable<MetaItemPlayer> | null,
     nextVideo: VideoPlayer | null,

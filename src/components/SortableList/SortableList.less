@@ -2,6 +2,11 @@
 
 .sortable-list {
     position: relative;
+    width: 100%;
+    min-height: 25rem;
     max-height: 28rem;
-    overflow-y: scroll;
+    overflow-y: auto;
+    scroll-behavior: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
 }

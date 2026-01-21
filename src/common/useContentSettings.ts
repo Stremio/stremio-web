@@ -19,11 +19,15 @@ const useContentSettings = (ctx: Ctx) => {
     const [group, setGroup] = useState(GROUPS[0]);
 
     const updatePosition = (key: string, position: number) => {
+        if (position < 0) {
+            return;
+        }
+
         core.transport.dispatch({
             action: 'Ctx',
             args: {
                 action: 'UpdateContentPosition',
-                args: [key, position],
+                args: { key: key, position: position },
             },
         });
     };
@@ -33,7 +37,7 @@ const useContentSettings = (ctx: Ctx) => {
             action: 'Ctx',
             args: {
                 action: 'UpdateContentVisibility',
-                args: [key, visibility],
+                args: { key: key, state: visibility },
             },
         });
     };
@@ -43,7 +47,7 @@ const useContentSettings = (ctx: Ctx) => {
             action: 'Ctx',
             args: {
                 action: 'UpdateContentTitle',
-                args: [key, title],
+                args: { key: key, name: title },
             },
         });
     };

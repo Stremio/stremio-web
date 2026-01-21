@@ -26,6 +26,7 @@ import SearchBar from './SearchBar';
 import SharePrompt from './SharePrompt';
 import Slider from './Slider';
 import SortableList from './SortableList';
+import ShortcutsGroup from './ShortcutsGroup';
 import TextInput from './TextInput';
 import Toggle from './Toggle';
 import Transition from './Transition';
@@ -64,6 +65,7 @@ export {
     SortableList,
     SortableArea,
     SortableItem,
+    ShortcutsGroup,
     TextInput,
     Toggle,
     Transition,

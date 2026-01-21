@@ -3,7 +3,7 @@
 import React, { memo, useEffect, useState } from 'react';
 import { DndContext, DragEndEvent, rectIntersection } from '@dnd-kit/core';
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import { restrictToFirstScrollableAncestor, restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import Item from './Item';
 import classNames from 'classnames';
 import styles from './SortableList.less';
@@ -47,7 +47,7 @@ const SortableList = memo(({ className, items, onPositionChanged, onActiveChange
         <DndContext
             collisionDetection={rectIntersection}
             onDragEnd={handleDragEnd}
-            modifiers={[restrictToVerticalAxis]}
+            modifiers={[restrictToVerticalAxis, restrictToFirstScrollableAncestor]}
         >
             <SortableContext
                 items={currentItems}
