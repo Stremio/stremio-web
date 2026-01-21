@@ -36,6 +36,8 @@
 
         .keywords {
             display: flex;
+            align-items: center;
+            justify-content: flex-start;
             flex-wrap: wrap;
             gap: 0.5rem;
 
@@ -46,6 +48,14 @@
                 font-size: 0.875rem;
                 color: var(--primary-foreground-color);
                 border: 1px solid var(--overlay-color);
+
+                &.include {
+                    background-color: color-mix(in srgb, var(--secondary-accent-color) 20%, transparent);
+                }
+
+                &.exclude {
+                    background-color: color-mix(in srgb, var(--danger-accent-color) 20%, transparent);
+                }
             }
         }
     }

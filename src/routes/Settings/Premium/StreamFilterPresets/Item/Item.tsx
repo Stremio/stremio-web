@@ -39,7 +39,6 @@ const Item = memo(({ id, name, include, exclude, selected, onSelect, onDelete }:
                 <div className={styles['name']}>{name}</div>
                 {include.length > 0 && (
                     <div className={styles['keywords']}>
-                        <span className={styles['label']}>{t('INCLUDE')}:</span>
                         {include.map((keyword, index) => (
                             <span key={index} className={classNames(styles['keyword'], styles['include'])}>
                                 {keyword}
@@ -49,7 +48,6 @@ const Item = memo(({ id, name, include, exclude, selected, onSelect, onDelete }:
                 )}
                 {exclude.length > 0 && (
                     <div className={styles['keywords']}>
-                        <span className={styles['label']}>{t('EXCLUDE')}:</span>
                         {exclude.map((keyword, index) => (
                             <span key={index} className={classNames(styles['keyword'], styles['exclude'])}>
                                 {keyword}
