@@ -104,8 +104,6 @@ type UserProfile = {
     isMaster?: boolean;
     selected?: boolean;
     canManageAddons: boolean;
-    lastActivity?: string;
-    sessionExpired: boolean;
     addons?: Addon[];
     contentSettings?: ContentSettings;
 };

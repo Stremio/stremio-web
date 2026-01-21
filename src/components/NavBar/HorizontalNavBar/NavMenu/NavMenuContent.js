@@ -36,7 +36,7 @@ const NavMenuContent = ({ onClick }) => {
     const { avatarUrl } = useAvatar({
         profileAvatar: currentProfile?.avatar,
         userAvatar: profile.auth?.user?.avatar,
-        anonymous: profile.auth === null
+        anonymous: !profile.auth
     });
     const profileName = React.useMemo(() => {
         if (!profile.auth) return t('ANONYMOUS_USER');
