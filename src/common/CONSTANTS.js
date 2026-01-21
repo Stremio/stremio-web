@@ -109,35 +109,6 @@ const WHITELISTED_HOSTS = ['stremio.com', 'strem.io', 'stremio.zendesk.com', 'go
 
 const PROTOCOL = 'stremio:';
 
-// TODO: use them only for UI development
-const USER_PROFILES = [
-    {
-        id: '536f274e84',
-        name: 'Mama',
-        avatar: null,
-        hasPin: true,
-    },
-    {
-        id: '536f654e84',
-        name: 'Papa',
-        avatar: null,
-        hasPin: true,
-        isMaster: true,
-    },
-    {
-        id: '536f274e56',
-        name: 'Kid 1',
-        avatar: null,
-        hasPin: false,
-    },
-    {
-        id: '536f784e84',
-        name: 'Kid 2',
-        avatar: null,
-        hasPin: false,
-    },
-];
-
 module.exports = {
     CHROMECAST_RECEIVER_APP_ID,
     DEFAULT_STREAMING_SERVER_URL,
@@ -161,5 +132,4 @@ module.exports = {
     EXTERNAL_PLAYERS,
     WHITELISTED_HOSTS,
     PROTOCOL,
-    USER_PROFILES,
 };
