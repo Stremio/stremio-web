@@ -1,7 +1,7 @@
 type ToastOptions = {
     type: string,
     title: string,
-    message: string,
+    message?: string,
     timeout: number,
 };
 
