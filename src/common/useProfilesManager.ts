@@ -13,8 +13,8 @@ type ProfilesManagerState = {
             selected: boolean;
         }[];
     };
-    profileData?: {
-        profile?: UserProfile;
+    profileData: {
+        profile: UserProfile;
         contentSettings: ContentSetting[];
     };
 };

@@ -24,7 +24,8 @@ const ManageProfiles = ({ urlParams }: Props) => {
             return urlParams.id;
         }
         const master = userProfiles?.find((p) => p.isMaster);
-        return master?._id;
+
+        return master?._id || '';
     }, [urlParams.id, userProfiles]);
 
     const profilesManager = useProfilesManager(profileId);
