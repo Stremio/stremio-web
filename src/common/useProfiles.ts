@@ -13,7 +13,7 @@ export const useProfiles = () => {
     }, [ctx.userProfiles]);
 
     const currentProfile = useMemo(() => {
-        return userProfiles.find((profile: UserProfile) => profile.selected);
+        return userProfiles?.find((profile: UserProfile) => profile.selected);
     }, [userProfiles]);
 
     const createProfile = (cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string, avatar?: number) => {
