@@ -24,8 +24,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: "pnpm"
-      - name: Setup private github npm repo
-        run: pnpm config set //npm.pkg.github.com/:_authToken ${{secrets.GITHUB_TOKEN}}
+      - name: Setup private github npm repo for core-web-premium package
+        run: |
+          pnpm config set //npm.pkg.github.com/:_authToken ${{secrets.GH_PACKAGES_TOKEN}}
+          pnpm config set @stremio/stremio-core-web-premium:registry https://npm.pkg.github.com
       - name: Install NPM dependencies
         run: pnpm install
       - name: Build
