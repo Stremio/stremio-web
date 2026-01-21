@@ -34,17 +34,6 @@ export const useFormActions = ({
     }, [userProfiles]);
 
     const handleSave = useCallback(() => {
-        if (data.pin.length !== 4 || data.confirmPin.length !== 4) {
-            toast.show({
-                type: 'error',
-                title: t('USER_PROFILES_PIN_ERROR_TITLE'),
-                message: t('USER_PROFILES_PIN_LENGTH_ERROR'),
-                timeout: 4000
-            });
-            clearPinFields();
-            return;
-        }
-
         if (data.pin && data.pin !== data.confirmPin) {
             toast.show({
                 type: 'error',
