@@ -34,6 +34,7 @@ const Item = memo(({ id, name, include, exclude, selected, onSelect, onDelete }:
                 className={styles['selectable']}
                 selected={selected}
                 onChange={handleSelect}
+                toggleable
             />
             <div className={styles['info']}>
                 <div className={styles['name']}>{name}</div>
