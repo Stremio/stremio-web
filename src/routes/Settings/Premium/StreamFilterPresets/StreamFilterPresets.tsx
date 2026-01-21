@@ -42,7 +42,8 @@ const StreamFilterPresets = ({ ctx }: Props) => {
                                     key={preset.id}
                                     id={preset.id}
                                     name={preset.name}
-                                    keywords={preset.keywords}
+                                    include={preset.include}
+                                    exclude={preset.exclude}
                                     selected={preset.selected}
                                     onSelect={onSelect}
                                     onDelete={onDelete}

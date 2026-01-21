@@ -93,7 +93,8 @@ type StreamingServerUrl = {
 type StreamPreset = {
     id: string,
     name: string,
-    keywords: string[],
+    include: string[],
+    exclude: string[],
     selected?: boolean,
 };
 

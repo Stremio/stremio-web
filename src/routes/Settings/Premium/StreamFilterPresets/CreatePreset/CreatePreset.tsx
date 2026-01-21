@@ -13,55 +13,91 @@ type Props = {
     onClose: () => void;
 };
 
-const COMMON_TAGS = ['4k', '1080p', 'blue-ray', '720p'];
+const COMMON_INCLUDE_TAGS = ['4k', '1080p', 'bluray', '720p'];
+const COMMON_EXCLUDE_TAGS = ['cam', 'hdts', 'telesync', 'screener'];
 
 const CreatePreset = ({ ctx, onClose }: Props) => {
     const { t } = useTranslation();
     const { onCreate } = useStreamPresets(ctx);
 
-    const [newPreset, setNewPreset] = useState<StreamPreset>({
+    const [newPreset, setNewPreset] = useState<Omit<StreamPreset, 'id' | 'selected'>>({
         name: '',
-        keywords: [],
+        include: [],
+        exclude: [],
     });
 
     const handleCreate = useCallback(() => {
-        if (newPreset.name && newPreset.keywords.length > 0) {
-            onCreate(newPreset);
-            setNewPreset({ name: '', keywords: [] });
+        if (newPreset.name && (newPreset.include.length > 0 || newPreset.exclude.length > 0)) {
+            onCreate(newPreset as StreamPreset);
+            setNewPreset({ name: '', include: [], exclude: [] });
             onClose();
         }
     }, [newPreset, onCreate, onClose]);
 
-    const onAddTag = useCallback((event: React.FormEvent<HTMLFormElement>) => {
+    const onAddIncludeTag = useCallback((event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
-        const value = formData.get('tag')?.toString().trim();
-        if (value) {
+        const value = formData.get('includeTag')?.toString().trim();
+        if (value && !newPreset.include.includes(value)) {
             setNewPreset((prev) => ({
                 ...prev,
-                keywords: [...prev.keywords, value],
+                include: [...prev.include, value],
             }));
             event.currentTarget.reset();
         }
-    }, []);
+    }, [newPreset.include]);
 
-    const handleToggle = useCallback((tag: string) => {
+    const onAddExcludeTag = useCallback((event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const value = formData.get('excludeTag')?.toString().trim();
+        if (value && !newPreset.exclude.includes(value)) {
+            setNewPreset((prev) => ({
+                ...prev,
+                exclude: [...prev.exclude, value],
+            }));
+            event.currentTarget.reset();
+        }
+    }, [newPreset.exclude]);
+
+    const handleToggleInclude = useCallback((tag: string) => {
         return () => {
             setNewPreset((prev) => {
-                const isTagSelected = prev.keywords.includes(tag);
+                const isTagSelected = prev.include.includes(tag);
                 return {
                     ...prev,
-                    keywords: isTagSelected ? prev.keywords.filter((t) => t !== tag) : [...prev.keywords, tag],
+                    include: isTagSelected ? prev.include.filter((t) => t !== tag) : [...prev.include, tag],
                 };
             });
         };
     }, []);
 
-    const handleRemove = useCallback((tag: string) => {
+    const handleToggleExclude = useCallback((tag: string) => {
+        return () => {
+            setNewPreset((prev) => {
+                const isTagSelected = prev.exclude.includes(tag);
+                return {
+                    ...prev,
+                    exclude: isTagSelected ? prev.exclude.filter((t) => t !== tag) : [...prev.exclude, tag],
+                };
+            });
+        };
+    }, []);
+
+    const handleRemoveInclude = useCallback((tag: string) => {
         return () => {
             setNewPreset((prev) => ({
                 ...prev,
-                keywords: prev.keywords.filter((t) => t !== tag),
+                include: prev.include.filter((t) => t !== tag),
+            }));
+        };
+    }, []);
+
+    const handleRemoveExclude = useCallback((tag: string) => {
+        return () => {
+            setNewPreset((prev) => ({
+                ...prev,
+                exclude: prev.exclude.filter((t) => t !== tag),
             }));
         };
     }, []);
@@ -90,40 +126,74 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                 />
             </div>
             <div className={styles['input-group']}>
-                <div className={styles['label']}>{t('SETTINGS_STREAM_PRESETS_TAGS')}</div>
-                <form onSubmit={onAddTag} className={styles['tag-form']}>
+                <div className={styles['label']}>{t('INCLUDE')}</div>
+                <form onSubmit={onAddIncludeTag} className={styles['tag-form']}>
                     <TextInput
                         className={styles['tag-input']}
-                        name={'tag'}
-                        placeholder={t('SETTINGS_STREAM_PRESETS_TAGS_PLACEHOLDER')}
+                        name={'includeTag'}
+                        placeholder={t('SETTINGS_STREAM_PRESETS_INCLUDE_PLACEHOLDER')}
                     />
                     <button className={styles['add']} type={'submit'}>
                         <Icon className={styles['icon']} name={'checkmark'} />
                     </button>
                 </form>
             </div>
-
             <div className={styles['tags']}>
-                {COMMON_TAGS.map((tag) => (
+                {COMMON_INCLUDE_TAGS.map((tag) => (
                     <Button
                         key={tag}
-                        className={classNames(styles['tag'], { [styles['selected']]: newPreset.keywords.includes(tag) })}
-                        onClick={handleToggle(tag)}
+                        className={classNames(styles['tag'], styles['include'], { [styles['selected']]: newPreset.include.includes(tag) })}
+                        onClick={handleToggleInclude(tag)}
                     >
                         {tag}
                     </Button>
                 ))}
-                {newPreset.keywords
-                    .filter((tag) => !COMMON_TAGS.includes(tag))
+                {newPreset.include
+                    .filter((tag) => !COMMON_INCLUDE_TAGS.includes(tag))
                     .map((tag) => (
                         <div key={tag} className={classNames(styles['tag'], styles['custom'], styles['selected'])}>
                             <div className={styles['label']}>{tag}</div>
-                            <Button className={styles['remove-tag']} onClick={handleRemove(tag)}>
+                            <Button className={styles['remove-tag']} onClick={handleRemoveInclude(tag)}>
                                 <Icon className={styles['icon']} name={'close'} />
                             </Button>
                         </div>
                     ))}
             </div>
+            <div className={styles['input-group']}>
+                <div className={styles['label']}>{t('EXCLUDE')}</div>
+                <form onSubmit={onAddExcludeTag} className={styles['tag-form']}>
+                    <TextInput
+                        className={styles['tag-input']}
+                        name={'excludeTag'}
+                        placeholder={t('SETTINGS_STREAM_PRESETS_EXCLUDE_PLACEHOLDER')}
+                    />
+                    <button className={styles['add']} type={'submit'}>
+                        <Icon className={styles['icon']} name={'checkmark'} />
+                    </button>
+                </form>
+            </div>
+            <div className={styles['tags']}>
+                {COMMON_EXCLUDE_TAGS.map((tag) => (
+                    <Button
+                        key={tag}
+                        className={classNames(styles['tag'], styles['exclude'], { [styles['selected']]: newPreset.exclude.includes(tag) })}
+                        onClick={handleToggleExclude(tag)}
+                    >
+                        {tag}
+                    </Button>
+                ))}
+                {newPreset.exclude
+                    .filter((tag) => !COMMON_EXCLUDE_TAGS.includes(tag))
+                    .map((tag) => (
+                        <div key={tag} className={classNames(styles['tag'], styles['custom'], styles['selected'])}>
+                            <div className={styles['label']}>{tag}</div>
+                            <Button className={styles['remove-tag']} onClick={handleRemoveExclude(tag)}>
+                                <Icon className={styles['icon']} name={'close'} />
+                            </Button>
+                        </div>
+                    ))}
+            </div>
+
             <div className={styles['actions']}>
                 <Button
                     className={styles['cancel']}
@@ -135,7 +205,7 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                 <Button
                     className={styles['create']}
                     onClick={handleCreate}
-                    disabled={!newPreset.name || newPreset.keywords.length === 0}
+                    disabled={!newPreset.name || (newPreset.include.length === 0 && newPreset.exclude.length === 0)}
                 >
                     <Icon className={styles['icon']} name={'checkmark'} />
                     {t('SETTINGS_STREAM_PRESETS_CREATE_SHORT')}
@@ -146,3 +216,4 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
 };
 
 export default CreatePreset;
+

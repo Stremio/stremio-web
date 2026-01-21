@@ -10,13 +10,14 @@ import classNames from 'classnames';
 type Props = {
     id: string;
     name: string;
-    keywords: string[];
+    include: string[];
+    exclude: string[];
     selected?: boolean;
     onSelect: (id: string) => void;
     onDelete: (id: string) => void;
 };
 
-const Item = memo(({ id, name, keywords, selected, onSelect, onDelete }: Props) => {
+const Item = memo(({ id, name, include, exclude, selected, onSelect, onDelete }: Props) => {
     const { t } = useTranslation();
 
     const handleSelect = () => {
@@ -33,17 +34,29 @@ const Item = memo(({ id, name, keywords, selected, onSelect, onDelete }: Props) 
                 className={styles['selectable']}
                 selected={selected}
                 onChange={handleSelect}
-                toggleable
             />
             <div className={styles['info']}>
                 <div className={styles['name']}>{name}</div>
-                <div className={styles['keywords']}>
-                    {keywords.map((keyword, index) => (
-                        <span key={index} className={styles['keyword']}>
-                            {keyword}
-                        </span>
-                    ))}
-                </div>
+                {include.length > 0 && (
+                    <div className={styles['keywords']}>
+                        <span className={styles['label']}>{t('INCLUDE')}:</span>
+                        {include.map((keyword, index) => (
+                            <span key={index} className={classNames(styles['keyword'], styles['include'])}>
+                                {keyword}
+                            </span>
+                        ))}
+                    </div>
+                )}
+                {exclude.length > 0 && (
+                    <div className={styles['keywords']}>
+                        <span className={styles['label']}>{t('EXCLUDE')}:</span>
+                        {exclude.map((keyword, index) => (
+                            <span key={index} className={classNames(styles['keyword'], styles['exclude'])}>
+                                {keyword}
+                            </span>
+                        ))}
+                    </div>
+                )}
             </div>
             <Button
                 className={styles['action']}
@@ -58,3 +71,4 @@ const Item = memo(({ id, name, keywords, selected, onSelect, onDelete }: Props) 
 });
 
 export default Item;
+
