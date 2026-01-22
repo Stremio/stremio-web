@@ -7,18 +7,22 @@ const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useServices } = require('stremio/services');
 const { Button } = require('stremio/components');
+const { default: Avatar } = require('stremio/components/Avatar');
 const { default: useFullscreen } = require('stremio/common/useFullscreen');
 const useProfile = require('stremio/common/useProfile');
+const { default: useAvatar } = require('stremio/common/useAvatar');
 const usePWA = require('stremio/common/usePWA');
 const useTorrent = require('stremio/common/useTorrent');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
 const useStreamingServer = require('stremio/common/useStreamingServer');
-const styles = require('./styles');
+const styles = require('./styles.less');
+const { useProfiles } = require('stremio/common/useProfiles');
 
 const NavMenuContent = ({ onClick }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const profile = useProfile();
+    const { currentProfile } = useProfiles();
     const streamingServer = useStreamingServer();
     const { createTorrentFromMagnet } = useTorrent();
     const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
@@ -29,6 +33,19 @@ const NavMenuContent = ({ onClick }) => {
             profile.settings.streamingServerWarningDismissed.getTime() > Date.now()
         );
     }, [profile.settings, streamingServer.settings]);
+    const { avatarUrl } = useAvatar({
+        profileAvatar: currentProfile?.avatar,
+        userAvatar: profile.auth?.user?.avatar,
+        anonymous: !profile.auth
+    });
+    const profileName = React.useMemo(() => {
+        if (!profile.auth) return t('ANONYMOUS_USER');
+
+        if (profile.hasPremium && currentProfile.name) return currentProfile.name;
+
+        return profile.auth.user.email;
+    }, [profile, currentProfile]);
+
     const logoutButtonOnClick = React.useCallback(() => {
         core.transport.dispatch({
             action: 'Ctx',
@@ -46,27 +63,28 @@ const NavMenuContent = ({ onClick }) => {
         }
     }, []);
     return (
-        <div className={classnames(styles['nav-menu-container'], 'animation-fade-in', { [styles['with-warning']]: !streamingServerWarningDismissed } )} onClick={onClick}>
+        <div className={classnames(styles['nav-menu-container'], 'animation-fade-in', { [styles['with-warning']]: !streamingServerWarningDismissed })} onClick={onClick}>
             <div className={styles['user-info-container']}>
-                <div
-                    className={styles['avatar-container']}
-                    style={{
-                        backgroundImage: profile.auth === null ?
-                            `url('${require('/images/anonymous.png')}')`
-                            :
-                            profile.auth.user.avatar ?
-                                `url('${profile.auth.user.avatar}')`
-                                :
-                                `url('${require('/images/default_avatar.png')}')`
-                    }}
-                />
+                <Avatar className={styles['avatar-container']} src={avatarUrl} />
                 <div className={styles['user-info-details']}>
                     <div className={styles['email-container']}>
-                        <div className={styles['email-label']}>{profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}</div>
+                        { profile.hasPremium && <div className={styles['premium-label']}>{t('USER_PROFILES_LABEL')}</div>}
+                        <div className={styles['email-label']}>{profileName}</div>
                     </div>
-                    <Button className={styles['logout-button-container']} title={profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')} href={profile.auth === null ? '#/intro' : null} onClick={profile.auth !== null ? logoutButtonOnClick : null}>
-                        <div className={styles['logout-label']}>{profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')}</div>
-                    </Button>
+                    <div className={styles['buttons-container']}>
+                        {
+                            profile.hasPremium && profile.auth !== null ?
+                                <Button className={styles['button-container']} title={t('USER_PROFILES_SWITCH_PROFILE')} href={'#/settings/user-profiles'}>
+                                    <Icon name={'replay'} />
+                                    <div className={styles['label']}>{t('USER_PROFILES_SWITCH_PROFILE')}</div>
+                                </Button>
+                                : null
+                        }
+                        <Button className={styles['button-container']} title={profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')} href={profile.auth === null ? '#/intro' : null} onClick={profile.auth !== null ? logoutButtonOnClick : null}>
+                            <Icon name="exit" />
+                            <div className={styles['label']}>{profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')}</div>
+                        </Button>
+                    </div>
                 </div>
             </div>
             {
@@ -81,6 +99,14 @@ const NavMenuContent = ({ onClick }) => {
                     null
             }
             <div className={styles['nav-menu-section']}>
+                {
+                    profile.hasPremium && !profile.auth.user.parent_id ?
+                        <Button className={styles['nav-menu-option-container']} title={t('USER_PROFILES_MANAGE_PROFILES')} href={'#/settings/manage-profiles'}>
+                            <Icon className={styles['icon']} name={'person-outline-edit'} />
+                            <div className={styles['nav-menu-option-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
+                        </Button>
+                        : null
+                }
                 <Button className={styles['nav-menu-option-container']} title={ t('SETTINGS') } href={'#/settings'}>
                     <Icon className={styles['icon']} name={'settings'} />
                     <div className={styles['nav-menu-option-label']}>{ t('SETTINGS') }</div>

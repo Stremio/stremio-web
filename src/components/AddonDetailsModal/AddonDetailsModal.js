@@ -6,6 +6,8 @@ const PropTypes = require('prop-types');
 const ModalDialog = require('stremio/components/ModalDialog');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
 const { usePlatform } = require('stremio/common/Platform');
+const useProfile = require('stremio/common/useProfile');
+const { useProfiles } = require('stremio/common/useProfiles');
 const { useServices } = require('stremio/services');
 const AddonDetailsWithRemoteAndLocalAddon = withRemoteAndLocalAddon(require('./AddonDetails'));
 const useAddonDetails = require('./useAddonDetails');
@@ -46,8 +48,18 @@ function withRemoteAndLocalAddon(AddonDetails) {
 const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
     const { t } = useTranslation();
     const { core } = useServices();
+    const profile = useProfile();
+    const { userProfiles, currentProfile } = useProfiles();
     const platform = usePlatform();
     const addonDetails = useAddonDetails(transportUrl);
+    const [applyForAll, setApplyForAll] = React.useState(false);
+    const addonCheckboxes = React.useMemo(() => profile.hasPremium && currentProfile.isMaster && userProfiles.length > 1 ? [
+        {
+            label: t('ADDON_APPLY_FOR_ALL_PROFILES'),
+            checked: applyForAll,
+            onChange: () => setApplyForAll((value) => !value),
+        }
+    ] : [], [profile, userProfiles, currentProfile, addonDetails, applyForAll, setApplyForAll]);
     const modalButtons = React.useMemo(() => {
         const cancelButton = {
             className: styles['cancel-button'],
@@ -86,18 +98,28 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
             :
             null;
         const toggleButton = addonDetails.localAddon !== null ?
-            {
+            ({
                 className: styles['uninstall-button'],
-                label: t('ADDON_UNINSTALL'),
+                label: applyForAll ? t('ADDON_UNINSTALL_ALL_PROFILES') : t('ADDON_UNINSTALL'),
                 props: {
                     onClick: (event) => {
-                        core.transport.dispatch({
-                            action: 'Ctx',
-                            args: {
-                                action: 'UninstallAddon',
-                                args: addonDetails.localAddon
-                            }
-                        });
+                        if (applyForAll) {
+                            core.transport.dispatch({
+                                action: 'Ctx',
+                                args: {
+                                    action: 'UninstallAddonAllProfiles',
+                                    args: addonDetails.localAddon
+                                }
+                            });
+                        } else {
+                            core.transport.dispatch({
+                                action: 'Ctx',
+                                args: {
+                                    action: 'UninstallAddon',
+                                    args: addonDetails.localAddon
+                                }
+                            });
+                        }
                         if (typeof onCloseRequest === 'function') {
                             onCloseRequest({
                                 type: 'uninstall',
@@ -107,24 +129,33 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                         }
                     }
                 }
-            }
+            })
             :
             addonDetails.remoteAddon !== null &&
-            addonDetails.remoteAddon.content.type === 'Ready' &&
-            !addonDetails.remoteAddon.content.content.manifest.behaviorHints.configurationRequired ?
-                {
-
+                addonDetails.remoteAddon.content.type === 'Ready' &&
+                !addonDetails.remoteAddon.content.content.manifest.behaviorHints.configurationRequired ?
+                ({
                     className: styles['install-button'],
-                    label: t('ADDON_INSTALL'),
+                    label: applyForAll ? t('ADDON_INSTALL_ALL_PROFILES') : t('ADDON_INSTALL'),
                     props: {
                         onClick: (event) => {
-                            core.transport.dispatch({
-                                action: 'Ctx',
-                                args: {
-                                    action: 'InstallAddon',
-                                    args: addonDetails.remoteAddon.content.content
-                                }
-                            });
+                            if (applyForAll) {
+                                core.transport.dispatch({
+                                    action: 'Ctx',
+                                    args: {
+                                        action: 'InstallAddonAllProfiles',
+                                        args: addonDetails.remoteAddon.content.content
+                                    }
+                                });
+                            } else {
+                                core.transport.dispatch({
+                                    action: 'Ctx',
+                                    args: {
+                                        action: 'InstallAddon',
+                                        args: addonDetails.remoteAddon.content.content
+                                    }
+                                });
+                            }
                             if (typeof onCloseRequest === 'function') {
                                 onCloseRequest({
                                     type: 'install',
@@ -134,16 +165,16 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                             }
                         }
                     }
-                }
+                })
                 :
                 null;
         return configureButton && toggleButton ? [cancelButton, configureButton, toggleButton] : configureButton ? [cancelButton, configureButton] : toggleButton ? [cancelButton, toggleButton] : [cancelButton];
-    }, [addonDetails, onCloseRequest]);
+    }, [applyForAll, addonDetails, onCloseRequest]);
     const modalBackground = React.useMemo(() => {
         return addonDetails.remoteAddon?.content.type === 'Ready' ? addonDetails.remoteAddon.content.content.manifest.background : null;
     }, [addonDetails.remoteAddon]);
     return (
-        <ModalDialog className={styles['addon-details-modal-container']} title={t('STREMIO_COMMUNITY_ADDON')} buttons={modalButtons} background={modalBackground} onCloseRequest={onCloseRequest}>
+        <ModalDialog className={styles['addon-details-modal-container']} title={t('STREMIO_COMMUNITY_ADDON')} checkboxes={addonCheckboxes} buttons={modalButtons} background={modalBackground} onCloseRequest={onCloseRequest}>
             {
                 addonDetails.selected === null ?
                     <div className={styles['addon-details-message-container']}>
@@ -152,12 +183,12 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                     :
                     addonDetails.remoteAddon === null || addonDetails.remoteAddon.content.type === 'Loading' ?
                         <div className={styles['addon-details-message-container']}>
-                            {t('ADDON_LOADING_MANIFEST_FROM', { origin: addonDetails.selected.transportUrl})}
+                            {t('ADDON_LOADING_MANIFEST_FROM', { origin: addonDetails.selected.transportUrl })}
                         </div>
                         :
                         addonDetails.remoteAddon.content.type === 'Err' && addonDetails.localAddon === null ?
                             <div className={styles['addon-details-message-container']}>
-                                {t('ADDON_LOADING_MANIFEST_FAILED', {origin: addonDetails.selected.transportUrl})}
+                                {t('ADDON_LOADING_MANIFEST_FAILED', { origin: addonDetails.selected.transportUrl })}
                                 <div>{addonDetails.remoteAddon.content.content.message}</div>
                             </div>
                             :

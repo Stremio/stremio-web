@@ -1,0 +1,65 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.box {
+    display: flex;
+    flex-direction: column;
+    background: var(--modal-background-color);
+    padding: 2rem;
+    margin-bottom: 1rem;
+    border-radius: 0.25rem;
+
+    &.row {
+        flex-direction: row;
+        flex: 1;
+        gap: 1rem;
+    }
+
+    &.column {
+        flex: 2;
+    }
+
+    &.addons {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0;
+        flex: none;
+        gap: 0;
+    }
+
+    &.settings {
+        flex: 1;
+        gap: 1rem;
+    }
+
+    &.transparent {
+        background: transparent;
+        padding: 0;
+        margin-bottom: 0;
+        border-radius: 0;
+    }
+}
+
+@media only screen and (max-width: @xsmall) {
+    .box {
+        padding: 1.25rem;
+
+        &.row {
+            flex-direction: column;
+        }
+
+        &.addons {
+            flex-direction: row;
+        }
+
+        &.settings {
+            flex-direction: column;
+        }
+
+        &.transparent {
+            padding: 0;
+        }
+    }
+}

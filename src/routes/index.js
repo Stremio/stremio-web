@@ -11,6 +11,8 @@ const Search = require('./Search');
 const { default: Settings } = require('./Settings');
 const Player = require('./Player');
 const Intro = require('./Intro');
+const { default: UserProfiles } = require('./Settings/UserProfiles');
+const { default: ManageProfiles } = require('./Settings/ManageProfiles');
 const { default: Downloads } = require('./Downloads');
 
 module.exports = {
@@ -25,5 +27,7 @@ module.exports = {
     Settings,
     Player,
     Intro,
-    Downloads
+    UserProfiles,
+    ManageProfiles,
+    Downloads,
 };

@@ -74,6 +74,10 @@ const ServicesToaster = () => {
                     });
                     break;
                 }
+                case 'ProfileSwitched': {
+                    window.location.href = '#/';
+                    break;
+                }
             }
         };
         const onDragAndDropError = (error) => {

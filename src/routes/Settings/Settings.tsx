@@ -53,7 +53,7 @@ const Settings = () => {
             setSelectedSectionId(sections[sections.length - 1].id);
         } else {
             for (let i = sections.length - 1; i >= 0; i--) {
-                if (sections[i].ref.current!.offsetTop - container!.offsetTop <= container!.scrollTop) {
+                if (sections[i].ref && sections[i].ref.current!.offsetTop - container!.offsetTop <= container!.scrollTop) {
                     setSelectedSectionId(sections[i].id);
                     break;
                 }
@@ -66,11 +66,13 @@ const Settings = () => {
             return section.id === event.currentTarget.dataset.section;
         });
 
-        const container = sectionsContainerRef.current;
-        section && container!.scrollTo({
-            top: section.ref.current!.offsetTop - container!.offsetTop,
-            behavior: 'smooth'
-        });
+        if (section) {
+            const container = sectionsContainerRef.current;
+            container!.scrollTo({
+                top: section.ref.current!.offsetTop - container!.offsetTop,
+                behavior: 'smooth'
+            });
+        }
     }, []);
 
     const onContainerScroll = useCallback(throttle(() => {

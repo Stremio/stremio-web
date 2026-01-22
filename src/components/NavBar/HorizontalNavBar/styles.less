@@ -57,8 +57,57 @@
     .buttons-container {
         display: flex;
         flex-direction: row;
+        align-items: center;
         gap: 0.5rem;
         overflow: visible;
+
+        .menu {
+            &-holder {
+                position: absolute;
+                top: 2rem;
+                right: 2rem;
+                display: flex;
+                cursor: pointer;
+                overflow: visible;
+            }
+
+            &-toggle {
+                display: flex;
+                align-items: center;
+                padding: 0.75rem;
+                gap: 1rem;
+                border-radius: 0.75rem;
+                transition: all 0.3s ease-in-out;
+
+                .avatar {
+                    width: 2rem;
+                    height: 2rem;
+                    border-radius: 1rem;
+                    border: 2px solid var(--primary-accent-color);
+                }
+
+                &:hover, &:global(.active) {
+                    background: var(--overlay-color);
+
+                    .icon {
+                        opacity: 1;
+                    }
+                }
+
+                .icon {
+                    width: 1rem;
+                    height: 1rem;
+                    color: var(--primary-foreground-color);
+                    opacity: 0.6;
+                    transition: all .3s ease-in-out;
+
+                    &.open {
+                        transform: rotate(-180deg);
+                        opacity: 1;
+                    }
+                }
+            }
+        }
     }
 
     .button-container {
@@ -108,6 +157,13 @@
 
         .logo-container {
             width: var(--horizontal-nav-bar-size);
+        }
+
+        .buttons-container {
+            .menu-toggle {
+                margin: 0 1rem;
+                border-radius: 4rem;
+            }
         }
 
         .button-container {

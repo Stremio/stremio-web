@@ -20,6 +20,10 @@
         opacity: 0.6;
         cursor: grab;
         touch-action: none;
+
+        &-container {
+            min-width: 1.5rem;
+        }
     }
 
     .info {
@@ -34,6 +38,7 @@
             height: 2rem;
             border-radius: 0.25rem;
             color: var(--primary-foreground-color);
+            object-fit: contain;
         }
 
         .label, .text-input {
@@ -44,6 +49,8 @@
             font-size: 1rem;
             color: var(--primary-foreground-color);
             cursor: pointer;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .text-input {

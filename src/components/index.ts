@@ -1,3 +1,5 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
 import AddonDetailsModal from './AddonDetailsModal';
 import BottomSheet from './BottomSheet';
 import Button from './Button';
@@ -31,9 +33,13 @@ import TextInput from './TextInput';
 import Toggle from './Toggle';
 import Transition from './Transition';
 import Video from './Video';
+import PinCode from './PinCode';
+import PinCodeModal from './PinCodeModal';
+import Avatar from './Avatar';
 import { SortableArea, SortableItem } from './SortableArea';
 
 export {
+    Avatar,
     AddonDetailsModal,
     BottomSheet,
     Button,
@@ -70,4 +76,6 @@ export {
     Toggle,
     Transition,
     Video,
+    PinCode,
+    PinCodeModal
 };

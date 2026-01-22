@@ -4,12 +4,30 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: write
+  packages: read
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          run_install: false
+      - name: Setup node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+      - name: Setup private github npm repo for core-web-premium package
+        run: |
+          pnpm config set //npm.pkg.github.com/:_authToken ${{secrets.GH_PACKAGES_TOKEN}}
+          pnpm config set @stremio/stremio-core-web-premium:registry https://npm.pkg.github.com
       - name: Install NPM dependencies
         run: pnpm install
       - name: Build

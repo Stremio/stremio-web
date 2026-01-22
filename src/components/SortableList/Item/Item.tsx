@@ -53,13 +53,13 @@ const Item = ({ id, icon, label, active, onActiveChanged, onLabelChanged }: Prop
             className={classNames(styles['item'], { [styles['dragging']]: isDragging })}
             style={style}
         >
-            <div {...listeners} {...attributes} ref={setActivatorNodeRef}>
+            <div className={styles['handle-container']} {...listeners} {...attributes} ref={setActivatorNodeRef}>
                 <Icon className={styles['handle']} name={'drag-handle'} />
             </div>
             <div className={styles['info']}>
                 {
                     icon ?
-                        <Image className={styles['icon']} src={icon} />
+                        <Image className={styles['icon']} src={icon} alt={'icon'} />
                         :
                         <Icon className={styles['icon']} name={'addons'} />
                 }

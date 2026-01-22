@@ -10,6 +10,8 @@ type Auth = {
             expires_in: number,
         },
         isNewUser: boolean,
+        premium_expire: Date | null,
+        parent_id: string
     },
 };
 
@@ -75,7 +77,7 @@ type SearchHistoryItem = {
 
 type SearchHistory = SearchHistoryItem[];
 
-type ContentSettings = {
+type ContentSetting = {
     key: string,
     addon: Addon,
     catalog: ResourceRequestPath,
@@ -83,7 +85,9 @@ type ContentSettings = {
     position: number,
     hidden: boolean,
     title: string | null,
-}[];
+};
+
+type ContentSettings = ContentSetting[];
 
 type StreamingServerUrl = {
     url: string,
@@ -98,13 +102,30 @@ type StreamPreset = {
     selected?: boolean,
 };
 
+type StreamPresets = StreamPreset[];
+
 type StreamingServerUrls = StreamingServerUrl[];
+
+type UserProfile = {
+    _id: string;
+    name: string;
+    avatar?: number;
+    hasPin: boolean;
+    isMaster?: boolean;
+    selected?: boolean;
+    canManageAddons: boolean;
+    addons?: Addon[];
+    contentSettings?: ContentSettings;
+};
+
+type UserProfiles = UserProfile[];
 
 type Ctx = {
     profile: Profile,
     notifications: Notifications,
     searchHistory: SearchHistory,
-    contentSettings: ContentSettings,
     streamingServerUrls: StreamingServerUrls,
-    streamPresets: StreamPreset[],
+    contentSettings: ContentSettings,
+    userProfiles: UserProfiles,
+    streamPresets: StreamPresets,
 };

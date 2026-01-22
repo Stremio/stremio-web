@@ -5,10 +5,11 @@ import React, { useCallback, useLayoutEffect, useState } from 'react';
 type Props = {
     className: string,
     src: string,
-    alt?: string,
+    alt: string,
     fallbackSrc?: string,
-    renderFallback?: () => JSX.Element,
+    renderFallback?: () => void,
     onError?: (event: React.SyntheticEvent<HTMLImageElement>) => void,
+    onClick?: () => void,
 };
 
 const Image = ({ className, src, alt, fallbackSrc, renderFallback, ...props }: Props) => {
@@ -29,9 +30,9 @@ const Image = ({ className, src, alt, fallbackSrc, renderFallback, ...props }: P
         typeof renderFallback === 'function' ?
             renderFallback()
             :
-            <img {...props} className={className} src={fallbackSrc} alt={alt} loading='lazy'/>
+            <img {...props} className={className} src={fallbackSrc} alt={alt} onClick={props.onClick} loading='lazy'/>
         :
-        <img {...props} className={className} src={src} alt={alt} loading='lazy' onError={onError} />;
+        <img {...props} className={className} src={src} alt={alt} loading='lazy' onClick={props.onClick} onError={onError} />;
 };
 
 export default Image;

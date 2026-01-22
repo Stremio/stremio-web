@@ -32,6 +32,8 @@ const useTranslate = require('./useTranslate');
 const { default: usePremium } = require('./usePremium');
 const { default: useOrientation } = require('./useOrientation');
 const { default: useLanguageSorting } = require('./useLanguageSorting');
+const { useAvatar, getAvatarUrl, useCurrentProfileAvatar } = require('./useAvatar');
+const { useProfiles } = require('./useProfiles');
 
 module.exports = {
     FileDropProvider,
@@ -72,4 +74,8 @@ module.exports = {
     usePremium,
     useOrientation,
     useLanguageSorting,
+    useProfiles,
+    useAvatar,
+    getAvatarUrl,
+    useCurrentProfileAvatar,
 };
