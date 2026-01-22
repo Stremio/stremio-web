@@ -28,7 +28,7 @@ export const useAvatar = ({ profileAvatar, userAvatar, anonymous = false }: Prop
     return useMemo(() => {
         if (anonymous) {
             return {
-                avatarUrl: require('/images/anonymous.png'),
+                avatarUrl: require('/assets/images/anonymous.png'),
             };
         }
 
@@ -48,7 +48,7 @@ export const useAvatar = ({ profileAvatar, userAvatar, anonymous = false }: Prop
         }
 
         return {
-            avatarUrl: hasPremium ? require('/images/avatar_fallback.png') : require('/images/default_avatar.png'),
+            avatarUrl: hasPremium ? require('/assets/images/avatar_fallback.png') : require('/assets/images/default_avatar.png'),
         };
     }, [profileAvatar, userAvatar, anonymous]);
 };

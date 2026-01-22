@@ -36,7 +36,7 @@ const Placeholder = () => {
                         </div>
                         <Image
                             className={styles['image']}
-                            src={require('/images/empty.png')}
+                            src={require('/assets/images/empty.png')}
                             alt={' '}
                         />
                         <div className={styles['overview']}>
@@ -64,7 +64,7 @@ const Placeholder = () => {
                             </div>
                             <Image
                                 className={styles['image']}
-                                src={require('/images/empty.png')}
+                                src={require('/assets/images/empty.png')}
                                 alt={' '}
                             />
                             <div className={styles['overview']}>
@@ -92,7 +92,7 @@ const Placeholder = () => {
                             </div>
                             <Image
                                 className={styles['image']}
-                                src={require('/images/empty.png')}
+                                src={require('/assets/images/empty.png')}
                                 alt={' '}
                             />
                             <div className={styles['overview']}>

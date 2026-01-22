@@ -15,8 +15,8 @@ type Props = {
     onClick?: () => void;
 };
 
-const AVATAR_FALLBACK = require('/images/avatar_fallback.png');
-const DEFAULT_AVATAR = require('/images/default_avatar.png');
+const AVATAR_FALLBACK = require('/assets/images/avatar_fallback.png');
+const DEFAULT_AVATAR = require('/assets/images/default_avatar.png');
 
 const Avatar = ({ className, style = {}, src, small, children, onClick }: Props) => {
     const { hasPremium } = useProfile();
