@@ -23,7 +23,7 @@ const ShortcutsProvider = ({ children, onShortcut }: Props) => {
             const modifers = (keys.includes('Ctrl') ? ctrlKey : true)
                 && (keys.includes('Shift') ? shiftKey : true);
 
-            if (modifers && keys.includes(key.toUpperCase())) {
+            if (modifers && key && keys.includes(key.toUpperCase())) {
                 onShortcut(name as ShortcutName);
             }
         }));

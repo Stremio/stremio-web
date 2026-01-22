@@ -2,6 +2,7 @@
 
 import React, { forwardRef } from 'react';
 import { ContentSettings } from './ContentSettings';
+import { StreamFilterPresets } from './StreamFilterPresets';
 import { Category, Section } from '../components';
 
 type Props = {
@@ -13,6 +14,9 @@ const Premium = forwardRef<HTMLDivElement, Props>(({ ctx }: Props, ref) => {
         <Section ref={ref} label={'SETTINGS_NAV_PREMIUM'}>
             <Category icon={'addons'} label={'SETTINGS_SECTION_CUSTOMIZE_ADDONS'}>
                 <ContentSettings ctx={ctx} />
+            </Category>
+            <Category icon={'movies'} label={'SETTINGS_SECTION_STREAM_PRESETS'}>
+                <StreamFilterPresets ctx={ctx} />
             </Category>
         </Section>
     );

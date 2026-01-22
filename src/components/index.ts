@@ -31,6 +31,7 @@ import TextInput from './TextInput';
 import Toggle from './Toggle';
 import Transition from './Transition';
 import Video from './Video';
+import { SortableArea, SortableItem } from './SortableArea';
 
 export {
     AddonDetailsModal,
@@ -62,6 +63,8 @@ export {
     SharePrompt,
     Slider,
     SortableList,
+    SortableArea,
+    SortableItem,
     ShortcutsGroup,
     TextInput,
     Toggle,

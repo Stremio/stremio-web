@@ -1,0 +1,16 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+.sortable-item {
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+
+    &.dragging {
+        background-color: var(--overlay-color);
+        box-shadow: 0 0 0 0.1rem var(--primary-foreground-color) inset;
+    }
+
+    &:hover {
+        background-color: var(--overlay-color);
+    }
+} 

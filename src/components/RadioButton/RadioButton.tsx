@@ -10,9 +10,10 @@ type Props = {
     className?: string;
     onChange?: (checked: boolean) => void;
     error?: string;
+    toggleable?: boolean;
 };
 
-const RadioButton = ({ disabled, selected, className, onChange, error }: Props) => {
+const RadioButton = ({ disabled, selected, className, onChange, error, toggleable }: Props) => {
 
     const handleSelect = useCallback(({ target }: ChangeEvent<HTMLInputElement>) => {
         if (!disabled && onChange) {
@@ -20,11 +21,21 @@ const RadioButton = ({ disabled, selected, className, onChange, error }: Props) 
         }
     }, [disabled, onChange]);
 
+    const handleClick = useCallback(() => {
+        if (!disabled && onChange && toggleable && selected) {
+            onChange(false);
+        }
+    }, [disabled, onChange, toggleable, selected]);
+
     const onKeyDown = useCallback(({ key }: KeyboardEvent<HTMLDivElement>) => {
         if ((key === 'Enter' || key === ' ') && !disabled) {
-            onChange && onChange(!selected);
+            if (toggleable) {
+                onChange && onChange(!selected);
+            } else {
+                onChange && onChange(true);
+            }
         }
-    }, [disabled, selected, onChange]);
+    }, [disabled, selected, onChange, toggleable]);
 
     return (
         <div className={classNames(styles['radio-button'], className)}>
@@ -46,6 +57,7 @@ const RadioButton = ({ disabled, selected, className, onChange, error }: Props) 
                         checked={selected}
                         disabled={disabled}
                         onChange={handleSelect}
+                        onClick={handleClick}
                         className={styles['input']}
                     />
                     <span className={styles['inner-circle']} />

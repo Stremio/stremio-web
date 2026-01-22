@@ -90,6 +90,14 @@ type StreamingServerUrl = {
     mtime: Date,
 };
 
+type StreamPreset = {
+    id: string,
+    name: string,
+    include: string[],
+    exclude: string[],
+    selected?: boolean,
+};
+
 type StreamingServerUrls = StreamingServerUrl[];
 
 type Ctx = {
@@ -98,4 +106,5 @@ type Ctx = {
     searchHistory: SearchHistory,
     contentSettings: ContentSettings,
     streamingServerUrls: StreamingServerUrls,
+    streamPresets: StreamPreset[],
 };
