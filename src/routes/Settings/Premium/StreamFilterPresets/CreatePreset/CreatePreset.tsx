@@ -126,7 +126,7 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                 />
             </div>
             <div className={styles['input-group']}>
-                <div className={styles['label']}>{t('INCLUDE')}</div>
+                <div className={styles['label']}>{t('SETTINGS_STREAM_PRESETS_INCLUDE')}</div>
                 <form onSubmit={onAddIncludeTag} className={styles['tag-form']}>
                     <TextInput
                         className={styles['tag-input']}
@@ -160,7 +160,7 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                     ))}
             </div>
             <div className={styles['input-group']}>
-                <div className={styles['label']}>{t('EXCLUDE')}</div>
+                <div className={styles['label']}>{t('SETTINGS_STREAM_PRESETS_EXCLUDE')}</div>
                 <form onSubmit={onAddExcludeTag} className={styles['tag-form']}>
                     <TextInput
                         className={styles['tag-input']}
