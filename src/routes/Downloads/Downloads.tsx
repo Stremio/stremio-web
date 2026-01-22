@@ -45,7 +45,7 @@ const Downloads = () => {
                             {
                                 !filteredDownloads.length ?
                                     <div className={styles['content-empty']}>
-                                        {t('NO_DOWNLOADS')}
+                                        {t('NO_DOWNLOADS_IN_PROGRESS')}
                                     </div>
                                     : null
                             }
