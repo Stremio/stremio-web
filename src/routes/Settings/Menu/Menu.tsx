@@ -30,9 +30,6 @@ const Menu = ({ selected, streamingServer, onSelect, profile }: Props) => {
             <Button className={classNames(styles['button'], { [styles['selected']]: selected === SECTIONS.INTERFACE })} title={t('INTERFACE')} data-section={SECTIONS.INTERFACE} onClick={onSelect}>
                 { t('INTERFACE') }
             </Button>
-            <Button className={classNames(styles['button'], { [styles['selected']]: selected === SECTIONS.PLAYER })} title={t('SETTINGS_NAV_PLAYER')} data-section={SECTIONS.PLAYER} onClick={onSelect}>
-                { t('SETTINGS_NAV_PLAYER') }
-            </Button>
             {
                 profile.hasPremium ?
                     <Button className={classNames(styles['button'], { [styles['selected']]: selected === SECTIONS.PREMIUM })} title={t('SETTINGS_NAV_PREMIUM')} data-section={SECTIONS.PREMIUM} onClick={onSelect}>
@@ -40,6 +37,9 @@ const Menu = ({ selected, streamingServer, onSelect, profile }: Props) => {
                     </Button>
                     : null
             }
+            <Button className={classNames(styles['button'], { [styles['selected']]: selected === SECTIONS.PLAYER })} title={t('SETTINGS_NAV_PLAYER')} data-section={SECTIONS.PLAYER} onClick={onSelect}>
+                { t('SETTINGS_NAV_PLAYER') }
+            </Button>
             <Button className={classNames(styles['button'], { [styles['selected']]: selected === SECTIONS.STREAMING })} title={t('SETTINGS_NAV_STREAMING')} data-section={SECTIONS.STREAMING} onClick={onSelect}>
                 { t('SETTINGS_NAV_STREAMING') }
             </Button>

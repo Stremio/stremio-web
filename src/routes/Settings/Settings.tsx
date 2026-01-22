@@ -39,7 +39,7 @@ const Settings = () => {
         { ref: playerSectionRef, id: SECTIONS.PLAYER },
         { ref: streamingServerSectionRef, id: SECTIONS.STREAMING },
         { ref: shortcutsSectionRef, id: SECTIONS.SHORTCUTS },
-    ]), []);
+    ]), [profile.hasPremium]);
 
     const [selectedSectionId, setSelectedSectionId] = useState(SECTIONS.GENERAL);
 
@@ -95,18 +95,17 @@ const Settings = () => {
                         ref={interfaceSectionRef}
                         profile={profile}
                     />
-                    <Player
-                        ref={playerSectionRef}
-                        profile={profile}
-                    />
                     {
-                        profile.hasPremium ?
+                        profile.hasPremium &&
                             <Premium
                                 ref={premiumSectionRef}
                                 ctx={ctx}
                             />
-                            : null
                     }
+                    <Player
+                        ref={playerSectionRef}
+                        profile={profile}
+                    />
                     <Streaming
                         ref={streamingServerSectionRef}
                         profile={profile}
