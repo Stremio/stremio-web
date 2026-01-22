@@ -6,7 +6,7 @@ const mapSelectableInputs = (t: (value: string) => string, handleSelect: (value:
     const chipsProps = {
         options: [
             { value: 'all', label: t('ALL') },
-            { value: 'running', label: t('IN_PROGRESS') },
+            { value: 'running', label: t('DOWNLOADS_IN_PROGRESS') },
             { value: 'finished', label: t('DOWNLOADED') },
         ],
         selected,
