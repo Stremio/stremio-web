@@ -39,6 +39,23 @@ type IntroOutro = {
     outro: number,
 };
 
+type SubtitlesTrackState = {
+    id: string,
+    embedded: boolean,
+};
+
+type AudioTrackState = {
+    id: string,
+};
+
+type StreamState = {
+    subtitleTrack?: SubtitlesTrackState,
+    subtitleDelay?: number,
+    subtitleSize?: number,
+    subtitleOffset?: number,
+    audioTrack?: AudioTrackState,
+};
+
 type Player = {
     addon: Addon | null,
     introOutro: IntroOutro | null,
@@ -52,6 +69,7 @@ type Player = {
         subtitlesPath: ResourceRequestPath,
     } | null,
     seriesInfo: SeriesInfo | null,
+    streamState: StreamState | null,
     subtitles: Subtitle[],
     title: string | null,
 };
