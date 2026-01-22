@@ -37,6 +37,10 @@ const routesRegexp = {
         regexp: /^\/addons(?:\/([^/]*)(?:\/([^/]*)\/([^/]*))?)?$/,
         urlParamsNames: ['type', 'transportUrl', 'catalogId']
     },
+    downloads: {
+        regexp: /^\/downloads$/,
+        urlParamsNames: []
+    },
     settings: {
         regexp: /^\/settings$/,
         urlParamsNames: []
