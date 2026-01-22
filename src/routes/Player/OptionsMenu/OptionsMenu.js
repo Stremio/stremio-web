@@ -61,7 +61,7 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
                 action: 'StreamingServer',
                 args: {
                     action: 'AddDownload',
-                    args: streamingUrl, // fix this to use &external=1
+                    args: downloadUrl,
                 }
             });
         } else {
