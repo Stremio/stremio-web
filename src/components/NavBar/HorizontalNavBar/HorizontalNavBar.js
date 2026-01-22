@@ -12,11 +12,13 @@ const SearchBar = require('./SearchBar');
 const NavMenu = require('./NavMenu');
 const styles = require('./styles');
 const { t } = require('i18next');
+const { default: usePremium } = require('stremio/common/usePremium');
 
 const HorizontalNavBar = React.memo(({ className, route, query, title, backButton, searchBar, fullscreenButton, navMenu, simplified, ...props }) => {
     const backButtonOnClick = React.useCallback(() => {
         window.history.back();
     }, []);
+    const premium = usePremium();
     const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
     const [isIOSPWA] = usePWA();
     const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, avatar, menuOpen }) => (
@@ -59,6 +61,14 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
                     !isIOSPWA && fullscreenButton ?
                         <Button className={styles['button-container']} title={fullscreen ? t('EXIT_FULLSCREEN') : t('ENTER_FULLSCREEN')} tabIndex={-1} onClick={fullscreen ? exitFullscreen : requestFullscreen}>
                             <Icon className={styles['icon']} name={fullscreen ? 'minimize' : 'maximize'} />
+                        </Button>
+                        :
+                        null
+                }
+                {
+                    premium ?
+                        <Button className={styles['button-container']} href={'#/downloads'} title={t('DOWNLOADS')} tabIndex={-1}>
+                            <Icon className={styles['icon']} name={'download'} />
                         </Button>
                         :
                         null

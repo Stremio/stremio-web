@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { ContentSettings } from './ContentSettings';
 import { Category, Section, Link } from '../components';
+import { StreamFilterPresets } from './StreamFilterPresets';
 
 type Props = {
     ctx: Ctx;
@@ -34,6 +35,9 @@ const Premium = forwardRef<HTMLDivElement, Props>(({ ctx }: Props, ref) => {
                     </Category>
                     : null
             }
+            <Category icon={'movies'} label={'SETTINGS_SECTION_STREAM_PRESETS'}>
+                <StreamFilterPresets ctx={ctx} />
+            </Category>
         </Section>
     );
 });

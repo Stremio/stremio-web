@@ -41,6 +41,10 @@ const routesRegexp = {
         regexp: /^\/settings\/manage-profiles(?:\/([^/]*))?$/,
         urlParamsNames: ['id']
     },
+    downloads: {
+        regexp: /^\/downloads$/,
+        urlParamsNames: []
+    },
     settings: {
         regexp: /^\/settings$/,
         urlParamsNames: []

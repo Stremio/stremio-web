@@ -13,6 +13,7 @@ const Player = require('./Player');
 const Intro = require('./Intro');
 const { default: UserProfiles } = require('./Settings/UserProfiles');
 const { default: ManageProfiles } = require('./Settings/ManageProfiles');
+const { default: Downloads } = require('./Downloads');
 
 module.exports = {
     Addons,
@@ -27,5 +28,6 @@ module.exports = {
     Player,
     Intro,
     UserProfiles,
-    ManageProfiles
+    ManageProfiles,
+    Downloads,
 };

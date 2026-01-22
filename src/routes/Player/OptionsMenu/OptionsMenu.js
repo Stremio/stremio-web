@@ -8,12 +8,14 @@ const { usePlatform, useToast } = require('stremio/common');
 const { useServices } = require('stremio/services');
 const Option = require('./Option');
 const styles = require('./styles');
+const { default: usePremium } = require('stremio/common/usePremium');
 
 const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const platform = usePlatform();
     const toast = useToast();
+    const premium = usePremium();
     const [streamingUrl, downloadUrl] = React.useMemo(() => {
         return stream !== null ?
             stream.deepLinks &&
@@ -54,8 +56,18 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
         }
     }, [streamingUrl, downloadUrl]);
     const onDownloadVideoButtonClick = React.useCallback(() => {
-        if (streamingUrl || downloadUrl) {
-            platform.openExternal(streamingUrl || downloadUrl);
+        if (premium) {
+            core.transport.dispatch({
+                action: 'StreamingServer',
+                args: {
+                    action: 'AddDownload',
+                    args: downloadUrl,
+                }
+            });
+        } else {
+            if (streamingUrl || downloadUrl) {
+                platform.openExternal(streamingUrl || downloadUrl);
+            }
         }
     }, [streamingUrl, downloadUrl]);
 

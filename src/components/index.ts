@@ -36,6 +36,7 @@ import Video from './Video';
 import PinCode from './PinCode';
 import PinCodeModal from './PinCodeModal';
 import Avatar from './Avatar';
+import { SortableArea, SortableItem } from './SortableArea';
 
 export {
     Avatar,
@@ -68,6 +69,8 @@ export {
     SharePrompt,
     Slider,
     SortableList,
+    SortableArea,
+    SortableItem,
     ShortcutsGroup,
     TextInput,
     Toggle,

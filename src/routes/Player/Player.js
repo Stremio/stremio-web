@@ -471,6 +471,9 @@ const Player = ({ urlParams, queryParams }) => {
                 closeIntroOutroPopup();
             }
         }
+    }, [video.state.time, video.state.duration, player.introOutro, player.nextVideo, settings.bingeWatching]);
+
+    React.useEffect(() => {
         if (player.nextVideo) {
             // This is a workaround for the fact that when we call onEnded nextVideo from the player is already set to null since core unloads the stream
             // we explicitly set it to a global variable so we can access it in the onEnded function
@@ -919,6 +922,7 @@ const Player = ({ urlParams, queryParams }) => {
                 nextVideo={player.nextVideo}
                 stream={player.selected !== null ? player.selected.stream : null}
                 statistics={statistics}
+                introOutro={player?.introOutro}
                 onPlayRequested={onPlayRequested}
                 onPauseRequested={onPauseRequested}
                 onNextVideoRequested={onNextVideoRequested}
@@ -1032,6 +1036,7 @@ const Player = ({ urlParams, queryParams }) => {
                     <OptionsMenu
                         className={classnames(styles['layer'], styles['menu-layer'])}
                         stream={player.selected.stream}
+                        streamingServer={streamingServer}
                         playbackDevices={playbackDevices}
                         extraSubtitlesTracks={video.state.extraSubtitlesTracks}
                         selectedExtraSubtitlesTrackId={video.state.selectedExtraSubtitlesTrackId}
