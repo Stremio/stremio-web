@@ -21,7 +21,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@sentry/browser": "8.42.0",
         "@stremio/stremio-colors": "5.2.0",
-        "@stremio/stremio-core-web-premium": "0.1.0",
+        "@stremio/stremio-core-web-premium": "0.2.0",
         "@stremio/stremio-icons": "5.8.0",
         "@stremio/stremio-video": "0.0.70",
         "a-color-picker": "1.2.1",
@@ -46,7 +46,7 @@
         "react-i18next": "^15.1.3",
         "react-is": "18.3.1",
         "spatial-navigation-polyfill": "github:Stremio/spatial-navigation#64871b1422466f5f45d24ebc8bbd315b2ebab6a6",
-        "stremio-translations": "github:Stremio/stremio-translations-premium#d40988e021a81046b3e5af9fcc6361698c439ae8",
+        "stremio-translations": "github:Stremio/stremio-translations-premium#692bca25c75e6d7131c3f3f8859e72a18fc28bb5",
         "url": "0.11.4",
         "use-long-press": "^3.2.0"
     },

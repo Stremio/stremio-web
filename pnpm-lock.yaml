@@ -30,8 +30,8 @@ importers:
         specifier: 5.2.0
         version: 5.2.0
       '@stremio/stremio-core-web-premium':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.2.0
+        version: 0.2.0
       '@stremio/stremio-icons':
         specifier: 5.8.0
         version: 5.8.0
@@ -105,8 +105,8 @@ importers:
         specifier: github:Stremio/spatial-navigation#64871b1422466f5f45d24ebc8bbd315b2ebab6a6
         version: https://codeload.github.com/Stremio/spatial-navigation/tar.gz/64871b1422466f5f45d24ebc8bbd315b2ebab6a6
       stremio-translations:
-        specifier: github:Stremio/stremio-translations-premium#d40988e021a81046b3e5af9fcc6361698c439ae8
-        version: git+https://git@github.com:Stremio/stremio-translations-premium.git#d40988e021a81046b3e5af9fcc6361698c439ae8
+        specifier: github:Stremio/stremio-translations-premium#692bca25c75e6d7131c3f3f8859e72a18fc28bb5
+        version: git+https://git@github.com:Stremio/stremio-translations-premium.git#692bca25c75e6d7131c3f3f8859e72a18fc28bb5
       url:
         specifier: 0.11.4
         version: 0.11.4
@@ -1175,8 +1175,8 @@ packages:
   '@stremio/stremio-colors@5.2.0':
     resolution: {integrity: sha512-dYlPgu9W/H7c9s1zmW5tiDnRenaUa4Hg1QCyOg1lhOcgSfM/bVTi5nnqX+IfvGTTUNA0zgzh8hI3o3miwnZxTg==}
 
-  '@stremio/stremio-core-web-premium@0.1.0':
-    resolution: {integrity: sha512-T5izVtOu5DLlFSXbRNMIi7VL5z+ClNujhhvOletmFMenVhHgW7qApyL8lGpVOjyxEFvK2lEUR0iYZd1lwTZLZg==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-core-web-premium/0.1.0/b76f00e759e7cd0d3190b43c3a2067e22c3121aa}
+  '@stremio/stremio-core-web-premium@0.2.0':
+    resolution: {integrity: sha512-8DU6k/S1h5dHrsVVJO3FbQrdy9D+LyJjFXbd9vJxPPfQi+1gfn44wkGMGDz3aLk0rGSjne3YHBEI3HsKGp4/sQ==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-core-web-premium/0.2.0/1c9bbda4b9de1236b9eff00c140d7115052f9dc1}
 
   '@stremio/stremio-icons@5.8.0':
     resolution: {integrity: sha512-IVUvQbIWfA4YEHCTed7v/sdQJCJ+OOCf84LTWpkE2W6GLQ+15WHcMEJrVkE1X3ekYJnGg3GjT0KLO6tKSU0P4w==}
@@ -1288,9 +1288,6 @@ packages:
 
   '@types/node-forge@1.3.14':
     resolution: {integrity: sha512-mhVF2BnD4BO+jtOp7z1CdzaK4mbuK0LLQYAvdOLqHTavxFNq4zA1EmYkpnFjP8HOUzedfQkRnp0E2ulSAYSzAw==}
-
-  '@types/node@16.9.1':
-    resolution: {integrity: sha512-QpLcX9ZSsq3YYUUnD3nFDY8H7wctAhQj/TFKL8Ya8v5fMm3CFXxo8zStsLAl780ltoYoo1WvKUVGBQK+1ifr7g==}
 
   '@types/node@24.10.1':
     resolution: {integrity: sha512-GNWcUTRBgIRJD5zj+Tq0fKOJ5XZajIiBroOF0yvj2bSU1WvNdYS/dn9UxwsujGW4JX06dnHyjV2y9rRaybH0iQ==}
@@ -4200,9 +4197,9 @@ packages:
     resolution: {integrity: sha512-eLoXW/DHyl62zxY4SCaIgnRhuMr6ri4juEYARS8E6sCEqzKpOiE521Ucofdx+KnDZl5xmvGYaaKCk5FEOxJCoQ==}
     engines: {node: '>= 0.4'}
 
-  stremio-translations@git+https://git@github.com:Stremio/stremio-translations-premium.git#d40988e021a81046b3e5af9fcc6361698c439ae8:
-    resolution: {commit: d40988e021a81046b3e5af9fcc6361698c439ae8, repo: git@github.com:Stremio/stremio-translations-premium.git, type: git}
-    version: 1.44.14
+  stremio-translations@git+https://git@github.com:Stremio/stremio-translations-premium.git#692bca25c75e6d7131c3f3f8859e72a18fc28bb5:
+    resolution: {commit: 692bca25c75e6d7131c3f3f8859e72a18fc28bb5, repo: git@github.com:Stremio/stremio-translations-premium.git, type: git}
+    version: 1.45.0
 
   string-length@4.0.2:
     resolution: {integrity: sha512-+l6rNN5fYHNhZZy41RXsYptCjA2Igmq4EG7kZAYFQI1E1VTXarr6ZPXBg6eq7Y6eK4FEhY6AJlyuFIb/v/S0VQ==}
@@ -5969,7 +5966,7 @@ snapshots:
 
   '@stremio/stremio-colors@5.2.0': {}
 
-  '@stremio/stremio-core-web-premium@0.1.0':
+  '@stremio/stremio-core-web-premium@0.2.0':
     dependencies:
       '@babel/runtime': 7.24.1
 
@@ -6083,11 +6080,6 @@ snapshots:
       '@types/qs': 6.14.0
       '@types/serve-static': 1.15.8
 
-  '@types/glob@7.2.0':
-    dependencies:
-      '@types/minimatch': 6.0.0
-      '@types/node': 24.10.1
-
   '@types/graceful-fs@4.1.9':
     dependencies:
       '@types/node': 24.10.1
@@ -6133,8 +6125,6 @@ snapshots:
   '@types/node-forge@1.3.14':
     dependencies:
       '@types/node': 24.10.1
-
-  '@types/node@16.9.1': {}
 
   '@types/node@24.10.1':
     dependencies:
@@ -9494,7 +9484,7 @@ snapshots:
       es-errors: 1.3.0
       internal-slot: 1.1.0
 
-  stremio-translations@git+https://git@github.com:Stremio/stremio-translations-premium.git#d40988e021a81046b3e5af9fcc6361698c439ae8: {}
+  stremio-translations@git+https://git@github.com:Stremio/stremio-translations-premium.git#692bca25c75e6d7131c3f3f8859e72a18fc28bb5: {}
 
   string-length@4.0.2:
     dependencies:
