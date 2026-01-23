@@ -8,7 +8,7 @@ const useDownloads = () => {
     const { core } = useServices();
     const streamingServer = useStreamingServer();
 
-    const downloads: DownloadInfo[] = useMemo(() => {
+    const downloads: DownloadInfo[] | LoadableError = useMemo(() => {
         return streamingServer.downloads?.type === 'Ready' ? streamingServer.downloads.content : [];
     }, [streamingServer.downloads]);
 
