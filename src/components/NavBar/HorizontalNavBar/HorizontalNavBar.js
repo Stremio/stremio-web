@@ -66,9 +66,9 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
                         null
                 }
                 {
-                    premium ?
+                    premium && !simplified ?
                         <Button className={styles['button-container']} href={'#/downloads'} title={t('DOWNLOADS')} tabIndex={-1}>
-                            <Icon className={styles['icon']} name={'download'} />
+                            <Icon className={classnames(styles['icon'], styles['download'])} name={'download'} />
                         </Button>
                         :
                         null
