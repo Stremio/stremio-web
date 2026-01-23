@@ -136,6 +136,7 @@ type StreamingServer = {
     baseUrl: string | null,
     remoteUrl: string | null,
     selected: Selected | null,
+    ipcKey: string | null,
     settings: Loadable<StreamingServerSettings> | null,
     torrent: [string, Loadable<Torrent>] | null,
     statistics: Loadable<Statistics> | null,

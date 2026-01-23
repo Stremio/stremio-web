@@ -15,7 +15,8 @@ const Placeholder = () => {
     const streamingServer = useStreamingServer();
 
     const isAuthenticated = useMemo(() => profile.auth !== null, [profile.auth]);
-    const streamingServerReady = useMemo(() => streamingServer.settings.type === 'Ready', [streamingServer.settings]);
+    const isIpcKeyAvailable = useMemo(() => streamingServer.ipcKey !== null, [streamingServer.ipcKey]);
+    const streamingServerReady = useMemo(() => streamingServer?.settings?.type === 'Ready', [streamingServer.settings]);
 
     const reloadStreamingServer = React.useCallback(() => {
         core.transport.dispatch({
@@ -60,7 +61,12 @@ const Placeholder = () => {
                     : streamingServerReady ?
                         <>
                             <div className={styles['title']}>
-                                {t('DOWNLOADER_NOT_AVAILABLE')}
+                                {
+                                    !isIpcKeyAvailable ?
+                                        t('DOWNLOADER_NOT_AVAILABLE_ON_WEB')
+                                        :
+                                        t('DOWNLOADER_NOT_AVAILABLE')
+                                }
                             </div>
                             <Image
                                 className={styles['image']}
@@ -81,9 +87,6 @@ const Placeholder = () => {
                                     </div>
                                 </div>
                             </div>
-                            <Button className={styles['button']} href={'#/intro?form=premium'}>
-                                {t('SUBSCRIBE_TO_PREMIUM')}
-                            </Button>
                         </>
                         :
                         <>

@@ -187,6 +187,15 @@ const App = () => {
             });
         };
         if (services.core.active) {
+            if (window.stremio_server_ipc_key) {
+                services.core.transport.dispatch({
+                    action: 'StreamingServer',
+                    args: {
+                        action: 'SetIpcKey',
+                        args: window.stremio_server_ipc_key,
+                    },
+                });
+            }
             onWindowFocus();
             window.addEventListener('focus', onWindowFocus);
             services.core.transport.on('CoreEvent', onCoreEvent);
