@@ -44,6 +44,8 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            NPM_TOKEN=${{ secrets.GH_PACKAGES_TOKEN }}
           tags: |
             stremio/stremio-web-premium:latest
             stremio/stremio-web-premium:${{ github.event.release.tag_name }}
