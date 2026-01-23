@@ -22,7 +22,7 @@ FROM base AS app
 # GitHub Packages authentication for private npm packages
 ARG NPM_TOKEN
 RUN pnpm config set //npm.pkg.github.com/:_authToken ${NPM_TOKEN} && \
-    pnpm config set @stremio:registry https://npm.pkg.github.com
+    pnpm config set @stremio/stremio-core-web-premium:registry https://npm.pkg.github.com
 
 COPY package.json pnpm-lock.yaml /var/www/stremio-web
 RUN pnpm i --frozen-lockfile
