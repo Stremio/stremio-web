@@ -46,7 +46,7 @@
         "react-i18next": "^15.1.3",
         "react-is": "18.3.1",
         "spatial-navigation-polyfill": "github:Stremio/spatial-navigation#64871b1422466f5f45d24ebc8bbd315b2ebab6a6",
-        "stremio-translations": "github:Stremio/stremio-translations-premium#48d06c222ffee3a942cd868dc0f99bab9b5314e9",
+        "stremio-translations": "github:Stremio/stremio-translations-premium#927cb2ee99b1254787395415e2ba582480cfd2cf",
         "url": "0.11.4",
         "use-long-press": "^3.2.0"
     },

@@ -11,6 +11,7 @@
     justify-content: center;
     height: 100%;
     width: 100%;
+    padding-right: var(--vertical-nav-bar-size);
     overflow-y: auto;
 
     .title {
@@ -77,6 +78,16 @@
         &:hover {
             outline: var(--focus-outline-size) solid var(--primary-foreground-color);
             background-color: transparent;
+        }
+    }
+}
+
+@media only screen and (max-width: @medium) {
+    .placeholder {
+        padding-right: 2rem;
+
+        .overview {
+            gap: 2rem;
         }
     }
 }
