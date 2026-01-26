@@ -75,7 +75,7 @@ const ServicesToaster = () => {
                     break;
                 }
                 case 'ProfileSwitched': {
-                    window.location.href = '#/';
+                    window.location.replace('#/');
                     break;
                 }
             }
