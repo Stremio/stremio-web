@@ -25,7 +25,7 @@ const Profile = (props: Props) => {
     // new action from core will always take the id and pin if needed
     const onClick = () => {
         if (props.selected && !props.hasPin) {
-            window.location.href = '/#';
+            window.location.replace('#/');
             return;
         }
         if (props.hasPin) {
