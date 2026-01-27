@@ -2,12 +2,16 @@
 
 .preset-item {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    padding: 1rem 0;
+    padding: 1.5rem 0;
     cursor: pointer;
     transition: opacity 0.15s ease;
     gap: 1rem;
+
+    &:not(:last-child) {
+        border-bottom: thin solid var(--overlay-color)
+    }
 
     &:hover {
         opacity: 0.8;
@@ -44,17 +48,19 @@
             .keyword {
                 padding: 0.25rem 0.75rem;
                 background-color: var(--overlay-color);
-                border-radius: var(--border-radius);
+                border-radius: 0.25rem;
                 font-size: 0.875rem;
                 color: var(--primary-foreground-color);
                 border: 1px solid var(--overlay-color);
 
                 &.include {
                     background-color: color-mix(in srgb, var(--secondary-accent-color) 20%, transparent);
+                    color: var(--secondary-accent-color);
                 }
 
                 &.exclude {
                     background-color: color-mix(in srgb, var(--danger-accent-color) 20%, transparent);
+                    color: var(--danger-accent-color);
                 }
             }
         }
