@@ -58,7 +58,7 @@ const StreamFilterPresets = ({ ctx }: Props) => {
                 {
                     !create ?
                         <Button className={styles['create-button']} onClick={open}>
-                            <Icon className={styles['icon']} name={'plus'} />
+                            <Icon className={styles['icon']} name={'add'} />
                             {t('SETTINGS_STREAM_PRESETS_CREATE')}
                         </Button>
                         : null
