@@ -117,7 +117,7 @@
         margin-top: 0.5rem;
 
         .tag {
-            padding: 0.625rem 1rem;
+            padding: 0.25rem 0.75rem;
             border-radius: @border-radius;
             background-color: var(--overlay-color);
             color: var(--primary-foreground-color);
@@ -130,9 +130,22 @@
                 border: 2px solid var(--overlay-color);
             }
 
-            &.selected {
-                background-color: var(--primary-accent-color);
-                color: var(--primary-foreground-color);
+            &.include {
+                background-color: color-mix(in srgb, var(--secondary-accent-color) 20%, transparent);
+                color: var(--secondary-accent-color);
+                
+                &.selected {
+                    border-color: var(--secondary-accent-color);
+                }
+            }
+
+            &.exclude {
+                background-color: color-mix(in srgb, var(--danger-accent-color) 20%, transparent);
+                color: var(--danger-accent-color);
+
+                &.selected {
+                    border-color: var(--danger-accent-color);
+                }
             }
 
             &.custom {
@@ -143,7 +156,7 @@
                 position: relative;
 
                 .label {
-                    margin-right: 1rem;
+                    margin-right: 1.25rem;
                     font-size: 0.875rem;
                 }
     
@@ -206,6 +219,20 @@
 
             &:active {
                 border: 2px solid var(--primary-foreground-color);
+            }
+        }
+
+        .create {
+            background-color: var(--secondary-accent-color);
+            opacity: 1;
+
+            &:hover {
+                background-color: transparent;
+                border: 2px solid var(--primary-foreground-color);
+            }
+
+            &:global(.disabled) {
+                opacity: 0.3;
             }
         }
     }
