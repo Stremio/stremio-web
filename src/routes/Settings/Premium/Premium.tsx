@@ -35,7 +35,7 @@ const Premium = forwardRef<HTMLDivElement, Props>(({ ctx }: Props, ref) => {
                     </Category>
                     : null
             }
-            <Category icon={'movies'} label={'SETTINGS_SECTION_STREAM_PRESETS'}>
+            <Category icon={'filters'} label={'SETTINGS_SECTION_STREAM_PRESETS'}>
                 <StreamFilterPresets ctx={ctx} />
             </Category>
         </Section>

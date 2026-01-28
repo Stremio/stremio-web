@@ -151,7 +151,7 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                 {newPreset.include
                     .filter((tag) => !COMMON_INCLUDE_TAGS.includes(tag))
                     .map((tag) => (
-                        <div key={tag} className={classNames(styles['tag'], styles['custom'], styles['selected'])}>
+                        <div key={tag} className={classNames(styles['tag'], styles['include'], styles['custom'], styles['selected'])}>
                             <div className={styles['label']}>{tag}</div>
                             <Button className={styles['remove-tag']} onClick={handleRemoveInclude(tag)}>
                                 <Icon className={styles['icon']} name={'close'} />
@@ -185,7 +185,7 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                 {newPreset.exclude
                     .filter((tag) => !COMMON_EXCLUDE_TAGS.includes(tag))
                     .map((tag) => (
-                        <div key={tag} className={classNames(styles['tag'], styles['custom'], styles['selected'])}>
+                        <div key={tag} className={classNames(styles['tag'], styles['exclude'], styles['custom'], styles['selected'])}>
                             <div className={styles['label']}>{tag}</div>
                             <Button className={styles['remove-tag']} onClick={handleRemoveExclude(tag)}>
                                 <Icon className={styles['icon']} name={'close'} />
