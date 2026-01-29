@@ -44,24 +44,40 @@ const User = ({ profile }: Props) => {
             <div className={styles['user-info-content']}>
                 <Avatar className={styles['avatar-container']} src={avatarUrl} />
                 <div className={styles['email-logout-container']}>
+                    {
+                        profile.hasPremium ?
+                            <div className={styles['premium-label']}>{t('USER_PROFILES_LABEL')}</div>
+                            : null
+                    }
                     <div className={styles['email-label-container']} title={profileName}>
                         <div className={styles['email-label']}>
                             {profileName}
                         </div>
                     </div>
-                    {
-                        profile.auth !== null ?
-                            <Link
-                                label={t('LOG_OUT')}
-                                onClick={onLogout}
-                            />
-                            :
-                            <Link
-                                label={`${t('LOG_IN')} / ${t('SIGN_UP')}`}
-                                href={'#/intro'}
-                                target={'_self'}
-                            />
-                    }
+                    <div className={styles['buttons-container']}>
+                        {
+                            profile.hasPremium ?
+                                <Link
+                                    label={t('MANAGE_SUBSCRIPTION')}
+                                    href={'https://www.stremio.com/acc-settings'}
+                                    target={'_blank'}
+                                />
+                                : null
+                        }
+                        {
+                            profile.auth !== null ?
+                                <Link
+                                    label={t('LOG_OUT')}
+                                    onClick={onLogout}
+                                />
+                                :
+                                <Link
+                                    label={`${t('LOG_IN')} / ${t('SIGN_UP')}`}
+                                    href={'#/intro'}
+                                    target={'_self'}
+                                />
+                        }
+                    </div>
                 </div>
             </div>
         </div>

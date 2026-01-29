@@ -1,6 +1,7 @@
 @import (reference) '~stremio/common/screen-sizes.less';
 
 .user {
+    width: 100%;
     gap: 1rem;
 
     .user-info-content {
@@ -10,7 +11,6 @@
         align-items: center;
 
         .avatar-container {
-            flex: none;
             align-self: stretch;
             height: 5rem;
             width: 5rem;
@@ -26,10 +26,22 @@
         }
 
         .email-logout-container {
-            flex: none;
+            flex: 1;
             display: flex;
             flex-direction: column;
             align-items: start;
+
+            .premium-label {
+                display: inline-block;
+                font-size: 0.75rem;
+                font-weight: 600;
+                color: var(--secondary-foreground-color);
+                background-color: var(--tertiary-accent-color);
+                border-radius: 0.375rem;
+                padding: 1px 6px;
+                margin-bottom: 0.25rem;
+                text-transform: uppercase;
+            }
 
             .email-label-container {
                 display: flex;
@@ -47,6 +59,12 @@
                     white-space: nowrap;
                     text-overflow: ellipsis;
                 }
+            }
+
+            .buttons-container {
+                display: flex;
+                justify-content: space-between;
+                align-self: stretch;
             }
         }
     }
