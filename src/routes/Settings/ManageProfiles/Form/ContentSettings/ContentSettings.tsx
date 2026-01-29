@@ -23,6 +23,7 @@ const ContentSettings = ({ contentSettings, profileId }: Props) => {
         <div className={styles['profile-content-settings']}>
             <div className={styles['header']}>
                 <div className={styles['title']}>{translate.string('CONTENT_SETTINGS')}</div>
+                <div className={styles['description']}>{translate.string('CONTENT_SETTINGS_DESCRIPTION')}</div>
             </div>
             <Chips {...categories} type={'category'} scrollable={false} />
             <SortableList
