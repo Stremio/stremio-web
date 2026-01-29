@@ -58,7 +58,7 @@ const User = ({ profile }: Props) => {
                         {
                             profile.hasPremium ?
                                 <Link
-                                    label={t('MANAGE_SUBSCRIPTION')}
+                                    label={t('SETTINGS_MANAGE_SUBSCRIPTION')}
                                     href={'https://www.stremio.com/acc-settings'}
                                     target={'_blank'}
                                 />

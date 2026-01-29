@@ -88,7 +88,7 @@ const General = forwardRef<HTMLDivElement, Props>(({ profile }: Props, ref) => {
             {
                 profile?.auth?.user &&
                     <Link
-                        label={t('ACCOUNT_SETTINGS')}
+                        label={t('SETTINGS_ACCOUNT_SETTINGS')}
                         href={'https://www.stremio.com/acc-settings'}
                     />
             }
