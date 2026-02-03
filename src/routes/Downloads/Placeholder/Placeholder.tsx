@@ -100,7 +100,7 @@ const Placeholder = () => {
                             />
                             <div className={styles['overview']}>
                                 <div className={styles['point']}>
-                                    <Icon className={styles['icon']} name={'settings'} />
+                                    <Icon className={styles['icon']} name={'download'} />
                                     <div className={styles['text']}>
                                         {t('STREAMING_SERVER_NEEDED')}
                                     </div>
