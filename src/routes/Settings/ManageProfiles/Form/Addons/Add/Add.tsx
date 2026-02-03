@@ -45,7 +45,7 @@ const AddAddonItem = ({ onCancel, onAddUrl }: Props) => {
                 value={inputValue}
                 onChange={handleValueChange}
                 onSubmit={onSubmit}
-                placeholder={t('ADDON_URL_PLACEHOLDER') || 'Enter addon URL'}
+                placeholder={t('PASTE_ADDON_URL')}
             />
             <div className={styles['actions']}>
                 <Button className={styles['add']} onClick={onSubmit}>

@@ -1,6 +1,6 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Chips, SortableList } from 'stremio/components';
-import useTranslate from 'stremio/common/useTranslate';
 import { useContentSettings } from 'stremio/common';
 import styles from './ContentSettings.less';
 
@@ -10,7 +10,7 @@ type Props = {
 };
 
 const ContentSettings = ({ contentSettings, profileId }: Props) => {
-    const translate = useTranslate();
+    const { t } = useTranslation();
     const {
         settings,
         categories,
@@ -22,7 +22,7 @@ const ContentSettings = ({ contentSettings, profileId }: Props) => {
     return (
         <div className={styles['profile-content-settings']}>
             <div className={styles['header']}>
-                <div className={styles['title']}>{translate.string('CONTENT_SETTINGS')}</div>
+                <div className={styles['title']}>{t('CONTENT_SETTINGS')}</div>
             </div>
             <Chips {...categories} type={'category'} scrollable={false} />
             <SortableList
