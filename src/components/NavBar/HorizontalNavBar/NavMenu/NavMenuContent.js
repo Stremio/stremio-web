@@ -14,9 +14,10 @@ const { default: useAvatar } = require('stremio/common/useAvatar');
 const usePWA = require('stremio/common/usePWA');
 const useTorrent = require('stremio/common/useTorrent');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
+const { usePlatform } = require('stremio/common/Platform');
 const useStreamingServer = require('stremio/common/useStreamingServer');
-const styles = require('./styles.less');
 const { useProfiles } = require('stremio/common/useProfiles');
+const styles = require('./styles.less');
 
 const NavMenuContent = ({ onClick }) => {
     const { t } = useTranslation();
@@ -27,6 +28,7 @@ const NavMenuContent = ({ onClick }) => {
     const { createTorrentFromMagnet } = useTorrent();
     const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
     const [isIOSPWA, isAndroidPWA] = usePWA();
+    const platform = usePlatform();
     const streamingServerWarningDismissed = React.useMemo(() => {
         return streamingServer.settings !== null && streamingServer.settings.type === 'Ready' || (
             !isNaN(profile.settings.streamingServerWarningDismissed.getTime()) &&
@@ -132,22 +134,25 @@ const NavMenuContent = ({ onClick }) => {
                     <div className={styles['nav-menu-option-label']}>{ t('HELP_FEEDBACK') }</div>
                 </Button>
             </div>
-            <div className={styles['nav-menu-section']}>
-                <Button className={styles['nav-menu-option-container']} title={ t('TERMS_OF_SERVICE') } href={'https://www.stremio.com/tos'} target={'_blank'}>
-                    <div className={styles['nav-menu-option-label']}>{ t('TERMS_OF_SERVICE') }</div>
-                </Button>
-                <Button className={styles['nav-menu-option-container']} title={ t('PRIVACY_POLICY') } href={'https://www.stremio.com/privacy'} target={'_blank'}>
-                    <div className={styles['nav-menu-option-label']}>{ t('PRIVACY_POLICY') }</div>
-                </Button>
-                {
-                    profile.auth !== null ?
-                        <Button className={styles['nav-menu-option-container']} title={ t('USER_PANEL') } href={'https://www.stremio.com/acc-settings'} target={'_blank'}>
-                            <div className={styles['nav-menu-option-label']}>{ t('USER_PANEL') }</div>
+            {
+                !platform.isMobile &&
+                    <div className={styles['nav-menu-section']}>
+                        <Button className={styles['nav-menu-option-container']} title={ t('TERMS_OF_SERVICE') } href={'https://www.stremio.com/tos'} target={'_blank'}>
+                            <div className={styles['nav-menu-option-label']}>{ t('TERMS_OF_SERVICE') }</div>
                         </Button>
-                        :
-                        null
-                }
-            </div>
+                        <Button className={styles['nav-menu-option-container']} title={ t('PRIVACY_POLICY') } href={'https://www.stremio.com/privacy'} target={'_blank'}>
+                            <div className={styles['nav-menu-option-label']}>{ t('PRIVACY_POLICY') }</div>
+                        </Button>
+                        {
+                            profile.auth !== null ?
+                                <Button className={styles['nav-menu-option-container']} title={ t('USER_PANEL') } href={'https://www.stremio.com/acc-settings'} target={'_blank'}>
+                                    <div className={styles['nav-menu-option-label']}>{ t('USER_PANEL') }</div>
+                                </Button>
+                                :
+                                null
+                        }
+                    </div>
+            }
         </div>
     );
 };
