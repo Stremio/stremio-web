@@ -37,7 +37,7 @@ const Avatars = ({ selectedAvatar, onAvatarSelect }: Props) => {
             </div>
             <div className={classnames(styles['button-wrapper'], { [styles['collapsed']]: collapsed })}>
                 <Button onClick={() => setCollapsed(!collapsed)}>
-                    <Icon name="chevron-up" />
+                    <Icon name={'chevron-up'} />
                 </Button>
             </div>
         </div>
