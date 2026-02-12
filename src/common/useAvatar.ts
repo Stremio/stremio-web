@@ -32,7 +32,7 @@ export const useAvatar = ({ profileAvatar, userAvatar, anonymous = false }: Prop
             };
         }
 
-        if (profileAvatar) {
+        if (profileAvatar !== undefined) {
             const profileAvatarUrl = getAvatarUrl(profileAvatar);
             if (profileAvatarUrl) {
                 return {

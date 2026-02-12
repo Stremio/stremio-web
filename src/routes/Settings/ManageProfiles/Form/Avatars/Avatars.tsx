@@ -13,7 +13,7 @@ type Props = {
     onAvatarSelect: (avatarIdx: number) => () => void;
 };
 
-const avatarIndices = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const avatarIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 const Avatars = ({ selectedAvatar, onAvatarSelect }: Props) => {
     const { t } = useTranslation();
