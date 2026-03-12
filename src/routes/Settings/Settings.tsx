@@ -47,7 +47,7 @@ const Settings = () => {
         const container = sectionsContainerRef.current;
         if (!container) return;
 
-        const availableSections = sections.filter((section) => section.ref.current);
+        const availableSections = sections.filter((section): section is NonNullable<typeof section> => !!section?.ref?.current);
         if (!availableSections.length) return;
 
         const { scrollTop, clientHeight, scrollHeight, offsetTop } = container;
