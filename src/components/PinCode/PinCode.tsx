@@ -115,6 +115,8 @@ const PinCode = (props: Props) => {
                         ref={(el) => (inputs[i] = el as HTMLInputElement)}
                         className={classNames(styles['field'], { [styles['small']]: props.size === 'small'} )}
                         type="password"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         value={values[i]}
                         maxLength={1}
                         onInput={(e) => handleInput(i, e)}
