@@ -51,6 +51,20 @@ export const useProfiles = () => {
         return result;
     };
 
+    const resetProfilePin = (profileId: string) => {
+        const result = core.transport.dispatch({
+            action: 'ProfilesManager',
+            args: {
+                action: 'ResetPin',
+                args: {
+                    profile_id: profileId
+                },
+            },
+        });
+
+        return result;
+    };
+
     const deleteProfile = (profileId: string) => {
         const result = core.transport.dispatch({
             action: 'ProfilesManager',
@@ -109,6 +123,7 @@ export const useProfiles = () => {
         currentProfile,
         createProfile,
         updateProfile,
+        resetProfilePin,
         deleteProfile,
         switchProfile,
         installAddonForProfile,
