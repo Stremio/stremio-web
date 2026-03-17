@@ -11,7 +11,7 @@ type Props = {
     profile: UserProfile | undefined;
     clearPinFields: () => void;
     resetForm: () => void;
-    closeConfirmation: () => void;
+    closeDeleteConfirmation: () => void;
 };
 
 export const useFormActions = ({
@@ -20,7 +20,7 @@ export const useFormActions = ({
     profile,
     clearPinFields,
     resetForm,
-    closeConfirmation,
+    closeDeleteConfirmation,
 }: Props) => {
     const { deleteProfile, createProfile, updateProfile, resetProfilePin, userProfiles } = useProfiles();
     const toast = useToast();
@@ -75,10 +75,10 @@ export const useFormActions = ({
     const handleDelete = useCallback(() => {
         if (profile) {
             deleteProfile(profile._id);
-            closeConfirmation();
+            closeDeleteConfirmation();
             navigateToMasterProfile();
         }
-    }, [profile, closeConfirmation, deleteProfile, navigateToMasterProfile]);
+    }, [profile, closeDeleteConfirmation, deleteProfile, navigateToMasterProfile]);
 
     return {
         handleSave,

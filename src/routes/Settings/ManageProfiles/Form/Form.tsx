@@ -9,7 +9,7 @@ import { Avatar } from 'stremio/components';
 import { useFormState } from './useFormState';
 import { useFormActions } from './useFormActions';
 import Icon from '@stremio/stremio-icons/react';
-import Confirmation from './Confirmation';
+import DeleteConfirmation from './DeleteConfirmation';
 import Box from './Box';
 import Avatars from './Avatars';
 import Addons from './Addons';
@@ -26,7 +26,7 @@ type Props = {
 const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
     const { t } = useTranslation();
 
-    const [showConfirmation, openConfirmation, closeConfirmation] = useBinaryState(false);
+    const [showDeleteConfirmation, openDeleteConfirmation, closeDeleteConfirmation] = useBinaryState(false);
 
     const {
         data,
@@ -40,13 +40,13 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
         avatarUrl,
     } = useFormState({ profile, addMode, profileId });
 
-    const { handleSave, handleDelete } = useFormActions({
+    const { handleSave, handleResetPin, handleDelete } = useFormActions({
         data,
         addMode,
         profile,
         clearPinFields,
         resetForm,
-        closeConfirmation,
+        closeDeleteConfirmation,
     });
 
     const addons = useMemo(() => {
@@ -54,11 +54,11 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
     }, [profile?.addons]);
 
     useEffect(() => {
-        closeConfirmation();
+        closeDeleteConfirmation();
         if (profileId === 'add') {
             resetForm();
         }
-    }, [profileId, closeConfirmation]);
+    }, [profileId, closeDeleteConfirmation]);
 
     return (
         <div className={styles['form']}>
@@ -105,6 +105,13 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                         {t('USER_PROFILES_CONFIRM_PIN')}
                     </div>
                     <PinCode value={data.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
+                    {
+                        profile?.hasPin ?
+                            <div className={styles['remove-pin']}>
+                                <Button onClick={handleResetPin}>{t('USER_PROFILES_REMOVE_PIN')}</Button>
+                            </div>
+                            : null
+                    }
                 </Box>
             </Box>
             {
@@ -176,17 +183,17 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                     : null
             }
             {
-                !addMode && !profile?.isMaster && !showConfirmation ?
-                    <Button className={styles['action-profile']} onClick={openConfirmation}>
+                !addMode && !profile?.isMaster && !showDeleteConfirmation ?
+                    <Button className={styles['action-profile']} onClick={openDeleteConfirmation}>
                         <Icon className={styles['icon']} name={'bin'} />
                         <div className={styles['label']}>{t('USER_PROFILES_DELETE_PROFILE_BUTTON')}</div>
                     </Button>
                     : null
             }
             {
-                !addMode && showConfirmation ?
-                    <Confirmation
-                        onCancel={closeConfirmation}
+                !addMode && showDeleteConfirmation ?
+                    <DeleteConfirmation
+                        onCancel={closeDeleteConfirmation}
                         onConfirm={handleDelete}
                     />
                     : null
