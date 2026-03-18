@@ -22,7 +22,7 @@ export const useFormActions = ({
     resetForm,
     closeDeleteConfirmation,
 }: Props) => {
-    const { deleteProfile, createProfile, updateProfile, resetProfilePin, userProfiles } = useProfiles();
+    const { deleteProfile, createProfile, updateProfile, removeProfilePin, userProfiles } = useProfiles();
     const toast = useToast();
     const { t } = useTranslation();
 
@@ -66,11 +66,11 @@ export const useFormActions = ({
         navigateToMasterProfile,
     ]);
 
-    const handleResetPin = useCallback(() => {
+    const handleRemovePin = useCallback(() => {
         if (profile) {
-            resetProfilePin(profile._id);
+            removeProfilePin(profile._id);
         }
-    }, [profile, resetProfilePin]);
+    }, [profile, removeProfilePin]);
 
     const handleDelete = useCallback(() => {
         if (profile) {
@@ -82,7 +82,7 @@ export const useFormActions = ({
 
     return {
         handleSave,
-        handleResetPin,
+        handleRemovePin,
         handleDelete,
     };
 };

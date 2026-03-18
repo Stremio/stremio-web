@@ -40,7 +40,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
         avatarUrl,
     } = useFormState({ profile, addMode, profileId });
 
-    const { handleSave, handleResetPin, handleDelete } = useFormActions({
+    const { handleSave, handleRemovePin, handleDelete } = useFormActions({
         data,
         addMode,
         profile,
@@ -108,7 +108,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                     {
                         profile?.hasPin ?
                             <div className={styles['remove-pin']}>
-                                <Button onClick={handleResetPin}>{t('USER_PROFILES_REMOVE_PIN')}</Button>
+                                <Button onClick={handleRemovePin}>{t('USER_PROFILES_REMOVE_PIN')}</Button>
                             </div>
                             : null
                     }

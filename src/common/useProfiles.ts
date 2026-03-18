@@ -51,11 +51,11 @@ export const useProfiles = () => {
         return result;
     };
 
-    const resetProfilePin = (profileId: string) => {
+    const removeProfilePin = (profileId: string) => {
         const result = core.transport.dispatch({
             action: 'ProfilesManager',
             args: {
-                action: 'ResetPin',
+                action: 'RemovePin',
                 args: {
                     profile_id: profileId
                 },
@@ -123,7 +123,7 @@ export const useProfiles = () => {
         currentProfile,
         createProfile,
         updateProfile,
-        resetProfilePin,
+        removeProfilePin,
         deleteProfile,
         switchProfile,
         installAddonForProfile,
