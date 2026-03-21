@@ -52,6 +52,18 @@ const BottomSheet = ({ children, title, show, onClose }: Props) => {
     }, [offset]);
 
     useEffect(() => {
+        const handleNavigation = () => {
+            onCloseRequest();
+        };
+
+        window.addEventListener('beforeunload', handleNavigation);
+
+        return () => {
+            window.removeEventListener('beforeunload', handleNavigation);
+        };
+    }, []);
+
+    useEffect(() => {
         setOffset(0);
         show ? open() : close();
     }, [show]);
@@ -82,7 +94,7 @@ const BottomSheet = ({ children, title, show, onClose }: Props) => {
                         {title}
                     </div>
                 </div>
-                <div className={styles['content']} onClick={onCloseRequest}>
+                <div className={styles['content']}>
                     {children}
                 </div>
             </div>
