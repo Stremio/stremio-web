@@ -59,6 +59,7 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
                 });
         }
     }, [streamingUrl, downloadUrl]);
+
     const onDownloadVideoButtonClick = React.useCallback(() => {
         if (premium) {
             core.transport.dispatch({
@@ -74,6 +75,7 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
             }
         }
     }, [streamingUrl, downloadUrl, premium]);
+
     const onCopyMagnetButtonClick = React.useCallback(() => {
         if (magnetUrl) {
             navigator.clipboard.writeText(magnetUrl)
@@ -96,11 +98,6 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
                 });
         }
     }, [magnetUrl]);
-    const onDownloadVideoButtonClick = React.useCallback(() => {
-        if (downloadUrl) {
-            platform.openExternal(downloadUrl);
-        }
-    }, [downloadUrl]);
 
     const onDownloadSubtitlesClick = React.useCallback(() => {
         subtitlesTrackUrl && platform.openExternal(subtitlesTrackUrl);
