@@ -16,13 +16,17 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
     const platform = usePlatform();
     const toast = useToast();
     const premium = usePremium();
-    const [streamingUrl, downloadUrl] = React.useMemo(() => {
+    const [streamingUrl, downloadUrl, magnetUrl] = React.useMemo(() => {
         return stream !== null ?
             stream.deepLinks &&
             stream.deepLinks.externalPlayer &&
-            [stream.deepLinks.externalPlayer.streaming, stream.deepLinks.externalPlayer.download]
+            [
+                stream.deepLinks.externalPlayer.streaming,
+                stream.deepLinks.externalPlayer.download,
+                stream.deepLinks.externalPlayer.magnet,
+            ]
             :
-            [null, null];
+            [null, null, null];
     }, [stream]);
     const externalDevices = React.useMemo(() => {
         return playbackDevices.filter(({ type }) => type === 'external');
@@ -69,7 +73,34 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
                 platform.openExternal(streamingUrl || downloadUrl);
             }
         }
-    }, [streamingUrl, downloadUrl]);
+    }, [streamingUrl, downloadUrl, premium]);
+    const onCopyMagnetButtonClick = React.useCallback(() => {
+        if (magnetUrl) {
+            navigator.clipboard.writeText(magnetUrl)
+                .then(() => {
+                    toast.show({
+                        type: 'success',
+                        title: 'Copied',
+                        message: t('PLAYER_COPY_MAGNET_LINK_SUCCESS'),
+                        timeout: 3000
+                    });
+                })
+                .catch((e) => {
+                    console.error(e);
+                    toast.show({
+                        type: 'error',
+                        title: t('Error'),
+                        message: `${t('PLAYER_COPY_MAGNET_LINK_ERROR')}: ${magnetUrl}`,
+                        timeout: 3000
+                    });
+                });
+        }
+    }, [magnetUrl]);
+    const onDownloadVideoButtonClick = React.useCallback(() => {
+        if (downloadUrl) {
+            platform.openExternal(downloadUrl);
+        }
+    }, [downloadUrl]);
 
     const onDownloadSubtitlesClick = React.useCallback(() => {
         subtitlesTrackUrl && platform.openExternal(subtitlesTrackUrl);
@@ -107,7 +138,18 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
                     null
             }
             {
-                streamingUrl || downloadUrl ?
+                magnetUrl ?
+                    <Option
+                        icon={'magnet-link'}
+                        label={t('CTX_COPY_MAGNET_LINK')}
+                        disabled={stream === null}
+                        onClick={onCopyMagnetButtonClick}
+                    />
+                    :
+                    null
+            }
+            {
+                downloadUrl ?
                     <Option
                         icon={'download'}
                         label={t('CTX_DOWNLOAD_VIDEO')}
