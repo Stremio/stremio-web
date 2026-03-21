@@ -24,6 +24,11 @@ const NavMenuContent = ({ onClick }) => {
     const { core } = useServices();
     const profile = useProfile();
     const { currentProfile } = useProfiles();
+    const currentProfileId = currentProfile?._id;
+    const canManageAddons = currentProfile?.canManageAddons;
+    const showAddonsNav = React.useMemo(() => {
+        return !(profile.hasPremium && canManageAddons === false);
+    }, [profile.hasPremium, canManageAddons, currentProfileId]);
     const streamingServer = useStreamingServer();
     const { createTorrentFromMagnet } = useTorrent();
     const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
@@ -113,10 +118,15 @@ const NavMenuContent = ({ onClick }) => {
                     <Icon className={styles['icon']} name={'settings'} />
                     <div className={styles['nav-menu-option-label']}>{ t('SETTINGS') }</div>
                 </Button>
-                <Button className={styles['nav-menu-option-container']} title={ t('ADDONS') } href={'#/addons'}>
-                    <Icon className={styles['icon']} name={'addons-outline'} />
-                    <div className={styles['nav-menu-option-label']}>{ t('ADDONS') }</div>
-                </Button>
+                {
+                    showAddonsNav ?
+                        <Button className={styles['nav-menu-option-container']} title={ t('ADDONS') } href={'#/addons'}>
+                            <Icon className={styles['icon']} name={'addons-outline'} />
+                            <div className={styles['nav-menu-option-label']}>{ t('ADDONS') }</div>
+                        </Button>
+                        :
+                        null
+                }
                 {
                     profile.hasPremium ?
                         <Button className={styles['nav-menu-option-container']} title={ t('DOWNLOADS') } href={'#/downloads'}>
