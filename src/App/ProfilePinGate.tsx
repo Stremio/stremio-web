@@ -9,11 +9,17 @@ import styles from './styles';
 const ProfilePinGate = ({ children }: { children: React.ReactNode }) => {
     const profile = useProfile();
     const { currentProfile } = useProfiles();
-    const { isProfileSessionAuthed, resetProfileSessionAuth } = useProfileSessionAuth();
+    const { isProfileSessionAuthed, markProfileSessionAuthed, resetProfileSessionAuth } = useProfileSessionAuth();
+    const authKeyRef = React.useRef(profile?.auth?.key);
 
     React.useEffect(() => {
+        const prevKey = authKeyRef.current;
+        authKeyRef.current = profile?.auth?.key;
+
         if (profile?.auth === null || profile?.auth === undefined) {
             resetProfileSessionAuth();
+        } else if (prevKey && prevKey !== profile.auth.key) {
+            markProfileSessionAuthed();
         }
     }, [profile?.auth]);
 
