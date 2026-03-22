@@ -1,21 +1,17 @@
 import React from 'react';
-import { useProfiles, withCoreSuspender } from 'stremio/common';
-
-declare global {
-    interface Window {
-        __hasCheckedProfileSelection?: boolean;
-    }
-}
+import { useProfiles, useProfileSessionAuth, withCoreSuspender } from 'stremio/common';
 
 const ProfileRedirectHandler = () => {
-    const { userProfiles, currentProfile } = useProfiles();
+    const { userProfiles } = useProfiles();
+    const { isProfileSessionAuthed } = useProfileSessionAuth();
+    const hasChecked = React.useRef(false);
 
     React.useEffect(() => {
-        if (window.__hasCheckedProfileSelection) {
+        if (hasChecked.current || isProfileSessionAuthed) {
             return;
         }
 
-        window.__hasCheckedProfileSelection = true;
+        hasChecked.current = true;
 
         if (userProfiles && userProfiles.length > 1) {
             const currentHash = window.location.hash.slice(1);
@@ -24,10 +20,9 @@ const ProfileRedirectHandler = () => {
                 window.location.replace('#/settings/user-profiles');
             }
         }
-    }, [userProfiles, currentProfile]);
+    }, [userProfiles, isProfileSessionAuthed]);
 
     return null;
 };
 
 export default withCoreSuspender(ProfileRedirectHandler);
-
