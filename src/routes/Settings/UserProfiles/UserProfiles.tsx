@@ -14,7 +14,9 @@ const UserProfiles = () => {
 
     const onSwitchProfile = (profileId?: string, pin?: string) => {
         switchProfile(profileId, pin);
-        markProfileSessionAuthed();
+        if (!pin) {
+            markProfileSessionAuthed();
+        }
     };
 
     return (
