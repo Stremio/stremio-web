@@ -17,6 +17,7 @@ const useAddonDetailsTransportUrl = require('./useAddonDetailsTransportUrl');
 const useSelectableInputs = require('./useSelectableInputs');
 const styles = require('./styles');
 const { AddonPlaceholder } = require('./AddonPlaceholder');
+const AccessDeniedPlaceholder = require('./AccessDeniedPlaceholder/AccessDeniedPlaceholder').default;
 
 const Addons = ({ urlParams, queryParams }) => {
     const { t } = useTranslation();
@@ -117,11 +118,11 @@ const Addons = ({ urlParams, queryParams }) => {
         clearSharedAddon();
     }, [urlParams, queryParams]);
 
-    if (currentProfile && !currentProfile.canManageAddons) {
+    if (currentProfile?.canManageAddons === false) {
         return (
             <MainNavBars className={styles['addons-container']} route={'addons'}>
-                <div className={styles['message-container']}>
-                    {t('YOU_DO_NOT_HAVE_ACCESS_TO_THIS_ASK_YOUR_ACCOUNT_OWNER_TO_MANAGE_YOUR_ADDONS')}
+                <div className={styles['access-denied-message']}>
+                    <AccessDeniedPlaceholder />
                 </div>
             </MainNavBars>
         );

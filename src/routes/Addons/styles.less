@@ -133,8 +133,15 @@
         .message-container {
             flex: 1;
             align-self: stretch;
-            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
             font-size: 2rem;
+            font-weight: 400;
+            line-height: 1.45;
+            text-align: center;
             color: var(--primary-foreground-color);
         }
 
@@ -148,6 +155,19 @@
             }
         }
     }
+}
+
+.access-denied-message {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 3rem 2.5rem;
+    margin: 0 auto;
 }
 
 .filters-modal {
@@ -283,6 +303,10 @@
 }
 
 @media only screen and (max-width: @minimum) {
+    .access-denied-message {
+        padding: 2rem 1.5rem;
+    }
+
     .addons-container {
         .addons-content {
             .selectable-inputs-container {

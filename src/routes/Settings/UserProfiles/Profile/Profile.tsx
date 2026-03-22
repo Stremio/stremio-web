@@ -9,7 +9,7 @@ import classNames from 'classnames';
 import styles from './Profile.less';
 
 type Props = UserProfile & {
-    onClick: (profileId?: string, pin?: string) => Promise<void>;
+    onClick: (profileId?: string, pin?: string) => void;
 };
 
 const Profile = (props: Props) => {

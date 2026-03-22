@@ -6,7 +6,7 @@ const { useTranslation } = require('react-i18next');
 const { Router } = require('stremio-router');
 const { Core, Shell, Chromecast, DragAndDrop, KeyboardShortcuts, ServicesProvider } = require('stremio/services');
 const { NotFound } = require('stremio/routes');
-const { FileDropProvider, PlatformProvider, ToastProvider, TooltipProvider, ShortcutsProvider, CONSTANTS, withCoreSuspender, useShell, useBinaryState } = require('stremio/common');
+const { FileDropProvider, PlatformProvider, ToastProvider, TooltipProvider, ShortcutsProvider, CONSTANTS, withCoreSuspender, useShell, useBinaryState, ProfileSessionAuthProvider } = require('stremio/common');
 const ServicesToaster = require('./ServicesToaster');
 const DeepLinkHandler = require('./DeepLinkHandler');
 const SearchParamsHandler = require('./SearchParamsHandler');
@@ -17,6 +17,7 @@ const ErrorDialog = require('./ErrorDialog');
 const withProtectedRoutes = require('./withProtectedRoutes');
 const routerViewsConfig = require('./routerViewsConfig');
 const styles = require('./styles');
+const { default: ProfilePinGate } = require('./ProfilePinGate');
 
 const RouterWithProtectedRoutes = withCoreSuspender(withProtectedRoutes(Router));
 
@@ -227,16 +228,20 @@ const App = () => {
                                                 {
                                                     shortcutModalOpen && <ShortcutsModal onClose={closeShortcutsModal}/>
                                                 }
-                                                <ProfileRedirectHandler />
                                                 <ServicesToaster />
-                                                <DeepLinkHandler />
-                                                <SearchParamsHandler />
-                                                <UpdaterBanner className={styles['updater-banner-container']} />
-                                                <RouterWithProtectedRoutes
-                                                    className={styles['router']}
-                                                    viewsConfig={routerViewsConfig}
-                                                    onPathNotMatch={onPathNotMatch}
-                                                />
+                                                <ProfileSessionAuthProvider>
+                                                    <ProfilePinGate>
+                                                        <ProfileRedirectHandler />
+                                                        <DeepLinkHandler />
+                                                        <SearchParamsHandler />
+                                                        <UpdaterBanner className={styles['updater-banner-container']} />
+                                                        <RouterWithProtectedRoutes
+                                                            className={styles['router']}
+                                                            viewsConfig={routerViewsConfig}
+                                                            onPathNotMatch={onPathNotMatch}
+                                                        />
+                                                    </ProfilePinGate>
+                                                </ProfileSessionAuthProvider>
                                             </ShortcutsProvider>
                                         </FileDropProvider>
                                     </TooltipProvider>

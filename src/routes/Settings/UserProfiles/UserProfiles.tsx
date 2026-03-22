@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useProfiles, withCoreSuspender } from 'stremio/common';
+import { useProfiles, useProfileSessionAuth, withCoreSuspender } from 'stremio/common';
 import { HorizontalNavBar } from 'stremio/components';
 import { Profile } from './Profile';
 import styles from './UserProfiles.less';
@@ -10,6 +10,12 @@ import styles from './UserProfiles.less';
 const UserProfiles = () => {
     const { t } = useTranslation();
     const { userProfiles, switchProfile } = useProfiles();
+    const { markProfileSessionAuthed } = useProfileSessionAuth();
+
+    const onSwitchProfile = (profileId?: string, pin?: string) => {
+        switchProfile(profileId, pin);
+        markProfileSessionAuthed();
+    };
 
     return (
         <div className={styles['user-profiles-container']}>
@@ -28,7 +34,7 @@ const UserProfiles = () => {
                             <Profile
                                 key={profile._id}
                                 {...profile}
-                                onClick={switchProfile}
+                                onClick={onSwitchProfile}
                             />
                         );
                     })}
