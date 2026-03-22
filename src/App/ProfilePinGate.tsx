@@ -12,13 +12,13 @@ const ProfilePinGate = ({ children }: { children: React.ReactNode }) => {
     const { isProfileSessionAuthed, resetProfileSessionAuth } = useProfileSessionAuth();
 
     React.useEffect(() => {
-        if (profile?.auth == null) {
+        if (profile?.auth === null || profile?.auth === undefined) {
             resetProfileSessionAuth();
         }
     }, [profile?.auth]);
 
     const needsPinSession =
-        profile?.auth != null &&
+        profile?.auth !== null && profile?.auth !== undefined &&
         profile?.hasPremium === true &&
         currentProfile?.hasPin === true;
 

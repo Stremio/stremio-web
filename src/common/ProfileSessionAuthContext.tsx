@@ -10,10 +10,10 @@ type ProfileSessionAuthValue = {
 
 const ProfileSessionAuthContext = React.createContext<ProfileSessionAuthValue>({
     isProfileSessionAuthed: false,
-    markProfileSessionAuthed: () => {
-    },
-    resetProfileSessionAuth: () => {
-    },
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    markProfileSessionAuthed: () => {},
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    resetProfileSessionAuth: () => {},
 });
 
 export const ProfileSessionAuthProvider = ({ children }: { children: React.ReactNode }) => {
