@@ -13,9 +13,17 @@ type Props = DownloadInfo & {
     className?: string;
 };
 
-const Item = ({ className, status, id, fileName, speed, total, progress, downloaded, error, deepLinks }: Props) => {
+const Item = ({ className, status, id, fileName: rawFileName, speed, total, progress, downloaded, error, deepLinks }: Props) => {
     const { t } = useTranslation();
     const { removeDownload, pauseDownload, resumeDownload, getDownloadById } = useDownloads();
+
+    const fileName = useMemo(() => {
+        try {
+            return decodeURIComponent(rawFileName);
+        } catch {
+            return rawFileName;
+        }
+    }, [rawFileName]);
 
     const running = useMemo(() => status === 'running', [status]);
     const ready = useMemo(() => status === 'finished', [status]);

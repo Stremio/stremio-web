@@ -43,7 +43,11 @@ const useSelectableInputs = () => {
     const filteredDownloads: DownloadInfo[] = useMemo(() => {
         const lowerCaseSearch = search.toLowerCase().trim();
         if (lowerCaseSearch.length) {
-            return downloads.filter((download) => download.fileName.toLowerCase().includes(lowerCaseSearch));
+            return downloads.filter((download) => {
+                let name = download.fileName;
+                try { name = decodeURIComponent(name); } catch { /* use raw */ }
+                return name.toLowerCase().includes(lowerCaseSearch);
+            });
         } else {
             return downloads.filter((download) => {
                 const running = download.status === 'running' || download.status === 'paused';
