@@ -95,10 +95,10 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                 </Box>
                 <Box>
                     <div className={classNames(styles['title'], styles['text-center'])}>
-                        {profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN') : t('USER_PROFILES_SET_PIN')}
+                        {!addMode && profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN') : t('USER_PROFILES_SET_PIN')}
                     </div>
                     <div className={classNames(styles['description'], styles['text-center'])}>
-                        {profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN_DESCRIPTION') : t('USER_PROFILES_SET_PIN_DESCRIPTION')}
+                        {!addMode && profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN_DESCRIPTION') : t('USER_PROFILES_SET_PIN_DESCRIPTION')}
                     </div>
                     <PinCode value={data.pin} size={'small'} onChange={handleFieldChange('pin')} />
                     <div className={classNames(styles['title'], styles['text-center'])}>
@@ -106,7 +106,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                     </div>
                     <PinCode value={data.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
                     {
-                        profile?.hasPin ?
+                        !addMode && profile?.hasPin ?
                             <div className={styles['remove-pin']}>
                                 <Button onClick={handleRemovePin}>{t('USER_PROFILES_REMOVE_PIN')}</Button>
                             </div>
