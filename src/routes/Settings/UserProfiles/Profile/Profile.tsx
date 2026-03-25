@@ -1,12 +1,13 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { usePlatform } from 'stremio/common/Platform';
 import { Avatar, BottomSheet, ModalDialog, PinCodeModal } from 'stremio/components';
 import { useAvatar } from 'stremio/common/useAvatar';
 import classNames from 'classnames';
 import styles from './Profile.less';
+
+const MOBILE_BREAKPOINT = 768;
 
 type Props = UserProfile & {
     onClick: (profileId?: string, pin?: string) => void;
@@ -14,8 +15,17 @@ type Props = UserProfile & {
 
 const Profile = (props: Props) => {
     const { t } = useTranslation();
-    const platform = usePlatform();
     const [pinModal, setPinModal] = useState(false);
+    const [isMobileViewport, setIsMobileViewport] = useState(window.innerWidth < MOBILE_BREAKPOINT);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobileViewport(window.innerWidth < MOBILE_BREAKPOINT);
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     const { avatarUrl } = useAvatar({
         profileAvatar: props.avatar,
@@ -62,7 +72,7 @@ const Profile = (props: Props) => {
                 }
             </div>
             {
-                props.hasPin && pinModal && !platform.isMobile ?
+                props.hasPin && pinModal && !isMobileViewport ?
                     <ModalDialog className={styles['profile-modal-container']} onCloseRequest={onCloseRequest}>
                         <PinCodeModal
                             name={props.name}
@@ -73,7 +83,7 @@ const Profile = (props: Props) => {
                     </ModalDialog>
                     : null
             }
-            <BottomSheet title='Input Pin' show={props.hasPin && pinModal && platform.isMobile} onClose={onCloseRequest}>
+            <BottomSheet title='Input Pin' show={props.hasPin && pinModal && isMobileViewport} onClose={onCloseRequest}>
                 <PinCodeModal
                     name={props.name}
                     avatar={avatarUrl}
