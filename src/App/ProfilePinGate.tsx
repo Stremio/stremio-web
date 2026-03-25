@@ -14,19 +14,22 @@ const ProfilePinGate = ({ children }: { children: React.ReactNode }) => {
 
     React.useEffect(() => {
         const prevKey = authKeyRef.current;
-        authKeyRef.current = profile?.auth?.key;
+        const newKey = profile?.auth?.key;
+        authKeyRef.current = newKey;
 
         if (profile?.auth === null || profile?.auth === undefined) {
             resetProfileSessionAuth();
-        } else if (prevKey && prevKey !== profile.auth.key) {
+        } else if (!prevKey && newKey) {
+            markProfileSessionAuthed();
+        } else if (prevKey && prevKey !== newKey) {
             markProfileSessionAuthed();
         }
     }, [profile?.auth]);
 
     const needsPinSession =
-        profile?.auth !== null && profile?.auth !== undefined &&
         profile?.hasPremium === true &&
-        currentProfile?.hasPin === true;
+        currentProfile?.hasPin === true &&
+        !isProfileSessionAuthed;
 
     if (!needsPinSession || isProfileSessionAuthed) {
         return <>{children}</>;
