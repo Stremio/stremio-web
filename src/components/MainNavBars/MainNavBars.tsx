@@ -24,16 +24,23 @@ const ALL_TABS = [
     { id: 'settings', label: 'SETTINGS', icon: 'settings', href: '#/settings' },
 ] as const;
 
+const TABS_WITH_ADDONS = [...ALL_TABS];
+const TABS_WITHOUT_ADDONS = ALL_TABS.filter((tab) => tab.id !== 'addons');
+
+// this is needed because of stale state which causes the addons tab to briefly appear on rerender
+let lastShowAddonsTab = true;
+
 const MainNavBars = memo(({ className, route, query, children, backButton = false }: Props) => {
     const profile = useProfile();
     const { currentProfile } = useProfiles();
-    const currentProfileId = currentProfile?._id;
     const canManageAddons = currentProfile?.canManageAddons;
 
     const tabs = useMemo(() => {
-        const showAddonsTab = !(profile.hasPremium && canManageAddons === false);
-        return showAddonsTab ? [...ALL_TABS] : ALL_TABS.filter((tab) => tab.id !== 'addons');
-    }, [profile.hasPremium, canManageAddons, currentProfileId]);
+        if (children) {
+            lastShowAddonsTab = !(profile.hasPremium && canManageAddons === false);
+        }
+        return lastShowAddonsTab ? TABS_WITH_ADDONS : TABS_WITHOUT_ADDONS;
+    }, [profile.hasPremium, canManageAddons, children]);
 
     return (
         <div className={classnames(className, styles['main-nav-bars-container'])}>
