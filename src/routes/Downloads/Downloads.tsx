@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import React from 'react';
-import { withCoreSuspender, useProfile, usePremium, useStreamingServer } from 'stremio/common';
+import { withCoreSuspender, useProfile, useSupporters, useStreamingServer } from 'stremio/common';
 import { HorizontalScroll, MainNavBars, SearchBar, } from 'stremio/components';
 import { useTranslation } from 'react-i18next';
 import useSelectableInputs from './useSelectableInputs';
@@ -12,7 +12,7 @@ import Chip from 'stremio/components/Chips/Chip';
 
 const Downloads = () => {
     const { t } = useTranslation();
-    const premium = usePremium();
+    const premium = useSupporters();
     const streamingServer = useStreamingServer();
     const profile = useProfile();
     const { sortChips, sortSearch, filteredDownloads } = useSelectableInputs();

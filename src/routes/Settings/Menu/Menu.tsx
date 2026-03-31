@@ -34,8 +34,8 @@ const Menu = ({ selected, streamingServer, onSelect, profile }: Props) => {
             </Button>
             {
                 profile.hasPremium ?
-                    <Button className={classNames(styles['button'], { [styles['selected']]: selected === SECTIONS.PREMIUM })} title={t('SETTINGS_NAV_PREMIUM')} data-section={SECTIONS.PREMIUM} onClick={onSelect}>
-                        { t('SETTINGS_NAV_PREMIUM') }
+                    <Button className={classNames(styles['button'], { [styles['selected']]: selected === SECTIONS.PREMIUM })} title={t('SETTINGS_NAV_SUPPORTERS')} data-section={SECTIONS.PREMIUM} onClick={onSelect}>
+                        { t('SETTINGS_NAV_SUPPORTERS') }
                     </Button>
                     : null
             }

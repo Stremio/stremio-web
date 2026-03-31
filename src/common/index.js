@@ -29,7 +29,7 @@ const useStreamingServer = require('./useStreamingServer');
 const { default: useTimeout } = require('./useTimeout');
 const useTorrent = require('./useTorrent');
 const useTranslate = require('./useTranslate');
-const { default: usePremium } = require('./usePremium');
+const { default: useSupporters } = require('./useSupporters');
 const { default: useOrientation } = require('./useOrientation');
 const { default: useLanguageSorting } = require('./useLanguageSorting');
 const { useAvatar, getAvatarUrl, useCurrentProfileAvatar } = require('./useAvatar');
@@ -73,7 +73,7 @@ module.exports = {
     useTimeout,
     useTorrent,
     useTranslate,
-    usePremium,
+    useSupporters,
     useOrientation,
     useLanguageSorting,
     useProfiles,

@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import useModelState from './useModelState';
 
-const usePremium = () => {
+const useSupporters = () => {
     // @ts-expect-error ctx is not defined
     const ctx: Ctx = useModelState({ model: 'ctx' });
 
@@ -14,4 +14,4 @@ const usePremium = () => {
     return premium;
 };
 
-export default usePremium;
+export default useSupporters;
