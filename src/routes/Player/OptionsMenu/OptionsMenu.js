@@ -8,14 +8,14 @@ const { usePlatform, useToast } = require('stremio/common');
 const { useServices } = require('stremio/services');
 const Option = require('./Option');
 const styles = require('./styles');
-const { default: usePremium } = require('stremio/common/usePremium');
+const { default: useSupporters } = require('stremio/common/useSupporters');
 
 const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const platform = usePlatform();
     const toast = useToast();
-    const premium = usePremium();
+    const premium = useSupporters();
     const [streamingUrl, downloadUrl, magnetUrl] = React.useMemo(() => {
         return stream !== null ?
             stream.deepLinks &&

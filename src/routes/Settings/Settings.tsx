@@ -15,7 +15,7 @@ import Streaming from './Streaming';
 import Shortcuts from './Shortcuts';
 import Info from './Info';
 import styles from './Settings.less';
-import Premium from './Premium';
+import Supporters from './Supporters';
 
 const Settings = () => {
     const { routeFocused } = useRouteFocused();
@@ -109,7 +109,7 @@ const Settings = () => {
                     />
                     {
                         profile.hasPremium &&
-                            <Premium
+                            <Supporters
                                 ref={premiumSectionRef}
                                 ctx={ctx}
                             />

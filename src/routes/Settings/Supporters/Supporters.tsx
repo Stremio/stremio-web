@@ -11,12 +11,12 @@ type Props = {
     ctx: Ctx;
 };
 
-const Premium = forwardRef<HTMLDivElement, Props>(({ ctx }: Props, ref) => {
+const Supporters = forwardRef<HTMLDivElement, Props>(({ ctx }: Props, ref) => {
     const { t } = useTranslation();
     const { currentProfile } = useProfiles();
 
     return (
-        <Section ref={ref} label={'SETTINGS_NAV_PREMIUM'}>
+        <Section ref={ref} label={'SETTINGS_NAV_SUPPORTERS'}>
             {
                 currentProfile?.isMaster ?
                     <Category icon={'person-outline-edit'} label={'USER_PROFILES_MANAGE_PROFILES'}>
@@ -42,4 +42,4 @@ const Premium = forwardRef<HTMLDivElement, Props>(({ ctx }: Props, ref) => {
     );
 });
 
-export default Premium;
+export default Supporters;
