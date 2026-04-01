@@ -1,0 +1,163 @@
+.live-sync-overlay {
+    z-index: 99;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 3rem;
+    pointer-events: none;
+
+    .panel {
+        pointer-events: all;
+        z-index: 1;
+        width: 50%;
+        max-width: 40rem;
+        max-height: 55%;
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+        border-radius: 1.5rem;
+        background-color: var(--modal-background-color);
+        box-shadow: var(--outer-glow);
+
+        .header {
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+
+            .title {
+                font-size: 1.25rem;
+                font-weight: 600;
+                color: var(--primary-foreground-color);
+                white-space: nowrap;
+            }
+
+            .delay-control {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+
+                .delay-label {
+                    font-size: 0.9rem;
+                    font-weight: 500;
+                    color: var(--primary-foreground-color);
+                    opacity: 0.6;
+                }
+
+                .delay-button {
+                    width: 2.5rem;
+                    height: 2.5rem;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: 0.5rem;
+                    background: var(--overlay-color);
+                    color: var(--primary-foreground-color);
+                    cursor: pointer;
+
+                    &:hover {
+                        background: var(--secondary-accent-color);
+                    }
+
+                    .delay-icon {
+                        width: 1.2rem;
+                        height: 1.2rem;
+                    }
+                }
+
+                .delay-value {
+                    min-width: 4rem;
+                    text-align: center;
+                    font-size: 1rem;
+                    font-weight: 500;
+                    color: var(--primary-foreground-color);
+                }
+            }
+        }
+
+        .sub-title {
+            flex: none;
+            color: var(--primary-foreground-color);
+            margin-bottom: 0.75rem;
+            opacity: 0.6;
+            font-size: 0.9rem;
+        }
+
+        .search-input {
+            flex: none;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--overlay-color);
+            border-radius: 0.5rem;
+            background: var(--overlay-color);
+            color: var(--primary-foreground-color);
+            font-size: 1rem;
+            outline: none;
+
+            &::placeholder {
+                color: var(--primary-foreground-color);
+                opacity: 0.4;
+            }
+
+            &:focus {
+                border-color: var(--secondary-accent-color);
+            }
+        }
+
+        .subtitles-container {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .subtitle-container {
+            width: 100%;
+            color: var(--primary-foreground-color);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            text-align: center;
+            cursor: pointer;
+
+            &:hover {
+                background: var(--overlay-color);
+            }
+
+            &.active {
+                background: var(--overlay-color);
+            }
+
+            &.selected {
+                background: var(--secondary-accent-color);
+                opacity: 0.7;
+            }
+
+            &.match {
+                border-left: 3px solid var(--secondary-accent-color);
+            }
+
+            &.current-match {
+                border-left: 3px solid var(--secondary-accent-color);
+                background: var(--overlay-color);
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: 768px) {
+    .live-sync-overlay {
+        padding-top: 1.5rem;
+
+        .panel {
+            width: 90%;
+            max-height: 50%;
+        }
+    }
+}

@@ -1,0 +1,160 @@
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, MouseEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+import Icon from '@stremio/stremio-icons/react';
+import { Button } from 'stremio/components';
+import type { RawSubtitle } from './types';
+import SubtitleLine from './SubtitleLine';
+import useSubtitleSearch from './useSubtitleSearch';
+import styles from './LiveSync.less';
+
+const DELAY_STEP = 0.25;
+const SELECTED_TIMEOUT = 3000;
+
+type Props = {
+    show: boolean;
+    subtitles: RawSubtitle[];
+    videoTime: number;
+    delay: number;
+    onDelayChanged: (value: number) => void;
+};
+
+const preventMenuClose = (event: MouseEvent) => {
+    // @ts-expect-error: custom property used by Player to prevent menu close on outside click
+    event.nativeEvent.liveSyncMenuClosePrevented = true;
+};
+
+const scrollToCenter = (container: HTMLDivElement, el: HTMLDivElement, behavior: ScrollBehavior = 'smooth') => {
+    container.scrollTo({
+        top: el.offsetTop - container.clientHeight / 2 + el.clientHeight / 2,
+        behavior,
+    });
+};
+
+const LiveSyncSubtitlesModal = ({ show, subtitles, videoTime, delay, onDelayChanged }: Props) => {
+    const { t } = useTranslation();
+    const subtitlesContainerRef = useRef<HTMLDivElement>(null);
+    const currentLineRef = useRef<HTMLDivElement | null>(null);
+    const hasScrolledRef = useRef(false);
+    const matchRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+
+    const [selectedStartTime, setSelectedStartTime] = useState<number | null>(null);
+    const selectedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const {
+        search, matchIndex, matchIndices, matchSet, currentMatchIdx, scrollVersion,
+        handleSearchChange, handleSearchKeyDown,
+    } = useSubtitleSearch(subtitles);
+
+    const enrichedSubtitles = useMemo(() => {
+        return subtitles?.map((line, index) => ({
+            ...line,
+            selected: selectedStartTime === line.startTime,
+            match: matchSet.has(index),
+            currentMatch: index === currentMatchIdx,
+        }));
+    }, [subtitles, selectedStartTime, matchSet, currentMatchIdx]);
+
+    const delaySeconds = useMemo(() => {
+        return delay !== null && !isNaN(delay) ? delay / 1000 : 0;
+    }, [delay]);
+
+    const handleLineSelect = useCallback((startTime: number, endTime: number) => {
+        setSelectedStartTime(startTime);
+        onDelayChanged(videoTime - endTime);
+
+        if (selectedTimerRef.current) clearTimeout(selectedTimerRef.current);
+        selectedTimerRef.current = setTimeout(() => setSelectedStartTime(null), SELECTED_TIMEOUT);
+    }, [videoTime, onDelayChanged]);
+
+    useEffect(() => {
+        return () => {
+            if (selectedTimerRef.current) clearTimeout(selectedTimerRef.current);
+        };
+    }, []);
+
+    const handleDelayDecrement = useCallback(() => {
+        onDelayChanged((delaySeconds - DELAY_STEP) * 1000);
+    }, [delaySeconds, onDelayChanged]);
+
+    const handleDelayIncrement = useCallback(() => {
+        onDelayChanged((delaySeconds + DELAY_STEP) * 1000);
+    }, [delaySeconds, onDelayChanged]);
+
+    const searchPlaceholder = useMemo(() => {
+        if (matchIndices.length > 0) {
+            return `${t('SEARCH')} (${(matchIndex % matchIndices.length) + 1}/${matchIndices.length})`;
+        }
+        return t('SEARCH');
+    }, [t, matchIndices.length, matchIndex]);
+
+    const handleLineRef = useCallback((index: number, isCurrent: boolean, isMatch: boolean) => (el: HTMLDivElement | null) => {
+        if (isCurrent && el) currentLineRef.current = el;
+        if (isMatch && el) matchRefs.current.set(index, el);
+    }, []);
+
+    // Scroll to current subtitle line once on mount
+    useLayoutEffect(() => {
+        if (hasScrolledRef.current) return;
+        const container = subtitlesContainerRef.current;
+        const el = currentLineRef.current;
+        if (container && el) {
+            scrollToCenter(container, el, 'instant');
+            hasScrolledRef.current = true;
+        }
+    }, [subtitles]);
+
+    // Scroll to search match only on user action (typing or Enter)
+    useLayoutEffect(() => {
+        if (scrollVersion === 0 || currentMatchIdx < 0) return;
+        const container = subtitlesContainerRef.current;
+        const el = matchRefs.current.get(currentMatchIdx);
+        if (container && el) {
+            scrollToCenter(container, el);
+        }
+    }, [scrollVersion]);
+
+    if (!show) return null;
+
+    return createPortal((
+        <div className={styles['live-sync-overlay']}>
+            <div className={styles['panel']} onMouseDown={preventMenuClose}>
+                <div className={styles['header']}>
+                    <div className={styles['title']}>{t('SUBTITLES_LIVE_SYNC')}</div>
+                    <div className={styles['delay-control']}>
+                        <div className={styles['delay-label']}>{t('DELAY')}</div>
+                        <Button className={styles['delay-button']} onClick={handleDelayDecrement}>
+                            <Icon className={styles['delay-icon']} name={'remove'} />
+                        </Button>
+                        <div className={styles['delay-value']}>{delaySeconds.toFixed(2)}s</div>
+                        <Button className={styles['delay-button']} onClick={handleDelayIncrement}>
+                            <Icon className={styles['delay-icon']} name={'add'} />
+                        </Button>
+                    </div>
+                </div>
+                <div className={styles['sub-title']}>{t('SUBTITLES_LIVE_SYNC_SUBTITLE')}</div>
+                <input
+                    className={styles['search-input']}
+                    type={'text'}
+                    placeholder={searchPlaceholder}
+                    value={search}
+                    onChange={handleSearchChange}
+                    onKeyDown={handleSearchKeyDown}
+                />
+                <div ref={subtitlesContainerRef} className={styles['subtitles-container']}>
+                    {enrichedSubtitles?.map((line, index) => (
+                        <SubtitleLine
+                            key={line.startTime}
+                            {...line}
+                            onSelect={handleLineSelect}
+                            onMouseDown={preventMenuClose}
+                            lineRef={handleLineRef(index, line.isCurrent, line.match)}
+                        />
+                    ))}
+                </div>
+            </div>
+        </div>
+    ), document.body);
+};
+
+export default LiveSyncSubtitlesModal;
