@@ -24,6 +24,7 @@ interface Chrome {
 declare global {
     var qt: Qt | undefined;
     var chrome: Chrome | undefined;
+    var stremio_server_ipc_key: string | undefined;
 }
 
 export { };

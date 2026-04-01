@@ -4,23 +4,27 @@ const React = require('react');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
-const { Button, Image } = require('stremio/components');
+const { Button } = require('stremio/components');
+const { default: Avatar } = require('stremio/components/Avatar');
 const { default: useFullscreen } = require('stremio/common/useFullscreen');
 const usePWA = require('stremio/common/usePWA');
 const SearchBar = require('./SearchBar');
 const NavMenu = require('./NavMenu');
 const styles = require('./styles');
 const { t } = require('i18next');
+const { default: useSupporters } = require('stremio/common/useSupporters');
 
-const HorizontalNavBar = React.memo(({ className, route, query, title, backButton, searchBar, fullscreenButton, navMenu, ...props }) => {
+const HorizontalNavBar = React.memo(({ className, route, query, title, backButton, searchBar, fullscreenButton, navMenu, simplified, ...props }) => {
     const backButtonOnClick = React.useCallback(() => {
         window.history.back();
     }, []);
+    const premium = useSupporters();
     const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
     const [isIOSPWA] = usePWA();
-    const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, }) => (
-        <Button ref={ref} className={classnames(className, styles['button-container'], styles['menu-button-container'])} tabIndex={-1} onClick={onClick}>
-            <Icon className={styles['icon']} name={'person-outline'} />
+    const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, avatar, menuOpen }) => (
+        <Button ref={ref} className={classnames(className, styles['menu-toggle'], styles['menu-button-container'])} tabIndex={-1} onClick={onClick}>
+            <Avatar src={avatar} className={styles['avatar']} small />
+            <Icon name={'caret-down'} className={classnames(styles['icon'], { [styles['open']]: menuOpen })} />
             {children}
         </Button>
     ), []);
@@ -33,9 +37,9 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
                     </Button>
                     :
                     <div className={styles['logo-container']}>
-                        <Image
+                        <img
                             className={styles['logo']}
-                            src={require('/images/stremio_symbol.png')}
+                            src={require('/assets/images/stremio_symbol.png')}
                             alt={' '}
                         />
                     </div>
@@ -62,8 +66,16 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
                         null
                 }
                 {
+                    premium && !simplified ?
+                        <Button className={styles['button-container']} href={'#/downloads'} title={t('DOWNLOADS')} tabIndex={-1}>
+                            <Icon className={classnames(styles['icon'], styles['download'])} name={'download'} />
+                        </Button>
+                        :
+                        null
+                }
+                {
                     navMenu ?
-                        <NavMenu renderLabel={renderNavMenuLabel} />
+                        <NavMenu renderLabel={renderNavMenuLabel} simplified={simplified} />
                         :
                         null
                 }
@@ -82,7 +94,8 @@ HorizontalNavBar.propTypes = {
     backButton: PropTypes.bool,
     searchBar: PropTypes.bool,
     fullscreenButton: PropTypes.bool,
-    navMenu: PropTypes.bool
+    navMenu: PropTypes.bool,
+    simplified: PropTypes.bool,
 };
 
 module.exports = HorizontalNavBar;

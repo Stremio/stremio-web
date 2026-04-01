@@ -7,28 +7,52 @@ const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useServices } = require('stremio/services');
 const { Button } = require('stremio/components');
+const { default: Avatar } = require('stremio/components/Avatar');
 const { default: useFullscreen } = require('stremio/common/useFullscreen');
 const useProfile = require('stremio/common/useProfile');
+const { default: useAvatar } = require('stremio/common/useAvatar');
 const usePWA = require('stremio/common/usePWA');
 const useTorrent = require('stremio/common/useTorrent');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
+const { usePlatform } = require('stremio/common/Platform');
 const useStreamingServer = require('stremio/common/useStreamingServer');
-const styles = require('./styles');
+const { useProfiles } = require('stremio/common/useProfiles');
+const styles = require('./styles.less');
 
 const NavMenuContent = ({ onClick }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const profile = useProfile();
+    const { currentProfile } = useProfiles();
+    const currentProfileId = currentProfile?._id;
+    const canManageAddons = currentProfile?.canManageAddons;
+    const showAddonsNav = React.useMemo(() => {
+        return !(profile.hasPremium && canManageAddons === false);
+    }, [profile.hasPremium, canManageAddons, currentProfileId]);
     const streamingServer = useStreamingServer();
     const { createTorrentFromMagnet } = useTorrent();
     const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
     const [isIOSPWA, isAndroidPWA] = usePWA();
+    const platform = usePlatform();
     const streamingServerWarningDismissed = React.useMemo(() => {
         return streamingServer.settings !== null && streamingServer.settings.type === 'Ready' || (
             !isNaN(profile.settings.streamingServerWarningDismissed.getTime()) &&
             profile.settings.streamingServerWarningDismissed.getTime() > Date.now()
         );
     }, [profile.settings, streamingServer.settings]);
+    const { avatarUrl } = useAvatar({
+        profileAvatar: currentProfile?.avatar,
+        userAvatar: profile.auth?.user?.avatar,
+        anonymous: !profile.auth
+    });
+    const profileName = React.useMemo(() => {
+        if (!profile.auth) return t('ANONYMOUS_USER');
+
+        if (profile.hasPremium && currentProfile.name) return currentProfile.name;
+
+        return profile.auth.user.email;
+    }, [profile, currentProfile]);
+
     const logoutButtonOnClick = React.useCallback(() => {
         core.transport.dispatch({
             action: 'Ctx',
@@ -46,27 +70,28 @@ const NavMenuContent = ({ onClick }) => {
         }
     }, []);
     return (
-        <div className={classnames(styles['nav-menu-container'], 'animation-fade-in', { [styles['with-warning']]: !streamingServerWarningDismissed } )} onClick={onClick}>
+        <div className={classnames(styles['nav-menu-container'], 'animation-fade-in', { [styles['with-warning']]: !streamingServerWarningDismissed })} onClick={onClick}>
             <div className={styles['user-info-container']}>
-                <div
-                    className={styles['avatar-container']}
-                    style={{
-                        backgroundImage: profile.auth === null ?
-                            `url('${require('/images/anonymous.png')}')`
-                            :
-                            profile.auth.user.avatar ?
-                                `url('${profile.auth.user.avatar}')`
-                                :
-                                `url('${require('/images/default_avatar.png')}')`
-                    }}
-                />
+                <Avatar className={styles['avatar-container']} src={avatarUrl} />
                 <div className={styles['user-info-details']}>
                     <div className={styles['email-container']}>
-                        <div className={styles['email-label']}>{profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}</div>
+                        { profile.hasPremium && <div className={styles['premium-label']}>{t('USER_PROFILES_LABEL')}</div>}
+                        <div className={styles['email-label']}>{profileName}</div>
                     </div>
-                    <Button className={styles['logout-button-container']} title={profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')} href={profile.auth === null ? '#/intro' : null} onClick={profile.auth !== null ? logoutButtonOnClick : null}>
-                        <div className={styles['logout-label']}>{profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')}</div>
-                    </Button>
+                    <div className={styles['buttons-container']}>
+                        {
+                            profile.hasPremium && profile.auth !== null ?
+                                <Button className={styles['button-container']} title={t('USER_PROFILES_SWITCH_PROFILE')} href={'#/settings/user-profiles'}>
+                                    <Icon name={'replay'} />
+                                    <div className={styles['label']}>{t('USER_PROFILES_SWITCH_PROFILE')}</div>
+                                </Button>
+                                : null
+                        }
+                        <Button className={styles['button-container']} title={profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')} href={profile.auth === null ? '#/intro' : null} onClick={profile.auth !== null ? logoutButtonOnClick : null}>
+                            <Icon name="exit" />
+                            <div className={styles['label']}>{profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')}</div>
+                        </Button>
+                    </div>
                 </div>
             </div>
             {
@@ -81,14 +106,35 @@ const NavMenuContent = ({ onClick }) => {
                     null
             }
             <div className={styles['nav-menu-section']}>
+                {
+                    profile.hasPremium && !profile.auth.user.parent_id ?
+                        <Button className={styles['nav-menu-option-container']} title={t('USER_PROFILES_MANAGE_PROFILES')} href={'#/settings/manage-profiles'}>
+                            <Icon className={styles['icon']} name={'person-outline-edit'} />
+                            <div className={styles['nav-menu-option-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
+                        </Button>
+                        : null
+                }
                 <Button className={styles['nav-menu-option-container']} title={ t('SETTINGS') } href={'#/settings'}>
                     <Icon className={styles['icon']} name={'settings'} />
                     <div className={styles['nav-menu-option-label']}>{ t('SETTINGS') }</div>
                 </Button>
-                <Button className={styles['nav-menu-option-container']} title={ t('ADDONS') } href={'#/addons'}>
-                    <Icon className={styles['icon']} name={'addons-outline'} />
-                    <div className={styles['nav-menu-option-label']}>{ t('ADDONS') }</div>
-                </Button>
+                {
+                    showAddonsNav ?
+                        <Button className={styles['nav-menu-option-container']} title={ t('ADDONS') } href={'#/addons'}>
+                            <Icon className={styles['icon']} name={'addons-outline'} />
+                            <div className={styles['nav-menu-option-label']}>{ t('ADDONS') }</div>
+                        </Button>
+                        :
+                        null
+                }
+                {
+                    profile.hasPremium ?
+                        <Button className={styles['nav-menu-option-container']} title={ t('DOWNLOADS') } href={'#/downloads'}>
+                            <Icon className={styles['icon']} name={'download'} />
+                            <div className={styles['nav-menu-option-label']}>{ t('DOWNLOADS') }</div>
+                        </Button>
+                        : null
+                }
                 <Button className={styles['nav-menu-option-container']} title={ t('PLAY_URL_MAGNET_LINK') } onClick={onPlayMagnetLinkClick}>
                     <Icon className={styles['icon']} name={'magnet-link'} />
                     <div className={styles['nav-menu-option-label']}>{ t('PLAY_URL_MAGNET_LINK') }</div>
@@ -98,22 +144,25 @@ const NavMenuContent = ({ onClick }) => {
                     <div className={styles['nav-menu-option-label']}>{ t('HELP_FEEDBACK') }</div>
                 </Button>
             </div>
-            <div className={styles['nav-menu-section']}>
-                <Button className={styles['nav-menu-option-container']} title={ t('TERMS_OF_SERVICE') } href={'https://www.stremio.com/tos'} target={'_blank'}>
-                    <div className={styles['nav-menu-option-label']}>{ t('TERMS_OF_SERVICE') }</div>
-                </Button>
-                <Button className={styles['nav-menu-option-container']} title={ t('PRIVACY_POLICY') } href={'https://www.stremio.com/privacy'} target={'_blank'}>
-                    <div className={styles['nav-menu-option-label']}>{ t('PRIVACY_POLICY') }</div>
-                </Button>
-                {
-                    profile.auth !== null ?
-                        <Button className={styles['nav-menu-option-container']} title={ t('USER_PANEL') } href={'https://www.stremio.com/acc-settings'} target={'_blank'}>
-                            <div className={styles['nav-menu-option-label']}>{ t('USER_PANEL') }</div>
+            {
+                !platform.isMobile &&
+                    <div className={styles['nav-menu-section']}>
+                        <Button className={styles['nav-menu-option-container']} title={ t('TERMS_OF_SERVICE') } href={'https://www.stremio.com/tos'} target={'_blank'}>
+                            <div className={styles['nav-menu-option-label']}>{ t('TERMS_OF_SERVICE') }</div>
                         </Button>
-                        :
-                        null
-                }
-            </div>
+                        <Button className={styles['nav-menu-option-container']} title={ t('PRIVACY_POLICY') } href={'https://www.stremio.com/privacy'} target={'_blank'}>
+                            <div className={styles['nav-menu-option-label']}>{ t('PRIVACY_POLICY') }</div>
+                        </Button>
+                        {
+                            profile.auth !== null ?
+                                <Button className={styles['nav-menu-option-container']} title={ t('USER_PANEL') } href={'https://www.stremio.com/acc-settings'} target={'_blank'}>
+                                    <div className={styles['nav-menu-option-label']}>{ t('USER_PANEL') }</div>
+                                </Button>
+                                :
+                                null
+                        }
+                    </div>
+            }
         </div>
     );
 };

@@ -11,7 +11,7 @@ const useTranslate = require('stremio/common/useTranslate');
 const MetaRowPlaceholder = require('./MetaRowPlaceholder');
 const styles = require('./styles');
 
-const MetaRow = ({ className, title, catalog, message, itemComponent, notifications }) => {
+const MetaRow = ({ className, title, catalog, message, itemComponent, notifications, openCustomize, ctx }) => {
     const t = useTranslate();
 
     const catalogTitle = React.useMemo(() => {
@@ -26,19 +26,34 @@ const MetaRow = ({ className, title, catalog, message, itemComponent, notificati
         return catalog?.deepLinks?.discover ?? catalog?.deepLinks?.library;
     }, [catalog]);
 
+    const customize = React.useMemo(() => {
+        return ctx?.profile?.hasPremium && ctx?.userProfiles?.find((profile) => profile.selected)?.canManageAddons;
+    }, [ctx]);
+
     return (
         <div className={classnames(className, styles['meta-row-container'])}>
             <div className={styles['header-container']}>
-                {
-                    typeof catalogTitle === 'string' && catalogTitle.length > 0 ?
-                        <div className={styles['title-container']} title={catalogTitle}>{catalogTitle}</div>
-                        :
-                        null
-                }
+                <div className={styles['title-container']}>
+                    {
+                        typeof catalogTitle === 'string' && catalogTitle.length > 0 ?
+                            <div className={styles['title']} title={catalogTitle}>{catalogTitle}</div>
+                            :
+                            null
+                    }
+                    {
+                        customize ?
+                            <Button className={styles['customize-button']} onClick={openCustomize}>
+                                <Icon className={styles['handle']} name={'drag-handle'} />
+                                <div className={styles['label']}>{t.string('CUSTOMIZE')}</div>
+                            </Button>
+                            :
+                            null
+                    }
+                </div>
                 {
                     href ?
                         <Button className={styles['see-all-container']} title={t.string('BUTTON_SEE_ALL')} href={href} tabIndex={-1}>
-                            <div className={styles['label']}>{ t.string('BUTTON_SEE_ALL') }</div>
+                            <div className={styles['label']}>{t.string('BUTTON_SEE_ALL')}</div>
                             <Icon className={styles['icon']} name={'chevron-forward'} />
                         </Button>
                         :
@@ -106,6 +121,8 @@ MetaRow.propTypes = {
     }),
     itemComponent: PropTypes.elementType,
     notifications: PropTypes.object,
+    openCustomize: PropTypes.func,
+    ctx: PropTypes.object,
 };
 
 module.exports = MetaRow;

@@ -34,6 +34,10 @@ const routerViewsConfig = [
         {
             ...routesRegexp.search,
             component: routes.Search
+        },
+        {
+            ...routesRegexp.downloads,
+            component: routes.Downloads
         }
     ],
     [
@@ -50,6 +54,14 @@ const routerViewsConfig = [
         {
             ...routesRegexp.settings,
             component: routes.Settings
+        },
+        {
+            ...routesRegexp.profiles,
+            component: routes.UserProfiles
+        },
+        {
+            ...routesRegexp.manage,
+            component: routes.ManageProfiles
         }
     ],
     [

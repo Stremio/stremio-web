@@ -35,12 +35,12 @@
             height: 4rem;
             width: 4rem;
             border-radius: 50%;
+            border: 2px solid var(--primary-accent-color);
             background-size: cover;
             background-repeat: no-repeat;
             background-position: center;
             background-origin: content-box;
             background-clip: content-box;
-            background-color: var(--primary-foreground-color);
             opacity: 0.9;
         }
 
@@ -55,30 +55,61 @@
                 flex: none;
                 margin-bottom: 0.5rem;
 
+                .premium-label {
+                    display: inline-block;
+                    background-color: var(--tertiary-accent-color);
+                    color: var(--secondary-foreground-color);
+                    padding: 1px 6px;
+                    border-radius: 6px;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                }
+
                 .email-label {
                     flex: 1;
                     color: var(--primary-foreground-color);
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
                 }
             }
 
-            .logout-button-container {
-                flex: none;
+            .buttons-container {
+                display: flex;
+                gap: 2rem;
 
-                &:hover, &:focus {
-                    outline: none;
+                .button-container {
+                    display: flex;
+                    align-items: center;
+                    flex: none;
 
-                    .logout-label {
-                        text-decoration: underline;
+                    svg {
+                        width: 1rem;
+                        height: 1rem;
+                        margin-right: 0.5rem;
+                        color: var(--primary-foreground-color);
+                    }
+
+                    &:hover, &:focus {
+                        outline: none;
+
+                        .label {
+                            text-decoration: underline;
+                        }
+                    }
+
+                    .label {
+                        flex: 1;
+                        font-size: 0.9rem;
+                        font-weight: 500;
+                        color: var(--primary-foreground-color);
                     }
                 }
-
-                .logout-label {
-                    flex: 1;
-                    font-size: 0.9rem;
-                    font-weight: 500;
-                    color: var(--primary-foreground-color);
-                }
             }
+
+            
         }
     }
 

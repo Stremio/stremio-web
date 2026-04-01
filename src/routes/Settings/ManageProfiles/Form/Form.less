@@ -1,0 +1,221 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.form {
+    padding: 0 1rem;
+    width: 55%;
+    height: 100%;
+    overflow-y: auto;
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+
+        .title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--color-placeholder-text);
+        }
+    }
+
+    .title {
+        font-size: 1rem;
+        margin: 0.5rem 0;
+
+        &.text-center {
+            text-align: center;
+        }
+    }
+
+    .description {
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        opacity: 0.4;
+
+        &.text-center {
+            text-align: center;
+        }
+    }
+
+    .name-row {
+        display: flex;
+        align-items: center;
+        min-height: 9rem;
+
+        .avatar {
+            width: 8rem;
+            height: 8rem;
+            border-radius: 4rem;
+            border: 2px solid var(--overlay-color);
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            
+            &-wrapper {
+                display: inline-block;
+                position: relative;
+                margin-right: 3rem;
+
+                .edit {
+                    position: absolute;
+                    bottom: 0;
+                    right: 0.3rem;
+                    border-radius: 1rem;
+                    padding: 0.3rem;
+                    height: 2rem;
+                    width: 2rem;
+                    background-color: #1f1d2f;
+                }
+            }
+
+            .icon {
+                width: 50%;
+                opacity: 0.6;
+            }
+        }
+
+        .label {
+            font-size: 0.8rem;
+            opacity: 0.4;
+            margin-bottom: 0.5rem;
+        }
+
+        .name-input {
+            background-color: var(--overlay-color);
+            color: var(--primary-foreground-color);
+            border: 2px solid transparent;
+            width: 20rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+
+            &:focus {
+                outline: none;
+                border-color: var(--color-placeholder);
+            }
+        }
+    }
+
+    .remove-pin {
+        margin-top: 3rem;
+        display: flex;
+        justify-content: center;
+        opacity: 0.6;
+    }
+
+    .clone-addons {
+        flex: 1;
+    }
+
+    .toggle {
+        margin: 0.5rem 0 0.5rem 1rem;
+    }
+
+    .action-profile {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin: 1rem 0;
+        opacity: 0.5;
+        color: var(--primary-accent-color);
+
+        .icon {
+            width: 1.2rem;
+            margin-right: 0.5rem;
+        }
+
+        .label {
+            font-size: 1rem;
+        }
+    }
+    .button {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 1.5rem;
+        background-color: var(--secondary-accent-color);
+        transition: 0.3s all ease-in-out;
+        border-radius: 1.5rem;
+        color: var(--primary-foreground-color);
+        border: 2px solid transparent;
+        font-size: 0.875rem;
+
+        &-container {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: flex-end;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .icon {
+            width: 1rem;
+            height: 1rem;
+            color: var(--primary-foreground-color);
+        }
+
+        &:hover {
+            background-color: transparent;
+            border: 2px solid var(--primary-foreground-color);
+        }
+    }
+}
+
+@media only screen and (max-width: @medium) {
+    .form {
+        width: 100%;
+
+        .name-row {
+            .avatar {
+                width: 7rem;
+                height: 7rem;
+
+                &-wrapper {
+                    margin-right: 1.5rem;
+                }
+            }
+
+            .name-input {
+                width: 60%;
+            }
+        }
+
+        .management-section {
+            flex-direction: column;
+        }
+    }
+}
+
+@media only screen and (max-width: @small) {
+    .form {
+        padding: 0;
+        .name-row {
+            .name-input {
+                width: 80%;
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @xxsmall) {
+    .form {
+        .name-row {
+            .avatar {
+                width: 5rem;
+                height: 5rem;
+
+                &-wrapper {
+                    margin-right: 1.5rem;
+                }
+            }
+
+            .name-input {
+                width: 100%;
+            }
+        }
+    }
+}
+

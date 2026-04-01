@@ -8,19 +8,25 @@ const { usePlatform, useToast } = require('stremio/common');
 const { useServices } = require('stremio/services');
 const Option = require('./Option');
 const styles = require('./styles');
+const { default: useSupporters } = require('stremio/common/useSupporters');
 
 const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const platform = usePlatform();
     const toast = useToast();
-    const [streamingUrl, downloadUrl] = React.useMemo(() => {
+    const premium = useSupporters();
+    const [streamingUrl, downloadUrl, magnetUrl] = React.useMemo(() => {
         return stream !== null ?
             stream.deepLinks &&
             stream.deepLinks.externalPlayer &&
-            [stream.deepLinks.externalPlayer.streaming, stream.deepLinks.externalPlayer.download]
+            [
+                stream.deepLinks.externalPlayer.streaming,
+                stream.deepLinks.externalPlayer.download,
+                stream.deepLinks.externalPlayer.magnet,
+            ]
             :
-            [null, null];
+            [null, null, null];
     }, [stream]);
     const externalDevices = React.useMemo(() => {
         return playbackDevices.filter(({ type }) => type === 'external');
@@ -46,18 +52,52 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
                     console.error(e);
                     toast.show({
                         type: 'error',
-                        title: t('Error'),
+                        title: t('ERROR'),
                         message: `${t('PLAYER_COPY_STREAM_ERROR')}: ${streamingUrl || downloadUrl}`,
                         timeout: 3000
                     });
                 });
         }
     }, [streamingUrl, downloadUrl]);
+
     const onDownloadVideoButtonClick = React.useCallback(() => {
-        if (streamingUrl || downloadUrl) {
-            platform.openExternal(streamingUrl || downloadUrl);
+        if (premium) {
+            core.transport.dispatch({
+                action: 'StreamingServer',
+                args: {
+                    action: 'AddDownload',
+                    args: downloadUrl,
+                }
+            });
+        } else {
+            if (streamingUrl || downloadUrl) {
+                platform.openExternal(streamingUrl || downloadUrl);
+            }
         }
-    }, [streamingUrl, downloadUrl]);
+    }, [streamingUrl, downloadUrl, premium]);
+
+    const onCopyMagnetButtonClick = React.useCallback(() => {
+        if (magnetUrl) {
+            navigator.clipboard.writeText(magnetUrl)
+                .then(() => {
+                    toast.show({
+                        type: 'success',
+                        title: 'Copied',
+                        message: t('PLAYER_COPY_MAGNET_LINK_SUCCESS'),
+                        timeout: 3000
+                    });
+                })
+                .catch((e) => {
+                    console.error(e);
+                    toast.show({
+                        type: 'error',
+                        title: t('Error'),
+                        message: `${t('PLAYER_COPY_MAGNET_LINK_ERROR')}: ${magnetUrl}`,
+                        timeout: 3000
+                    });
+                });
+        }
+    }, [magnetUrl]);
 
     const onDownloadSubtitlesClick = React.useCallback(() => {
         subtitlesTrackUrl && platform.openExternal(subtitlesTrackUrl);
@@ -95,7 +135,18 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
                     null
             }
             {
-                streamingUrl || downloadUrl ?
+                magnetUrl ?
+                    <Option
+                        icon={'magnet-link'}
+                        label={t('CTX_COPY_MAGNET_LINK')}
+                        disabled={stream === null}
+                        onClick={onCopyMagnetButtonClick}
+                    />
+                    :
+                    null
+            }
+            {
+                downloadUrl ?
                     <Option
                         icon={'download'}
                         label={t('CTX_DOWNLOAD_VIDEO')}

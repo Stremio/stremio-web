@@ -1,0 +1,103 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.avatar-gallery {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        
+        .title {
+            color: var(--color-placeholder-text);
+            font-size: 1rem;
+            margin: 2rem 0;
+        }
+
+        .close {
+            width: 1.5rem;
+            height: 1.5rem;
+            color: var(--color-placeholder-text);
+        }
+    }
+
+    .content {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        max-height: 20rem;
+        transition: max-height 0.4s ease;
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2.5rem;
+            pointer-events: none;
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0),
+                var(--modal-background-color)
+            );
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        &.collapsed {
+            max-height: 8rem;
+            overflow: hidden;
+
+            &::after {
+                opacity: 1;
+            }
+        }
+
+        .avatar {
+            width: 5rem;
+            height: 5rem;
+            margin: 2px;
+            border-radius: 2.5rem;
+            border: 3px solid transparent;
+            outline: 2px solid var(--overlay-color);
+            opacity: 0.4;
+            &.selected {
+                outline: 2px solid var(--primary-foreground-color);
+                opacity: 1;
+            }
+        }
+    }
+
+    .button-wrapper {
+        display: flex;
+        justify-content: center;
+
+        svg {
+            width: 1.5rem;
+            margin: 2rem;
+            opacity: 0.4;
+            transition: transform 0.3s ease;
+        }
+
+        &.collapsed {
+            svg {
+                transform: rotate(180deg);
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @small) {
+    .avatar-gallery {
+        .content {
+            flex-direction: row;
+        }
+    }
+}
+

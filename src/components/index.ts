@@ -1,3 +1,5 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
 import AddonDetailsModal from './AddonDetailsModal';
 import BottomSheet from './BottomSheet';
 import Button from './Button';
@@ -25,12 +27,19 @@ import RadioButton from './RadioButton';
 import SearchBar from './SearchBar';
 import SharePrompt from './SharePrompt';
 import Slider from './Slider';
+import SortableList from './SortableList';
+import ShortcutsGroup from './ShortcutsGroup';
 import TextInput from './TextInput';
 import Toggle from './Toggle';
 import Transition from './Transition';
 import Video from './Video';
+import PinCode from './PinCode';
+import PinCodeModal from './PinCodeModal';
+import Avatar from './Avatar';
+import { SortableArea, SortableItem } from './SortableArea';
 
 export {
+    Avatar,
     AddonDetailsModal,
     BottomSheet,
     Button,
@@ -59,8 +68,14 @@ export {
     SearchBar,
     SharePrompt,
     Slider,
+    SortableList,
+    SortableArea,
+    SortableItem,
+    ShortcutsGroup,
     TextInput,
     Toggle,
     Transition,
     Video,
+    PinCode,
+    PinCodeModal
 };

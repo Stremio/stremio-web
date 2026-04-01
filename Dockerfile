@@ -1,31 +1,23 @@
-# Stremio Node 20.x
-# the node version for running Stremio Web
-ARG NODE_VERSION=20-alpine
-FROM node:$NODE_VERSION AS base
+# Stremio Web Premium
+# Node 20 Alpine for running the static server
+FROM node:20-alpine AS base
+
+WORKDIR /var/www/stremio-web
 
 # Meta
-LABEL Description="Stremio Web" Vendor="Smart Code OOD" Version="1.0.0"
+LABEL Description="Stremio Web Premium" Vendor="Smart Code OOD" Version="1.0.0"
 
-RUN mkdir -p /var/www/stremio-web
-WORKDIR /var/www/stremio-web
+# Setup server dependencies
+FROM base AS server
+RUN npm install express@4
 
-# Install app dependencies
-FROM base AS prebuild
+# Final image
+FROM base
 
-RUN apk update && apk upgrade && \
-    apk add --no-cache git
-WORKDIR /var/www/stremio-web
-COPY . .
-RUN npm install
-RUN npm run build
-
-# Bundle app source
-FROM base AS final
-
-WORKDIR /var/www/stremio-web
-COPY . .
-COPY --from=prebuild /var/www/stremio-web/node_modules ./node_modules
-COPY --from=prebuild /var/www/stremio-web/build ./build
+COPY http_server.js /var/www/stremio-web/
+COPY --from=server /var/www/stremio-web/node_modules /var/www/stremio-web/node_modules
+# Copy pre-built artifacts from workflow
+COPY ./build /var/www/stremio-web/build
 
 EXPOSE 8080
 CMD ["node", "http_server.js"]
