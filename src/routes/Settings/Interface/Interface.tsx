@@ -16,6 +16,9 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile }: Props, ref) =>
         quitOnCloseToggle,
         escExitFullscreenToggle,
         hideSpoilersToggle,
+        pushSupported,
+        pushPermission,
+        pushNotificationsToggle,
     } = useInterfaceOptions(profile);
 
     return (
@@ -50,6 +53,15 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile }: Props, ref) =>
                     {...hideSpoilersToggle}
                 />
             </Option>
+            {
+                pushSupported &&
+                    <Option label={pushPermission === 'denied' ? 'Episode notifications (blocked in browser)' : 'Episode notifications'}>
+                        <Toggle
+                            tabIndex={-1}
+                            {...pushNotificationsToggle}
+                        />
+                    </Option>
+            }
         </Section>
     );
 });

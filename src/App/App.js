@@ -8,6 +8,7 @@ const { Core, Shell, Chromecast, DragAndDrop, KeyboardShortcuts, ServicesProvide
 const { NotFound } = require('stremio/routes');
 const { FileDropProvider, PlatformProvider, ToastProvider, TooltipProvider, ShortcutsProvider, CONSTANTS, withCoreSuspender, useShell, useBinaryState, ProfileSessionAuthProvider } = require('stremio/common');
 const ServicesToaster = require('./ServicesToaster');
+const { default: PushNotificationHandler } = require('./PushNotificationHandler');
 const DeepLinkHandler = require('./DeepLinkHandler');
 const SearchParamsHandler = require('./SearchParamsHandler');
 const { default: UpdaterBanner } = require('./UpdaterBanner');
@@ -229,6 +230,7 @@ const App = () => {
                                                     shortcutModalOpen && <ShortcutsModal onClose={closeShortcutsModal}/>
                                                 }
                                                 <ServicesToaster />
+                                                <PushNotificationHandler />
                                                 <ProfileSessionAuthProvider>
                                                     <ProfilePinGate>
                                                         <ProfileRedirectHandler />

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { interfaceLanguages, useLanguageSorting } from 'stremio/common';
 import { useServices } from 'stremio/services';
+import usePushNotifications from 'stremio/common/usePushNotifications';
 
 const useInterfaceOptions = (profile: Profile) => {
     const { core } = useServices();
@@ -81,11 +82,38 @@ const useInterfaceOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
+    const { supported: pushSupported, permission: pushPermission, requestPermission } = usePushNotifications();
+
+    const pushNotificationsToggle = useMemo(() => ({
+        checked: profile.settings.pushNotifications && pushPermission === 'granted',
+        disabled: pushPermission === 'denied',
+        onClick: async () => {
+            if (pushPermission === 'default') {
+                const result = await requestPermission();
+                if (result !== 'granted') return;
+            }
+
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        pushNotifications: !profile.settings.pushNotifications,
+                    }
+                }
+            });
+        }
+    }), [profile.settings, pushPermission, requestPermission]);
+
     return {
         interfaceLanguageSelect,
         escExitFullscreenToggle,
         quitOnCloseToggle,
         hideSpoilersToggle,
+        pushSupported,
+        pushPermission,
+        pushNotificationsToggle,
     };
 };
 
