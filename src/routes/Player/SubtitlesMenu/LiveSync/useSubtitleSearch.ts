@@ -1,7 +1,6 @@
 import { ChangeEvent, useCallback, useMemo, useRef, useState, KeyboardEvent } from 'react';
 import type { RawSubtitle } from './types';
-
-const STRIP_HTML_RE = /<[^>]*>/g;
+import { stripHTML } from './types';
 
 const useSubtitleSearch = (subtitles: RawSubtitle[]) => {
     const [search, setSearch] = useState('');
@@ -15,7 +14,7 @@ const useSubtitleSearch = (subtitles: RawSubtitle[]) => {
         if (!searchLower) return [];
         const indices: number[] = [];
         subtitles?.forEach((line, i) => {
-            if (line.text.replace(STRIP_HTML_RE, '').toLowerCase().includes(searchLower)) {
+            if (stripHTML(line.text).toLowerCase().includes(searchLower)) {
                 indices.push(i);
             }
         });

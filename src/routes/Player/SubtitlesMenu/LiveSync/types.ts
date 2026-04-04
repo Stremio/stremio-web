@@ -10,3 +10,9 @@ export type Subtitle = RawSubtitle & {
     match: boolean;
     currentMatch: boolean;
 };
+
+const STRIP_HTML_RE = /<[^>]*>/g;
+
+export const stripHTML = (html: string): string => {
+    return html.replace(STRIP_HTML_RE, '');
+};

@@ -81,14 +81,11 @@ const LiveSyncSubtitlesModal = ({ show, subtitles, videoTime, delay, onDelayChan
         onDelayChanged((delaySeconds + DELAY_STEP) * 1000);
     }, [delaySeconds, onDelayChanged]);
 
-    const searchPlaceholder = useMemo(() => {
-        if (matchIndices.length > 0) {
-            return `${t('SEARCH')} (${(matchIndex % matchIndices.length) + 1}/${matchIndices.length})`;
-        }
-        return t('SEARCH');
-    }, [t, matchIndices.length, matchIndex]);
+    const searchPlaceholder = matchIndices.length > 0
+        ? `${t('SEARCH')} (${(matchIndex % matchIndices.length) + 1}/${matchIndices.length})`
+        : t('SEARCH');
 
-    const handleLineRef = useCallback((index: number, isCurrent: boolean, isMatch: boolean) => (el: HTMLDivElement | null) => {
+    const handleLineRef = useCallback((index: number, el: HTMLDivElement | null, isCurrent: boolean, isMatch: boolean) => {
         if (isCurrent && el) currentLineRef.current = el;
         if (isMatch && el) matchRefs.current.set(index, el);
     }, []);
@@ -145,10 +142,11 @@ const LiveSyncSubtitlesModal = ({ show, subtitles, videoTime, delay, onDelayChan
                     {enrichedSubtitles?.map((line, index) => (
                         <SubtitleLine
                             key={line.startTime}
+                            index={index}
                             {...line}
                             onSelect={handleLineSelect}
                             onMouseDown={preventMenuClose}
-                            lineRef={handleLineRef(index, line.isCurrent, line.match)}
+                            onLineRef={handleLineRef}
                         />
                     ))}
                 </div>

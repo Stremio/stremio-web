@@ -255,7 +255,7 @@ const SubtitlesMenu = React.memo((props) => {
     );
 });
 
-SubtitlesMenu.displayName = 'MainNavBars';
+SubtitlesMenu.displayName = 'SubtitlesMenu';
 
 SubtitlesMenu.propTypes = {
     className: PropTypes.string,
