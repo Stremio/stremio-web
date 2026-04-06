@@ -26,7 +26,6 @@ type Settings = {
     interfaceLanguage: string,
     quitOnClose: boolean,
     hideSpoilers: boolean,
-    enableSubtitlesLiveSync: boolean;
     nextVideoNotificationDuration: number,
     playInBackground: boolean,
     playerType: string | null,

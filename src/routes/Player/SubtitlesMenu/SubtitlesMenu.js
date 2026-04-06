@@ -209,13 +209,10 @@ const SubtitlesMenu = React.memo((props) => {
                 <div className={styles['settings-list']}>
                     {
                         typeof props.selectedExtraSubtitlesTrackId === 'string'
-                            && profile.settings.enableSubtitlesLiveSync
-                            && props.extraSubtitlesPreview.length > 0 ?
+                            && props.extraSubtitlesPreview.length > 0
+                            && profile.hasPremium ?
                             <Button className={styles['button-container']} onClick={props.onOpenLiveSync}>{t('SUBTITLES_LIVE_SYNC_SHORT')}</Button>
-                            : null
-                    }
-                    {
-                        !profile.settings.enableSubtitlesLiveSync ?
+                            :
                             <Stepper
                                 className={styles['stepper']}
                                 label={'DELAY'}
@@ -225,7 +222,6 @@ const SubtitlesMenu = React.memo((props) => {
                                 disabled={props.extraSubtitlesDelay === null}
                                 onChange={onSubtitlesDelayChanged}
                             />
-                            : null
                     }
                     <Stepper
                         className={styles['stepper']}
@@ -290,7 +286,8 @@ SubtitlesMenu.propTypes = {
     onSubtitlesSizeChanged: PropTypes.func,
     onExtraSubtitlesOffsetChanged: PropTypes.func,
     onExtraSubtitlesDelayChanged: PropTypes.func,
-    onExtraSubtitlesSizeChanged: PropTypes.func
+    onExtraSubtitlesSizeChanged: PropTypes.func,
+    onOpenLiveSync: PropTypes.func,
 };
 
 module.exports = SubtitlesMenu;

@@ -60,22 +60,6 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
-    const enableSubtitlesLiveSyncToggle = useMemo(() => ({
-        checked: profile.settings.enableSubtitlesLiveSync,
-        onClick: () => {
-            core.transport.dispatch({
-                action: 'Ctx',
-                args: {
-                    action: 'UpdateSettings',
-                    args: {
-                        ...profile.settings,
-                        enableSubtitlesLiveSync: !profile.settings.enableSubtitlesLiveSync
-                    }
-                }
-            });
-        }
-    }), [profile.settings]);
-
     const subtitlesTextColorInput = useMemo(() => ({
         value: profile.settings.subtitlesTextColor,
         onChange: (value: string) => {
@@ -385,7 +369,6 @@ const usePlayerOptions = (profile: Profile) => {
         hardwareDecodingToggle,
         videoModeSelect,
         pauseOnMinimizeToggle,
-        enableSubtitlesLiveSyncToggle,
     };
 };
 
