@@ -23,7 +23,7 @@
         "@stremio/stremio-colors": "5.2.0",
         "@stremio/stremio-core-web-premium": "0.8.0",
         "@stremio/stremio-icons": "5.8.0",
-        "@stremio/stremio-video": "file:../stremio-video-premium",
+        "@stremio/stremio-video": "github:Stremio/stremio-video-premium#80b643cd5c0ee29c17ef02673d2d798f26d3e8cd",
         "a-color-picker": "1.2.1",
         "bowser": "2.11.0",
         "buffer": "6.0.3",

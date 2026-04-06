@@ -36,8 +36,8 @@ importers:
         specifier: 5.8.0
         version: 5.8.0
       '@stremio/stremio-video':
-        specifier: file:../stremio-video-premium
-        version: file:../stremio-video-premium
+        specifier: github:Stremio/stremio-video-premium#80b643cd5c0ee29c17ef02673d2d798f26d3e8cd
+        version: git+https://git@github.com:Stremio/stremio-video-premium.git#80b643cd5c0ee29c17ef02673d2d798f26d3e8cd
       a-color-picker:
         specifier: 1.2.1
         version: 1.2.1
@@ -1181,8 +1181,9 @@ packages:
   '@stremio/stremio-icons@5.8.0':
     resolution: {integrity: sha512-IVUvQbIWfA4YEHCTed7v/sdQJCJ+OOCf84LTWpkE2W6GLQ+15WHcMEJrVkE1X3ekYJnGg3GjT0KLO6tKSU0P4w==}
 
-  '@stremio/stremio-video@file:../stremio-video-premium':
-    resolution: {directory: ../stremio-video-premium, type: directory}
+  '@stremio/stremio-video@git+https://git@github.com:Stremio/stremio-video-premium.git#80b643cd5c0ee29c17ef02673d2d798f26d3e8cd':
+    resolution: {commit: 80b643cd5c0ee29c17ef02673d2d798f26d3e8cd, repo: git@github.com:Stremio/stremio-video-premium.git, type: git}
+    version: 0.0.60
 
   '@stylistic/eslint-plugin-jsx@4.4.1':
     resolution: {integrity: sha512-83SInq4u7z71vWwGG+6ViOtlOmZ6tSrDkMPhrvdBBTGMLA0gs22WSdhQ4vZP3oJ5Xg4ythvqeUiFSedvVxzhyA==}
@@ -5983,7 +5984,7 @@ snapshots:
 
   '@stremio/stremio-icons@5.8.0': {}
 
-  '@stremio/stremio-video@file:../stremio-video-premium':
+  '@stremio/stremio-video@git+https://git@github.com:Stremio/stremio-video-premium.git#80b643cd5c0ee29c17ef02673d2d798f26d3e8cd':
     dependencies:
       buffer: 6.0.3
       color: 4.2.3
