@@ -224,7 +224,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                 <div className={styles['settings-list']}>
                     {
                         typeof props.selectedExtraSubtitlesTrackId === 'string'
-                            && props.extraSubtitlesPreview.length > 0
+                            && props.extraSubtitlesPreview?.length > 0
                             && profile.hasPremium ?
                             <Button className={styles['button-container']} onClick={props.onOpenLiveSync}>{t('SUBTITLES_LIVE_SYNC_SHORT')}</Button>
                             :
