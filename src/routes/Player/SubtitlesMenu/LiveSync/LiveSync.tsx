@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, MouseEvent } from 'react';
-import { createPortal } from 'react-dom';
+import React, { forwardRef, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, MouseEvent } from 'react';
+import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Button } from 'stremio/components';
@@ -12,7 +12,7 @@ const DELAY_STEP = 0.25;
 const SELECTED_TIMEOUT = 3000;
 
 type Props = {
-    show: boolean;
+    className?: string;
     subtitles: RawSubtitle[];
     videoTime: number;
     delay: number;
@@ -31,7 +31,7 @@ const scrollToCenter = (container: HTMLDivElement, el: HTMLDivElement, behavior:
     });
 };
 
-const LiveSyncSubtitlesModal = ({ show, subtitles, videoTime, delay, onDelayChanged }: Props) => {
+const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ className, subtitles, videoTime, delay, onDelayChanged }: Props, ref) => {
     const { t } = useTranslation();
     const subtitlesContainerRef = useRef<HTMLDivElement>(null);
     const currentLineRef = useRef<HTMLDivElement | null>(null);
@@ -111,10 +111,8 @@ const LiveSyncSubtitlesModal = ({ show, subtitles, videoTime, delay, onDelayChan
         }
     }, [scrollVersion]);
 
-    if (!show) return null;
-
-    return createPortal((
-        <div className={styles['live-sync-overlay']}>
+    return (
+        <div ref={ref} className={classNames(className, styles['live-sync-overlay'])}>
             <div className={styles['panel']} onMouseDown={preventMenuClose}>
                 <div className={styles['header']}>
                     <div className={styles['title']}>{t('SUBTITLES_LIVE_SYNC')}</div>
@@ -152,7 +150,9 @@ const LiveSyncSubtitlesModal = ({ show, subtitles, videoTime, delay, onDelayChan
                 </div>
             </div>
         </div>
-    ), document.body);
-};
+    );
+}));
+
+LiveSyncSubtitlesModal.displayName = 'LiveSyncSubtitlesModal';
 
 export default LiveSyncSubtitlesModal;

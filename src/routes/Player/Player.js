@@ -1152,7 +1152,6 @@ const Player = ({ urlParams, queryParams }) => {
             </Transition>
             <Transition when={liveSyncMenuOpen} name={'fade'}>
                 <LiveSyncSubtitlesModal
-                    show={true}
                     subtitles={video.state.extraSubtitlesPreview}
                     videoTime={video.state.time}
                     delay={video.state.extraSubtitlesDelay}
