@@ -1149,6 +1149,15 @@ const Player = ({ urlParams, queryParams }) => {
                     selectedExtraSubtitlesTrackId={video.state.selectedExtraSubtitlesTrackId}
                 />
             </Transition>
+            <Transition when={liveSyncMenuOpen} name={'fade'}>
+                <LiveSyncSubtitlesModal
+                    show={true}
+                    subtitles={video.state.extraSubtitlesPreview}
+                    videoTime={video.state.time}
+                    delay={video.state.extraSubtitlesDelay}
+                    onDelayChanged={onExtraSubtitlesDelayChanged}
+                />
+            </Transition>
         </div>
     );
 };
