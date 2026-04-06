@@ -18,6 +18,7 @@ const NextVideoPopup = require('./NextVideoPopup');
 const StatisticsMenu = require('./StatisticsMenu');
 const OptionsMenu = require('./OptionsMenu');
 const SubtitlesMenu = require('./SubtitlesMenu');
+const { default: LiveSyncSubtitlesModal } = require('./SubtitlesMenu/LiveSync/LiveSync');
 const { default: AudioMenu } = require('./AudioMenu');
 const SpeedMenu = require('./SpeedMenu');
 const { default: SideDrawerButton } = require('./SideDrawerButton');
@@ -68,6 +69,7 @@ const Player = ({ urlParams, queryParams }) => {
 
     const [optionsMenuOpen, , closeOptionsMenu, toggleOptionsMenu] = useBinaryState(false);
     const [subtitlesMenuOpen, , closeSubtitlesMenu, toggleSubtitlesMenu] = useBinaryState(false);
+    const [liveSyncMenuOpen, openLiveSyncMenu, closeLiveSyncMenu] = useBinaryState(false);
     const [audioMenuOpen, , closeAudioMenu, toggleAudioMenu] = useBinaryState(false);
     const [speedMenuOpen, , closeSpeedMenu, toggleSpeedMenu] = useBinaryState(false);
     const [statisticsMenuOpen, , closeStatisticsMenu, toggleStatisticsMenu] = useBinaryState(false);
@@ -76,12 +78,13 @@ const Player = ({ urlParams, queryParams }) => {
     const [sideDrawerOpen, , closeSideDrawer, toggleSideDrawer] = useBinaryState(false);
 
     const menusOpen = React.useMemo(() => {
-        return optionsMenuOpen || subtitlesMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || sideDrawerOpen;
-    }, [optionsMenuOpen, subtitlesMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, sideDrawerOpen]);
+        return optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || sideDrawerOpen;
+    }, [optionsMenuOpen, subtitlesMenuOpen, liveSyncMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, sideDrawerOpen]);
 
     const closeMenus = React.useCallback(() => {
         closeOptionsMenu();
         closeSubtitlesMenu();
+        closeLiveSyncMenu();
         closeAudioMenu();
         closeSpeedMenu();
         closeStatisticsMenu();
@@ -339,6 +342,9 @@ const Player = ({ urlParams, queryParams }) => {
         }
         if (!event.nativeEvent.subtitlesMenuClosePrevented) {
             closeSubtitlesMenu();
+        }
+        if (!event.nativeEvent.liveSyncMenuClosePrevented) {
+            closeLiveSyncMenu();
         }
         if (!event.nativeEvent.audioMenuClosePrevented) {
             closeAudioMenu();
@@ -708,8 +714,10 @@ const Player = ({ urlParams, queryParams }) => {
     }, [menusOpen, nextVideoPopupOpen, video.state.time, onSeekRequested]);
 
     onShortcut('mute', () => {
-        video.state.muted === true ? onUnmuteRequested() : onMuteRequested();
-    }, [video.state.muted]);
+        if (!menusOpen && !nextVideoPopupOpen) {
+            video.state.muted === true ? onUnmuteRequested() : onMuteRequested();
+        }
+    }, [menusOpen, nextVideoPopupOpen, video.state.muted]);
 
     onShortcut('volumeUp', () => {
         if (!menusOpen && !nextVideoPopupOpen && video.state.volume !== null) {
@@ -1078,6 +1086,19 @@ const Player = ({ urlParams, queryParams }) => {
                         onExtraSubtitlesOffsetChanged={onSubtitlesOffsetChanged}
                         onExtraSubtitlesDelayChanged={onExtraSubtitlesDelayChanged}
                         onExtraSubtitlesSizeChanged={onSubtitlesSizeChanged}
+                        onOpenLiveSync={() => { closeSubtitlesMenu(); openLiveSyncMenu(); }}
+                    />
+                    :
+                    null
+            }
+            {
+                liveSyncMenuOpen ?
+                    <LiveSyncSubtitlesModal
+                        show={true}
+                        subtitles={video.state.extraSubtitlesPreview}
+                        videoTime={video.state.time}
+                        delay={video.state.extraSubtitlesDelay}
+                        onDelayChanged={onExtraSubtitlesDelayChanged}
                     />
                     :
                     null

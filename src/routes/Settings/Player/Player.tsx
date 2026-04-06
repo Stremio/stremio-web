@@ -43,7 +43,7 @@ const Player = forwardRef<HTMLDivElement, Props>(({ profile }: Props, ref) => {
                         {...subtitlesLanguageSelect}
                     />
                 </Option>
-                <Option label={'SETTINGS_ENABLE_SUBTITLES_LIVE_SYNC'}>
+                <Option label={'SETTINGS_SUBTITLES_LIVE_SYNC'}>
                     <Toggle
                         tabIndex={-1}
                         {...enableSubtitlesLiveSyncToggle}
