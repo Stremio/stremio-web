@@ -10,7 +10,7 @@ const Option = require('./Option');
 const styles = require('./styles');
 const { default: useSupporters } = require('stremio/common/useSupporters');
 
-const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }) => {
+const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }, ref) => {
     const { t } = useTranslation();
     const { core } = useServices();
     const platform = usePlatform();
@@ -122,7 +122,7 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
     }, []);
 
     return (
-        <div className={classnames(className, styles['options-menu-container'])} onMouseDown={onMouseDown}>
+        <div ref={ref} className={classnames(className, styles['options-menu-container'])} onMouseDown={onMouseDown}>
             {
                 streamingUrl || downloadUrl ?
                     <Option
@@ -181,7 +181,7 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
             }
         </div>
     );
-};
+}));
 
 OptionsMenu.propTypes = {
     className: PropTypes.string,
