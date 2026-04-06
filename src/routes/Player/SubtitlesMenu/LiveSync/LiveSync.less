@@ -1,3 +1,5 @@
+@import (reference) '~stremio/common/screen-sizes.less';
+
 .live-sync-overlay {
     z-index: 99;
     position: fixed;
@@ -151,13 +153,116 @@
     }
 }
 
-@media only screen and (max-width: 768px) {
+@media screen and (max-width: @xxsmall) {
     .live-sync-overlay {
         padding-top: 1.5rem;
 
         .panel {
             width: 90%;
-            max-height: 50%;
+            max-width: none;
+            max-height: 70%;
+        }
+    }
+}
+
+@media @phone-portrait {
+    .live-sync-overlay {
+        padding-top: 1rem;
+
+        .panel {
+            width: calc(100% - 1rem);
+            max-height: 80%;
+            padding: 1rem;
+            border-radius: 1rem;
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+                margin-bottom: 0.75rem;
+
+                .title {
+                    font-size: 1.1rem;
+                    text-align: center;
+                    white-space: normal;
+                }
+
+                .delay-control {
+                    justify-content: center;
+
+                    .delay-label {
+                        display: none;
+                    }
+                }
+            }
+
+            .sub-title {
+                font-size: 0.85rem;
+                text-align: center;
+            }
+        }
+    }
+}
+
+@media @phone-landscape {
+    .live-sync-overlay {
+        padding-top: 1rem;
+
+        .panel {
+            width: 65%;
+            max-width: none;
+            max-height: 65%;
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+
+            .header {
+                margin-bottom: 0.6rem;
+
+                .title {
+                    font-size: 1rem;
+                    white-space: normal;
+                }
+
+                .delay-control {
+                    flex: none;
+                    gap: 0.5rem;
+
+                    .delay-label {
+                        display: none;
+                    }
+
+                    .delay-button {
+                        width: 2rem;
+                        height: 2rem;
+
+                        .delay-icon {
+                            width: 1rem;
+                            height: 1rem;
+                        }
+                    }
+
+                    .delay-value {
+                        min-width: 3rem;
+                        font-size: 0.9rem;
+                    }
+                }
+            }
+
+            .sub-title {
+                margin-bottom: 0.6rem;
+                font-size: 0.8rem;
+            }
+
+            .search-input {
+                padding: 0.55rem 0.85rem;
+                margin-bottom: 0.6rem;
+                font-size: 0.9rem;
+            }
+
+            .subtitle-container {
+                padding: 0.65rem 1rem;
+                font-size: 0.9rem;
+            }
         }
     }
 }
