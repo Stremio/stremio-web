@@ -32,6 +32,7 @@ jobs:
         run: |
           pnpm config set //npm.pkg.github.com/:_authToken ${{secrets.GH_PACKAGES_TOKEN}}
           pnpm config set @stremio/stremio-core-web-premium:registry https://npm.pkg.github.com
+          pnpm config set @stremio/stremio-video-premium:registry https://npm.pkg.github.com
       - name: Install NPM dependencies
         run: pnpm install
       - name: Build
