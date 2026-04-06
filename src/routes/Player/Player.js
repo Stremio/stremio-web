@@ -761,6 +761,12 @@ const Player = ({ urlParams, queryParams }) => {
         }
     }, [video.state.subtitlesTracks, video.state.extraSubtitlesTracks, toggleSubtitlesMenu]);
 
+    const onOpenLiveSync = React.useCallback(() => {
+        closeSubtitlesMenu();
+        closeButtonsMenu();
+        openLiveSyncMenu();
+    }, []);
+
     onShortcut('audioMenu', () => {
         closeMenus();
         if (video.state?.audioTracks?.length > 0) {
@@ -1090,7 +1096,7 @@ const Player = ({ urlParams, queryParams }) => {
                         onExtraSubtitlesOffsetChanged={onSubtitlesOffsetChanged}
                         onExtraSubtitlesDelayChanged={onExtraSubtitlesDelayChanged}
                         onExtraSubtitlesSizeChanged={onSubtitlesSizeChanged}
-                        onOpenLiveSync={() => { closeMenus(); openLiveSyncMenu(); }}
+                        onOpenLiveSync={onOpenLiveSync}
                     />
                     :
                     null
