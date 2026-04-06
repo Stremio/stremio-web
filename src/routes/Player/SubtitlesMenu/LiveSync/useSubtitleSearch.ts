@@ -36,9 +36,9 @@ const useSubtitleSearch = (subtitles: RawSubtitle[]) => {
         }
     }, []);
 
-    const handleSearchKeyDown = useCallback(({ key, preventDefault }: KeyboardEvent<HTMLInputElement>) => {
-        if (key === 'Enter' && matchIndices.length > 0) {
-            preventDefault();
+    const handleSearchKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Enter' && matchIndices.length > 0) {
+            event.preventDefault();
             setMatchIndex((prev) => (prev + 1) % matchIndices.length);
             setScrollVersion((v) => v + 1);
         }
