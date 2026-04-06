@@ -18,6 +18,7 @@ const NextVideoPopup = require('./NextVideoPopup');
 const StatisticsMenu = require('./StatisticsMenu');
 const OptionsMenu = require('./OptionsMenu');
 const SubtitlesMenu = require('./SubtitlesMenu');
+const { default: LiveSyncSubtitlesModal } = require('./SubtitlesMenu/LiveSync/LiveSync');
 const { default: AudioMenu } = require('./AudioMenu');
 const SpeedMenu = require('./SpeedMenu');
 const { default: SideDrawerButton } = require('./SideDrawerButton');
@@ -68,24 +69,28 @@ const Player = ({ urlParams, queryParams }) => {
 
     const [optionsMenuOpen, , closeOptionsMenu, toggleOptionsMenu] = useBinaryState(false);
     const [subtitlesMenuOpen, , closeSubtitlesMenu, toggleSubtitlesMenu] = useBinaryState(false);
+    const [liveSyncMenuOpen, openLiveSyncMenu, closeLiveSyncMenu] = useBinaryState(false);
     const [audioMenuOpen, , closeAudioMenu, toggleAudioMenu] = useBinaryState(false);
     const [speedMenuOpen, , closeSpeedMenu, toggleSpeedMenu] = useBinaryState(false);
     const [statisticsMenuOpen, , closeStatisticsMenu, toggleStatisticsMenu] = useBinaryState(false);
     const [nextVideoPopupOpen, openNextVideoPopup, closeNextVideoPopup] = useBinaryState(false);
     const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(false);
     const [sideDrawerOpen, , closeSideDrawer, toggleSideDrawer] = useBinaryState(false);
+    const [buttonsMenuOpen, , closeButtonsMenu, toggleButtonsMenu] = useBinaryState(false);
 
     const menusOpen = React.useMemo(() => {
-        return optionsMenuOpen || subtitlesMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || sideDrawerOpen;
-    }, [optionsMenuOpen, subtitlesMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, sideDrawerOpen]);
+        return optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || sideDrawerOpen || buttonsMenuOpen;
+    }, [optionsMenuOpen, subtitlesMenuOpen, liveSyncMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, sideDrawerOpen, buttonsMenuOpen]);
 
     const closeMenus = React.useCallback(() => {
         closeOptionsMenu();
         closeSubtitlesMenu();
+        closeLiveSyncMenu();
         closeAudioMenu();
         closeSpeedMenu();
         closeStatisticsMenu();
         closeSideDrawer();
+        closeButtonsMenu();
     }, []);
 
     const overlayHidden = React.useMemo(() => {
@@ -348,6 +353,9 @@ const Player = ({ urlParams, queryParams }) => {
         }
         if (!event.nativeEvent.subtitlesMenuClosePrevented) {
             closeSubtitlesMenu();
+        }
+        if (!event.nativeEvent.liveSyncMenuClosePrevented) {
+            closeLiveSyncMenu();
         }
         if (!event.nativeEvent.audioMenuClosePrevented) {
             closeAudioMenu();
@@ -721,8 +729,10 @@ const Player = ({ urlParams, queryParams }) => {
     }, [menusOpen, nextVideoPopupOpen, video.state.time, onSeekRequested]);
 
     onShortcut('mute', () => {
-        video.state.muted === true ? onUnmuteRequested() : onMuteRequested();
-    }, [video.state.muted]);
+        if (!menusOpen && !nextVideoPopupOpen) {
+            video.state.muted === true ? onUnmuteRequested() : onMuteRequested();
+        }
+    }, [menusOpen, nextVideoPopupOpen, video.state.muted]);
 
     onShortcut('volumeUp', () => {
         if (!menusOpen && !nextVideoPopupOpen && video.state.volume !== null) {
@@ -763,6 +773,12 @@ const Player = ({ urlParams, queryParams }) => {
             toggleSubtitlesMenu();
         }
     }, [video.state.subtitlesTracks, video.state.extraSubtitlesTracks, toggleSubtitlesMenu]);
+
+    const onOpenLiveSync = React.useCallback(() => {
+        closeSubtitlesMenu();
+        closeButtonsMenu();
+        openLiveSyncMenu();
+    }, []);
 
     onShortcut('audioMenu', () => {
         closeMenus();
@@ -1035,6 +1051,8 @@ const Player = ({ urlParams, queryParams }) => {
                 onToggleSpeedMenu={toggleSpeedMenu}
                 onToggleStatisticsMenu={toggleStatisticsMenu}
                 onToggleSideDrawer={toggleSideDrawer}
+                buttonsMenuOpen={buttonsMenuOpen}
+                onToggleButtonsMenu={toggleButtonsMenu}
                 onMouseMove={onBarMouseMove}
                 onMouseOver={onBarMouseMove}
                 onTouchEnd={onContainerMouseLeave}
@@ -1084,6 +1102,7 @@ const Player = ({ urlParams, queryParams }) => {
             </Transition>
             <Transition when={subtitlesMenuOpen} name={'fade'}>
                 <SubtitlesMenu
+                    videoTime={video.state.time}
                     className={classnames(styles['layer'], styles['menu-layer'])}
                     subtitlesLanguage={settings.subtitlesLanguage}
                     interfaceLanguage={settings.interfaceLanguage}
@@ -1094,6 +1113,7 @@ const Player = ({ urlParams, queryParams }) => {
                     extraSubtitlesTracks={video.state.extraSubtitlesTracks}
                     selectedExtraSubtitlesTrackId={video.state.selectedExtraSubtitlesTrackId}
                     extraSubtitlesOffset={video.state.extraSubtitlesOffset}
+                    extraSubtitlesPreview={video.state.extraSubtitlesPreview}
                     extraSubtitlesDelay={video.state.extraSubtitlesDelay}
                     extraSubtitlesSize={video.state.extraSubtitlesSize}
                     onSubtitlesTrackSelected={onSubtitlesTrackSelected}
@@ -1103,6 +1123,7 @@ const Player = ({ urlParams, queryParams }) => {
                     onExtraSubtitlesOffsetChanged={onSubtitlesOffsetChanged}
                     onExtraSubtitlesDelayChanged={onExtraSubtitlesDelayChanged}
                     onExtraSubtitlesSizeChanged={onSubtitlesSizeChanged}
+                    onOpenLiveSync={onOpenLiveSync}
                 />
             </Transition>
             <Transition when={audioMenuOpen} name={'fade'}>
@@ -1127,6 +1148,14 @@ const Player = ({ urlParams, queryParams }) => {
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={video.state.extraSubtitlesTracks}
                     selectedExtraSubtitlesTrackId={video.state.selectedExtraSubtitlesTrackId}
+                />
+            </Transition>
+            <Transition when={liveSyncMenuOpen} name={'fade'}>
+                <LiveSyncSubtitlesModal
+                    subtitles={video.state.extraSubtitlesPreview}
+                    videoTime={video.state.time}
+                    delay={video.state.extraSubtitlesDelay}
+                    onDelayChanged={onExtraSubtitlesDelayChanged}
                 />
             </Transition>
         </div>

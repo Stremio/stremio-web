@@ -3,7 +3,7 @@
 const React = require('react');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
-const { languages } = require('stremio/common');
+const { languages, useProfile } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
 const { Button } = require('stremio/components');
 const styles = require('./styles');
@@ -31,6 +31,8 @@ const sortByValues = (items, values) => items.sort((a, b) => {
 });
 
 const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
+    const profile = useProfile();
+
     const subtitlesTracks = React.useMemo(() => {
         return normalizeTracksLang(Array.isArray(props.subtitlesTracks) ? props.subtitlesTracks : []);
     }, [props.subtitlesTracks]);
@@ -155,10 +157,10 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
     return (
         <div ref={ref} className={classnames(props.className, styles['subtitles-menu-container'])} onMouseDown={onMouseDown}>
             <div className={styles['languages-container']}>
-                <div className={styles['languages-header']}>{ t('PLAYER_SUBTITLES_LANGUAGES') }</div>
+                <div className={styles['languages-header']}>{t('PLAYER_SUBTITLES_LANGUAGES')}</div>
                 <div className={styles['languages-list']}>
                     <Button title={t('OFF')} className={classnames(styles['language-option'], { 'selected': selectedSubtitlesLanguage === null })} onClick={subtitlesLanguageOnClick}>
-                        <div className={styles['language-label']}>{ t('OFF') }</div>
+                        <div className={styles['language-label']}>{t('OFF')}</div>
                         {
                             selectedSubtitlesLanguage === null ?
                                 <div className={styles['icon']} />
@@ -184,7 +186,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                 </div>
             </div>
             <div className={styles['variants-container']}>
-                <div className={styles['variants-header']}>{ t('PLAYER_SUBTITLES_VARIANTS') }</div>
+                <div className={styles['variants-header']}>{t('PLAYER_SUBTITLES_VARIANTS')}</div>
                 {
                     subtitlesTracksForLanguage.length > 0 ?
                         <div className={styles['variants-list']}>
@@ -197,7 +199,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                                             }
                                         </div>
                                         <div className={styles['variant-origin']}>
-                                            { t(track.origin) }
+                                            {t(track.origin)}
                                         </div>
                                     </div>
                                     {
@@ -212,7 +214,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                         :
                         <div className={styles['no-variants-container']}>
                             <div className={styles['no-variants-label']}>
-                                { t('PLAYER_SUBTITLES_DISABLED') }
+                                {t('PLAYER_SUBTITLES_DISABLED')}
                             </div>
                         </div>
                 }
@@ -220,15 +222,22 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             <div className={styles['subtitles-settings-container']}>
                 <div className={styles['settings-header']}>{t('PLAYER_SUBTITLES_SETTINGS')}</div>
                 <div className={styles['settings-list']}>
-                    <Stepper
-                        className={styles['stepper']}
-                        label={'DELAY'}
-                        value={props.extraSubtitlesDelay / 1000}
-                        unit={'s'}
-                        step={0.25}
-                        disabled={props.extraSubtitlesDelay === null}
-                        onChange={onSubtitlesDelayChanged}
-                    />
+                    {
+                        typeof props.selectedExtraSubtitlesTrackId === 'string'
+                            && props.extraSubtitlesPreview.length > 0
+                            && profile.hasPremium ?
+                            <Button className={styles['button-container']} onClick={props.onOpenLiveSync}>{t('SUBTITLES_LIVE_SYNC_SHORT')}</Button>
+                            :
+                            <Stepper
+                                className={styles['stepper']}
+                                label={'DELAY'}
+                                value={props.extraSubtitlesDelay / 1000}
+                                unit={'s'}
+                                step={0.25}
+                                disabled={props.extraSubtitlesDelay === null}
+                                onChange={onSubtitlesDelayChanged}
+                            />
+                    }
                     <Stepper
                         className={styles['stepper']}
                         label={'SIZE'}
@@ -257,10 +266,11 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
     );
 }));
 
-SubtitlesMenu.displayName = 'MainNavBars';
+SubtitlesMenu.displayName = 'SubtitlesMenu';
 
 SubtitlesMenu.propTypes = {
     className: PropTypes.string,
+    videoTime: PropTypes.number,
     subtitlesLanguage: PropTypes.string,
     interfaceLanguage: PropTypes.string,
     subtitlesTracks: PropTypes.arrayOf(PropTypes.shape({
@@ -281,13 +291,20 @@ SubtitlesMenu.propTypes = {
     extraSubtitlesOffset: PropTypes.number,
     extraSubtitlesDelay: PropTypes.number,
     extraSubtitlesSize: PropTypes.number,
+    extraSubtitlesPreview: PropTypes.arrayOf(PropTypes.shape({
+        startTime: PropTypes.number,
+        endTime: PropTypes.number,
+        text: PropTypes.string,
+        isCurrent: PropTypes.bool,
+    })),
     onSubtitlesTrackSelected: PropTypes.func,
     onExtraSubtitlesTrackSelected: PropTypes.func,
     onSubtitlesOffsetChanged: PropTypes.func,
     onSubtitlesSizeChanged: PropTypes.func,
     onExtraSubtitlesOffsetChanged: PropTypes.func,
     onExtraSubtitlesDelayChanged: PropTypes.func,
-    onExtraSubtitlesSizeChanged: PropTypes.func
+    onExtraSubtitlesSizeChanged: PropTypes.func,
+    onOpenLiveSync: PropTypes.func,
 };
 
 module.exports = SubtitlesMenu;
