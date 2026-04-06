@@ -6,7 +6,6 @@ const classnames = require('classnames');
 const { languages, useProfile } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
 const { Button } = require('stremio/components');
-const { SUBTITLES_SIZES } = require('stremio/common/CONSTANTS');
 const styles = require('./styles');
 const { t } = require('i18next');
 const { default: Stepper } = require('./Stepper');
