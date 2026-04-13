@@ -21,7 +21,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@sentry/browser": "8.42.0",
         "@stremio/stremio-colors": "5.2.0",
-        "@stremio/stremio-core-web-premium": "0.8.0",
+        "@stremio/stremio-core-web-premium": "0.9.0",
         "@stremio/stremio-icons": "5.8.0",
         "@stremio/stremio-video-premium": "0.0.70",
         "a-color-picker": "1.2.1",
