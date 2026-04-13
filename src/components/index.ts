@@ -37,6 +37,7 @@ import PinCode from './PinCode';
 import PinCodeModal from './PinCodeModal';
 import Avatar from './Avatar';
 import { SortableArea, SortableItem } from './SortableArea';
+import ActionsGroup from './ActionsGroup';
 
 export {
     Avatar,
@@ -77,5 +78,6 @@ export {
     Transition,
     Video,
     PinCode,
-    PinCodeModal
+    PinCodeModal,
+    ActionsGroup,
 };
