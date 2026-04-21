@@ -26,7 +26,16 @@
         align-items: flex-start;
         margin-bottom: 0;
         flex: none;
-        gap: 0;
+        gap: 1rem;
+
+        > :first-child {
+            flex: 1;
+            min-width: 0;
+        }
+
+        > :last-child {
+            flex: none;
+        }
     }
 
     &.settings {

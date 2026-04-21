@@ -31,6 +31,7 @@
         display: flex;
         align-items: center;
         gap: 0.75rem;
+        min-width: 0;
 
         .icon {
             flex: none;
@@ -49,6 +50,7 @@
             font-size: 1rem;
             color: var(--primary-foreground-color);
             cursor: pointer;
+            overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -61,6 +63,7 @@
     }
 
     .toggle {
+        flex: none;
         overflow: visible;
     }
 
