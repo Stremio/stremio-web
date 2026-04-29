@@ -4,7 +4,7 @@ require('spatial-navigation-polyfill');
 const React = require('react');
 const { useTranslation } = require('react-i18next');
 const { Router } = require('stremio-router');
-const { Core, Shell, Chromecast, DragAndDrop, KeyboardShortcuts, ServicesProvider } = require('stremio/services');
+const { Core, Shell, Chromecast, DragAndDrop, KeyboardShortcuts, ServicesProvider, GamepadProvider } = require('stremio/services');
 const { NotFound } = require('stremio/routes');
 const { FileDropProvider, PlatformProvider, ToastProvider, TooltipProvider, ShortcutsProvider, CONSTANTS, withCoreSuspender, useShell, useBinaryState, ProfileSessionAuthProvider } = require('stremio/common');
 const ServicesToaster = require('./ServicesToaster');
@@ -13,6 +13,7 @@ const SearchParamsHandler = require('./SearchParamsHandler');
 const { default: UpdaterBanner } = require('./UpdaterBanner');
 const { default: ShortcutsModal } = require('./ShortcutsModal');
 const { default: ProfileRedirectHandler } = require('./ProfileRedirectHandler');
+const { default: GamepadModal } = require('./GamepadModal');
 const ErrorDialog = require('./ErrorDialog');
 const withProtectedRoutes = require('./withProtectedRoutes');
 const routerViewsConfig = require('./routerViewsConfig');
@@ -24,6 +25,7 @@ const RouterWithProtectedRoutes = withCoreSuspender(withProtectedRoutes(Router))
 const App = () => {
     const { i18n } = useTranslation();
     const shell = useShell();
+    const [gamepadSupportEnabled, setGamepadSupportEnabled] = React.useState(false);
     const onPathNotMatch = React.useCallback(() => {
         return NotFound;
     }, []);
@@ -42,12 +44,18 @@ const App = () => {
     }, []);
     const [initialized, setInitialized] = React.useState(false);
     const [shortcutModalOpen,, closeShortcutsModal, toggleShortcutModal] = useBinaryState(false);
+    const [gamepadModalOpen,, closeGamepadModal, toggleGamepadModal] = useBinaryState(false);
 
     const onShortcut = React.useCallback((name) => {
-        if (name === 'shortcuts') {
-            toggleShortcutModal();
+        switch (name) {
+            case 'shortcuts':
+                toggleShortcutModal();
+                break;
+            case 'gamepadGuide':
+                toggleGamepadModal();
+                break;
         }
-    }, [toggleShortcutModal]);
+    }, [toggleShortcutModal, toggleGamepadModal]);
 
     React.useEffect(() => {
         let prevPath = window.location.hash.slice(1);
@@ -143,6 +151,10 @@ const App = () => {
                         i18n.changeLanguage(args.settings.interfaceLanguage);
                     }
 
+                    if (args?.settings?.gamepadSupport !== undefined) {
+                        setGamepadSupportEnabled(args.settings.gamepadSupport);
+                    }
+
                     if (args?.settings?.quitOnClose && shell.windowClosed) {
                         shell.send('quit');
                     }
@@ -154,6 +166,10 @@ const App = () => {
         const onCtxState = (state) => {
             if (state && state.profile && state.profile.settings && typeof state.profile.settings.interfaceLanguage === 'string') {
                 i18n.changeLanguage(state.profile.settings.interfaceLanguage);
+            }
+
+            if (typeof state.profile.settings.gamepadSupport === 'boolean') {
+                setGamepadSupportEnabled(state.profile.settings.gamepadSupport);
             }
 
             if (state?.profile?.settings?.quitOnClose && shell.windowClosed) {
@@ -224,25 +240,30 @@ const App = () => {
                                 <ToastProvider className={styles['toasts-container']}>
                                     <TooltipProvider className={styles['tooltip-container']}>
                                         <FileDropProvider className={styles['file-drop-container']}>
-                                            <ShortcutsProvider onShortcut={onShortcut}>
-                                                {
-                                                    shortcutModalOpen && <ShortcutsModal onClose={closeShortcutsModal}/>
-                                                }
-                                                <ServicesToaster />
-                                                <ProfileSessionAuthProvider>
-                                                    <ProfilePinGate>
-                                                        <ProfileRedirectHandler />
-                                                        <DeepLinkHandler />
-                                                        <SearchParamsHandler />
-                                                        <UpdaterBanner className={styles['updater-banner-container']} />
-                                                        <RouterWithProtectedRoutes
-                                                            className={styles['router']}
-                                                            viewsConfig={routerViewsConfig}
-                                                            onPathNotMatch={onPathNotMatch}
-                                                        />
-                                                    </ProfilePinGate>
-                                                </ProfileSessionAuthProvider>
-                                            </ShortcutsProvider>
+                                            <GamepadProvider enabled={gamepadSupportEnabled} onGuide={toggleGamepadModal}>
+                                                <ShortcutsProvider onShortcut={onShortcut}>
+                                                    {
+                                                        shortcutModalOpen && <ShortcutsModal onClose={closeShortcutsModal}/>
+                                                    }
+                                                    {
+                                                        gamepadModalOpen && <GamepadModal onClose={closeGamepadModal}/>
+                                                    }
+                                                    <ServicesToaster />
+                                                    <ProfileSessionAuthProvider>
+                                                        <ProfilePinGate>
+                                                            <ProfileRedirectHandler />
+                                                            <DeepLinkHandler />
+                                                            <SearchParamsHandler />
+                                                            <UpdaterBanner className={styles['updater-banner-container']} />
+                                                            <RouterWithProtectedRoutes
+                                                                className={styles['router']}
+                                                                viewsConfig={routerViewsConfig}
+                                                                onPathNotMatch={onPathNotMatch}
+                                                            />
+                                                        </ProfilePinGate>
+                                                    </ProfileSessionAuthProvider>
+                                                </ShortcutsProvider>
+                                            </GamepadProvider>
                                         </FileDropProvider>
                                     </TooltipProvider>
                                 </ToastProvider>

@@ -5,6 +5,7 @@ import classnames from 'classnames';
 import { VerticalNavBar, HorizontalNavBar } from 'stremio/components/NavBar';
 import useProfile from 'stremio/common/useProfile';
 import { useProfiles } from 'stremio/common/useProfiles';
+import { useContentGamepadNavigation, useVerticalNavGamepadNavigation } from 'stremio/services/GamepadNavigation';
 import styles from './MainNavBars.less';
 
 type Props = {
@@ -35,12 +36,18 @@ const MainNavBars = memo(({ className, route, query, children, backButton = fals
     const { currentProfile } = useProfiles();
     const canManageAddons = currentProfile?.canManageAddons;
 
+    const navRef = React.useRef(null);
+    const contentRef = React.useRef(null);
+
     const tabs = useMemo(() => {
         if (children) {
             lastShowAddonsTab = !(profile.hasPremium && canManageAddons === false);
         }
         return lastShowAddonsTab ? TABS_WITH_ADDONS : TABS_WITHOUT_ADDONS;
     }, [profile.hasPremium, canManageAddons, children]);
+
+    useContentGamepadNavigation(contentRef, route ?? 'board');
+    useVerticalNavGamepadNavigation(navRef, route ?? 'board');
 
     return (
         <div className={classnames(className, styles['main-nav-bars-container'])}>
@@ -54,11 +61,12 @@ const MainNavBars = memo(({ className, route, query, children, backButton = fals
                 navMenu={true}
             />
             <VerticalNavBar
+                ref={navRef}
                 className={styles['vertical-nav-bar']}
                 selected={route}
                 tabs={tabs}
             />
-            <div className={styles['nav-content-container']}>{children}</div>
+            <div ref={contentRef} className={styles['nav-content-container']}>{children}</div>
         </div>
     );
 });
