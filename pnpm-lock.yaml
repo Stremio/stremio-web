@@ -1178,8 +1178,8 @@ packages:
   '@stremio/stremio-core-web-premium@0.11.0':
     resolution: {integrity: sha512-s0eqWV3K8qVYaAtNngxJA7qe65QmUub/ynKrDfYAr9C+9WRct4GoSpbi6nhk38L0Mlmrr/8sgZCW4t7u+gwZcw==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-core-web-premium/0.11.0/81799210cbb3d73567594136cd128ae69456a006}
 
-  '@stremio/stremio-icons@5.8.0':
-    resolution: {integrity: sha512-IVUvQbIWfA4YEHCTed7v/sdQJCJ+OOCf84LTWpkE2W6GLQ+15WHcMEJrVkE1X3ekYJnGg3GjT0KLO6tKSU0P4w==}
+  '@stremio/stremio-icons@5.10.0':
+    resolution: {integrity: sha512-Zw/vGC3D2yeQfk8xv/tfMJTDvbCPOI91tBg4XpR2+EgbZSX8Xvm7Vz457PIhFPhTAwdOPHp0VX0M3gzjbt0zOg==}
 
   '@stremio/stremio-video-premium@0.0.70':
     resolution: {integrity: sha512-BA013CCpei7Nx6CtVdCC46I7qPdtlNJcx0nSZGvHEq4qCT1/Nh9W/U/jcGnuEptRLR5pUVq/pQZLrz28cMEOsA==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-video-premium/0.0.70/694e53d5a609819718218fec8ca9ef796e273e36}
@@ -5981,7 +5981,7 @@ snapshots:
     dependencies:
       '@babel/runtime': 7.24.1
 
-  '@stremio/stremio-icons@5.8.0': {}
+  '@stremio/stremio-icons@5.10.0': {}
 
   '@stremio/stremio-video-premium@0.0.70':
     dependencies:
