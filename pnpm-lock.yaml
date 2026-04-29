@@ -33,8 +33,8 @@ importers:
         specifier: 0.11.0
         version: 0.11.0
       '@stremio/stremio-icons':
-        specifier: 5.8.0
-        version: 5.8.0
+        specifier: 5.10.0
+        version: 5.10.0
       '@stremio/stremio-video-premium':
         specifier: 0.0.70
         version: 0.0.70
