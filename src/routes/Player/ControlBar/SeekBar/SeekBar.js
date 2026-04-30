@@ -60,7 +60,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, introOu
                 onComplete={onComplete}
                 introOutro={introOutro}
             />
-            <Button onClick={toggleRemainingTimeMode} tabIndex={0}>
+            <Button onClick={toggleRemainingTimeMode} tabIndex={-1}>
                 <div className={styles['label']}>
                     {remainingTimeMode && duration !== null && !isNaN(duration)
                         ? formatTime(duration - time, '-')

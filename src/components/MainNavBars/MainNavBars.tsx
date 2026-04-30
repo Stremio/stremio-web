@@ -46,8 +46,9 @@ const MainNavBars = memo(({ className, route, query, children, backButton = fals
         return lastShowAddonsTab ? TABS_WITH_ADDONS : TABS_WITHOUT_ADDONS;
     }, [profile.hasPremium, canManageAddons, children]);
 
-    useContentGamepadNavigation(contentRef, route ?? 'board');
-    useVerticalNavGamepadNavigation(navRef, route ?? 'board');
+    const navRoute = route === 'continue_watching' ? 'library' : (route ?? '');
+    useContentGamepadNavigation(contentRef, navRoute);
+    useVerticalNavGamepadNavigation(navRef, navRoute);
 
     return (
         <div className={classnames(className, styles['main-nav-bars-container'])}>
