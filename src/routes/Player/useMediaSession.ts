@@ -10,7 +10,7 @@ const useMediaSession = (
     useEffect(() => {
         if (!navigator.mediaSession) return;
 
-        const playbackState = !videoState.paused ? 'playing' : 'paused';
+        const playbackState = videoState.paused === null ? 'none' : videoState.paused ? 'paused' : 'playing';
         navigator.mediaSession.playbackState = playbackState;
 
         return () => {
@@ -49,8 +49,14 @@ const useMediaSession = (
         navigator.mediaSession.setActionHandler('play', onPlayRequested);
         navigator.mediaSession.setActionHandler('pause', onPauseRequested);
 
-        const nexVideoCallback = player.nextVideo ? onNextVideoRequested : null;
-        navigator.mediaSession.setActionHandler('nexttrack', nexVideoCallback);
+        const nextVideoCallback = player.nextVideo ? onNextVideoRequested : null;
+        navigator.mediaSession.setActionHandler('nexttrack', nextVideoCallback);
+
+        return () => {
+            navigator.mediaSession.setActionHandler('play', null);
+            navigator.mediaSession.setActionHandler('pause', null);
+            navigator.mediaSession.setActionHandler('nexttrack', null);
+        };
     }, [player.nextVideo, onPlayRequested, onPauseRequested, onNextVideoRequested]);
 };
 
