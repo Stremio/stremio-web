@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import Icon from '@stremio/stremio-icons/react';
 import { Button } from 'stremio/components';
 import classNames from 'classnames';
 import styles from './IntroOutroPopup.less';
@@ -38,6 +39,7 @@ const IntroOutroPopup = ({ className, onClick, onDismiss, type }: Props) => {
                 className={classNames(styles['intro-outro-button'], className)}
                 onClick={onClick}
             >
+                <Icon className={styles['icon']} name={'skip-forward'} />
                 <div className={styles['label']}>
                     {buttonLabel}
                 </div>
