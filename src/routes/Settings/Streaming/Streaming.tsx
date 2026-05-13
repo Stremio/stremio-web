@@ -3,17 +3,19 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Button, MultiselectMenu } from 'stremio/components';
 import { useToast } from 'stremio/common';
-import { Section, Option } from '../components';
+import { Section, Option, Category } from '../components';
 import URLsManager from './URLsManager';
 import useStreamingOptions from './useStreamingOptions';
+import { StreamFilterPresets } from './StreamFilterPresets';
 import styles from './Streaming.less';
 
 type Props = {
     profile: Profile,
     streamingServer: StreamingServer,
+    ctx: Ctx,
 };
 
-const Streaming = forwardRef<HTMLDivElement, Props>(({ profile, streamingServer }: Props, ref) => {
+const Streaming = forwardRef<HTMLDivElement, Props>(({ profile, streamingServer, ctx }: Props, ref) => {
     const { t } = useTranslation();
     const toast = useToast();
 
@@ -84,6 +86,13 @@ const Streaming = forwardRef<HTMLDivElement, Props>(({ profile, streamingServer 
                             {...transcodingProfileSelect}
                         />
                     </Option>
+            }
+            {
+                profile.hasPremium ?
+                    <Category icon={'filters'} label={'SETTINGS_FILTER_STREAMS'}>
+                        <StreamFilterPresets ctx={ctx} />
+                    </Category>
+                    : null
             }
         </Section>
     );

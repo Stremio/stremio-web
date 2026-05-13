@@ -15,7 +15,6 @@ import Streaming from './Streaming';
 import Shortcuts from './Shortcuts';
 import Info from './Info';
 import styles from './Settings.less';
-import Supporters from './Supporters';
 
 const Settings = () => {
     const { routeFocused } = useRouteFocused();
@@ -28,18 +27,16 @@ const Settings = () => {
     const generalSectionRef = useRef<HTMLDivElement>(null);
     const interfaceSectionRef = useRef<HTMLDivElement>(null);
     const playerSectionRef = useRef<HTMLDivElement>(null);
-    const premiumSectionRef = useRef<HTMLDivElement>(null);
     const streamingServerSectionRef = useRef<HTMLDivElement>(null);
     const shortcutsSectionRef = useRef<HTMLDivElement>(null);
 
     const sections = useMemo(() => ([
         { ref: generalSectionRef, id: SECTIONS.GENERAL },
         { ref: interfaceSectionRef, id: SECTIONS.INTERFACE },
-        profile.hasPremium ? { ref: premiumSectionRef, id: SECTIONS.PREMIUM } : null,
         { ref: playerSectionRef, id: SECTIONS.PLAYER },
         { ref: streamingServerSectionRef, id: SECTIONS.STREAMING },
         { ref: shortcutsSectionRef, id: SECTIONS.SHORTCUTS },
-    ]), [profile.hasPremium]);
+    ]), []);
 
     const [selectedSectionId, setSelectedSectionId] = useState(SECTIONS.GENERAL);
 
@@ -96,7 +93,6 @@ const Settings = () => {
                     selected={selectedSectionId}
                     streamingServer={streamingServer}
                     onSelect={onMenuSelect}
-                    profile={profile}
                 />
                 <div ref={sectionsContainerRef} className={styles['sections-container']} onScroll={onContainerScroll}>
                     <General
@@ -106,14 +102,8 @@ const Settings = () => {
                     <Interface
                         ref={interfaceSectionRef}
                         profile={profile}
+                        ctx={ctx}
                     />
-                    {
-                        profile.hasPremium &&
-                            <Supporters
-                                ref={premiumSectionRef}
-                                ctx={ctx}
-                            />
-                    }
                     <Player
                         ref={playerSectionRef}
                         profile={profile}
@@ -122,6 +112,7 @@ const Settings = () => {
                         ref={streamingServerSectionRef}
                         profile={profile}
                         streamingServer={streamingServer}
+                        ctx={ctx}
                     />
                     {
                         !platform.isMobile && <Shortcuts ref={shortcutsSectionRef} />

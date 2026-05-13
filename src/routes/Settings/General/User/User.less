@@ -64,7 +64,43 @@
             .buttons-container {
                 display: flex;
                 justify-content: space-between;
+                gap: 1rem;
                 align-self: stretch;
+
+                .account-actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 1.25rem;
+                    min-width: 0;
+                }
+
+                .session-actions {
+                    flex: none;
+                }
+
+                .manage-profiles-button {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.35rem;
+                    height: 2rem;
+                    color: var(--primary-accent-color);
+
+                    .icon {
+                        flex: none;
+                        width: 1.2rem;
+                        height: 1.2rem;
+                    }
+
+                    .label {
+                        line-height: 2rem;
+                    }
+
+                    &:hover {
+                        .label {
+                            text-decoration: underline;
+                        }
+                    }
+                }
             }
         }
     }
