@@ -4,7 +4,8 @@ import { useServices } from 'stremio/services';
 import { useAvatar } from 'stremio/common/useAvatar';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { Link } from '../../components';
-import { Avatar } from 'stremio/components';
+import { Avatar, Button } from 'stremio/components';
+import Icon from '@stremio/stremio-icons/react';
 import styles from './User.less';
 
 type Props = {
@@ -55,28 +56,45 @@ const User = ({ profile }: Props) => {
                         </div>
                     </div>
                     <div className={styles['buttons-container']}>
-                        {
-                            profile.hasPremium ?
-                                <Link
-                                    label={t('SETTINGS_MANAGE_SUBSCRIPTION')}
-                                    href={'https://www.stremio.com/acc-settings'}
-                                    target={'_blank'}
-                                />
-                                : null
-                        }
-                        {
-                            profile.auth !== null ?
-                                <Link
-                                    label={t('LOG_OUT')}
-                                    onClick={onLogout}
-                                />
-                                :
-                                <Link
-                                    label={`${t('LOG_IN')} / ${t('SIGN_UP')}`}
-                                    href={'#/intro'}
-                                    target={'_self'}
-                                />
-                        }
+                        <div className={styles['account-actions']}>
+                            {
+                                profile.hasPremium && currentProfile?.isMaster ?
+                                    <Button
+                                        className={styles['manage-profiles-button']}
+                                        title={t('USER_PROFILES_MANAGE_PROFILES')}
+                                        href={'#/settings/manage-profiles'}
+                                        target={'_self'}
+                                    >
+                                        <Icon className={styles['icon']} name={'person-outline-edit'} />
+                                        <div className={styles['label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
+                                    </Button>
+                                    : null
+                            }
+                            {
+                                profile.hasPremium ?
+                                    <Link
+                                        label={t('SETTINGS_MANAGE_SUBSCRIPTION')}
+                                        href={'https://www.stremio.com/acc-settings'}
+                                        target={'_blank'}
+                                    />
+                                    : null
+                            }
+                        </div>
+                        <div className={styles['session-actions']}>
+                            {
+                                profile.auth !== null ?
+                                    <Link
+                                        label={t('LOG_OUT')}
+                                        onClick={onLogout}
+                                    />
+                                    :
+                                    <Link
+                                        label={`${t('LOG_IN')} / ${t('SIGN_UP')}`}
+                                        href={'#/intro'}
+                                        target={'_self'}
+                                    />
+                            }
+                        </div>
                     </div>
                 </div>
             </div>

@@ -1,15 +1,19 @@
 import React, { forwardRef } from 'react';
 import { useServices } from 'stremio/services';
 import { MultiselectMenu, Toggle } from 'stremio/components';
-import { Section, Option } from '../components';
+import { useProfiles } from 'stremio/common/useProfiles';
+import { Section, Option, Category } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
+import { ContentSettings } from './ContentSettings';
 
 type Props = {
     profile: Profile,
+    ctx: Ctx,
 };
 
-const Interface = forwardRef<HTMLDivElement, Props>(({ profile }: Props, ref) => {
+const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, ref) => {
     const { shell } = useServices();
+    const { currentProfile } = useProfiles();
 
     const {
         interfaceLanguageSelect,
@@ -57,6 +61,13 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile }: Props, ref) =>
                     {...gamepadSupportToggle}
                 />
             </Option>
+            {
+                profile.hasPremium && currentProfile?.canManageAddons ?
+                    <Category icon={'addons'} label={'CONTENT_SETTINGS'}>
+                        <ContentSettings ctx={ctx} />
+                    </Category>
+                    : null
+            }
         </Section>
     );
 });

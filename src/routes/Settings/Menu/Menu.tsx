@@ -11,10 +11,9 @@ type Props = {
     selected: string,
     streamingServer: StreamingServer,
     onSelect: (event: React.MouseEvent<HTMLDivElement>) => void,
-    profile: Profile,
 };
 
-const Menu = ({ selected, streamingServer, onSelect, profile }: Props) => {
+const Menu = ({ selected, streamingServer, onSelect }: Props) => {
     const { t } = useTranslation();
     const { shell } = useServices();
     const platform = usePlatform();
@@ -32,13 +31,6 @@ const Menu = ({ selected, streamingServer, onSelect, profile }: Props) => {
             <Button className={classNames(styles['button'], { [styles['selected']]: selected === SECTIONS.INTERFACE })} title={t('INTERFACE')} data-section={SECTIONS.INTERFACE} onClick={onSelect}>
                 { t('INTERFACE') }
             </Button>
-            {
-                profile.hasPremium ?
-                    <Button className={classNames(styles['button'], { [styles['selected']]: selected === SECTIONS.PREMIUM })} title={t('SETTINGS_NAV_SUPPORTERS')} data-section={SECTIONS.PREMIUM} onClick={onSelect}>
-                        { t('SETTINGS_NAV_SUPPORTERS') }
-                    </Button>
-                    : null
-            }
             <Button className={classNames(styles['button'], { [styles['selected']]: selected === SECTIONS.PLAYER })} title={t('SETTINGS_NAV_PLAYER')} data-section={SECTIONS.PLAYER} onClick={onSelect}>
                 { t('SETTINGS_NAV_PLAYER') }
             </Button>
