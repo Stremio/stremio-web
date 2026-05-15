@@ -127,6 +127,7 @@ const Player = ({ urlParams, queryParams }) => {
     const nextVideoPopupDismissed = React.useRef(false);
     const defaultAudioTrackSelected = React.useRef(false);
     const playingOnExternalDevice = React.useRef(false);
+    const skipIntroPopupDismissed = React.useRef(false);
     const [error, setError] = React.useState(null);
 
     const isNavigating = React.useRef(false);
@@ -268,8 +269,12 @@ const Player = ({ urlParams, queryParams }) => {
 
     const onDismissIntroOutroPopup = React.useCallback(() => {
         closeIntroOutroPopup();
-        nextVideoPopupDismissed.current = true;
-    }, []);
+        if (skipIntroOutroType === 'intro') {
+            skipIntroPopupDismissed.current = true;
+        } else {
+            nextVideoPopupDismissed.current = true;
+        }
+    }, [skipIntroOutroType]);
 
     const onNextVideoRequested = React.useCallback(() => {
         if (player.nextVideo !== null) {
@@ -492,7 +497,7 @@ const Player = ({ urlParams, queryParams }) => {
             const outro = player.introOutro?.outro;
             const time = video.state.time;
 
-            if (from !== null && (time >= from && time < to && time < (from + DISMISS_INTRO_TIME))) {
+            if (!skipIntroPopupDismissed.current && from !== null && (time >= from && time < to && time < (from + DISMISS_INTRO_TIME))) {
                 setSkipIntroOutroType('intro');
                 openIntroOutroPopup();
             } else if (from !== null && (time > (from + DISMISS_INTRO_TIME) && time < outro)) {
@@ -539,6 +544,7 @@ const Player = ({ urlParams, queryParams }) => {
     React.useEffect(() => {
         defaultAudioTrackSelected.current = false;
         nextVideoPopupDismissed.current = false;
+        skipIntroPopupDismissed.current = false;
         playingOnExternalDevice.current = false;
         // we need a timeout here to make sure that previous page unloads and the new one loads
         // avoiding race conditions and flickering
