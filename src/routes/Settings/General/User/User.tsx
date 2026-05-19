@@ -4,7 +4,7 @@ import { useServices } from 'stremio/services';
 import { useAvatar } from 'stremio/common/useAvatar';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { Link } from '../../components';
-import { Avatar, Button } from 'stremio/components';
+import { Avatar, Button, SupporterBadge } from 'stremio/components';
 import Icon from '@stremio/stremio-icons/react';
 import styles from './User.less';
 
@@ -47,7 +47,7 @@ const User = ({ profile }: Props) => {
                 <div className={styles['email-logout-container']}>
                     {
                         profile.hasPremium ?
-                            <div className={styles['premium-label']}>{t('USER_PROFILES_LABEL')}</div>
+                            <SupporterBadge className={styles['supporter-badge']} />
                             : null
                     }
                     <div className={styles['email-label-container']} title={profileName}>

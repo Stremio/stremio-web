@@ -8,6 +8,7 @@ const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useServices } = require('stremio/services');
 const { Button } = require('stremio/components');
 const { default: Avatar } = require('stremio/components/Avatar');
+const { default: SupporterBadge } = require('stremio/components/SupporterBadge');
 const { useFullscreen } = require('stremio/common/Fullscreen');
 const useProfile = require('stremio/common/useProfile');
 const { default: useAvatar } = require('stremio/common/useAvatar');
@@ -84,7 +85,7 @@ const NavMenuContent = ({ onClick }) => {
                 <Avatar className={styles['avatar-container']} src={avatarUrl} />
                 <div className={styles['user-info-details']}>
                     <div className={styles['email-container']}>
-                        { profile.hasPremium && <div className={styles['premium-label']}>{t('USER_PROFILES_LABEL')}</div>}
+                        { profile.hasPremium && <SupporterBadge className={styles['supporter-badge']} />}
                         <div className={styles['email-label']}>{profileName}</div>
                     </div>
                     <div className={styles['buttons-container']}>

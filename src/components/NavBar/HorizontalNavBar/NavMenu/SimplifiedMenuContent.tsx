@@ -5,7 +5,7 @@ import classnames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { useServices } from 'stremio/services';
-import { Button, Avatar } from 'stremio/components';
+import { Button, Avatar, SupporterBadge } from 'stremio/components';
 import useProfile from 'stremio/common/useProfile';
 import { withCoreSuspender } from 'stremio/common/CoreSuspender';
 import { useProfiles } from 'stremio/common/useProfiles';
@@ -44,7 +44,7 @@ const SimplifiedMenuContent = ({ onClick }: Props) => {
                 <Avatar className={styles['avatar-container']} src={avatarUrl} />
                 <div className={styles['user-info-details']}>
                     <div className={styles['email-container']}>
-                        { profile.hasPremium && <div className={styles['premium-label']}>{t('USER_PROFILES_LABEL')}</div>}
+                        { profile.hasPremium && <SupporterBadge className={styles['supporter-badge']} />}
                         <div className={styles['email-label']}>{currentProfile?.name}</div>
                     </div>
                     <div className={styles['buttons-container']}>
