@@ -1,7 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import { useCallback, useEffect, useMemo } from 'react';
-import debounce from 'lodash.debounce';
+import { DependencyList, useCallback, useEffect } from 'react';
 import { useProfiles, useToast } from 'stremio/common';
 import type { Data } from './useFormState';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +9,14 @@ const AUTO_SAVE_DELAY = 600;
 
 const changed = <T,>(next: T, current: T) => {
     return next === current ? undefined : next;
+};
+
+const useDebouncedEffect = (callback: () => void, deps: DependencyList, delay: number) => {
+    useEffect(() => {
+        const timeout = setTimeout(callback, delay);
+
+        return () => clearTimeout(timeout);
+    }, deps);
 };
 
 type Props = {
@@ -95,7 +102,7 @@ export const useFormActions = ({
         }
     }, [profile, updateProfile, clearPinFields]);
 
-    const autoSaveProfile = useCallback(() => {
+    useDebouncedEffect(() => {
         if (!profile || addMode) {
             return;
         }
@@ -109,19 +116,7 @@ export const useFormActions = ({
         if (Object.values(changes).some((value) => value !== undefined)) {
             updateProfile(profile._id, changes.canManageAddons, changes.name, undefined, changes.avatar);
         }
-    }, [profile, addMode, data.name, data.selectedAvatar, data.canManageAddons, updateProfile]);
-
-    const autoSaveProfileDebounced = useMemo(() => {
-        return debounce(autoSaveProfile, AUTO_SAVE_DELAY);
-    }, [autoSaveProfile]);
-
-    useEffect(() => {
-        if (!addMode) {
-            autoSaveProfileDebounced();
-        }
-
-        return autoSaveProfileDebounced.cancel;
-    }, [addMode, autoSaveProfileDebounced]);
+    }, [profile, addMode, data.name, data.selectedAvatar, data.canManageAddons, updateProfile], AUTO_SAVE_DELAY);
 
     const handleDelete = useCallback(() => {
         if (profile) {
