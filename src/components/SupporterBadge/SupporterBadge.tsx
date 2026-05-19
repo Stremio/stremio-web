@@ -9,10 +9,9 @@ import styles from './styles.less';
 type Props = {
     className?: string;
     size?: 'default' | 'icon-only';
-    title?: string;
 };
 
-const SupporterBadge = ({ className, size = 'default', title }: Props) => {
+const SupporterBadge = ({ className, size = 'default' }: Props) => {
     const { t } = useTranslation();
     return (
         <div
