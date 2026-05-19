@@ -40,6 +40,10 @@ const ManageProfiles = ({ urlParams }: Props) => {
         return profilesManager?.profileData?.contentSettings;
     }, [profilesManager]);
 
+    const profiles = useMemo(() => {
+        return profilesManager?.profiles ?? userProfiles;
+    }, [profilesManager?.profiles, userProfiles]);
+
     React.useEffect(() => {
         if (!urlParams.id && profileId && profileId !== 'add') {
             window.location.replace(`#/settings/manage-profiles/${profileId}`);
@@ -56,7 +60,7 @@ const ManageProfiles = ({ urlParams }: Props) => {
                 <div className={styles['title']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
                 <div className={styles['content']}>
                     <Profiles
-                        profiles={userProfiles}
+                        profiles={profiles}
                         selected={profileId}
                     />
                     <Form

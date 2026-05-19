@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import { useState, useCallback, useEffect } from 'react';
+import { useReducer, useCallback, useEffect } from 'react';
 import { useAvatar } from 'stremio/common/useAvatar';
 
 export type Data = {
@@ -27,60 +27,73 @@ type Props = {
     profileId?: string;
 };
 
-export const useFormState = ({ addMode, profile, profileId }: Props) => {
-    const [data, setData] = useState<Data>(() =>
-        profile && !addMode
-            ? { ...initialData, name: profile.name, selectedAvatar: profile.avatar ?? null, canManageAddons: profile.canManageAddons ?? true }
-            : initialData
-    );
+type Action =
+    | { type: 'field'; field: keyof Data; value: Data[keyof Data] }
+    | { type: 'toggle'; field: keyof Data }
+    | { type: 'clearPin' }
+    | { type: 'reset' }
+    | { type: 'profile'; profile: UserProfile };
 
-    const updateField = useCallback((field: keyof Data, value: Data[keyof Data]) => {
-        setData((prev) => ({ ...prev, [field]: value }));
-    }, [setData]);
+const getProfileData = (profile: UserProfile): Data => ({
+    ...initialData,
+    name: profile.name,
+    selectedAvatar: profile.avatar ?? null,
+    canManageAddons: profile.canManageAddons ?? true,
+});
+
+const reducer = (state: Data, action: Action): Data => {
+    switch (action.type) {
+        case 'field':
+            return { ...state, [action.field]: action.value };
+        case 'toggle':
+            return { ...state, [action.field]: !state[action.field] };
+        case 'clearPin':
+            return { ...state, pin: '', confirmPin: '' };
+        case 'reset':
+            return initialData;
+        case 'profile':
+            return getProfileData(action.profile);
+    }
+};
+
+export const useFormState = ({ addMode, profile, profileId }: Props) => {
+    const [data, dispatch] = useReducer(reducer, profile && !addMode ? getProfileData(profile) : initialData);
 
     const handleFieldChange = useCallback((field: keyof Data) => {
         return (value: Data[keyof Data]) => {
-            updateField(field, value);
+            dispatch({ type: 'field', field, value });
         };
-    }, [updateField]);
+    }, []);
 
     const handleToggle = useCallback(<K extends keyof Data>(field: K) => {
         return () => {
-            setData((prev) => ({ ...prev, [field]: !prev[field] as Data[K] }));
+            dispatch({ type: 'toggle', field });
         };
-    }, [setData]);
+    }, []);
 
     const handleInput = useCallback((field: keyof Data) => {
         return (e: React.ChangeEvent<HTMLInputElement>) => {
-            updateField(field, e.target.value as Data[typeof field]);
+            dispatch({ type: 'field', field, value: e.target.value as Data[typeof field] });
         };
-    }, [updateField]);
+    }, []);
 
     const handleAvatar = useCallback((avatarIdx: number) => {
-        return () => updateField('selectedAvatar', avatarIdx);
-    }, [updateField]);
+        return () => dispatch({ type: 'field', field: 'selectedAvatar', value: avatarIdx });
+    }, []);
 
     const clearPinFields = useCallback(() => {
-        setData((prev) => ({ ...prev, pin: '', confirmPin: '' }));
-    }, [setData]);
+        dispatch({ type: 'clearPin' });
+    }, []);
 
     const resetForm = useCallback(() => {
-        setData(initialData);
-    }, [setData]);
+        dispatch({ type: 'reset' });
+    }, []);
 
-    // Sync form state when profile changes
     useEffect(() => {
         if (profile && !addMode) {
-            setData((prev) => ({
-                ...prev,
-                name: profile.name,
-                selectedAvatar: profile.avatar !== undefined ? profile.avatar : null,
-                pin: '',
-                confirmPin: '',
-                canManageAddons: profile.canManageAddons ?? true,
-            }));
+            dispatch({ type: 'profile', profile });
         } else {
-            setData(initialData);
+            dispatch({ type: 'reset' });
         }
     }, [profileId, profile?.name, profile?.avatar, profile?.canManageAddons, addMode]);
 
@@ -90,19 +103,18 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         }
         if (!profile) return false;
 
-        const currentAvatar = data.selectedAvatar;
-        const profileAvatar = profile.avatar !== undefined ? profile.avatar : null;
-
         const checks = [
             data.name !== profile.name,
-            currentAvatar !== profileAvatar,
+            data.selectedAvatar !== (profile.avatar ?? null),
             data.pin !== '',
             data.confirmPin !== '',
-            data.canManageAddons !== profile.canManageAddons,
+            data.canManageAddons !== (profile.canManageAddons ?? true),
         ];
 
         return checks.some(Boolean);
     })();
+
+    const hasPinChanges = data.pin !== '' || data.confirmPin !== '';
 
     const { avatarUrl } = useAvatar({
         profileAvatar: data.selectedAvatar !== null ? data.selectedAvatar : undefined,
@@ -118,5 +130,6 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         clearPinFields,
         resetForm,
         avatarUrl,
+        hasPinChanges,
     };
 };

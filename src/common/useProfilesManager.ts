@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import useModelState from 'stremio/common/useModelState';
 
 type ProfilesManagerState = {
+    profiles: UserProfile[];
     selected: {
         profile_id?: string;
     };
