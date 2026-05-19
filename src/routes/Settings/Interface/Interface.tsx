@@ -63,7 +63,7 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
             </Option>
             {
                 profile.hasPremium && currentProfile?.canManageAddons ?
-                    <Category icon={'addons'} label={'CONTENT_SETTINGS'}>
+                    <Category icon={'addons'} label={'CONTENT_SETTINGS'} supporters>
                         <ContentSettings ctx={ctx} />
                     </Category>
                     : null

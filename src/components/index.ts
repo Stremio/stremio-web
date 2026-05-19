@@ -38,6 +38,7 @@ import PinCodeModal from './PinCodeModal';
 import Avatar from './Avatar';
 import { SortableArea, SortableItem } from './SortableArea';
 import ActionsGroup from './ActionsGroup';
+import SupporterBadge from './SupporterBadge';
 
 export {
     Avatar,
@@ -80,4 +81,5 @@ export {
     PinCode,
     PinCodeModal,
     ActionsGroup,
+    SupporterBadge,
 };

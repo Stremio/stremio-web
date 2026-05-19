@@ -89,7 +89,7 @@ const Streaming = forwardRef<HTMLDivElement, Props>(({ profile, streamingServer,
             }
             {
                 profile.hasPremium ?
-                    <Category icon={'filters'} label={'SETTINGS_FILTER_STREAMS'}>
+                    <Category icon={'filters'} label={'SETTINGS_FILTER_STREAMS'} supporters>
                         <StreamFilterPresets ctx={ctx} />
                     </Category>
                     : null
