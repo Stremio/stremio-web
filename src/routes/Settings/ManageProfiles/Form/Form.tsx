@@ -31,6 +31,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
     const {
         data,
         hasProfileChanges,
+        hasPinChanges,
         handleFieldChange,
         handleToggle,
         handleAvatar,
@@ -40,7 +41,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
         avatarUrl,
     } = useFormState({ profile, addMode, profileId });
 
-    const { handleSave, handleRemovePin, handleDelete } = useFormActions({
+    const { handleCreateProfile, handleSavePin, handleRemovePin, handleDelete } = useFormActions({
         data,
         addMode,
         profile,
@@ -58,7 +59,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
         if (profileId === 'add') {
             resetForm();
         }
-    }, [profileId, closeDeleteConfirmation]);
+    }, [profileId, closeDeleteConfirmation, resetForm]);
 
     return (
         <div className={styles['form']}>
@@ -74,9 +75,6 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                                     className={styles['avatar']}
                                     src={avatarUrl}
                                 />
-                                <Button className={styles['edit']}>
-                                    <Icon name={'edit'} />
-                                </Button>
                             </div>
                             <Box column transparent>
                                 <div className={styles['label']}>{t('USER_PROFILES_PROFILE_NAME')}</div>
@@ -106,9 +104,16 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                     </div>
                     <PinCode value={data.confirmPin} size={'small'} onChange={handleFieldChange('confirmPin')} />
                     {
-                        !addMode && profile?.hasPin ?
-                            <div className={styles['remove-pin']}>
-                                <Button onClick={handleRemovePin}>{t('USER_PROFILES_REMOVE_PIN')}</Button>
+                        !addMode ?
+                            <div className={styles['pin-actions']}>
+                                <Button onClick={handleSavePin} disabled={!hasPinChanges}>
+                                    {profile?.hasPin ? t('USER_PROFILES_CHANGE_PIN') : t('USER_PROFILES_SET_PIN')}
+                                </Button>
+                                {
+                                    profile?.hasPin ?
+                                        <Button onClick={handleRemovePin}>{t('USER_PROFILES_REMOVE_PIN')}</Button>
+                                        : null
+                                }
                             </div>
                             : null
                     }
@@ -153,12 +158,16 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                     : null
             }
 
-            <div className={styles['button-container']}>
-                <Button className={styles['button']} onClick={handleSave} disabled={!hasProfileChanges}>
-                    <Icon className={styles['icon']} name={'save'} />
-                    <div className={styles['label']}>{t('USER_PROFILES_SAVE_PROFILE_BUTTON')}</div>
-                </Button>
-            </div>
+            {
+                addMode ?
+                    <div className={styles['button-container']}>
+                        <Button className={styles['button']} onClick={handleCreateProfile} disabled={!hasProfileChanges}>
+                            <Icon className={styles['icon']} name={'add'} />
+                            <div className={styles['label']}>{t('USER_PROFILES_ADD_PROFILE')}</div>
+                        </Button>
+                    </div>
+                    : null
+            }
 
             {
                 !profile?.isMaster && !addMode ?

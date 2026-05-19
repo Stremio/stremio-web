@@ -98,11 +98,13 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
             currentAvatar !== profileAvatar,
             data.pin !== '',
             data.confirmPin !== '',
-            data.canManageAddons !== profile.canManageAddons,
+            data.canManageAddons !== (profile.canManageAddons ?? true),
         ];
 
         return checks.some(Boolean);
     })();
+
+    const hasPinChanges = data.pin !== '' || data.confirmPin !== '';
 
     const { avatarUrl } = useAvatar({
         profileAvatar: data.selectedAvatar !== null ? data.selectedAvatar : undefined,
@@ -118,5 +120,6 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         clearPinFields,
         resetForm,
         avatarUrl,
+        hasPinChanges,
     };
 };
