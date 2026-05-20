@@ -12,7 +12,7 @@ const DeepLinkHandler = require('./DeepLinkHandler');
 const SearchParamsHandler = require('./SearchParamsHandler');
 const { default: UpdaterBanner } = require('./UpdaterBanner');
 const { default: ShortcutsModal } = require('./ShortcutsModal');
-const { default: ProfileRedirectHandler } = require('./ProfileRedirectHandler');
+const { default: ProfilesGuard } = require('./ProfilesGuard');
 const { default: GamepadModal } = require('./GamepadModal');
 const ErrorDialog = require('./ErrorDialog');
 const withProtectedRoutes = require('./withProtectedRoutes');
@@ -252,7 +252,7 @@ const App = () => {
                                                         <ServicesToaster />
                                                         <ProfileSessionAuthProvider>
                                                             <ProfilePinGate>
-                                                                <ProfileRedirectHandler />
+                                                                <ProfilesGuard />
                                                                 <DeepLinkHandler />
                                                                 <SearchParamsHandler />
                                                                 <UpdaterBanner className={styles['updater-banner-container']} />

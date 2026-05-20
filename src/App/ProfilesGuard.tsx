@@ -1,7 +1,7 @@
 import React from 'react';
 import { useProfiles, useProfileSessionAuth, withCoreSuspender } from 'stremio/common';
 
-const ProfileRedirectHandler = () => {
+const ProfilesGuard = () => {
     const { userProfiles } = useProfiles();
     const { isProfileSessionAuthed } = useProfileSessionAuth();
     const hasChecked = React.useRef(false);
@@ -25,4 +25,4 @@ const ProfileRedirectHandler = () => {
     return null;
 };
 
-export default withCoreSuspender(ProfileRedirectHandler);
+export default withCoreSuspender(ProfilesGuard);
