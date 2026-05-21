@@ -31,11 +31,9 @@ const Profile = (props: Props) => {
         profileAvatar: props.avatar,
     });
 
-    // this needs to be refactored too many ifs
-    // new action from core will always take the id and pin if needed
     const onClick = () => {
         if (props.selected && !props.hasPin) {
-            window.location.replace('#/');
+            props.onClick(props._id);
             return;
         }
         if (props.hasPin) {

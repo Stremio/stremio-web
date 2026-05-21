@@ -2,43 +2,36 @@
 
 import React from 'react';
 import { UserProfiles } from 'stremio/routes';
-import { useProfile, useProfiles, useProfileSessionAuth, withCoreSuspender } from 'stremio/common';
+import { useProfile, useProfiles, withCoreSuspender } from 'stremio/common';
 import { ModalsContainerProvider } from 'stremio/router/ModalsContainerContext';
 import styles from './styles';
 
-const ProfilePinGate = ({ children }: { children: React.ReactNode }) => {
+type Props = {
+    children: React.ReactNode,
+    isProfileSessionAuthed: boolean,
+    onProfileSessionAuthed: () => void,
+};
+
+const ProfilePinGate = ({ children, isProfileSessionAuthed, onProfileSessionAuthed }: Props) => {
     const profile = useProfile();
-    const { currentProfile } = useProfiles();
-    const { isProfileSessionAuthed, markProfileSessionAuthed, resetProfileSessionAuth } = useProfileSessionAuth();
-    const authKeyRef = React.useRef(profile?.auth?.key);
+    const { userProfiles, currentProfile } = useProfiles();
 
-    React.useEffect(() => {
-        const prevKey = authKeyRef.current;
-        const newKey = profile?.auth?.key;
-        authKeyRef.current = newKey;
-
-        if (profile?.auth === null || profile?.auth === undefined) {
-            resetProfileSessionAuth();
-        } else if (!prevKey && newKey) {
-            markProfileSessionAuthed();
-        } else if (prevKey && prevKey !== newKey) {
-            markProfileSessionAuthed();
-        }
-    }, [profile?.auth]);
-
-    const needsPinSession =
+    const needsProfileSession =
         profile?.hasPremium === true &&
-        currentProfile?.hasPin === true &&
+        (
+            (userProfiles?.length ?? 0) > 1 ||
+            currentProfile?.hasPin === true
+        ) &&
         !isProfileSessionAuthed;
 
-    if (!needsPinSession || isProfileSessionAuthed) {
+    if (!needsProfileSession) {
         return <>{children}</>;
     }
 
     return (
         <div className={styles['router']}>
             <ModalsContainerProvider>
-                <UserProfiles />
+                <UserProfiles onCurrentProfileSelected={onProfileSessionAuthed} />
             </ModalsContainerProvider>
         </div>
     );
