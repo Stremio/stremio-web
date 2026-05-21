@@ -2,21 +2,31 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useProfiles, useProfileSessionAuth, withCoreSuspender } from 'stremio/common';
+import { useProfiles, withCoreSuspender } from 'stremio/common';
 import { HorizontalNavBar } from 'stremio/components';
 import { Profile } from './Profile';
 import styles from './UserProfiles.less';
 
-const UserProfiles = () => {
+type Props = {
+    onCurrentProfileSelected?: () => void,
+};
+
+const UserProfiles = ({ onCurrentProfileSelected }: Props) => {
     const { t } = useTranslation();
-    const { userProfiles, switchProfile } = useProfiles();
-    const { markProfileSessionAuthed } = useProfileSessionAuth();
+    const { userProfiles, currentProfile, switchProfile } = useProfiles();
 
     const onSwitchProfile = (profileId?: string, pin?: string) => {
-        switchProfile(profileId, pin);
-        if (!pin) {
-            markProfileSessionAuthed();
+        if (profileId === currentProfile?._id && !pin) {
+            if (onCurrentProfileSelected) {
+                onCurrentProfileSelected();
+            } else {
+                window.location.replace('#/');
+            }
+
+            return;
         }
+
+        switchProfile(profileId, pin);
     };
 
     return (

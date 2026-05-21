@@ -1,10 +1,11 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
+const PropTypes = require('prop-types');
 const { useServices } = require('stremio/services');
 const { useToast } = require('stremio/common');
 
-const ServicesToaster = () => {
+const ServicesToaster = ({ onProfileSwitched } = {}) => {
     const { core, dragAndDrop } = useServices();
     const toast = useToast();
     React.useEffect(() => {
@@ -75,6 +76,7 @@ const ServicesToaster = () => {
                     break;
                 }
                 case 'ProfileSwitched': {
+                    onProfileSwitched?.();
                     window.location.replace('#/');
                     break;
                 }
@@ -94,8 +96,12 @@ const ServicesToaster = () => {
             core.transport.off('CoreEvent', onCoreEvent);
             dragAndDrop.off('error', onDragAndDropError);
         };
-    }, []);
+    }, [core, dragAndDrop, onProfileSwitched, toast]);
     return null;
 };
 
 module.exports = ServicesToaster;
+
+ServicesToaster.propTypes = {
+    onProfileSwitched: PropTypes.func,
+};

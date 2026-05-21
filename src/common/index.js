@@ -34,7 +34,6 @@ const { default: useOrientation } = require('./useOrientation');
 const { default: useLanguageSorting } = require('./useLanguageSorting');
 const { useAvatar, getAvatarUrl, useCurrentProfileAvatar } = require('./useAvatar');
 const { useProfiles } = require('./useProfiles');
-const { ProfileSessionAuthProvider, useProfileSessionAuth } = require('./ProfileSessionAuthContext');
 
 module.exports = {
     FileDropProvider,
@@ -78,8 +77,6 @@ module.exports = {
     useOrientation,
     useLanguageSorting,
     useProfiles,
-    ProfileSessionAuthProvider,
-    useProfileSessionAuth,
     useAvatar,
     getAvatarUrl,
     useCurrentProfileAvatar,

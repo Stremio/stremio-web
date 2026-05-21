@@ -6,19 +6,17 @@ const { useTranslation } = require('react-i18next');
 const { Router } = require('stremio-router');
 const { Core, Shell, Chromecast, DragAndDrop, KeyboardShortcuts, ServicesProvider, GamepadProvider } = require('stremio/services');
 const { NotFound } = require('stremio/routes');
-const { FileDropProvider, FullscreenProvider, PlatformProvider, ToastProvider, TooltipProvider, ShortcutsProvider, CONSTANTS, withCoreSuspender, useShell, useBinaryState, ProfileSessionAuthProvider } = require('stremio/common');
-const ServicesToaster = require('./ServicesToaster');
+const { FileDropProvider, FullscreenProvider, PlatformProvider, ToastProvider, TooltipProvider, ShortcutsProvider, CONSTANTS, withCoreSuspender, useShell, useBinaryState } = require('stremio/common');
 const DeepLinkHandler = require('./DeepLinkHandler');
 const SearchParamsHandler = require('./SearchParamsHandler');
 const { default: UpdaterBanner } = require('./UpdaterBanner');
 const { default: ShortcutsModal } = require('./ShortcutsModal');
-const { default: ProfilesGuard } = require('./ProfilesGuard');
 const { default: GamepadModal } = require('./GamepadModal');
 const ErrorDialog = require('./ErrorDialog');
 const withProtectedRoutes = require('./withProtectedRoutes');
 const routerViewsConfig = require('./routerViewsConfig');
 const styles = require('./styles');
-const { default: ProfilePinGate } = require('./ProfilePinGate');
+const { default: ProfileSessionGate } = require('./ProfileSessionGate');
 
 const RouterWithProtectedRoutes = withCoreSuspender(withProtectedRoutes(Router));
 
@@ -249,20 +247,16 @@ const App = () => {
                                                         {
                                                             gamepadModalOpen && <GamepadModal onClose={closeGamepadModal}/>
                                                         }
-                                                        <ServicesToaster />
-                                                        <ProfileSessionAuthProvider>
-                                                            <ProfilePinGate>
-                                                                <ProfilesGuard />
-                                                                <DeepLinkHandler />
-                                                                <SearchParamsHandler />
-                                                                <UpdaterBanner className={styles['updater-banner-container']} />
-                                                                <RouterWithProtectedRoutes
-                                                                    className={styles['router']}
-                                                                    viewsConfig={routerViewsConfig}
-                                                                    onPathNotMatch={onPathNotMatch}
-                                                                />
-                                                            </ProfilePinGate>
-                                                        </ProfileSessionAuthProvider>
+                                                        <ProfileSessionGate>
+                                                            <DeepLinkHandler />
+                                                            <SearchParamsHandler />
+                                                            <UpdaterBanner className={styles['updater-banner-container']} />
+                                                            <RouterWithProtectedRoutes
+                                                                className={styles['router']}
+                                                                viewsConfig={routerViewsConfig}
+                                                                onPathNotMatch={onPathNotMatch}
+                                                            />
+                                                        </ProfileSessionGate>
                                                     </FullscreenProvider>
                                                 </ShortcutsProvider>
                                             </GamepadProvider>
