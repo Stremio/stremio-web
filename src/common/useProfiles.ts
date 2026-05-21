@@ -67,7 +67,7 @@ export const useProfiles = () => {
 
     const switchProfile = (profileId?: string, pin?: string) => {
         return core.transport.dispatch({
-            action: 'ProfilesManager',
+            action: 'Ctx',
             args: {
                 action: 'SwitchProfile',
                 args: {
