@@ -16,16 +16,26 @@ const ShortcutsContext = createContext<ShortcutsContext>({} as ShortcutsContext)
 
 type Props = {
     children: JSX.Element,
-    onShortcut: (name: ShortcutName) => void,
+    onShortcut: (name: ShortcutName, combo: number, key: string) => void,
 };
 
 const REPEAT_THROTTLE_MS = 130;
+
+const isInputFocused = () => {
+    const inputElements = ['INPUT', 'TEXTAREA', 'SELECT'];
+    const activeElement = document.activeElement;
+
+    return activeElement instanceof HTMLElement &&
+        (inputElements.includes(activeElement.tagName) || activeElement.isContentEditable);
+};
 
 const ShortcutsProvider = ({ children, onShortcut }: Props) => {
     const listeners = useRef<Map<ShortcutName, Set<ShortcutListener>>>(new Map());
     const lastRepeatTime = useRef<Map<string, number>>(new Map());
 
-    const onKeyDown = useCallback(({ ctrlKey, shiftKey, code, key, repeat, target }: KeyboardEvent) => {
+    const onKeyDown = useCallback(({ ctrlKey, shiftKey, altKey, metaKey, code, key, repeat, target }: KeyboardEvent) => {
+        if (isInputFocused()) return;
+
         if (repeat) {
             const now = Date.now();
             const last = lastRepeatTime.current.get(code) ?? 0;
@@ -37,14 +47,16 @@ const ShortcutsProvider = ({ children, onShortcut }: Props) => {
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
         SHORTCUTS.forEach(({ name, combos }) => combos.forEach((keys) => {
-            const modifers = (keys.includes('Ctrl') ? ctrlKey : true)
-                && (keys.includes('Shift') ? shiftKey : true);
+            const modifers = (keys.includes('Ctrl') === ctrlKey)
+                && (keys.includes('Shift') === shiftKey)
+                && !altKey
+                && !metaKey;
 
             if (modifers && (keys.includes(code) || keys.includes(key.toUpperCase()))) {
                 const combo = combos.indexOf(keys);
                 listeners.current.get(name)?.forEach((listener) => listener(combo));
 
-                onShortcut(name as ShortcutName);
+                onShortcut(name as ShortcutName, combo, key);
             }
         }));
     }, [onShortcut]);

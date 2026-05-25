@@ -3,12 +3,12 @@
 const React = require('react');
 const { useTranslation } = require('react-i18next');
 const PropTypes = require('prop-types');
+const { useCore } = require('stremio/core');
 const ModalDialog = require('stremio/components/ModalDialog');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
 const { usePlatform } = require('stremio/common/Platform');
 const useProfile = require('stremio/common/useProfile');
 const { useProfiles } = require('stremio/common/useProfiles');
-const { useServices } = require('stremio/services');
 const AddonDetailsWithRemoteAndLocalAddon = withRemoteAndLocalAddon(require('./AddonDetails'));
 const useAddonDetails = require('./useAddonDetails');
 const styles = require('./styles');
@@ -47,7 +47,7 @@ function withRemoteAndLocalAddon(AddonDetails) {
 
 const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
     const { t } = useTranslation();
-    const { core } = useServices();
+    const core = useCore();
     const profile = useProfile();
     const { userProfiles, currentProfile } = useProfiles();
     const platform = usePlatform();

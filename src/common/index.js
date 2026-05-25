@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-const { FileDropProvider, onFileDrop } = require('./FileDrop');
+const { FileDropProvider, useFileDrop, onFileDrop } = require('./FileDrop');
 const { FullscreenProvider, useFullscreen } = require('./Fullscreen');
 const { PlatformProvider, usePlatform } = require('./Platform');
 const { ToastProvider, useToast } = require('./Toast');
@@ -23,7 +23,6 @@ const useNotifications = require('./useNotifications');
 const useOnScrollToBottom = require('./useOnScrollToBottom');
 const useProfile = require('./useProfile');
 const { default: useSettings } = require('./useSettings');
-const { default: useShell } = require('./useShell');
 const useStreamingServer = require('./useStreamingServer');
 const { default: useTimeout } = require('./useTimeout');
 const { default: usePlayUrl } = require('./usePlayUrl');
@@ -37,6 +36,7 @@ const { useProfiles } = require('./useProfiles');
 
 module.exports = {
     FileDropProvider,
+    useFileDrop,
     onFileDrop,
     FullscreenProvider,
     PlatformProvider,
@@ -67,7 +67,6 @@ module.exports = {
     useOnScrollToBottom,
     useProfile,
     useSettings,
-    useShell,
     useStreamingServer,
     useTimeout,
     usePlayUrl,

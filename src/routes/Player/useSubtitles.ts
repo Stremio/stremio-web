@@ -159,8 +159,8 @@ const useSubtitles = ({
         openLiveSyncMenu();
     }, [closeButtonsMenu, closeSubtitlesMenu, openLiveSyncMenu]);
 
-    onFileDrop(CONSTANTS.SUPPORTED_LOCAL_SUBTITLES, (filename: string, buffer: ArrayBuffer) => {
-        videoRef.current.addLocalSubtitles(filename, buffer);
+    onFileDrop(CONSTANTS.SUPPORTED_LOCAL_SUBTITLES, (file: File, buffer: ArrayBuffer) => {
+        videoRef.current.addLocalSubtitles(file.name, buffer);
     });
 
     useEffect(() => {

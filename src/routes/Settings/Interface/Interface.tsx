@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import { useServices } from 'stremio/services';
+import { usePlatform } from 'stremio/common';
 import { MultiselectMenu, Toggle } from 'stremio/components';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { Section, Option, Category } from '../components';
@@ -12,7 +12,7 @@ type Props = {
 };
 
 const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, ref) => {
-    const { shell } = useServices();
+    const { shell } = usePlatform();
     const { currentProfile } = useProfiles();
 
     const {

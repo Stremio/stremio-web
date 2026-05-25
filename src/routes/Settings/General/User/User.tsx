@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useServices } from 'stremio/services';
 import { useAvatar } from 'stremio/common/useAvatar';
 import { useProfiles } from 'stremio/common/useProfiles';
+import { useCore } from 'stremio/core';
 import { Link } from '../../components';
 import { Avatar, Button, SupporterBadge } from 'stremio/components';
 import Icon from '@stremio/stremio-icons/react';
@@ -14,7 +14,7 @@ type Props = {
 
 const User = ({ profile }: Props) => {
     const { t } = useTranslation();
-    const { core } = useServices();
+    const core = useCore();
     const { currentProfile } = useProfiles();
 
     const profileName = React.useMemo(() => {
