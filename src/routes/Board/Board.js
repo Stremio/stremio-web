@@ -3,10 +3,9 @@
 const React = require('react');
 const classnames = require('classnames');
 const debounce = require('lodash.debounce');
-const { useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, useProfile, useModelState, useBinaryState } = require('stremio/common');
+const { useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, useProfile } = require('stremio/common');
 const useTranslate = require('stremio/common/useTranslate');
 const { ContinueWatchingItem, EventModal, MainNavBars, MetaItem, MetaRow } = require('stremio/components');
-const { default: CustomizeContentModal } = require('./CustomizeContentModal/CustomizeContentModal');
 const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
 const styles = require('./styles');
@@ -15,7 +14,6 @@ const { default: StreamingServerWarning } = require('./StreamingServerWarning');
 const THRESHOLD = 5;
 
 const Board = () => {
-    const ctx = useModelState({ model: 'ctx' });
     const t = useTranslate();
     const streamingServer = useStreamingServer();
     const continueWatchingPreview = useContinueWatchingPreview();
@@ -23,7 +21,6 @@ const Board = () => {
     const notifications = useNotifications();
     const profile = useProfile();
     const boardCatalogsOffset = continueWatchingPreview.items.length > 0 ? 1 : 0;
-    const [customizeOpen, openCustomize, closeCustomize] = useBinaryState();
     const scrollContainerRef = React.useRef();
     const showStreamingServerWarning = React.useMemo(() => {
         return streamingServer.settings !== null && streamingServer.settings.type === 'Err' && (
@@ -72,8 +69,6 @@ const Board = () => {
                                         className={classnames(styles['board-row'], styles[`board-row-${catalog.content.content[0].posterShape}`], 'animation-fade-in')}
                                         catalog={catalog}
                                         itemComponent={MetaItem}
-                                        openCustomize={openCustomize}
-                                        ctx={ctx}
                                     />
                                 );
                             }
@@ -102,14 +97,6 @@ const Board = () => {
                             }
                         }
                     })}
-                    {
-                        customizeOpen && ctx.contentSettings !== null ? (
-                            <CustomizeContentModal
-                                ctx={ctx}
-                                onCloseRequest={closeCustomize}
-                            />
-                        ) : null
-                    }
                 </div>
             </MainNavBars>
             {
