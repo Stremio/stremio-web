@@ -1,19 +1,26 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useCallback } from 'react';
 import { usePlatform } from 'stremio/common';
-import { MultiselectMenu, Toggle } from 'stremio/components';
+import { Button, MultiselectMenu, Toggle } from 'stremio/components';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { Section, Option, Category } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
 import { ContentSettings } from './ContentSettings';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     profile: Profile,
     ctx: Ctx,
 };
 
+const CINEMETA_CONFIG_URL = 'https://cinemeta-config.strem.io';
+
 const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, ref) => {
     const { shell } = usePlatform();
+    const { t } = useTranslation();
     const { currentProfile } = useProfiles();
+    const platform = usePlatform();
+
+    const showCinemetaConfig = profile.hasPremium &&currentProfile?.canManageAddons === true;
 
     const {
         interfaceLanguageSelect,
@@ -22,6 +29,21 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
         hideSpoilersToggle,
         gamepadSupportToggle,
     } = useInterfaceOptions(profile);
+
+    const onOpenCinemetaConfig = useCallback(() => {
+        if (!profile.auth) return;
+
+        const authKey = currentProfile?.isMaster === false ? profile.masterKey : profile.auth.key;
+
+        if (!authKey) {
+            platform.openExternal(CINEMETA_CONFIG_URL);
+            return;
+        }
+
+        const url = new URL('/profiles', CINEMETA_CONFIG_URL);
+        url.searchParams.set('key', authKey);
+        platform.openExternal(url.toString());
+    }, [profile.auth, profile.masterKey, currentProfile?.isMaster, platform]);
 
     return (
         <Section ref={ref} label={'INTERFACE'}>
@@ -61,6 +83,15 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                     {...gamepadSupportToggle}
                 />
             </Option>
+            {
+                showCinemetaConfig ?
+                    <Option label={'SETTINGS_CONFIGURE_CINEMETA'} supporters>
+                        <Button className={'button'} title={t('ADDON_CONFIGURE')} tabIndex={-1} onClick={onOpenCinemetaConfig}>
+                            {t('ADDON_CONFIGURE')}
+                        </Button>
+                    </Option>
+                    : null
+            }
             {
                 profile.hasPremium && currentProfile?.canManageAddons ?
                     <Category icon={'addons'} label={'CONTENT_SETTINGS'} supporters>
