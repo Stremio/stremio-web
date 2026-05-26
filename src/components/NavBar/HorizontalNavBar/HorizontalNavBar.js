@@ -12,13 +12,11 @@ const SearchBar = require('./SearchBar');
 const NavMenu = require('./NavMenu');
 const styles = require('./styles');
 const { t } = require('i18next');
-const { default: useSupporters } = require('stremio/common/useSupporters');
 
 const HorizontalNavBar = React.memo(({ className, route, query, title, backButton, searchBar, fullscreenButton, navMenu, simplified, hdrInfo, ...props }) => {
     const backButtonOnClick = React.useCallback(() => {
         window.history.back();
     }, []);
-    const premium = useSupporters();
     const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
     const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, avatar, menuOpen }) => (
         <Button ref={ref} className={classnames(className, styles['menu-toggle'], styles['menu-button-container'])} tabIndex={-1} onClick={onClick}>
@@ -69,14 +67,6 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
                     supported && fullscreenButton ?
                         <Button className={styles['button-container']} title={fullscreen ? t('EXIT_FULLSCREEN') : t('ENTER_FULLSCREEN')} tabIndex={-1} onClick={fullscreen ? exitFullscreen : requestFullscreen}>
                             <Icon className={styles['icon']} name={fullscreen ? 'minimize' : 'maximize'} />
-                        </Button>
-                        :
-                        null
-                }
-                {
-                    premium && !simplified ?
-                        <Button className={styles['button-container']} href={'#/downloads'} title={t('DOWNLOADS')} tabIndex={-1}>
-                            <Icon className={classnames(styles['icon'], styles['download'])} name={'download'} />
                         </Button>
                         :
                         null

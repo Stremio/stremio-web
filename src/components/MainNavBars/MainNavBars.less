@@ -2,6 +2,8 @@
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
+@floating-nav-clearance: 5.25rem;
+
 .main-nav-bars-container {
     position: relative;
     z-index: 0;
@@ -47,6 +49,33 @@
 
         .vertical-nav-bar {
             top: initial;
+        }
+    }
+}
+
+:global(html[data-nav-style="minimalistic"]) {
+    .main-nav-bars-container {
+        .horizontal-nav-bar {
+            display: none;
+        }
+
+        .vertical-nav-bar {
+            display: none;
+        }
+
+        .nav-content-container {
+            top: 0;
+            left: 0;
+            padding-top: calc(@floating-nav-clearance + var(--safe-area-inset-top));
+        }
+    }
+
+    @media only screen and (max-width: @minimum) {
+        .main-nav-bars-container {
+            .nav-content-container {
+                bottom: 0;
+                padding-bottom: 0;
+            }
         }
     }
 }

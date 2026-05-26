@@ -7,12 +7,6 @@
     active-slider-within: active-slider-within;
 }
 
-:import('~stremio/components/NavBar/HorizontalNavBar/styles.less') {
-    nav-bar-button-container: button-container;
-    nav-bar-title: title;
-    nav-bar-icon: icon;
-}
-
 @background-color: rgba(0, 0, 0, 1);
 
 html:not(.active-slider-within) {
@@ -71,20 +65,6 @@ html:not(.active-slider-within) {
                 content: "";
                 background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, transparent 100%);
                 pointer-events: none;
-            }
-
-            .nav-bar-button-container {
-                &:hover {
-                    background: transparent;
-                }
-
-                .nav-bar-icon {
-                    color: var(--primary-foreground-color);
-                }
-            }
-
-            .nav-bar-title {
-                color: var(--primary-foreground-color);
             }
         }
 

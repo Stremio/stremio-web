@@ -48,6 +48,11 @@ type Settings = {
     assSubtitlesStyling: boolean,
     surroundSound: boolean,
     pauseOnMinimize: boolean,
+    appearance: AppearanceSettings,
+};
+
+type AppearanceSettings = {
+    navigationStyle: string,
 };
 
 type Profile = {

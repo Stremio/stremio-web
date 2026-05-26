@@ -90,3 +90,13 @@
         }
     }
 }
+
+:global(html[data-nav-style="minimalistic"]) {
+    .user-profiles-container {
+        .horizontal-nav-bar {
+            display: none;
+        }
+
+        padding-top: calc(5.25rem + var(--safe-area-inset-top));
+    }
+}

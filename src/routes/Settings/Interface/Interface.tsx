@@ -5,6 +5,7 @@ import { useProfiles } from 'stremio/common/useProfiles';
 import { Section, Option, Category } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
 import { ContentSettings } from './ContentSettings';
+import Appearance from '../Appearance';
 
 type Props = {
     profile: Profile,
@@ -61,6 +62,11 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                     {...gamepadSupportToggle}
                 />
             </Option>
+            {
+                profile.hasPremium ?
+                    <Appearance profile={profile} />
+                    : null
+            }
             {
                 profile.hasPremium && currentProfile?.canManageAddons ?
                     <Category icon={'addons'} label={'CONTENT_SETTINGS'} supporters>
