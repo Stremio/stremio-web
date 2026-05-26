@@ -74,11 +74,14 @@
                     flex-wrap: wrap;
                     gap: 1.25rem;
                     min-width: 0;
+
+                    &:empty {
+                        display: none;
+                    }
                 }
 
                 .session-actions {
                     flex: none;
-                    margin-left: auto;
                 }
 
                 .manage-profiles-button {
