@@ -6,12 +6,12 @@ import Icon from '@stremio/stremio-icons/react';
 import { useProfile, useStreamingServer } from 'stremio/common';
 import { Button, Image } from 'stremio/components';
 import styles from './Placeholder.less';
-import { useServices } from 'stremio/services';
+import { useCore } from 'stremio/core';
 
 const Placeholder = () => {
     const { t } = useTranslation();
     const profile = useProfile();
-    const { core } = useServices();
+    const core = useCore();
     const streamingServer = useStreamingServer();
 
     const isAuthenticated = useMemo(() => profile.auth !== null, [profile.auth]);

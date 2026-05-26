@@ -52,6 +52,7 @@ type Settings = {
 
 type Profile = {
     auth: Auth | null,
+    masterKey?: string | null,
     settings: Settings,
     addons: Addon[],
     hasPremium: boolean,

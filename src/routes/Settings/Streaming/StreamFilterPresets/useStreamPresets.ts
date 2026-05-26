@@ -1,10 +1,10 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import { useCallback, useMemo } from 'react';
-import { useServices } from 'stremio/services';
+import { useCore } from 'stremio/core';
 
 export const useStreamPresets = (ctx: Ctx) => {
-    const { core } = useServices();
+    const core = useCore();
 
     const presets = useMemo(() => ctx.streamPresets || [], [ctx.streamPresets]);
 

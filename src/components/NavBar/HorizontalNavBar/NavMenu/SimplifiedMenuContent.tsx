@@ -4,7 +4,7 @@ import React from 'react';
 import classnames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { useServices } from 'stremio/services';
+import { useCore } from 'stremio/core';
 import { Button, Avatar, SupporterBadge } from 'stremio/components';
 import useProfile from 'stremio/common/useProfile';
 import { withCoreSuspender } from 'stremio/common/CoreSuspender';
@@ -19,7 +19,7 @@ type Props = {
 
 const SimplifiedMenuContent = ({ onClick }: Props) => {
     const { t } = useTranslation();
-    const { core } = useServices();
+    const core = useCore();
     const profile = useProfile();
     const { currentProfile } = useProfiles();
 

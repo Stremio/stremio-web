@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useServices } from 'stremio/services';
+import { useCore } from 'stremio/core';
 import { Button } from 'stremio/components';
 import Icon from '@stremio/stremio-icons/react';
 import Item from './Item';
@@ -16,7 +16,7 @@ type Props = {
 
 const Addons = ({ profileId, addons }: Props) => {
     const { t } = useTranslation();
-    const { core } = useServices();
+    const core = useCore();
     const [addMode, setAddMode] = useState(false);
 
     const onAdd = () => {

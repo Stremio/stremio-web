@@ -1,11 +1,11 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import { useCallback, useMemo } from 'react';
-import { useServices } from 'stremio/services';
+import { useCore } from 'stremio/core';
 import useStreamingServer from 'stremio/common/useStreamingServer';
 
 const useDownloads = () => {
-    const { core } = useServices();
+    const core = useCore();
     const streamingServer = useStreamingServer();
 
     const downloads: DownloadInfo[] | LoadableError = useMemo(() => {
