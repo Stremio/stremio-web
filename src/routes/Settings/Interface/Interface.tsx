@@ -21,8 +21,6 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
     const { userProfiles, currentProfile } = useProfiles();
     const platform = usePlatform();
 
-    const showCinemetaConfig = profile.hasPremium &&currentProfile?.canManageAddons === true;
-
     const {
         interfaceLanguageSelect,
         quitOnCloseToggle,
@@ -92,12 +90,7 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                 />
             </Option>
             {
-                profile.hasPremium ?
-                    <Appearance profile={profile} />
-                    : null
-            }
-            {
-                showCinemetaConfig ?
+                profile.hasPremium && currentProfile?.canManageAddons ?
                     <Option label={'SETTINGS_CINEMETA_CONFIG'} supporters>
                         <Button className={'button'} title={t('ADDON_CONFIGURE')} tabIndex={-1} onClick={onOpenCinemetaConfig}>
                             {t('ADDON_CONFIGURE')}
@@ -110,6 +103,11 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                     <Category icon={'addons'} label={'CONTENT_SETTINGS'} supporters>
                         <ContentSettings ctx={ctx} />
                     </Category>
+                    : null
+            }
+            {
+                profile.hasPremium ?
+                    <Appearance profile={profile} />
                     : null
             }
         </Section>
