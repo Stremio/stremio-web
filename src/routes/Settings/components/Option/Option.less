@@ -11,6 +11,7 @@
 
     .heading, .content {
         flex: 1 1 50%;
+        min-width: 0;
         position: relative;
         display: flex;
         flex-direction: row;
@@ -28,6 +29,7 @@
         }
 
         .label {
+            min-width: 0;
             line-height: 1.5rem;
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -37,6 +39,10 @@
         }
 
         .supporters-badge {
+            flex: 0 0 1.4rem;
+            width: 1.4rem;
+            min-width: 1.4rem;
+            height: 1.4rem;
             margin-left: 0.25rem;
         }
     }

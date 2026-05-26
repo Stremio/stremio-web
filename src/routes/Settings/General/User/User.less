@@ -6,11 +6,13 @@
 
     .user-info-content {
         flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: row;
         align-items: center;
 
         .avatar-container {
+            flex: none;
             align-self: stretch;
             height: 5rem;
             width: 5rem;
@@ -27,6 +29,7 @@
 
         .email-logout-container {
             flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             align-items: start;
@@ -36,25 +39,31 @@
             }
 
             .email-label-container {
+                align-self: stretch;
                 display: flex;
                 flex-direction: row;
                 align-items: center;
+                min-width: 0;
             }
 
             .email-label-container {
                 .email-label {
                     flex: 1;
+                    min-width: 0;
                     font-size: 1.1rem;
                     color: var(--primary-foreground-color);
                     opacity: 0.7;
-                    max-width: 29rem;
+                    max-width: 100%;
                     white-space: nowrap;
+                    overflow: hidden;
                     text-overflow: ellipsis;
                 }
             }
 
             .buttons-container {
                 display: flex;
+                flex-wrap: wrap;
+                align-items: center;
                 justify-content: space-between;
                 gap: 1rem;
                 align-self: stretch;
@@ -62,12 +71,14 @@
                 .account-actions {
                     display: flex;
                     align-items: center;
+                    flex-wrap: wrap;
                     gap: 1.25rem;
                     min-width: 0;
                 }
 
                 .session-actions {
                     flex: none;
+                    margin-left: auto;
                 }
 
                 .manage-profiles-button {
@@ -85,6 +96,7 @@
 
                     .label {
                         line-height: 2rem;
+                        white-space: nowrap;
                     }
 
                     &:hover {
@@ -127,6 +139,28 @@
     .user {
         flex-direction: column;
         align-items: flex-start;
+
+        .user-info-content {
+            align-items: flex-start;
+
+            .email-logout-container {
+                .buttons-container {
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 0.35rem;
+
+                    .account-actions {
+                        flex-direction: column;
+                        align-items: flex-start;
+                        gap: 0.25rem;
+                    }
+
+                    .session-actions {
+                        margin-left: 0;
+                    }
+                }
+            }
+        }
 
         .user-panel-container {
             width: 100% !important;
