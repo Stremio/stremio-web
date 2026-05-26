@@ -1,20 +1,27 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useCallback } from 'react';
 import { usePlatform } from 'stremio/common';
-import { MultiselectMenu, Toggle } from 'stremio/components';
+import { Button, MultiselectMenu, Toggle } from 'stremio/components';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { Section, Option, Category } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
 import { ContentSettings } from './ContentSettings';
 import Appearance from '../Appearance';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     profile: Profile,
     ctx: Ctx,
 };
 
+const CINEMETA_CONFIG_URL = 'https://cinemeta-config.strem.io';
+
 const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, ref) => {
     const { shell } = usePlatform();
-    const { currentProfile } = useProfiles();
+    const { t } = useTranslation();
+    const { userProfiles, currentProfile } = useProfiles();
+    const platform = usePlatform();
+
+    const showCinemetaConfig = profile.hasPremium &&currentProfile?.canManageAddons === true;
 
     const {
         interfaceLanguageSelect,
@@ -23,6 +30,28 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
         hideSpoilersToggle,
         gamepadSupportToggle,
     } = useInterfaceOptions(profile);
+
+    const onOpenCinemetaConfig = useCallback(() => {
+        if (!profile.auth) return;
+
+        const profileId = currentProfile?._id;
+        const masterProfileId = currentProfile?.isMaster ?
+            profileId :
+            userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster)?._id ?? profile.auth.user.parent_id;
+        const masterKey = currentProfile?.isMaster ? profile.auth.key : profile.masterKey;
+
+        if (!profileId || !masterKey || !masterProfileId) {
+            platform.openExternal(CINEMETA_CONFIG_URL);
+            return;
+        }
+
+        const url = new URL('/configure/', CINEMETA_CONFIG_URL);
+        url.searchParams.set('key', profile.auth.key);
+        url.searchParams.set('profile', profileId);
+        url.searchParams.set('masterKey', masterKey);
+        url.searchParams.set('masterProfileId', masterProfileId);
+        platform.openExternal(url.toString());
+    }, [profile.auth, profile.masterKey, userProfiles, currentProfile?._id, currentProfile?.isMaster, platform]);
 
     return (
         <Section ref={ref} label={'INTERFACE'}>
@@ -65,6 +94,15 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
             {
                 profile.hasPremium ?
                     <Appearance profile={profile} />
+                    : null
+            }
+            {
+                showCinemetaConfig ?
+                    <Option label={'SETTINGS_CINEMETA_CONFIG'} supporters>
+                        <Button className={'button'} title={t('ADDON_CONFIGURE')} tabIndex={-1} onClick={onOpenCinemetaConfig}>
+                            {t('ADDON_CONFIGURE')}
+                        </Button>
+                    </Option>
                     : null
             }
             {
