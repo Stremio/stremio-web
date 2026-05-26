@@ -92,7 +92,7 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
             </Option>
             {
                 showCinemetaConfig ?
-                    <Option label={'SETTINGS_CONFIGURE_CINEMETA'} supporters>
+                    <Option label={'SETTINGS_CINEMETA_CONFIG'} supporters>
                         <Button className={'button'} title={t('ADDON_CONFIGURE')} tabIndex={-1} onClick={onOpenCinemetaConfig}>
                             {t('ADDON_CONFIGURE')}
                         </Button>
