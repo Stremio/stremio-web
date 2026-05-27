@@ -32,11 +32,16 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
     const onOpenCinemetaConfig = useCallback(() => {
         if (!profile.auth) return;
 
+        if (currentProfile?.isMaster) {
+            const url = new URL('/profiles/', CINEMETA_CONFIG_URL);
+            url.searchParams.set('key', profile.auth.key);
+            platform.openExternal(url.toString());
+            return;
+        }
+
         const profileId = currentProfile?._id;
-        const masterProfileId = currentProfile?.isMaster ?
-            profileId :
-            userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster)?._id ?? profile.auth.user.parent_id;
-        const masterKey = currentProfile?.isMaster ? profile.auth.key : profile.masterKey;
+        const masterProfileId = userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster)?._id ?? profile.auth.user.parent_id;
+        const masterKey = profile.masterKey;
 
         if (!profileId || !masterKey || !masterProfileId) {
             platform.openExternal(CINEMETA_CONFIG_URL);
