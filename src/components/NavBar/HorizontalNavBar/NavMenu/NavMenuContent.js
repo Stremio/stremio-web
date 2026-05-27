@@ -9,14 +9,11 @@ const { useCore } = require('stremio/core');
 const { Button } = require('stremio/components');
 const { default: Avatar } = require('stremio/components/Avatar');
 const { default: SupporterBadge } = require('stremio/components/SupporterBadge');
-const { useFullscreen } = require('stremio/common/Fullscreen');
 const useProfile = require('stremio/common/useProfile');
 const { default: useAvatar } = require('stremio/common/useAvatar');
-const usePWA = require('stremio/common/usePWA');
 const { default: usePlayUrl } = require('stremio/common/usePlayUrl');
 const useToast = require('stremio/common/Toast/useToast');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
-const { usePlatform } = require('stremio/common/Platform');
 const useStreamingServer = require('stremio/common/useStreamingServer');
 const { useProfiles } = require('stremio/common/useProfiles');
 const styles = require('./styles.less');
@@ -34,9 +31,6 @@ const NavMenuContent = ({ onClick }) => {
     const streamingServer = useStreamingServer();
     const { handlePlayUrl } = usePlayUrl();
     const toast = useToast();
-    const platform = usePlatform();
-    const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
-    const [, isAndroidPWA] = usePWA();
     const streamingServerWarningDismissed = React.useMemo(() => {
         return streamingServer.settings !== null && streamingServer.settings.type === 'Ready' || (
             !isNaN(profile.settings.streamingServerWarningDismissed.getTime()) &&
@@ -104,23 +98,13 @@ const NavMenuContent = ({ onClick }) => {
                     </div>
                 </div>
             </div>
-            {
-                supported && !isAndroidPWA ?
-                    <div className={styles['nav-menu-section']}>
-                        <Button className={styles['nav-menu-option-container']} title={fullscreen ? t('EXIT_FULLSCREEN') : t('ENTER_FULLSCREEN')} onClick={fullscreen ? exitFullscreen : requestFullscreen}>
-                            <Icon className={styles['icon']} name={fullscreen ? 'minimize' : 'maximize'} />
-                            <div className={styles['nav-menu-option-label']}>{fullscreen ? t('EXIT_FULLSCREEN') : t('ENTER_FULLSCREEN')}</div>
-                        </Button>
-                    </div>
-                    :
-                    null
-            }
             <div className={styles['nav-menu-section']}>
                 {
                     profile.hasPremium && !profile.auth.user.parent_id ?
                         <Button className={styles['nav-menu-option-container']} title={t('USER_PROFILES_MANAGE_PROFILES')} href={'#/settings/manage-profiles'}>
                             <Icon className={styles['icon']} name={'person-outline-edit'} />
                             <div className={styles['nav-menu-option-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
+                            <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} />
                         </Button>
                         : null
                 }
@@ -142,6 +126,7 @@ const NavMenuContent = ({ onClick }) => {
                         <Button className={styles['nav-menu-option-container']} title={ t('DOWNLOADS') } href={'#/downloads'}>
                             <Icon className={styles['icon']} name={'download'} />
                             <div className={styles['nav-menu-option-label']}>{ t('DOWNLOADS') }</div>
+                            <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} />
                         </Button>
                         : null
                 }
@@ -149,30 +134,11 @@ const NavMenuContent = ({ onClick }) => {
                     <Icon className={styles['icon']} name={'magnet-link'} />
                     <div className={styles['nav-menu-option-label']}>{ t('PLAY_URL_MAGNET_LINK') }</div>
                 </Button>
-                <Button className={styles['nav-menu-option-container']} title={ t('HELP_FEEDBACK') } href={'https://stremio.zendesk.com/'} target={'_blank'}>
+                <Button className={styles['nav-menu-option-container']} title={ t('HELP_FEEDBACK') } href={'https://stremio.zendesk.com/'} target={'_blank'} rel={'noreferrer'}>
                     <Icon className={styles['icon']} name={'help'} />
                     <div className={styles['nav-menu-option-label']}>{ t('HELP_FEEDBACK') }</div>
                 </Button>
             </div>
-            {
-                !platform.isMobile &&
-                    <div className={styles['nav-menu-section']}>
-                        <Button className={styles['nav-menu-option-container']} title={ t('TERMS_OF_SERVICE') } href={'https://www.stremio.com/tos'} target={'_blank'}>
-                            <div className={styles['nav-menu-option-label']}>{ t('TERMS_OF_SERVICE') }</div>
-                        </Button>
-                        <Button className={styles['nav-menu-option-container']} title={ t('PRIVACY_POLICY') } href={'https://www.stremio.com/privacy'} target={'_blank'}>
-                            <div className={styles['nav-menu-option-label']}>{ t('PRIVACY_POLICY') }</div>
-                        </Button>
-                        {
-                            profile.auth !== null ?
-                                <Button className={styles['nav-menu-option-container']} title={ t('USER_PANEL') } href={'https://www.stremio.com/acc-settings'} target={'_blank'}>
-                                    <div className={styles['nav-menu-option-label']}>{ t('USER_PANEL') }</div>
-                                </Button>
-                                :
-                                null
-                        }
-                    </div>
-            }
         </div>
     );
 };

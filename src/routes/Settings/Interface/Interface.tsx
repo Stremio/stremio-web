@@ -5,6 +5,7 @@ import { useProfiles } from 'stremio/common/useProfiles';
 import { Section, Option, Category } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
 import { ContentSettings } from './ContentSettings';
+import Appearance from '../Appearance';
 import { useTranslation } from 'react-i18next';
 
 type Props = {
@@ -19,8 +20,6 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
     const { t } = useTranslation();
     const { userProfiles, currentProfile } = useProfiles();
     const platform = usePlatform();
-
-    const showCinemetaConfig = profile.hasPremium &&currentProfile?.canManageAddons === true;
 
     const {
         interfaceLanguageSelect,
@@ -91,7 +90,7 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                 />
             </Option>
             {
-                showCinemetaConfig ?
+                profile.hasPremium && currentProfile?.canManageAddons ?
                     <Option label={'SETTINGS_CINEMETA_CONFIG'} supporters>
                         <Button className={'button'} title={t('ADDON_CONFIGURE')} tabIndex={-1} onClick={onOpenCinemetaConfig}>
                             {t('ADDON_CONFIGURE')}
@@ -104,6 +103,11 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                     <Category icon={'addons'} label={'CONTENT_SETTINGS'} supporters>
                         <ContentSettings ctx={ctx} />
                     </Category>
+                    : null
+            }
+            {
+                profile.hasPremium ?
+                    <Appearance profile={profile} />
                     : null
             }
         </Section>

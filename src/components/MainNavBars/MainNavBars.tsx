@@ -28,7 +28,6 @@ const ALL_TABS = [
 const TABS_WITH_ADDONS = [...ALL_TABS];
 const TABS_WITHOUT_ADDONS = ALL_TABS.filter((tab) => tab.id !== 'addons');
 
-// this is needed because of stale state which causes the addons tab to briefly appear on rerender
 let lastShowAddonsTab = true;
 
 const MainNavBars = memo(({ className, route, query, children, backButton = false }: Props) => {

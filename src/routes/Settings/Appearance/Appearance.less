@@ -1,0 +1,235 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+@wireframe-bg: rgba(255, 255, 255, 0.04);
+@wireframe-element: rgba(255, 255, 255, 0.12);
+@wireframe-element-light: rgba(255, 255, 255, 0.08);
+@card-radius: 0.75rem;
+@wireframe-radius: 0.35rem;
+
+.style-cards {
+    display: flex;
+    gap: 1rem;
+    padding: 0.5rem 0;
+}
+
+.style-card {
+    flex: 1;
+    border-radius: @card-radius;
+    border: 2px solid var(--overlay-color);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+    overflow: hidden;
+
+    @media (pointer: fine) {
+        &:hover:not(.style-card-selected) {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+    }
+}
+
+.style-card-selected {
+    border-color: var(--primary-accent-color);
+}
+
+.style-card-preview {
+    padding: 1.25rem;
+    background: @wireframe-bg;
+}
+
+.style-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.85rem;
+}
+
+.style-card-label {
+    font-size: 0.85rem;
+    color: var(--primary-foreground-color);
+    opacity: 0.8;
+}
+
+.style-card-check {
+    width: 1rem;
+    height: 1rem;
+    color: var(--primary-accent-color);
+}
+
+// Shared wireframe elements
+.wireframe-topbar {
+    height: 1rem;
+    background: @wireframe-element;
+    flex-shrink: 0;
+}
+
+.wireframe-body {
+    display: flex;
+    flex: 1;
+}
+
+.wireframe-sidebar {
+    width: 1.2rem;
+    background: @wireframe-element-light;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 0.4rem;
+    gap: 0.3rem;
+    flex-shrink: 0;
+}
+
+.wireframe-sidebar-item {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 0.1rem;
+    background: @wireframe-element;
+}
+
+.wireframe-content {
+    flex: 1;
+}
+
+.wireframe-bottombar {
+    height: 1.2rem;
+    background: @wireframe-element-light;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 0.5rem;
+    flex-shrink: 0;
+}
+
+.wireframe-bottombar-item {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 0.1rem;
+    background: @wireframe-element;
+}
+
+.wireframe-pills-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem;
+}
+
+.wireframe-pills-row-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wireframe-pill-logo {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: @wireframe-element;
+    flex-shrink: 0;
+}
+
+.wireframe-pill-center {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.4rem;
+    background: @wireframe-element-light;
+    border-radius: 100px;
+}
+
+.wireframe-pill-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: @wireframe-element;
+}
+
+.wireframe-pill-actions {
+    width: 1.8rem;
+    height: 1rem;
+    border-radius: 100px;
+    background: @wireframe-element-light;
+    flex-shrink: 0;
+}
+
+// Desktop standard: sidebar + topbar
+.wireframe-standard-desktop {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 16 / 9;
+    min-height: 7rem;
+    border-radius: @wireframe-radius;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.2);
+
+    @media only screen and (max-width: @minimum) {
+        display: none;
+    }
+}
+
+// Mobile standard: topbar + bottombar
+.wireframe-standard-mobile {
+    display: none;
+    flex-direction: column;
+    aspect-ratio: 9 / 16;
+    height: 9rem;
+    margin: 0 auto;
+    border-radius: @wireframe-radius;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.2);
+
+    @media only screen and (max-width: @minimum) {
+        display: flex;
+    }
+}
+
+// Desktop minimalistic: top pills
+.wireframe-minimalistic-desktop {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 16 / 9;
+    min-height: 7rem;
+    border-radius: @wireframe-radius;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 0.5rem;
+    gap: 0.4rem;
+
+    @media only screen and (max-width: @minimum) {
+        display: none;
+    }
+}
+
+// Mobile minimalistic: top pills + bottom center pill
+.wireframe-minimalistic-mobile {
+    display: none;
+    flex-direction: column;
+    aspect-ratio: 9 / 16;
+    height: 9rem;
+    margin: 0 auto;
+    border-radius: @wireframe-radius;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 0.35rem;
+    gap: 0.3rem;
+
+    @media only screen and (max-width: @minimum) {
+        display: flex;
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .style-card-preview {
+        padding: 0.75rem;
+    }
+
+    .style-card-footer {
+        padding: 0.5rem 0.65rem;
+    }
+
+    .style-card-label {
+        font-size: 0.75rem;
+    }
+}
