@@ -22,6 +22,10 @@ const WelcomeSupportersModal = () => {
     const onBack = useCallback(() => setStep((s) => Math.max(0, s - 1)), []);
     const onNext = useCallback(() => setStep((s) => Math.min(TOTAL_STEPS - 1, s + 1)), []);
 
+    useEffect(() => {
+        if (!shouldShow) setStep(0);
+    }, [shouldShow]);
+
     const stepContent = useMemo(() => {
         switch (step) {
             case 0: return <Welcome />;
