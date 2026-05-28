@@ -2,10 +2,10 @@
 
 import { useCallback } from 'react';
 import { useModelState } from 'stremio/common';
-import { useServices } from 'stremio/services';
+import { useCore } from 'stremio/core';
 
 const useSearchHistory = () => {
-    const { core } = useServices();
+    const core = useCore();
     const { searchHistory: items } = useModelState({ model: 'ctx' }) as { searchHistory: SearchHistory };
 
     const clear = useCallback(() => {
