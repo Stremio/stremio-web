@@ -10,6 +10,7 @@ const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
 const styles = require('./styles');
 const { default: StreamingServerWarning } = require('./StreamingServerWarning');
+const { default: WelcomeSupportersModal } = require('stremio/components/WelcomeSupportersModal');
 
 const THRESHOLD = 5;
 
@@ -105,6 +106,7 @@ const Board = () => {
                     :
                     null
             }
+            <WelcomeSupportersModal />
         </div>
     );
 };
