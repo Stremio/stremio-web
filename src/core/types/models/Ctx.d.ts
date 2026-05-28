@@ -48,6 +48,7 @@ type Settings = {
     assSubtitlesStyling: boolean,
     surroundSound: boolean,
     pauseOnMinimize: boolean,
+    supportersWelcomeDismissed: string | null,
     appearance: AppearanceSettings,
 };
 
