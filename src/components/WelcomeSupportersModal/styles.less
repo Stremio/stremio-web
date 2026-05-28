@@ -896,14 +896,19 @@
             height: 1.25rem;
             color: var(--primary-foreground-color);
             fill: currentColor;
+
+            path {
+                fill: currentColor !important;
+                stroke: none !important;
+            }
         }
     }
 
     .skip-button-border {
         position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
+        inset: 1px;
+        width: calc(100% - 2px);
+        height: calc(100% - 2px);
         pointer-events: none;
         overflow: visible;
 
@@ -914,6 +919,8 @@
             stroke-linecap: round;
             stroke-dasharray: 1;
             stroke-dashoffset: 1;
+            vector-effect: non-scaling-stroke;
+            shape-rendering: geometricPrecision;
             animation: skip-button-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards;
         }
     }
