@@ -5,7 +5,6 @@ import { default as Icon } from '@stremio/stremio-icons/react';
 import Button from 'stremio/components/Button';
 import useFullscreen from 'stremio/common/Fullscreen';
 import usePWA from 'stremio/common/usePWA';
-import { default as useSupporters } from 'stremio/common/useSupporters';
 import { useTranslation } from 'react-i18next';
 import styles from './PlayerNavBar.less';
 
@@ -25,7 +24,6 @@ const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseMove, onMouseOver
     const { t } = useTranslation();
     const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
     const [isIOSPWA] = usePWA();
-    const premium = useSupporters();
 
     const onBack = useCallback(() => {
         window.history.back();
@@ -56,11 +54,6 @@ const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseMove, onMouseOver
                             onClick={fullscreen ? exitFullscreen : requestFullscreen}
                         >
                             <Icon className={styles['player-icon']} name={fullscreen ? 'minimize' : 'maximize'} />
-                        </Button>
-                    )}
-                    {premium && (
-                        <Button className={styles['player-button']} href={'#/downloads'} title={t('DOWNLOADS')} tabIndex={-1}>
-                            <Icon className={styles['player-icon']} name={'download'} />
                         </Button>
                     )}
                 </div>
