@@ -11,7 +11,7 @@ import { useProfiles } from 'stremio/common/useProfiles';
 import { useAvatar } from 'stremio/common/useAvatar';
 import { default as usePlayUrl } from 'stremio/common/usePlayUrl';
 import useToast from 'stremio/common/Toast/useToast';
-import { useServices } from 'stremio/services';
+import { useCore } from 'stremio/core';
 import { withCoreSuspender } from 'stremio/common/CoreSuspender';
 import { useTranslation } from 'react-i18next';
 import classnames from 'classnames';
@@ -106,7 +106,7 @@ type DropdownProps = {
 
 const PillMenuDropdown = ({ pos, onClose, simplified }: DropdownProps) => {
     const { t } = useTranslation();
-    const { core } = useServices();
+    const core = useCore();
     const profile = useProfile();
     const { currentProfile } = useProfiles();
     const { handlePlayUrl } = usePlayUrl();
