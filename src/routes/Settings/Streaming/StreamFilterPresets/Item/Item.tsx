@@ -24,18 +24,25 @@ const Item = memo(({ id, name, include, exclude, selected, onSelect, onDelete }:
         onSelect(id);
     };
 
-    const handleDelete = () => {
+    const stopPropagation = (event: React.MouseEvent<HTMLDivElement>) => {
+        event.stopPropagation();
+    };
+
+    const handleDelete = (event: React.MouseEvent<HTMLDivElement>) => {
+        event.stopPropagation();
         onDelete(id);
     };
 
     return (
-        <div className={classNames(styles['preset-item'], { [styles['selected']]: selected })}>
-            <RadioButton
-                className={styles['selectable']}
-                selected={selected}
-                onChange={handleSelect}
-                toggleable
-            />
+        <div className={classNames(styles['preset-item'], { [styles['selected']]: selected })} onClick={handleSelect}>
+            <div onClick={stopPropagation}>
+                <RadioButton
+                    className={styles['selectable']}
+                    selected={selected}
+                    onChange={handleSelect}
+                    toggleable
+                />
+            </div>
             <div className={styles['info']}>
                 <div className={styles['name']}>{name}</div>
                 {include.length > 0 && (
@@ -70,4 +77,3 @@ const Item = memo(({ id, name, include, exclude, selected, onSelect, onDelete }:
 });
 
 export default Item;
-

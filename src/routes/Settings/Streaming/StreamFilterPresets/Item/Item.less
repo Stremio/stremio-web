@@ -4,17 +4,15 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    padding: 1.5rem 0;
+    padding: 1rem;
+    border-radius: var(--border-radius);
     cursor: pointer;
-    transition: opacity 0.15s ease;
+    transition: background-color 0.15s ease;
     gap: 1rem;
 
-    &:not(:last-child) {
-        border-bottom: thin solid var(--overlay-color)
-    }
-
-    &:hover {
-        opacity: 0.8;
+    &:hover,
+    &:focus-within {
+        background-color: var(--overlay-color);
 
         .action {
             opacity: 1;
@@ -77,11 +75,13 @@
         background-color: transparent;
         color: var(--secondary-foreground-color);
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
         opacity: 0;
+        flex-shrink: 0;
 
-        &:hover {
-            background-color: var(--overlay-color);
+        &:hover,
+        &:focus {
+            background-color: color-mix(in srgb, var(--danger-accent-color) 15%, transparent);
             color: var(--danger-accent-color);
             opacity: 1;
         }
