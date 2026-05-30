@@ -112,7 +112,6 @@ const Settings = () => {
                         ref={streamingServerSectionRef}
                         profile={profile}
                         streamingServer={streamingServer}
-                        ctx={ctx}
                     />
                     {
                         !platform.isMobile && <Shortcuts ref={shortcutsSectionRef} />

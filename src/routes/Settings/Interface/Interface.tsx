@@ -5,6 +5,7 @@ import { useProfiles } from 'stremio/common/useProfiles';
 import { Section, Option, Category } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
 import { ContentSettings } from './ContentSettings';
+import { StreamFilterPresets } from '../Streaming/StreamFilterPresets';
 import Appearance from '../Appearance';
 import { useTranslation } from 'react-i18next';
 
@@ -105,8 +106,15 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
             }
             {
                 profile.hasPremium && currentProfile?.canManageAddons ?
-                    <Category icon={'addons'} label={'CONTENT_SETTINGS'} supporters>
+                    <Category icon={'addons'} label={'ORGANIZE_CONTENT'} supporters>
                         <ContentSettings ctx={ctx} />
+                    </Category>
+                    : null
+            }
+            {
+                profile.hasPremium ?
+                    <Category icon={'filters'} label={'SETTINGS_FILTER_STREAMS'} supporters>
+                        <StreamFilterPresets ctx={ctx} />
                     </Category>
                     : null
             }
