@@ -113,14 +113,14 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
             }
             {
                 profile.hasPremium ?
-                    <Category icon={'filters'} label={'SETTINGS_FILTER_STREAMS'} supporters>
-                        <StreamFilterPresets ctx={ctx} />
-                    </Category>
+                    <Appearance profile={profile} />
                     : null
             }
             {
                 profile.hasPremium ?
-                    <Appearance profile={profile} />
+                    <Category icon={'filters'} label={'SETTINGS_FILTER_STREAMS'} supporters>
+                        <StreamFilterPresets ctx={ctx} />
+                    </Category>
                     : null
             }
         </Section>
