@@ -43,7 +43,7 @@ export const useFormActions = ({
     const navigateToMasterProfile = useCallback(() => {
         const master = userProfiles.find((p: UserProfile) => p.isMaster);
         if (master) {
-            window.location.replace(`#/settings/manage-profiles/${master._id}`);
+            window.location.replace(`#/manage-profiles/${master._id}`);
         }
     }, [userProfiles]);
 

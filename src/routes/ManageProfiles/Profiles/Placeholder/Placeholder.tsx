@@ -14,7 +14,7 @@ const Placeholder = (props: Props) => {
     const { t } = useTranslation();
 
     const onClick = () => {
-        window.location.replace('#/settings/manage-profiles/add');
+        window.location.replace('#/manage-profiles/add');
     };
 
     return (
@@ -31,4 +31,3 @@ const Placeholder = (props: Props) => {
 };
 
 export default Placeholder;
-

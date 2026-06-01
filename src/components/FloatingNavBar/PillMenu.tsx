@@ -156,7 +156,7 @@ const PillMenuDropdown = ({ pos, onClose, simplified }: DropdownProps) => {
                     <div className={styles['profile-email']}>{profileName}</div>
                     <div className={styles['profile-buttons']}>
                         {!simplified && profile.hasPremium && profile.auth !== null && (
-                            <a href={'#/settings/user-profiles'} className={styles['profile-action']} onClick={onClose}>
+                            <a href={'#/user-profiles'} className={styles['profile-action']} onClick={onClose}>
                                 <Icon className={styles['profile-action-icon']} name={'replay'} />
                                 {t('USER_PROFILES_SWITCH_PROFILE')}
                             </a>
@@ -178,7 +178,7 @@ const PillMenuDropdown = ({ pos, onClose, simplified }: DropdownProps) => {
                 <>
                     <div className={styles['profile-menu-divider']} />
                     {profile.hasPremium && profile.auth !== null && !profile.auth.user.parent_id && (
-                        <a href={'#/settings/manage-profiles'} className={styles['profile-menu-item']} onClick={onClose}>
+                        <a href={'#/manage-profiles'} className={styles['profile-menu-item']} onClick={onClose}>
                             <Icon className={styles['profile-menu-icon']} name={'person-outline-edit'} />
                             <span className={styles['profile-menu-item-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</span>
                             <SupporterBadge size={'icon-only'} className={styles['profile-menu-supporter-badge']} />
