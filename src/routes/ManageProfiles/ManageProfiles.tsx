@@ -54,7 +54,6 @@ const ManageProfiles = ({ urlParams }: Props) => {
         <MainNavBars
             className={styles['manage-profiles-container']}
             route={'manage_profiles'}
-            backButton
         >
             <div className={styles['content-wrapper']}>
                 <div className={styles['title']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
