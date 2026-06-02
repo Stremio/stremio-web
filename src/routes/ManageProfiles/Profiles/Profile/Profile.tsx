@@ -17,7 +17,7 @@ const Profile = (props: Props) => {
     });
 
     const onClick = useCallback(() => {
-        window.location.replace(`#/settings/manage-profiles/${props._id}`);
+        window.location.replace(`#/manage-profiles/${props._id}`);
     }, [props._id]);
 
     return (

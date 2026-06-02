@@ -46,15 +46,14 @@ const ManageProfiles = ({ urlParams }: Props) => {
 
     React.useEffect(() => {
         if (!urlParams.id && profileId && profileId !== 'add') {
-            window.location.replace(`#/settings/manage-profiles/${profileId}`);
+            window.location.replace(`#/manage-profiles/${profileId}`);
         }
     }, [urlParams.id, profileId]);
 
     return (
         <MainNavBars
             className={styles['manage-profiles-container']}
-            route={'settings/manage-profiles'}
-            backButton
+            route={'manage_profiles'}
         >
             <div className={styles['content-wrapper']}>
                 <div className={styles['title']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>

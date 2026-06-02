@@ -85,7 +85,7 @@ const NavMenuContent = ({ onClick }) => {
                     <div className={styles['buttons-container']}>
                         {
                             profile.hasPremium && profile.auth !== null ?
-                                <Button className={styles['button-container']} title={t('USER_PROFILES_SWITCH_PROFILE')} href={'#/settings/user-profiles'}>
+                                <Button className={styles['button-container']} title={t('USER_PROFILES_SWITCH_PROFILE')} href={'#/user-profiles'}>
                                     <Icon name={'replay'} />
                                     <div className={styles['label']}>{t('USER_PROFILES_SWITCH_PROFILE')}</div>
                                 </Button>
@@ -101,7 +101,7 @@ const NavMenuContent = ({ onClick }) => {
             <div className={styles['nav-menu-section']}>
                 {
                     profile.hasPremium && !profile.auth.user.parent_id ?
-                        <Button className={styles['nav-menu-option-container']} title={t('USER_PROFILES_MANAGE_PROFILES')} href={'#/settings/manage-profiles'}>
+                        <Button className={styles['nav-menu-option-container']} title={t('USER_PROFILES_MANAGE_PROFILES')} href={'#/manage-profiles'}>
                             <Icon className={styles['icon']} name={'person-outline-edit'} />
                             <div className={styles['nav-menu-option-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
                             <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} />

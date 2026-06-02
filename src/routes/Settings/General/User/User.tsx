@@ -62,7 +62,7 @@ const User = ({ profile }: Props) => {
                                     <Button
                                         className={styles['manage-profiles-button']}
                                         title={t('USER_PROFILES_MANAGE_PROFILES')}
-                                        href={'#/settings/manage-profiles'}
+                                        href={'#/manage-profiles'}
                                         target={'_self'}
                                     >
                                         <Icon className={styles['icon']} name={'person-outline-edit'} />
