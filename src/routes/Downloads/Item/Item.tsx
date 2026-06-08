@@ -84,7 +84,7 @@ const Item = ({ className, status, id, fileName: rawFileName, speed, total, prog
                                     <div className={styles['info']}>
                                         <Icon className={styles['icon']} name={'download'} />
                                         <div className={styles['label']}>
-                                            {bytes(downloaded)} {t('OF')} {bytes(total)}
+                                            {bytes(downloaded)} {t('DOWNLOADS_OF')} {bytes(total)}
                                         </div>
                                     </div>
                                     <div className={styles['speed']}>{bytes(speed)}{t('DOWNLOAD_PER_SECOND')}</div>
