@@ -984,7 +984,7 @@ const Player = ({ urlParams, queryParams }) => {
             {
                 introOutroPopupOpen ?
                     <IntroOutroPopup
-                        className={classnames(styles['layer'], styles['menu-layer'])}
+                        className={classnames(styles['layer'], styles['intro-outro-layer'])}
                         onClick={onIntroOutroButtonClicked}
                         onDismiss={onDismissIntroOutroPopup}
                         type={skipIntroOutroType}
