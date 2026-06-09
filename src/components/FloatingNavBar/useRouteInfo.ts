@@ -25,11 +25,11 @@ type RouteInfo = {
 };
 
 const parseHash = (hash: string): RouteInfo => {
-    const [, search] = hash.split('?');
+    const [path, search] = hash.split('?');
 
     let route = '';
     for (const [name, pattern] of ROUTE_PATTERNS) {
-        if (pattern.test(hash)) {
+        if (pattern.test(path)) {
             route = name;
             break;
         }

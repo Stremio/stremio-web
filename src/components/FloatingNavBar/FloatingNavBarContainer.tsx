@@ -35,14 +35,14 @@ const FloatingNavBarContainer = memo(({ forceSimplified }: Props) => {
 
     const navStyle = profile?.settings?.appearance?.navigationStyle ?? 'standard';
     const isMinimalistic = profile?.hasPremium && navStyle === 'minimalistic';
+    const showFloatingNav = isMinimalistic && (simplified || VISIBLE_ROUTES.has(route));
 
     useEffect(() => {
-        document.documentElement.setAttribute('data-nav-style', isMinimalistic ? 'minimalistic' : 'standard');
+        document.documentElement.setAttribute('data-nav-style', showFloatingNav ? 'minimalistic' : 'standard');
         return () => document.documentElement.removeAttribute('data-nav-style');
-    }, [isMinimalistic]);
+    }, [showFloatingNav]);
 
-    if (!isMinimalistic) return null;
-    if (!simplified && !VISIBLE_ROUTES.has(route)) return null;
+    if (!showFloatingNav) return null;
 
     const selected = route === 'continue_watching' ? 'library' : route;
 
