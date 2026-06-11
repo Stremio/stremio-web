@@ -6,19 +6,25 @@ import FloatingNavBarContainer from 'stremio/components/FloatingNavBar/FloatingN
 import ServicesToaster from './ServicesToaster';
 import ProfilePinGate from './ProfilePinGate';
 
+const isOfflineAccessRoute = () => /^#?\/(?:downloads(?:$|\?)|player\/)/.test(window.location.hash);
+
 const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const profile = useProfile();
     const { userProfiles, currentProfile } = useProfiles();
     const [isProfileSessionAuthed, setProfileSessionAuthed] = React.useState(false);
+    const [isOffline, setIsOffline] = React.useState(() => navigator.onLine === false);
+    const [offlineAccessRouteActive, setOfflineAccessRouteActive] = React.useState(isOfflineAccessRoute);
     const authKeyRef = React.useRef(profile?.auth?.key);
 
-    const profileSessionActive =
+    const profileSessionRequired =
         profile?.hasPremium === true &&
         (
             (userProfiles?.length ?? 0) > 1 ||
             currentProfile?.hasPin === true
         ) &&
         !isProfileSessionAuthed;
+    const downloadsOfflineAccess = profileSessionRequired && isOffline && offlineAccessRouteActive;
+    const profileSessionActive = profileSessionRequired && !downloadsOfflineAccess;
 
     const markProfileSessionAuthed = React.useCallback(() => {
         setProfileSessionAuthed(true);
@@ -37,6 +43,31 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             setProfileSessionAuthed(true);
         }
     }, [profile?.auth]);
+
+    React.useEffect(() => {
+        const updateOnlineStatus = () => {
+            setIsOffline(navigator.onLine === false);
+        };
+        const updateRoute = () => {
+            setOfflineAccessRouteActive(isOfflineAccessRoute());
+        };
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        window.addEventListener('hashchange', updateRoute);
+
+        return () => {
+            window.removeEventListener('online', updateOnlineStatus);
+            window.removeEventListener('offline', updateOnlineStatus);
+            window.removeEventListener('hashchange', updateRoute);
+        };
+    }, []);
+
+    React.useEffect(() => {
+        if (profileSessionRequired && isOffline && !offlineAccessRouteActive) {
+            window.location.replace('#/downloads');
+        }
+    }, [profileSessionRequired, isOffline, offlineAccessRouteActive]);
 
     return (
         <>
