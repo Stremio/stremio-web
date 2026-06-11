@@ -45,7 +45,7 @@ const NavMenuContent = ({ onClick }) => {
     const profileName = React.useMemo(() => {
         if (!profile.auth) return t('ANONYMOUS_USER');
 
-        if (profile.hasPremium && currentProfile.name) return currentProfile.name;
+        if (profile.hasPremium && currentProfile?.name) return currentProfile.name;
 
         return profile.auth.user.email;
     }, [profile, currentProfile]);
