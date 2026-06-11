@@ -46,7 +46,11 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
 
     React.useEffect(() => {
         const updateOnlineStatus = () => {
-            setIsOffline(navigator.onLine === false);
+            const isOffline = navigator.onLine === false;
+            setIsOffline(isOffline);
+            if (isOffline) {
+                setProfileSessionAuthed(false);
+            }
         };
         const updateRoute = () => {
             setOfflineAccessRouteActive(isOfflineAccessRoute());
@@ -55,11 +59,13 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         window.addEventListener('online', updateOnlineStatus);
         window.addEventListener('offline', updateOnlineStatus);
         window.addEventListener('hashchange', updateRoute);
+        const onlineStatusPoll = setInterval(updateOnlineStatus, 5000);
 
         return () => {
             window.removeEventListener('online', updateOnlineStatus);
             window.removeEventListener('offline', updateOnlineStatus);
             window.removeEventListener('hashchange', updateRoute);
+            clearInterval(onlineStatusPoll);
         };
     }, []);
 
