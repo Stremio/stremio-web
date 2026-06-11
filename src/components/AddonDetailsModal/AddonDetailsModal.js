@@ -53,7 +53,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
     const platform = usePlatform();
     const addonDetails = useAddonDetails(transportUrl);
     const [applyForAll, setApplyForAll] = React.useState(false);
-    const addonCheckboxes = React.useMemo(() => profile.hasPremium && currentProfile.isMaster && userProfiles.length > 1 ? [
+    const addonCheckboxes = React.useMemo(() => profile.hasPremium && currentProfile?.isMaster && userProfiles.length > 1 ? [
         {
             label: t('ADDON_APPLY_FOR_ALL_PROFILES'),
             checked: applyForAll,
