@@ -6,6 +6,7 @@ const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
 const { useCore } = require('stremio/core');
 const { usePlatform, useToast } = require('stremio/common');
+const { default: ensureVideoDownloadUrl } = require('stremio/common/ensureVideoDownloadUrl');
 const Option = require('./Option');
 const styles = require('./styles');
 const { default: useSupporters } = require('stremio/common/useSupporters');
@@ -17,12 +18,16 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
     const toast = useToast();
     const premium = useSupporters();
     const [streamingUrl, downloadUrl, magnetUrl] = React.useMemo(() => {
+        const download = stream?.deepLinks?.externalPlayer?.download;
         return stream !== null ?
             stream.deepLinks &&
             stream.deepLinks.externalPlayer &&
             [
                 stream.deepLinks.externalPlayer.streaming,
-                stream.deepLinks.externalPlayer.download,
+                typeof download === 'string' ?
+                    ensureVideoDownloadUrl(download)
+                    :
+                    download,
                 stream.deepLinks.externalPlayer.magnet,
             ]
             :
@@ -70,11 +75,11 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
                 }
             });
         } else {
-            if (streamingUrl || downloadUrl) {
-                platform.openExternal(streamingUrl || downloadUrl);
+            if (downloadUrl) {
+                platform.openExternal(downloadUrl);
             }
         }
-    }, [streamingUrl, downloadUrl, premium]);
+    }, [downloadUrl, premium]);
 
     const onCopyMagnetButtonClick = React.useCallback(() => {
         if (magnetUrl) {
