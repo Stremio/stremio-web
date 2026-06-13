@@ -5,7 +5,7 @@ const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
 const { useCore } = require('stremio/core');
-const { usePlatform, useToast } = require('stremio/common');
+const { usePlatform, useToast, useStreamingServer } = require('stremio/common');
 const { default: ensureVideoDownloadUrl } = require('stremio/common/ensureVideoDownloadUrl');
 const Option = require('./Option');
 const styles = require('./styles');
@@ -17,6 +17,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
     const platform = usePlatform();
     const toast = useToast();
     const premium = useSupporters();
+    const streamingServer = useStreamingServer();
     const [streamingUrl, downloadUrl, magnetUrl] = React.useMemo(() => {
         const download = stream?.deepLinks?.externalPlayer?.download;
         return stream !== null ?
@@ -25,14 +26,18 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
             [
                 stream.deepLinks.externalPlayer.streaming,
                 typeof download === 'string' ?
-                    ensureVideoDownloadUrl(download)
+                    ensureVideoDownloadUrl(download, [
+                        streamingServer.baseUrl,
+                        streamingServer.remoteUrl,
+                        streamingServer.selected?.transportUrl,
+                    ])
                     :
                     download,
                 stream.deepLinks.externalPlayer.magnet,
             ]
             :
             [null, null, null];
-    }, [stream]);
+    }, [stream, streamingServer.baseUrl, streamingServer.remoteUrl, streamingServer.selected?.transportUrl]);
     const externalDevices = React.useMemo(() => {
         return playbackDevices.filter(({ type }) => type === 'external');
     }, [playbackDevices]);

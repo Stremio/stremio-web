@@ -94,10 +94,14 @@ const Stream = ({ className, videoId, videoReleased, addonName, name, descriptio
     const downloadLink = React.useMemo(() => {
         const download = deepLinks?.externalPlayer?.download;
         return typeof download === 'string' ?
-            ensureVideoDownloadUrl(download)
+            ensureVideoDownloadUrl(download, [
+                streamingServer.baseUrl,
+                streamingServer.remoteUrl,
+                streamingServer.selected?.transportUrl,
+            ])
             :
             download;
-    }, [deepLinks]);
+    }, [deepLinks, streamingServer.baseUrl, streamingServer.remoteUrl, streamingServer.selected?.transportUrl]);
 
     const magnetLink = React.useMemo(() => {
         return deepLinks?.externalPlayer?.magnet;
