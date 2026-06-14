@@ -7,12 +7,12 @@ import useRouteInfo from './useRouteInfo';
 import FloatingNavBar from './FloatingNavBar';
 
 const TABS = [
-    { id: 'board', label: 'Board', icon: 'home', href: '#/' },
-    { id: 'discover', label: 'Discover', icon: 'discover', href: '#/discover' },
-    { id: 'library', label: 'Library', icon: 'library', href: '#/library' },
-    { id: 'calendar', label: 'Calendar', icon: 'calendar', href: '#/calendar' },
-    { id: 'addons', label: 'ADDONS', icon: 'addons', href: '#/addons' },
-    { id: 'settings', label: 'SETTINGS', icon: 'settings', href: '#/settings' },
+    { id: 'board', label: 'Board', icon: 'home', to: '/' },
+    { id: 'discover', label: 'Discover', icon: 'discover', to: '/discover' },
+    { id: 'library', label: 'Library', icon: 'library', to: '/library' },
+    { id: 'calendar', label: 'Calendar', icon: 'calendar', to: '/calendar' },
+    { id: 'addons', label: 'ADDONS', icon: 'addons', to: '/addons' },
+    { id: 'settings', label: 'SETTINGS', icon: 'settings', to: '/settings' },
 ];
 
 const VISIBLE_ROUTES = new Set([

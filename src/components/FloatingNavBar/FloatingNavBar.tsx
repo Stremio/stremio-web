@@ -10,7 +10,7 @@ type Tab = {
     id: string;
     label: string;
     icon: string;
-    href: string;
+    to: string;
 };
 
 type Props = {

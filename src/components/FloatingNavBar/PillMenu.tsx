@@ -15,6 +15,7 @@ import { useCore } from 'stremio/core';
 import { withCoreSuspender } from 'stremio/common/CoreSuspender';
 import { useTranslation } from 'react-i18next';
 import classnames from 'classnames';
+import { Link } from 'react-router-dom';
 import styles from './FloatingNavBar.less';
 
 type Props = {
@@ -156,15 +157,15 @@ const PillMenuDropdown = ({ pos, onClose, simplified }: DropdownProps) => {
                     <div className={styles['profile-email']}>{profileName}</div>
                     <div className={styles['profile-buttons']}>
                         {!simplified && profile.hasPremium && profile.auth !== null && (
-                            <a href={'#/user-profiles'} className={styles['profile-action']} onClick={onClose}>
+                            <Link to={'/user-profiles'} className={styles['profile-action']} onClick={onClose}>
                                 <Icon className={styles['profile-action-icon']} name={'replay'} />
                                 {t('USER_PROFILES_SWITCH_PROFILE')}
-                            </a>
+                            </Link>
                         )}
                         {profile.auth === null ? (
-                            <a href={'#/intro'} className={styles['profile-action']} onClick={onClose}>
+                            <Link to={'/intro'} className={styles['profile-action']} onClick={onClose}>
                                 {t('LOG_IN')} / {t('SIGN_UP')}
-                            </a>
+                            </Link>
                         ) : (
                             <div className={styles['profile-action']} onClick={onLogout}>
                                 <Icon className={styles['profile-action-icon']} name={'exit'} />
@@ -178,28 +179,28 @@ const PillMenuDropdown = ({ pos, onClose, simplified }: DropdownProps) => {
                 <>
                     <div className={styles['profile-menu-divider']} />
                     {profile.hasPremium && profile.auth !== null && !profile.auth.user.parent_id && (
-                        <a href={'#/manage-profiles'} className={styles['profile-menu-item']} onClick={onClose}>
+                        <Link to={'/manage-profiles'} className={styles['profile-menu-item']} onClick={onClose}>
                             <Icon className={styles['profile-menu-icon']} name={'person-outline-edit'} />
                             <span className={styles['profile-menu-item-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</span>
                             <SupporterBadge size={'icon-only'} className={styles['profile-menu-supporter-badge']} />
-                        </a>
+                        </Link>
                     )}
                     {showAddons && (
-                        <a href={'#/addons'} className={styles['profile-menu-item']} onClick={onClose}>
+                        <Link to={'/addons'} className={styles['profile-menu-item']} onClick={onClose}>
                             <Icon className={styles['profile-menu-icon']} name={'addons-outline'} />
                             <span>{t('ADDONS')}</span>
-                        </a>
+                        </Link>
                     )}
-                    <a href={'#/settings'} className={styles['profile-menu-item']} onClick={onClose}>
+                    <Link to={'/settings'} className={styles['profile-menu-item']} onClick={onClose}>
                         <Icon className={styles['profile-menu-icon']} name={'settings'} />
                         <span>{t('SETTINGS')}</span>
-                    </a>
+                    </Link>
                     {profile.hasPremium && (
-                        <a href={'#/downloads'} className={styles['profile-menu-item']} onClick={onClose}>
+                        <Link to={'/downloads'} className={styles['profile-menu-item']} onClick={onClose}>
                             <Icon className={styles['profile-menu-icon']} name={'download'} />
                             <span className={styles['profile-menu-item-label']}>{t('DOWNLOADS')}</span>
                             <SupporterBadge size={'icon-only'} className={styles['profile-menu-supporter-badge']} />
-                        </a>
+                        </Link>
                     )}
                     <div className={styles['profile-menu-item']} onClick={onPlayUrl}>
                         <Icon className={styles['profile-menu-icon']} name={'magnet-link'} />

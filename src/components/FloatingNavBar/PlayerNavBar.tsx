@@ -6,6 +6,7 @@ import Button from 'stremio/components/Button';
 import useFullscreen from 'stremio/common/Fullscreen';
 import usePWA from 'stremio/common/usePWA';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import styles from './PlayerNavBar.less';
 
 type HdrInfo = {
@@ -22,12 +23,13 @@ type Props = {
 
 const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseMove, onMouseOver }: Props) => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
     const [isIOSPWA] = usePWA();
 
     const onBack = useCallback(() => {
-        window.history.back();
-    }, []);
+        navigate(-1);
+    }, [navigate]);
 
     return (
         <nav className={className} onMouseMove={onMouseMove} onMouseOver={onMouseOver}>

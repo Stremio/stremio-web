@@ -3,6 +3,7 @@
 import React, { memo, useCallback } from 'react';
 import classnames from 'classnames';
 import { default as Icon } from '@stremio/stremio-icons/react';
+import { useNavigate } from 'react-router';
 import styles from './FloatingNavBar.less';
 
 const LOGO_SRC = require('/assets/images/stremio_symbol.png');
@@ -12,9 +13,11 @@ type Props = {
 };
 
 const LogoPill = memo(({ backButton }: Props) => {
+    const navigate = useNavigate();
+
     const onBack = useCallback(() => {
-        window.history.back();
-    }, []);
+        navigate(-1);
+    }, [navigate]);
 
     return (
         <div className={classnames(styles['logo-pill'], { [styles['logo-pill-back']]: backButton, [styles['logo-pill-symbol']]: !backButton })} onClick={backButton ? onBack : undefined} style={backButton ? { cursor: 'pointer' } : undefined}>

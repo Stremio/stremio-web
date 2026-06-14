@@ -10,12 +10,15 @@ import { default as usePlayUrl } from 'stremio/common/usePlayUrl';
 import useSearchHistory from './useSearchHistory';
 import useLocalSearch from './useLocalSearch';
 import styles from './FloatingNavBar.less';
+import { useNavigate } from 'react-router';
+import { Link } from 'react-router-dom';
+import { default as toPath } from 'stremio/common/toPath';
 
 type Tab = {
     id: string;
     label: string;
     icon: string;
-    href: string;
+    to: string;
 };
 
 type Props = {
@@ -26,6 +29,7 @@ type Props = {
 
 const RoutePill = memo(({ tabs, selected, query }: Props) => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const containerRef = useRef<HTMLElement>(null);
     const indicatorRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -108,7 +112,7 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
     }, []);
 
     const onSearchClick = useCallback(() => {
-        window.location.hash = '#/search';
+        navigate('/search');
     }, []);
 
     const onChange = useCallback(() => {
@@ -128,7 +132,7 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
     const onSubmit = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
         const value = (event.target as HTMLInputElement).value.trim();
         if (value) {
-            window.location.hash = `/search?search=${encodeURIComponent(value)}`;
+            navigate(`/search?search=${encodeURIComponent(value)}`);
             setDropdownOpen(false);
         }
     }, []);
@@ -136,7 +140,7 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
     const onKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.key === 'Escape') {
             setDropdownOpen(false);
-            window.location.hash = '#/';
+            navigate('/search');
         }
     }, []);
 
@@ -145,13 +149,13 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
             inputRef.current.value = '';
             setCurrentQuery('');
             inputRef.current.focus();
-            window.location.hash = '/search';
+            navigate('/search');
         }
     }, []);
 
     const onClose = useCallback(() => {
         setDropdownOpen(false);
-        window.location.hash = '#/';
+        navigate('/');
     }, []);
 
     const onInputClick = useCallback(() => {
@@ -171,9 +175,9 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
             <div ref={indicatorRef} className={styles['route-indicator']} />
             <div className={classnames(styles['tabs-layer'], { [styles['tabs-layer-hidden']]: searching })}>
                 {tabs.map((tab) => (
-                    <a
+                    <Link
                         key={tab.id}
-                        href={tab.href}
+                        to={tab.to}
                         data-tab-id={tab.id}
                         className={classnames(styles['route-tab'], {
                             [styles['route-tab-active']]: selected === tab.id,
@@ -183,7 +187,7 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
                             className={styles['route-tab-icon']}
                             name={selected === tab.id ? tab.icon : `${tab.icon}-outline`}
                         />
-                    </a>
+                    </Link>
                 ))}
                 <div className={styles['route-tab']} onClick={onSearchClick}>
                     <Icon className={styles['route-tab-icon']} name={'search'} />
@@ -223,10 +227,10 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
                                 </button>
                             </div>
                             {searchHistory.items.slice(0, 8).map(({ query, deepLinks }, index) => (
-                                <a key={index} className={styles['search-dropdown-item']} href={deepLinks.search} onClick={onDropdownItemClick}>
+                                <Link key={index} className={styles['search-dropdown-item']} to={toPath(deepLinks.search)} onClick={onDropdownItemClick}>
                                     <Icon className={styles['search-dropdown-item-icon']} name={'time'} />
                                     <span className={styles['search-dropdown-item-label']}>{query}</span>
-                                </a>
+                                </Link>
                             ))}
                         </div>
                     )}
@@ -236,10 +240,10 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
                                 <span className={styles['search-dropdown-title']}>{t('SEARCH_SUGGESTIONS')}</span>
                             </div>
                             {localSearch.items.map(({ query, deepLinks }, index) => (
-                                <a key={index} className={styles['search-dropdown-item']} href={deepLinks.search} onClick={onDropdownItemClick}>
+                                <Link key={index} className={styles['search-dropdown-item']} to={toPath(deepLinks.search)} onClick={onDropdownItemClick}>
                                     <Icon className={styles['search-dropdown-item-icon']} name={'search'} />
                                     <span className={styles['search-dropdown-item-label']}>{query}</span>
-                                </a>
+                                </Link>
                             ))}
                         </div>
                     )}

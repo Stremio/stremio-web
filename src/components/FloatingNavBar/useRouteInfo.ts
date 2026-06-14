@@ -1,56 +1,23 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import { useState, useEffect } from 'react';
-
-const ROUTE_PATTERNS: [string, RegExp][] = [
-    ['board', /^#?\/?(?:board)?$/],
-    ['discover', /^#?\/discover/],
-    ['library', /^#?\/library/],
-    ['calendar', /^#?\/calendar/],
-    ['continue_watching', /^#?\/continuewatching/],
-    ['search', /^#?\/search/],
-    ['downloads', /^#?\/downloads/],
-    ['addons', /^#?\/addons/],
-    ['profiles', /^#?\/user-profiles$/],
-    ['manage_profiles', /^#?\/manage-profiles/],
-    ['settings', /^#?\/settings/],
-    ['metadetails', /^#?\/(?:metadetails|detail)\//],
-    ['player', /^#?\/player\//],
-    ['intro', /^#?\/intro$/],
-];
+import { matchPath, useLocation } from 'react-router';
+import { useSearchParams } from 'react-router-dom';
+import { routerPaths } from 'stremio/common/routerPaths';
 
 type RouteInfo = {
     route: string;
     query: string | null;
 };
 
-const parseHash = (hash: string): RouteInfo => {
-    const [path, search] = hash.split('?');
-
-    let route = '';
-    for (const [name, pattern] of ROUTE_PATTERNS) {
-        if (pattern.test(path)) {
-            route = name;
-            break;
-        }
-    }
-
-    const params = new URLSearchParams(search || '');
-    const query = params.get('search') || params.get('query') || null;
-
-    return { route, query };
-};
-
 const useRouteInfo = (): RouteInfo => {
-    const [info, setInfo] = useState<RouteInfo>(() => parseHash(window.location.hash));
+    const location = useLocation();
+    const [searchParams] = useSearchParams();
+    const route = routerPaths.find((route) => matchPath({ path: route.path, end: true }, location.pathname));
 
-    useEffect(() => {
-        const onChange = () => setInfo(parseHash(window.location.hash));
-        window.addEventListener('hashchange', onChange);
-        return () => window.removeEventListener('hashchange', onChange);
-    }, []);
-
-    return info;
+    return {
+        route: route?.id ?? '',
+        query: searchParams.get('search') || searchParams.get('query'),
+    };
 };
 
 export default useRouteInfo;
