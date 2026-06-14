@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router';
 import { useProfiles, withCoreSuspender } from 'stremio/common';
 import { MainNavBars } from 'stremio/components';
 import useProfilesManager from 'stremio/common/useProfilesManager';
@@ -9,24 +10,19 @@ import Profiles from './Profiles';
 import Form from './Form';
 import styles from './ManageProfiles.less';
 
-type Props = {
-    urlParams: {
-        id: string,
-    }
-};
-
-const ManageProfiles = ({ urlParams }: Props) => {
+const ManageProfiles = () => {
     const { t } = useTranslation();
+    const { id } = useParams();
     const { userProfiles } = useProfiles();
 
     const profileId = useMemo(() => {
-        if (urlParams.id) {
-            return urlParams.id;
+        if (id) {
+            return id;
         }
         const master = userProfiles?.find((p) => p.isMaster);
 
         return master?._id || '';
-    }, [urlParams.id, userProfiles]);
+    }, [id, userProfiles]);
 
     const profilesManager = useProfilesManager(profileId);
 
@@ -45,10 +41,10 @@ const ManageProfiles = ({ urlParams }: Props) => {
     }, [profilesManager?.profiles, userProfiles]);
 
     React.useEffect(() => {
-        if (!urlParams.id && profileId && profileId !== 'add') {
+        if (!id && profileId && profileId !== 'add') {
             window.location.replace(`#/manage-profiles/${profileId}`);
         }
-    }, [urlParams.id, profileId]);
+    }, [id, profileId]);
 
     return (
         <MainNavBars

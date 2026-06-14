@@ -6,6 +6,7 @@ import { useProfiles, withCoreSuspender } from 'stremio/common';
 import { HorizontalNavBar } from 'stremio/components';
 import { Profile } from './Profile';
 import styles from './UserProfiles.less';
+import { useNavigate } from 'react-router';
 
 type Props = {
     onCurrentProfileSelected?: () => void,
@@ -13,6 +14,7 @@ type Props = {
 
 const UserProfiles = ({ onCurrentProfileSelected }: Props) => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const { userProfiles, currentProfile, switchProfile } = useProfiles();
 
     const onSwitchProfile = (profileId?: string, pin?: string) => {
@@ -20,7 +22,7 @@ const UserProfiles = ({ onCurrentProfileSelected }: Props) => {
             if (onCurrentProfileSelected) {
                 onCurrentProfileSelected();
             } else {
-                window.location.replace('#/');
+                navigate('/');
             }
 
             return;

@@ -17,12 +17,12 @@ type Props = {
 };
 
 const ALL_TABS = [
-    { id: 'board', label: 'Board', icon: 'home', href: '#/' },
-    { id: 'discover', label: 'Discover', icon: 'discover', href: '#/discover' },
-    { id: 'library', label: 'Library', icon: 'library', href: '#/library' },
-    { id: 'calendar', label: 'Calendar', icon: 'calendar', href: '#/calendar' },
-    { id: 'addons', label: 'ADDONS', icon: 'addons', href: '#/addons' },
-    { id: 'settings', label: 'SETTINGS', icon: 'settings', href: '#/settings' },
+    { id: 'board', label: 'Board', icon: 'home', href: '/' },
+    { id: 'discover', label: 'Discover', icon: 'discover', href: '/discover' },
+    { id: 'library', label: 'Library', icon: 'library', href: '/library' },
+    { id: 'calendar', label: 'Calendar', icon: 'calendar', href: '/calendar' },
+    { id: 'addons', label: 'ADDONS', icon: 'addons', href: '/addons' },
+    { id: 'settings', label: 'SETTINGS', icon: 'settings', href: '/settings' },
 ] as const;
 
 const TABS_WITH_ADDONS = [...ALL_TABS];
