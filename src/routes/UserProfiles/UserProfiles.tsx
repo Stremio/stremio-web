@@ -2,17 +2,20 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import Icon from '@stremio/stremio-icons/react';
 import { useProfiles, withCoreSuspender } from 'stremio/common';
-import { HorizontalNavBar } from 'stremio/components';
+import { Button, HorizontalNavBar } from 'stremio/components';
 import { Profile } from './Profile';
 import styles from './UserProfiles.less';
 import { useNavigate } from 'react-router';
 
 type Props = {
+    isOffline?: boolean,
+    onRequestDownloads?: () => void,
     onCurrentProfileSelected?: () => void,
 };
 
-const UserProfiles = ({ onCurrentProfileSelected }: Props) => {
+const UserProfiles = ({ isOffline, onRequestDownloads, onCurrentProfileSelected }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { userProfiles, currentProfile, switchProfile } = useProfiles();
@@ -53,6 +56,14 @@ const UserProfiles = ({ onCurrentProfileSelected }: Props) => {
                         );
                     })}
                 </div>
+                {
+                    isOffline ?
+                        <Button className={styles['button']} onClick={onRequestDownloads}>
+                            <Icon className={styles['button-icon']} name={'download'} />
+                            <div className={styles['label']}>{t('DOWNLOADS')}</div>
+                        </Button>
+                        : null
+                }
             </div>
         </div>
     );

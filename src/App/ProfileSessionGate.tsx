@@ -1,19 +1,22 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import React from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { useProfile, useProfiles, withCoreSuspender } from 'stremio/common';
 import FloatingNavBarContainer from 'stremio/components/FloatingNavBar/FloatingNavBarContainer';
 import ServicesToaster from './ServicesToaster';
 import ProfilePinGate from './ProfilePinGate';
 
-const isOfflineAccessRoute = () => /^#?\/(?:downloads(?:$|\?)|player\/)/.test(window.location.hash);
+const isOfflineAccessRoute = (pathname: string) => /^\/(?:downloads|player\/)/.test(pathname);
 
 const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const profile = useProfile();
+    const location = useLocation();
+    const navigate = useNavigate();
     const { userProfiles, currentProfile } = useProfiles();
     const [isProfileSessionAuthed, setProfileSessionAuthed] = React.useState(false);
     const [isOffline, setIsOffline] = React.useState(() => navigator.onLine === false);
-    const [offlineAccessRouteActive, setOfflineAccessRouteActive] = React.useState(isOfflineAccessRoute);
+    const [downloadsAccess, setDownloadsAccess] = React.useState(false);
     const authKeyRef = React.useRef(profile?.auth?.key);
 
     const profileSessionRequired =
@@ -23,12 +26,18 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             currentProfile?.hasPin === true
         ) &&
         !isProfileSessionAuthed;
-    const downloadsOfflineAccess = profileSessionRequired && isOffline && offlineAccessRouteActive;
-    const profileSessionActive = profileSessionRequired && !downloadsOfflineAccess;
+    const profileSessionActive =
+        profileSessionRequired &&
+        !(downloadsAccess && isOfflineAccessRoute(location.pathname));
 
     const markProfileSessionAuthed = React.useCallback(() => {
         setProfileSessionAuthed(true);
     }, []);
+
+    const onRequestDownloads = React.useCallback(() => {
+        setDownloadsAccess(true);
+        navigate('/downloads');
+    }, [navigate]);
 
     React.useEffect(() => {
         const prevKey = authKeyRef.current;
@@ -46,34 +55,19 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
 
     React.useEffect(() => {
         const updateOnlineStatus = () => {
-            const isOffline = navigator.onLine === false;
-            setIsOffline(isOffline);
-            if (isOffline) {
-                setProfileSessionAuthed(false);
-            }
-        };
-        const updateRoute = () => {
-            setOfflineAccessRouteActive(isOfflineAccessRoute());
+            setIsOffline(navigator.onLine === false);
         };
 
         window.addEventListener('online', updateOnlineStatus);
         window.addEventListener('offline', updateOnlineStatus);
-        window.addEventListener('hashchange', updateRoute);
         const onlineStatusPoll = setInterval(updateOnlineStatus, 5000);
 
         return () => {
             window.removeEventListener('online', updateOnlineStatus);
             window.removeEventListener('offline', updateOnlineStatus);
-            window.removeEventListener('hashchange', updateRoute);
             clearInterval(onlineStatusPoll);
         };
     }, []);
-
-    React.useEffect(() => {
-        if (profileSessionRequired && isOffline && !offlineAccessRouteActive) {
-            window.location.replace('#/downloads');
-        }
-    }, [profileSessionRequired, isOffline, offlineAccessRouteActive]);
 
     return (
         <>
@@ -81,6 +75,8 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             <ServicesToaster onProfileSwitched={markProfileSessionAuthed} />
             <ProfilePinGate
                 active={profileSessionActive}
+                isOffline={isOffline}
+                onRequestDownloads={onRequestDownloads}
                 onProfileSessionAuthed={markProfileSessionAuthed}
             >
                 {children}

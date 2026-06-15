@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import Icon from '@stremio/stremio-icons/react';
 import { Avatar, BottomSheet, ModalDialog, PinCodeModal } from 'stremio/components';
 import { useAvatar } from 'stremio/common/useAvatar';
 import classNames from 'classnames';
@@ -60,7 +61,16 @@ const Profile = (props: Props) => {
             className={classNames(styles['profile'], { [styles['selected']]: props.selected })}
             onClick={onClick}
         >
-            <Avatar src={avatarUrl} className={styles['avatar']} small />
+            <div className={styles['avatar-wrapper']}>
+                <Avatar src={avatarUrl} className={styles['avatar']} small />
+                {
+                    props.hasPin ?
+                        <div className={styles['lock-badge']}>
+                            <Icon className={styles['lock-icon']} name={'lock'} />
+                        </div>
+                        : null
+                }
+            </div>
             <div className={styles['content']}>
                 <div className={styles['header']}>{props.name}</div>
                 {

@@ -9,7 +9,35 @@
     width: 12rem;
     color: var(--primary-foreground-color);
     padding: 1.5rem;
+    cursor: pointer;
     opacity: 0.5;
+    transition: opacity 0.15s ease-out;
+
+    .avatar-wrapper {
+        position: relative;
+        display: inline-flex;
+        margin-bottom: 2rem;
+
+        .lock-badge {
+            position: absolute;
+            right: 6%;
+            bottom: 6%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30%;
+            height: 30%;
+            border-radius: 50%;
+            border: 0.15rem solid var(--primary-foreground-color);
+            background-color: var(--primary-accent-color);
+
+            .lock-icon {
+                width: 55%;
+                height: 55%;
+                color: var(--primary-foreground-color);
+            }
+        }
+    }
 
     .avatar {
         display: flex;
@@ -20,7 +48,6 @@
         border-radius: 4rem;
         border: 2px solid var(--primary-foreground-color);
         font-size: 3rem;
-        margin-bottom: 2rem;
 
         .icon {
             opacity: 0.6;
@@ -52,6 +79,10 @@
         }
     }
 
+    &:hover {
+        opacity: 1;
+    }
+
     &.selected {
         opacity: 1;
 
@@ -68,7 +99,6 @@
             height: 7rem;
             border-radius: 3.5rem;
             font-size: 2.5rem;
-            margin-bottom: 2rem;
         }
         .content {
             .header {
@@ -83,12 +113,15 @@
         width: 7rem;
         padding: 1rem 0.5rem;
 
+        .avatar-wrapper {
+            margin-bottom: 0.75rem;
+        }
+
         .avatar {
             width: 5rem;
             height: 5rem;
             border-radius: 2.5rem;
             font-size: 2rem;
-            margin-bottom: 0.75rem;
         }
 
         .content {
