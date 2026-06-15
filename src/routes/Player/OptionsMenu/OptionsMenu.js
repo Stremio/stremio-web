@@ -19,20 +19,16 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
     const premium = useSupporters();
     const streamingServer = useStreamingServer();
     const [streamingUrl, downloadUrl, magnetUrl] = React.useMemo(() => {
-        const download = stream?.deepLinks?.externalPlayer?.download;
         return stream !== null ?
             stream.deepLinks &&
             stream.deepLinks.externalPlayer &&
             [
                 stream.deepLinks.externalPlayer.streaming,
-                typeof download === 'string' ?
-                    ensureVideoDownloadUrl(download, [
-                        streamingServer.baseUrl,
-                        streamingServer.remoteUrl,
-                        streamingServer.selected?.transportUrl,
-                    ])
-                    :
-                    download,
+                ensureVideoDownloadUrl(stream.deepLinks.externalPlayer.download, [
+                    streamingServer.baseUrl,
+                    streamingServer.remoteUrl,
+                    streamingServer.selected?.transportUrl,
+                ]),
                 stream.deepLinks.externalPlayer.magnet,
             ]
             :

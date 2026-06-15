@@ -1,19 +1,11 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-const ensureVideoDownloadUrl = (url: string, streamingServerUrls: (string | null | undefined)[]): string => {
-    if (url.length === 0) {
-        return url;
-    }
-
+const ensureVideoDownloadUrl = (url: string | null | undefined, streamingServerUrls: (string | null | undefined)[]): string | null | undefined => {
     try {
-        const parsedUrl = new URL(url);
+        const parsedUrl = new URL(url ?? '');
         const isStreamingServerUrl = streamingServerUrls.some((streamingServerUrl) => {
-            if (typeof streamingServerUrl !== 'string') {
-                return false;
-            }
-
             try {
-                return parsedUrl.origin === new URL(streamingServerUrl).origin;
+                return parsedUrl.origin === new URL(streamingServerUrl ?? '').origin;
             } catch {
                 return false;
             }
