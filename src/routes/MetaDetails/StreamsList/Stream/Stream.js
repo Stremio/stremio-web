@@ -7,6 +7,7 @@ const { default: Icon } = require('@stremio/stremio-icons/react');
 const { t } = require('i18next');
 const { useCore } = require('stremio/core');
 const { useProfile, usePlatform, useToast, useBinaryState, useStreamingServer } = require('stremio/common');
+const { default: ensureVideoDownloadUrl } = require('stremio/common/ensureVideoDownloadUrl');
 const { Button, Image, Popup } = require('stremio/components');
 const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
 const StreamPlaceholder = require('./StreamPlaceholder');
@@ -91,8 +92,16 @@ const Stream = ({ className, videoId, videoReleased, addonName, name, descriptio
     }, [deepLinks]);
 
     const downloadLink = React.useMemo(() => {
-        return deepLinks?.externalPlayer?.download;
-    }, [deepLinks]);
+        const download = deepLinks?.externalPlayer?.download;
+        return typeof download === 'string' ?
+            ensureVideoDownloadUrl(download, [
+                streamingServer.baseUrl,
+                streamingServer.remoteUrl,
+                streamingServer.selected?.transportUrl,
+            ])
+            :
+            download;
+    }, [deepLinks, streamingServer.baseUrl, streamingServer.remoteUrl, streamingServer.selected?.transportUrl]);
 
     const magnetLink = React.useMemo(() => {
         return deepLinks?.externalPlayer?.magnet;
