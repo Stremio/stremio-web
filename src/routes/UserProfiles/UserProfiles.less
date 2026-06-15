@@ -28,6 +28,7 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
+            gap: 1rem;
             margin-bottom: 5rem;
         }
 
@@ -38,6 +39,7 @@
             align-items: center;
             border-radius: 4rem;
             padding: 1rem 2.5rem;
+            cursor: pointer;
             background-color: var(--overlay-color);
             backdrop-filter: blur(5px);
             transition: background-color 0.1s ease-out;
@@ -47,8 +49,16 @@
                 background-color: transparent;
             }
 
+            .button-icon {
+                width: 1.5rem;
+                height: 1.5rem;
+                margin-right: 0.75rem;
+                color: var(--primary-foreground-color);
+                opacity: 0.9;
+            }
+
             .label {
-                flex: 1;
+                flex: 0 0 auto;
                 font-size: 1rem;
                 font-weight: 500;
                 max-height: 2.4em;
