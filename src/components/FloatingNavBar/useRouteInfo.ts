@@ -2,7 +2,7 @@
 
 import { matchPath, useLocation } from 'react-router';
 import { useSearchParams } from 'react-router-dom';
-import { routerPaths } from 'stremio/common/routerPaths';
+import routerPaths from 'stremio/router/routerPaths';
 
 type RouteInfo = {
     route: string;

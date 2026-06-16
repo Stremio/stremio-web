@@ -12,7 +12,7 @@ import useLocalSearch from 'stremio/components/NavBar/HorizontalNavBar/SearchBar
 import styles from './FloatingNavBar.less';
 import { useNavigate } from 'react-router';
 import { Link } from 'react-router-dom';
-import { default as toPath } from 'stremio/common/toPath';
+import { default as toPath } from 'stremio/router/toPath';
 
 type Tab = {
     id: string;
