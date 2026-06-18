@@ -2,3 +2,6 @@ minimumReleaseAgeExclude:
   - '@stremio/*'
 
 blockExoticSubdeps: false
+
+namedRegistries:
+  private: https://npm.pkg.github.com/
