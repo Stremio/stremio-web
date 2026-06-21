@@ -27,7 +27,7 @@
         "@stremio/stremio-colors": "5.2.0",
         "@stremio/stremio-core-web-premium": "private:0.58.0-premium07",
         "@stremio/stremio-icons": "5.11.0",
-        "@stremio/stremio-video-premium": "private:0.0.80",
+        "@stremio/stremio-video-premium": "private:0.0.81",
         "a-color-picker": "1.2.1",
         "bowser": "2.14.1",
         "buffer": "6.0.3",

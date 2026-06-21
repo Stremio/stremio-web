@@ -36,8 +36,8 @@ importers:
         specifier: 5.11.0
         version: 5.11.0
       '@stremio/stremio-video-premium':
-        specifier: private:0.0.80
-        version: 0.0.80
+        specifier: private:0.0.81
+        version: 0.0.81
       a-color-picker:
         specifier: 1.2.1
         version: 1.2.1
@@ -1492,8 +1492,8 @@ packages:
   '@stremio/stremio-icons@5.11.0':
     resolution: {integrity: sha512-ODS9zgPhwGyQTqS1GzmRLAjm8uvsZyOI4Pe6iN4n2e8vi4MvpcD0YsY0P7SWd8YcHO7IGct103E4N+lZPSvUSA==}
 
-  '@stremio/stremio-video-premium@0.0.80':
-    resolution: {integrity: sha512-rU40Z/zme4n/mLZ2aekDBpQ0XccW+Kf7gGUzg11umphcMgYOAJXbC6b++C+PZkkSKxS3/RUaDJVLWW26Sww5CA==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-video-premium/0.0.80/3b3e1b433e69ba468a8df822bb7481b516f84ed5}
+  '@stremio/stremio-video-premium@0.0.81':
+    resolution: {integrity: sha512-TwG/Oc/nE3bX7gPy/nGBOfFCjzSoghZHyb+Ljd9dmdfYvaux2b2yfyNvESIFoIMAXwPAOu3hDiRzdk2A5+ADtw==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-video-premium/0.0.81/a5c4e3c0b2e3c358a378f22de7ad4aa5d271ba7e}
 
   '@stylistic/eslint-plugin-jsx@4.4.1':
     resolution: {integrity: sha512-83SInq4u7z71vWwGG+6ViOtlOmZ6tSrDkMPhrvdBBTGMLA0gs22WSdhQ4vZP3oJ5Xg4ythvqeUiFSedvVxzhyA==}
@@ -6704,7 +6704,7 @@ snapshots:
 
   '@stremio/stremio-icons@5.11.0': {}
 
-  '@stremio/stremio-video-premium@0.0.80':
+  '@stremio/stremio-video-premium@0.0.81':
     dependencies:
       buffer: 6.0.3
       color: 4.2.3
