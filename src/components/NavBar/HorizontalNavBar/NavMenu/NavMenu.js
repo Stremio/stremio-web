@@ -10,7 +10,6 @@ const useProfile = require('stremio/common/useProfile');
 const { useAvatar } = require('stremio/common/useAvatar');
 const { useProfiles } = require('stremio/common/useProfiles');
 const NavMenuContent = require('./NavMenuContent');
-const { default: SimplifiedMenuContent } = require('./SimplifiedMenuContent');
 const styles = require('./styles.less');
 
 const NavMenu = (props) => {
@@ -35,18 +34,17 @@ const NavMenu = (props) => {
         props.renderLabel({
             ref,
             className: classnames(className, { 'active': menuOpen }),
-            onClick: popupLabelOnClick,
+            onClick: props.hidden ? undefined : popupLabelOnClick,
             children,
             profile,
             avatar: avatarUrl,
-            menuOpen
+            menuOpen,
+            hidden: props.hidden
         })
-    ), [menuOpen, popupLabelOnClick, props.renderLabel, avatarUrl]);
+    ), [menuOpen, popupLabelOnClick, props.renderLabel, avatarUrl, props.hidden]);
     const renderMenu = React.useCallback(() => {
-        return props.simplified ?
-            <SimplifiedMenuContent onClick={popupMenuOnClick} />
-            : <NavMenuContent onClick={popupMenuOnClick} />;
-    }, [props.simplified]);
+        return <NavMenuContent onClick={popupMenuOnClick} />;
+    }, [popupMenuOnClick]);
     React.useEffect(() => {
         if (!routeFocused) {
             closeMenu();
@@ -66,7 +64,7 @@ const NavMenu = (props) => {
 
 NavMenu.propTypes = {
     renderLabel: PropTypes.func,
-    simplified: PropTypes.bool,
+    hidden: PropTypes.bool,
 };
 
 module.exports = NavMenu;
