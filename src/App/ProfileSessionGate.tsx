@@ -15,8 +15,6 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const navigate = useNavigate();
     const { userProfiles, currentProfile } = useProfiles();
     const [isProfileSessionAuthed, setProfileSessionAuthed] = React.useState(false);
-    const [isOffline, setIsOffline] = React.useState(() => navigator.onLine === false);
-    const [downloadsAccess, setDownloadsAccess] = React.useState(false);
     const authKeyRef = React.useRef(profile?.auth?.key);
 
     const profileSessionRequired =
@@ -28,14 +26,13 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         !isProfileSessionAuthed;
     const profileSessionActive =
         profileSessionRequired &&
-        !(downloadsAccess && isOfflineAccessRoute(location.pathname));
+        !isOfflineAccessRoute(location.pathname);
 
     const markProfileSessionAuthed = React.useCallback(() => {
         setProfileSessionAuthed(true);
     }, []);
 
     const onRequestDownloads = React.useCallback(() => {
-        setDownloadsAccess(true);
         navigate('/downloads');
     }, [navigate]);
 
@@ -53,29 +50,12 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         }
     }, [profile?.auth]);
 
-    React.useEffect(() => {
-        const updateOnlineStatus = () => {
-            setIsOffline(navigator.onLine === false);
-        };
-
-        window.addEventListener('online', updateOnlineStatus);
-        window.addEventListener('offline', updateOnlineStatus);
-        const onlineStatusPoll = setInterval(updateOnlineStatus, 5000);
-
-        return () => {
-            window.removeEventListener('online', updateOnlineStatus);
-            window.removeEventListener('offline', updateOnlineStatus);
-            clearInterval(onlineStatusPoll);
-        };
-    }, []);
-
     return (
         <>
-            <FloatingNavBarContainer forceSimplified={profileSessionActive} />
+            <FloatingNavBarContainer forceSimplified={profileSessionRequired} />
             <ServicesToaster onProfileSwitched={markProfileSessionAuthed} />
             <ProfilePinGate
                 active={profileSessionActive}
-                isOffline={isOffline}
                 onRequestDownloads={onRequestDownloads}
                 onProfileSessionAuthed={markProfileSessionAuthed}
             >
