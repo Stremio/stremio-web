@@ -11,12 +11,11 @@ import styles from './UserProfiles.less';
 import { useNavigate } from 'react-router';
 
 type Props = {
-    isOffline?: boolean,
     onRequestDownloads?: () => void,
     onCurrentProfileSelected?: () => void,
 };
 
-const UserProfiles = ({ isOffline, onRequestDownloads, onCurrentProfileSelected }: Props) => {
+const UserProfiles = ({ onRequestDownloads, onCurrentProfileSelected }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const core = useCore();
@@ -63,14 +62,12 @@ const UserProfiles = ({ isOffline, onRequestDownloads, onCurrentProfileSelected 
                     })}
                 </div>
                 <div className={styles['actions']}>
-                    {
-                        isOffline ?
-                            <Button className={styles['button']} onClick={onRequestDownloads}>
-                                <Icon className={styles['button-icon']} name={'download'} />
-                                <div className={styles['label']}>{t('DOWNLOADS')}</div>
-                            </Button>
-                            : null
-                    }
+                    {onRequestDownloads ? (
+                        <Button className={styles['button']} onClick={onRequestDownloads}>
+                            <Icon className={styles['button-icon']} name={'download'} />
+                            <div className={styles['label']}>{t('DOWNLOADS')}</div>
+                        </Button>
+                    ) : null}
                     <Button className={styles['button']} title={t('LOG_OUT')} onClick={onLogout}>
                         <Icon className={styles['button-icon']} name={'exit'} />
                         <div className={styles['label']}>{t('LOG_OUT')}</div>
