@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { useProfiles, withCoreSuspender } from 'stremio/common';
 import { Button, HorizontalNavBar } from 'stremio/components';
+import { useCore } from 'stremio/core';
 import { Profile } from './Profile';
 import styles from './UserProfiles.less';
 import { useNavigate } from 'react-router';
@@ -18,7 +19,12 @@ type Props = {
 const UserProfiles = ({ isOffline, onRequestDownloads, onCurrentProfileSelected }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const core = useCore();
     const { userProfiles, currentProfile, switchProfile } = useProfiles();
+
+    const onLogout = React.useCallback(() => {
+        core.transport.dispatch({ action: 'Ctx', args: { action: 'Logout' } });
+    }, []);
 
     const onSwitchProfile = (profileId?: string, pin?: string) => {
         if (profileId === currentProfile?._id && !pin) {
@@ -39,7 +45,7 @@ const UserProfiles = ({ isOffline, onRequestDownloads, onCurrentProfileSelected 
             <HorizontalNavBar
                 className={styles['horizontal-nav-bar']}
                 navMenu={true}
-                simplified={true}
+                hidden={true}
             />
             <div className={styles['content']}>
                 <div className={styles['title-container']}>
@@ -56,14 +62,20 @@ const UserProfiles = ({ isOffline, onRequestDownloads, onCurrentProfileSelected 
                         );
                     })}
                 </div>
-                {
-                    isOffline ?
-                        <Button className={styles['button']} onClick={onRequestDownloads}>
-                            <Icon className={styles['button-icon']} name={'download'} />
-                            <div className={styles['label']}>{t('DOWNLOADS')}</div>
-                        </Button>
-                        : null
-                }
+                <div className={styles['actions']}>
+                    {
+                        isOffline ?
+                            <Button className={styles['button']} onClick={onRequestDownloads}>
+                                <Icon className={styles['button-icon']} name={'download'} />
+                                <div className={styles['label']}>{t('DOWNLOADS')}</div>
+                            </Button>
+                            : null
+                    }
+                    <Button className={styles['button']} title={t('LOG_OUT')} onClick={onLogout}>
+                        <Icon className={styles['button-icon']} name={'exit'} />
+                        <div className={styles['label']}>{t('LOG_OUT')}</div>
+                    </Button>
+                </div>
             </div>
         </div>
     );

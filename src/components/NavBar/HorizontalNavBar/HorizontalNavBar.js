@@ -14,7 +14,7 @@ const NavMenu = require('./NavMenu');
 const styles = require('./styles');
 const { t } = require('i18next');
 
-const HorizontalNavBar = React.memo(({ className, route, query, title, backButton, searchBar, fullscreenButton, navMenu, simplified, originPath, hdrInfo, ...props }) => {
+const HorizontalNavBar = React.memo(({ className, route, query, title, backButton, searchBar, fullscreenButton, navMenu, hidden, originPath, hdrInfo, ...props }) => {
     const navigate = useNavigate();
     const backButtonOnClick = React.useCallback(() => {
         if (originPath) {
@@ -24,10 +24,10 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
         }
     }, [originPath, navigate]);
     const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
-    const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, avatar, menuOpen }) => (
+    const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, avatar, menuOpen, hidden }) => (
         <Button ref={ref} className={classnames(className, styles['menu-toggle'], styles['menu-button-container'])} tabIndex={-1} onClick={onClick}>
             <Avatar src={avatar} className={styles['avatar']} small />
-            <Icon name={'caret-down'} className={classnames(styles['icon'], { [styles['open']]: menuOpen })} />
+            {!hidden && <Icon name={'caret-down'} className={classnames(styles['icon'], { [styles['open']]: menuOpen })} />}
             {children}
         </Button>
     ), []);
@@ -79,7 +79,7 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
                 }
                 {
                     navMenu ?
-                        <NavMenu renderLabel={renderNavMenuLabel} simplified={simplified} />
+                        <NavMenu renderLabel={renderNavMenuLabel} hidden={hidden} />
                         :
                         null
                 }
@@ -99,7 +99,7 @@ HorizontalNavBar.propTypes = {
     searchBar: PropTypes.bool,
     fullscreenButton: PropTypes.bool,
     navMenu: PropTypes.bool,
-    simplified: PropTypes.bool,
+    hidden: PropTypes.bool,
     originPath: PropTypes.string,
     hdrInfo: PropTypes.shape({
         gamma: PropTypes.string,

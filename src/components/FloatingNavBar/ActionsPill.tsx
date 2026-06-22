@@ -30,7 +30,7 @@ const ActionsPill = memo(({ simplified }: Props) => {
                     <Icon className={styles['action-icon']} name={fullscreen ? 'minimize' : 'maximize'} />
                 </Button>
             )}
-            <PillMenu simplified={simplified} />
+            <PillMenu hidden={simplified} />
         </div>
     );
 });

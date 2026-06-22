@@ -19,10 +19,10 @@ import { Link } from 'react-router-dom';
 import styles from './FloatingNavBar.less';
 
 type Props = {
-    simplified?: boolean;
+    hidden?: boolean;
 };
 
-const PillMenu = memo(({ simplified }: Props) => {
+const PillMenu = memo(({ hidden }: Props) => {
     const profile = useProfile();
     const { currentProfile } = useProfiles();
     const { avatarUrl } = useAvatar({
@@ -75,7 +75,7 @@ const PillMenu = memo(({ simplified }: Props) => {
                 ref={triggerRef}
                 className={classnames(styles['action-button'], { [styles['action-button-active']]: open })}
                 tabIndex={-1}
-                onClick={toggle}
+                onClick={hidden ? undefined : toggle}
             >
                 {showAvatar ? (
                     <div className={styles['trigger-avatar']} style={{ backgroundImage: `url('${avatarUrl}')` }} />
@@ -83,12 +83,11 @@ const PillMenu = memo(({ simplified }: Props) => {
                     <Icon className={styles['action-icon']} name={'person-outline'} />
                 )}
             </Button>
-            {open && createPortal(
+            {!hidden && open && createPortal(
                 <div ref={dropdownRef}>
                     <PillMenuDropdownWrapped
                         pos={pos}
                         onClose={() => setOpen(false)}
-                        simplified={simplified}
                     />
                 </div>,
                 document.body,
@@ -102,10 +101,9 @@ PillMenu.displayName = 'PillMenu';
 type DropdownProps = {
     pos: { top: number; right: number };
     onClose: () => void;
-    simplified?: boolean;
 };
 
-const PillMenuDropdown = ({ pos, onClose, simplified }: DropdownProps) => {
+const PillMenuDropdown = ({ pos, onClose }: DropdownProps) => {
     const { t } = useTranslation();
     const core = useCore();
     const profile = useProfile();
@@ -156,7 +154,7 @@ const PillMenuDropdown = ({ pos, onClose, simplified }: DropdownProps) => {
                     {profile.hasPremium && <div className={styles['profile-badge']}>{t('USER_PROFILES_LABEL')}</div>}
                     <div className={styles['profile-email']}>{profileName}</div>
                     <div className={styles['profile-buttons']}>
-                        {!simplified && profile.hasPremium && profile.auth !== null && (
+                        {profile.hasPremium && profile.auth !== null && (
                             <Link to={'/user-profiles'} className={styles['profile-action']} onClick={onClose}>
                                 <Icon className={styles['profile-action-icon']} name={'replay'} />
                                 {t('USER_PROFILES_SWITCH_PROFILE')}
@@ -175,43 +173,39 @@ const PillMenuDropdown = ({ pos, onClose, simplified }: DropdownProps) => {
                     </div>
                 </div>
             </div>
-            {!simplified && (
-                <>
-                    <div className={styles['profile-menu-divider']} />
-                    {profile.hasPremium && profile.auth !== null && !profile.auth.user.parent_id && (
-                        <Link to={'/manage-profiles'} className={styles['profile-menu-item']} onClick={onClose}>
-                            <Icon className={styles['profile-menu-icon']} name={'person-outline-edit'} />
-                            <span className={styles['profile-menu-item-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</span>
-                            <SupporterBadge size={'icon-only'} className={styles['profile-menu-supporter-badge']} />
-                        </Link>
-                    )}
-                    {showAddons && (
-                        <Link to={'/addons'} className={styles['profile-menu-item']} onClick={onClose}>
-                            <Icon className={styles['profile-menu-icon']} name={'addons-outline'} />
-                            <span>{t('ADDONS')}</span>
-                        </Link>
-                    )}
-                    <Link to={'/settings'} className={styles['profile-menu-item']} onClick={onClose}>
-                        <Icon className={styles['profile-menu-icon']} name={'settings'} />
-                        <span>{t('SETTINGS')}</span>
-                    </Link>
-                    {profile.hasPremium && (
-                        <Link to={'/downloads'} className={styles['profile-menu-item']} onClick={onClose}>
-                            <Icon className={styles['profile-menu-icon']} name={'download'} />
-                            <span className={styles['profile-menu-item-label']}>{t('DOWNLOADS')}</span>
-                            <SupporterBadge size={'icon-only'} className={styles['profile-menu-supporter-badge']} />
-                        </Link>
-                    )}
-                    <div className={styles['profile-menu-item']} onClick={onPlayUrl}>
-                        <Icon className={styles['profile-menu-icon']} name={'magnet-link'} />
-                        <span>{t('PLAY_URL_MAGNET_LINK')}</span>
-                    </div>
-                    <a href={'https://stremio.zendesk.com/'} target={'_blank'} rel={'noreferrer'} className={styles['profile-menu-item']} onClick={onClose}>
-                        <Icon className={styles['profile-menu-icon']} name={'help'} />
-                        <span>{t('HELP_FEEDBACK')}</span>
-                    </a>
-                </>
+            <div className={styles['profile-menu-divider']} />
+            {profile.hasPremium && profile.auth !== null && !profile.auth.user.parent_id && (
+                <Link to={'/manage-profiles'} className={styles['profile-menu-item']} onClick={onClose}>
+                    <Icon className={styles['profile-menu-icon']} name={'person-outline-edit'} />
+                    <span className={styles['profile-menu-item-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</span>
+                    <SupporterBadge size={'icon-only'} className={styles['profile-menu-supporter-badge']} />
+                </Link>
             )}
+            {showAddons && (
+                <Link to={'/addons'} className={styles['profile-menu-item']} onClick={onClose}>
+                    <Icon className={styles['profile-menu-icon']} name={'addons-outline'} />
+                    <span>{t('ADDONS')}</span>
+                </Link>
+            )}
+            <Link to={'/settings'} className={styles['profile-menu-item']} onClick={onClose}>
+                <Icon className={styles['profile-menu-icon']} name={'settings'} />
+                <span>{t('SETTINGS')}</span>
+            </Link>
+            {profile.hasPremium && (
+                <Link to={'/downloads'} className={styles['profile-menu-item']} onClick={onClose}>
+                    <Icon className={styles['profile-menu-icon']} name={'download'} />
+                    <span className={styles['profile-menu-item-label']}>{t('DOWNLOADS')}</span>
+                    <SupporterBadge size={'icon-only'} className={styles['profile-menu-supporter-badge']} />
+                </Link>
+            )}
+            <div className={styles['profile-menu-item']} onClick={onPlayUrl}>
+                <Icon className={styles['profile-menu-icon']} name={'magnet-link'} />
+                <span>{t('PLAY_URL_MAGNET_LINK')}</span>
+            </div>
+            <a href={'https://stremio.zendesk.com/'} target={'_blank'} rel={'noreferrer'} className={styles['profile-menu-item']} onClick={onClose}>
+                <Icon className={styles['profile-menu-icon']} name={'help'} />
+                <span>{t('HELP_FEEDBACK')}</span>
+            </a>
         </div>
     );
 };
