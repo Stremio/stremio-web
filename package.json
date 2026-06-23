@@ -1,7 +1,7 @@
 {
     "name": "stremio",
     "displayName": "Stremio",
-    "version": "6.0.1-beta.05",
+    "version": "6.0.1-beta.06",
     "author": "Smart Code OOD",
     "private": true,
     "license": "gpl-2.0",
