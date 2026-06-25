@@ -7,7 +7,8 @@ import FloatingNavBarContainer from 'stremio/components/FloatingNavBar/FloatingN
 import ServicesToaster from './ServicesToaster';
 import ProfilePinGate from './ProfilePinGate';
 
-const isOfflineAccessRoute = (pathname: string) => /^\/(?:downloads|player\/)/.test(pathname);
+const isProfileGateBypassRoute = (pathname: string) => pathname === '/downloads';
+const isPlayerRoute = (pathname: string) => pathname.startsWith('/player/');
 
 const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const profile = useProfile();
@@ -16,6 +17,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const { userProfiles, currentProfile } = useProfiles();
     const [isProfileSessionAuthed, setProfileSessionAuthed] = React.useState(false);
     const authKeyRef = React.useRef(profile?.auth?.key);
+    const profileSwitchKeepsRouteRef = React.useRef(false);
 
     const profileSessionRequired =
         profile?.hasPremium === true &&
@@ -26,11 +28,17 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         !isProfileSessionAuthed;
     const profileSessionActive =
         profileSessionRequired &&
-        !isOfflineAccessRoute(location.pathname);
+        !isProfileGateBypassRoute(location.pathname);
+    profileSwitchKeepsRouteRef.current = profileSessionActive && isPlayerRoute(location.pathname);
 
     const markProfileSessionAuthed = React.useCallback(() => {
         setProfileSessionAuthed(true);
     }, []);
+
+    const onProfileSwitched = React.useCallback(() => {
+        markProfileSessionAuthed();
+        return profileSwitchKeepsRouteRef.current;
+    }, [markProfileSessionAuthed]);
 
     const onRequestDownloads = React.useCallback(() => {
         navigate('/downloads');
@@ -52,8 +60,8 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
 
     return (
         <>
-            <FloatingNavBarContainer forceSimplified={profileSessionRequired} />
-            <ServicesToaster onProfileSwitched={markProfileSessionAuthed} />
+            <FloatingNavBarContainer forceSimplified={profileSessionActive} />
+            <ServicesToaster onProfileSwitched={onProfileSwitched} />
             <ProfilePinGate
                 active={profileSessionActive}
                 onRequestDownloads={onRequestDownloads}
