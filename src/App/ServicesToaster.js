@@ -54,8 +54,10 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
                     break;
                 }
                 case 'ProfileSwitched': {
-                    onProfileSwitched?.();
-                    window.location.replace('#/');
+                    const keepCurrentRoute = onProfileSwitched?.() === true;
+                    if (!keepCurrentRoute) {
+                        window.location.replace('#/');
+                    }
                     break;
                 }
             }
