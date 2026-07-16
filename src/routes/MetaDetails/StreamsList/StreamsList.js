@@ -137,7 +137,14 @@ const StreamsList = ({ className, video, type, onEpisodeSearch, ...props }) => {
                                 : null
                         }
                         <Image className={styles['image']} src={require('/assets/images/empty.png')} alt={' '} />
-                        <div className={styles['label']}>{t('ERR_NO_ADDONS_FOR_STREAMS')}</div>
+                        <div className={styles['label']}>
+                            {
+                                profile?.hasPremium === true ?
+                                    t('CONTENT_SETTINGS_NO_STREAMS_HINT')
+                                    :
+                                    t('ERR_NO_ADDONS_FOR_STREAMS')
+                            }
+                        </div>
                     </div>
                     :
                     props.streams.every((streams) => streams.content.type === 'Err') ?
