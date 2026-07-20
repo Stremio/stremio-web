@@ -52,7 +52,7 @@
         "react-router": "6.30.0",
         "react-router-dom": "6.30.0",
         "spatial-navigation-polyfill": "github:Stremio/spatial-navigation#64871b1422466f5f45d24ebc8bbd315b2ebab6a6",
-        "stremio-translations": "github:Stremio/stremio-translations#4bd7e728b064e4ec7ebfe89d53288b999be90f16",
+        "stremio-translations": "github:Stremio/stremio-translations#0f290a5e5d17c295083ab0162e0b9054c07b123b",
         "url": "0.11.4",
         "use-long-press": "^3.3.0"
     },

@@ -7,6 +7,7 @@ const { useTranslation } = require('react-i18next');
 const { useCore } = require('stremio/core');
 const { usePlatform, useToast, useStreamingServer } = require('stremio/common');
 const { default: ensureVideoDownloadUrl } = require('stremio/common/ensureVideoDownloadUrl');
+const { default: usePlayOnDevice } = require('../usePlayOnDevice');
 const Option = require('./Option');
 const styles = require('./styles');
 const { default: useSupporters } = require('stremio/common/useSupporters');
@@ -18,12 +19,12 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
     const toast = useToast();
     const premium = useSupporters();
     const streamingServer = useStreamingServer();
-    const [streamingUrl, downloadUrl, magnetUrl] = React.useMemo(() => {
+    const { streamingUrl, playOnDevice } = usePlayOnDevice(stream);
+    const [downloadUrl, magnetUrl] = React.useMemo(() => {
         return stream !== null ?
             stream.deepLinks &&
             stream.deepLinks.externalPlayer &&
             [
-                stream.deepLinks.externalPlayer.streaming,
                 ensureVideoDownloadUrl(stream.deepLinks.externalPlayer.download, [
                     streamingServer.baseUrl,
                     streamingServer.remoteUrl,
@@ -32,7 +33,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
                 stream.deepLinks.externalPlayer.magnet,
             ]
             :
-            [null, null, null];
+            [null, null];
     }, [stream, streamingServer.baseUrl, streamingServer.remoteUrl, streamingServer.selected?.transportUrl]);
     const externalDevices = React.useMemo(() => {
         return playbackDevices.filter(({ type }) => type === 'external');
@@ -109,20 +110,6 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
         subtitlesTrackUrl && platform.openExternal(subtitlesTrackUrl);
     }, [subtitlesTrackUrl]);
 
-    const onExternalDeviceRequested = React.useCallback((deviceId) => {
-        if (streamingUrl) {
-            core.transport.dispatch({
-                action: 'StreamingServer',
-                args: {
-                    action: 'PlayOnDevice',
-                    args: {
-                        device: deviceId,
-                        source: streamingUrl,
-                    }
-                }
-            });
-        }
-    }, [streamingUrl]);
     const onMouseDown = React.useCallback((event) => {
         event.nativeEvent.optionsMenuClosePrevented = true;
     }, []);
@@ -181,7 +168,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
                         label={t('PLAYER_PLAY_IN', { device: name })}
                         deviceId={id}
                         disabled={stream === null}
-                        onClick={onExternalDeviceRequested}
+                        onClick={playOnDevice}
                     />
                 ))
             }
