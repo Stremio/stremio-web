@@ -333,6 +333,7 @@ const Player = () => {
 
     const onNextVideoRequested = React.useCallback(() => {
         if (player.nextVideo !== null) {
+            closeIntroOutroPopup();
             nextVideo();
 
             const deepLinks = player.nextVideo.deepLinks;
@@ -579,6 +580,8 @@ const Player = () => {
             } else {
                 closeIntroOutroPopup();
             }
+        } else {
+            closeIntroOutroPopup();
         }
     }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro]);
 
