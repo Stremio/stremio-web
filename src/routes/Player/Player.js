@@ -530,9 +530,13 @@ const Player = () => {
     }, [video.state.videoParams]);
 
     React.useEffect(() => {
-        const outro = player.introOutro?.outro;
         const time = video.state?.time;
         const duration = video.state?.duration;
+        const outro = Number.isFinite(player.introOutro?.outro) && Number.isFinite(duration) &&
+            player.introOutro.outro > 0 && player.introOutro.outro <= duration ?
+            player.introOutro.outro
+            :
+            null;
 
         if (player.nextVideo !== null && !nextVideoPopupDismissed.current) {
             if (settings.bingeWatching) {
@@ -553,7 +557,11 @@ const Player = () => {
         if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null && player.seriesInfo !== null) {
             const from = player.introOutro?.intro?.from;
             const to = player.introOutro?.intro?.to;
-            const outro = player.introOutro?.outro;
+            const outro = Number.isFinite(player.introOutro?.outro) &&
+                player.introOutro.outro > 0 && player.introOutro.outro <= video.state.duration ?
+                player.introOutro.outro
+                :
+                null;
             const time = video.state.time;
 
             if (!skipIntroPopupDismissed.current && from !== null && (time >= from && time < to && time < (from + DISMISS_INTRO_TIME))) {
@@ -572,7 +580,7 @@ const Player = () => {
                 closeIntroOutroPopup();
             }
         }
-    }, [player.nextVideo, video.state.time, video.state.duration]);
+    }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro]);
 
     // Auto audio track selection
     React.useEffect(() => {

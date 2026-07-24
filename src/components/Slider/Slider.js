@@ -146,7 +146,9 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
     const introFromPosition = hasIntro ? toPosition(introOutro.intro.from) : null;
     const introToPosition = hasIntro ? toPosition(introOutro.intro.to) : null;
 
-    const hasOutro = Number.isFinite(introOutro?.outro);
+    const hasOutro = Number.isFinite(introOutro?.outro) &&
+        introOutro.outro > 0 &&
+        introOutro.outro <= maximumValueRef.current;
     const outroFromPosition = hasOutro ? toPosition(introOutro.outro) : null;
 
     const showIntro = hasIntro && Number.isFinite(introFromPosition) && Number.isFinite(introToPosition);
