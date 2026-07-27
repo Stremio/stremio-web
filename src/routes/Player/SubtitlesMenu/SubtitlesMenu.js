@@ -213,7 +213,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                 <div className={styles['settings-list']}>
                     {
                         typeof props.selectedExtraSubtitlesTrackId === 'string'
-                            && props.extraSubtitlesPreview.length > 0
+                            && props.hasExtraSubtitlesPreview
                             && profile.hasPremium ?
                             <Button className={styles['button-container']} onClick={props.onOpenLiveSync}>{t('SUBTITLES_LIVE_SYNC_SHORT')}</Button>
                             :
@@ -259,7 +259,6 @@ SubtitlesMenu.displayName = 'SubtitlesMenu';
 
 SubtitlesMenu.propTypes = {
     className: PropTypes.string,
-    videoTime: PropTypes.number,
     subtitlesLanguage: PropTypes.string,
     interfaceLanguage: PropTypes.string,
     subtitlesTracks: PropTypes.arrayOf(PropTypes.shape({
@@ -284,12 +283,7 @@ SubtitlesMenu.propTypes = {
     extraSubtitlesOffset: PropTypes.number,
     extraSubtitlesDelay: PropTypes.number,
     extraSubtitlesSize: PropTypes.number,
-    extraSubtitlesPreview: PropTypes.arrayOf(PropTypes.shape({
-        startTime: PropTypes.number,
-        endTime: PropTypes.number,
-        text: PropTypes.string,
-        isCurrent: PropTypes.bool,
-    })),
+    hasExtraSubtitlesPreview: PropTypes.bool,
     onSubtitlesTrackSelected: PropTypes.func,
     onExtraSubtitlesTrackSelected: PropTypes.func,
     onSubtitlesOffsetChanged: PropTypes.func,
