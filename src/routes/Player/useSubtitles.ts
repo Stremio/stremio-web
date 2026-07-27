@@ -351,7 +351,6 @@ const useSubtitles = ({
     }, [closeMenus, hasTracks, toggleSubtitlesMenu]);
 
     const menuProps = useMemo(() => ({
-        videoTime: video.state.time ?? 0,
         subtitlesLanguage: settings.subtitlesLanguage,
         interfaceLanguage: settings.interfaceLanguage,
         subtitlesTracks: video.state.subtitlesTracks,
@@ -361,7 +360,7 @@ const useSubtitles = ({
         extraSubtitlesTracks: video.state.extraSubtitlesTracks,
         selectedExtraSubtitlesTrackId: video.state.selectedExtraSubtitlesTrackId,
         extraSubtitlesOffset: video.state.extraSubtitlesOffset,
-        extraSubtitlesPreview: video.state.extraSubtitlesPreview,
+        hasExtraSubtitlesPreview: video.state.extraSubtitlesPreview.length > 0,
         extraSubtitlesDelay: video.state.extraSubtitlesDelay,
         extraSubtitlesSize: video.state.extraSubtitlesSize,
         onSubtitlesTrackSelected: selectEmbeddedTrack,
@@ -383,7 +382,7 @@ const useSubtitles = ({
         settings.subtitlesLanguage,
         video.state.extraSubtitlesDelay,
         video.state.extraSubtitlesOffset,
-        video.state.extraSubtitlesPreview,
+        video.state.extraSubtitlesPreview.length,
         video.state.extraSubtitlesSize,
         video.state.extraSubtitlesTracks,
         video.state.selectedExtraSubtitlesTrackId,
@@ -391,7 +390,6 @@ const useSubtitles = ({
         video.state.subtitlesOffset,
         video.state.subtitlesSize,
         video.state.subtitlesTracks,
-        video.state.time,
     ]);
 
     const liveSyncMenuProps = useMemo(() => ({

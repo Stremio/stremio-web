@@ -74,7 +74,6 @@ type UseSubtitlesArgs = {
 };
 
 type SubtitlesMenuProps = {
-    videoTime: number,
     subtitlesLanguage: string | null,
     interfaceLanguage: string,
     subtitlesTracks: SubtitleTrack[],
@@ -86,7 +85,7 @@ type SubtitlesMenuProps = {
     extraSubtitlesOffset: number | null,
     extraSubtitlesDelay: number | null,
     extraSubtitlesSize: number | null,
-    extraSubtitlesPreview: RawSubtitle[],
+    hasExtraSubtitlesPreview: boolean,
     onSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
     onExtraSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
     onSubtitlesOffsetChanged: (offset: number) => void,
