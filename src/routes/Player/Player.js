@@ -591,7 +591,7 @@ const Player = () => {
             null;
 
         if (player.nextVideo !== null && !nextVideoPopupDismissed.current) {
-            if (settings.bingeWatching) {
+            if (settings.bingeWatching && settings.nextVideoNotificationDuration > 0) {
                 if (outro !== null && time >= outro) {
                     openNextVideoPopup();
                 } else if (time !== null && duration !== null && time < duration && (duration - time) <= settings.nextVideoNotificationDuration) {
@@ -599,11 +599,13 @@ const Player = () => {
                 } else {
                     closeNextVideoPopup();
                 }
+            } else {
+                closeNextVideoPopup();
             }
         } else {
             closeNextVideoPopup();
         }
-    }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro, settings.bingeWatching]);
+    }, [player.nextVideo, video.state.time, video.state.duration, player.introOutro, settings.bingeWatching, settings.nextVideoNotificationDuration]);
 
     React.useEffect(() => {
         if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null && player.seriesInfo !== null) {
