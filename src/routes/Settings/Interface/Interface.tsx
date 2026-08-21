@@ -5,7 +5,7 @@ import { useProfiles } from 'stremio/common/useProfiles';
 import { Section, Option, Category } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
 import { ContentSettings } from './ContentSettings';
-import { StreamFilterPresets } from '../Streaming/StreamFilterPresets';
+import { StreamFilterPresets } from './StreamFilterPresets';
 import Appearance from '../Appearance';
 import { useTranslation } from 'react-i18next';
 
