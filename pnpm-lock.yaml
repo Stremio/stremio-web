@@ -33,11 +33,11 @@ importers:
         specifier: private:0.60.2-premium01
         version: 0.60.2-premium01
       '@stremio/stremio-icons':
-        specifier: 5.11.0
-        version: 5.11.0
+        specifier: 5.14.0
+        version: 5.14.0
       '@stremio/stremio-video':
-        specifier: 0.0.90
-        version: 0.0.90
+        specifier: 0.0.93
+        version: 0.0.93
       a-color-picker:
         specifier: 1.2.1
         version: 1.2.1
@@ -111,14 +111,17 @@ importers:
         specifier: github:Stremio/spatial-navigation#64871b1422466f5f45d24ebc8bbd315b2ebab6a6
         version: https://codeload.github.com/Stremio/spatial-navigation/tar.gz/64871b1422466f5f45d24ebc8bbd315b2ebab6a6
       stremio-translations:
-        specifier: github:Stremio/stremio-translations#0f290a5e5d17c295083ab0162e0b9054c07b123b
-        version: https://codeload.github.com/Stremio/stremio-translations/tar.gz/0f290a5e5d17c295083ab0162e0b9054c07b123b
+        specifier: github:Stremio/stremio-translations#c4a6cfcca4b5c3747d7ed6ea4281cc029ee1e844
+        version: https://codeload.github.com/Stremio/stremio-translations/tar.gz/c4a6cfcca4b5c3747d7ed6ea4281cc029ee1e844
       url:
         specifier: 0.11.4
         version: 0.11.4
       use-long-press:
         specifier: ^3.3.0
         version: 3.3.0(react@18.3.1)
+      workbox-window:
+        specifier: 7.4.1
+        version: 7.4.1
     devDependencies:
       '@babel/core':
         specifier: 7.29.0
@@ -1483,17 +1486,21 @@ packages:
   '@sinonjs/fake-timers@10.3.0':
     resolution: {integrity: sha512-V4BG07kuYSUkTCSBHG8G8TNhM+F19jXFWnQtzj+we8DrkpSBCee9Z3Ms8yiGer/dlmhe35/Xdgyo3/0rQKg7YA==}
 
+  '@stremio/libass-wasm@https://github.com/Stremio/JavascriptSubtitlesOctopus/releases/download/v4.2.6/stremio-libass-wasm-4.2.6.tgz':
+    resolution: {integrity: sha512-oHIud2ukVu4/tfrQNrd8vzd6Su0zV8FCatLjuEznf533AW+hj59Eg1g9y2mllpd+GmXrSzf/DNr9jJhYQAg5Gg==, tarball: https://github.com/Stremio/JavascriptSubtitlesOctopus/releases/download/v4.2.6/stremio-libass-wasm-4.2.6.tgz}
+    version: 4.2.6
+
   '@stremio/stremio-colors@5.2.0':
     resolution: {integrity: sha512-dYlPgu9W/H7c9s1zmW5tiDnRenaUa4Hg1QCyOg1lhOcgSfM/bVTi5nnqX+IfvGTTUNA0zgzh8hI3o3miwnZxTg==}
 
   '@stremio/stremio-core-web-premium@0.60.2-premium01':
     resolution: {integrity: sha512-ZX//2XoYBeVlr3BFcaKAM898nNgV22ZR+eNUZ3V9yjIOot8OGOndS+XadPaK4ba6j70YnSY3z/I6Wh+6MIrY2g==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-core-web-premium/0.60.2-premium01/f9359aad28b308b6e40e8f315bf1214232d90878}
 
-  '@stremio/stremio-icons@5.11.0':
-    resolution: {integrity: sha512-ODS9zgPhwGyQTqS1GzmRLAjm8uvsZyOI4Pe6iN4n2e8vi4MvpcD0YsY0P7SWd8YcHO7IGct103E4N+lZPSvUSA==}
+  '@stremio/stremio-icons@5.14.0':
+    resolution: {integrity: sha512-+12Y2CW2Pir4jDO9MPg4Fec+WxIUXlAJKeVK3Cq1lRWEElCpRZ/YRqsY5e28VpiYwIfbjaHElXktZRZ71vXHcg==}
 
-  '@stremio/stremio-video@0.0.90':
-    resolution: {integrity: sha512-5I4T6GRFaK9fbPwz98bBNScBNpWBSrczkFt+qmhEJ8Tq9INdaah5OQd+hsZTEJIs7dR28M5nvMHpB4owx1UWDg==}
+  '@stremio/stremio-video@0.0.93':
+    resolution: {integrity: sha512-/R6rHh/lekHK4ZjCeMb4O27iOXQo36jek0kfzbbpYw/3yXf9yWxX+LWK5hajBFeZWitOm8GMSnDlkb31LIeIeg==}
 
   '@stylistic/eslint-plugin-jsx@4.4.1':
     resolution: {integrity: sha512-83SInq4u7z71vWwGG+6ViOtlOmZ6tSrDkMPhrvdBBTGMLA0gs22WSdhQ4vZP3oJ5Xg4ythvqeUiFSedvVxzhyA==}
@@ -4605,8 +4612,8 @@ packages:
     resolution: {integrity: sha512-eLoXW/DHyl62zxY4SCaIgnRhuMr6ri4juEYARS8E6sCEqzKpOiE521Ucofdx+KnDZl5xmvGYaaKCk5FEOxJCoQ==}
     engines: {node: '>= 0.4'}
 
-  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/0f290a5e5d17c295083ab0162e0b9054c07b123b:
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/Stremio/stremio-translations/tar.gz/0f290a5e5d17c295083ab0162e0b9054c07b123b}
+  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/c4a6cfcca4b5c3747d7ed6ea4281cc029ee1e844:
+    resolution: {gitHosted: true, integrity: sha512-LetnmwvLKo5yKHh25eePkPyO7VkyYuu4uHIyanGbb17H2euRiqhPq0cXPKx+bsFUfB19AblqUCCcQE2vwfFkQg==, tarball: https://codeload.github.com/Stremio/stremio-translations/tar.gz/c4a6cfcca4b5c3747d7ed6ea4281cc029ee1e844}
     version: 1.53.2
 
   string-length@4.0.2:
@@ -6696,16 +6703,19 @@ snapshots:
     dependencies:
       '@sinonjs/commons': 3.0.1
 
+  '@stremio/libass-wasm@https://github.com/Stremio/JavascriptSubtitlesOctopus/releases/download/v4.2.6/stremio-libass-wasm-4.2.6.tgz': {}
+
   '@stremio/stremio-colors@5.2.0': {}
 
   '@stremio/stremio-core-web-premium@0.60.2-premium01':
     dependencies:
       '@babel/runtime': 7.24.1
 
-  '@stremio/stremio-icons@5.11.0': {}
+  '@stremio/stremio-icons@5.14.0': {}
 
-  '@stremio/stremio-video@0.0.90':
+  '@stremio/stremio-video@0.0.93':
     dependencies:
+      '@stremio/libass-wasm': https://github.com/Stremio/JavascriptSubtitlesOctopus/releases/download/v4.2.6/stremio-libass-wasm-4.2.6.tgz
       buffer: 6.0.3
       color: 4.2.3
       deep-freeze: 0.0.1
@@ -10326,7 +10336,7 @@ snapshots:
       es-errors: 1.3.0
       internal-slot: 1.1.0
 
-  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/0f290a5e5d17c295083ab0162e0b9054c07b123b: {}
+  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/c4a6cfcca4b5c3747d7ed6ea4281cc029ee1e844: {}
 
   string-length@4.0.2:
     dependencies:

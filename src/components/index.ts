@@ -32,6 +32,7 @@ import ShortcutsGroup from './ShortcutsGroup';
 import TextInput from './TextInput';
 import Toggle from './Toggle';
 import Transition from './Transition';
+import UpdateBanner from './UpdateBanner';
 import Video from './Video';
 import PinCode from './PinCode';
 import PinCodeModal from './PinCodeModal';
@@ -77,6 +78,7 @@ export {
     TextInput,
     Toggle,
     Transition,
+    UpdateBanner,
     Video,
     PinCode,
     PinCodeModal,

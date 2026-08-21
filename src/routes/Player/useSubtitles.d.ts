@@ -10,12 +10,14 @@ type SubtitleTrack = {
     embedded?: boolean,
     local?: boolean,
     exclusive?: boolean,
+    ass?: boolean,
     buffer?: ArrayBuffer,
 };
 
 type SelectedSubtitleTrack = {
     id: string,
     embedded: boolean,
+    language?: string,
 };
 
 type RawSubtitle = {
@@ -38,6 +40,7 @@ type VideoSubtitleState = {
     extraSubtitlesDelay: number | null,
     extraSubtitlesSize: number | null,
     extraSubtitlesPreview: RawSubtitle[],
+    assSubtitlesStylingActive: boolean,
 };
 
 type VideoEvents = {
@@ -65,6 +68,7 @@ type UseSubtitlesArgs = {
     video: VideoController,
     settings: Settings,
     streamStateChanged: (state: Partial<StreamState>) => void,
+    subtitlePreferenceChanged: (preference: SubtitlePreference) => void,
     menusOpen: boolean,
     closeMenus: () => void,
     closeSubtitlesMenu: () => void,
@@ -86,6 +90,7 @@ type SubtitlesMenuProps = {
     extraSubtitlesDelay: number | null,
     extraSubtitlesSize: number | null,
     hasExtraSubtitlesPreview: boolean,
+    assSubtitlesStylingActive: boolean,
     onSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
     onExtraSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
     onSubtitlesOffsetChanged: (offset: number) => void,
