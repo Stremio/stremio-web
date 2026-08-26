@@ -1234,6 +1234,7 @@ const Player = () => {
             <Transition when={liveSyncMenuOpen} name={'fade'}>
                 <LiveSyncSubtitlesModal
                     {...liveSyncMenuProps}
+                    onClose={closeLiveSyncMenu}
                 />
             </Transition>
         </div>
