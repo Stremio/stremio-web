@@ -2,7 +2,7 @@ import React, { forwardRef, memo, useCallback, useEffect, useLayoutEffect, useMe
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { Button } from 'stremio/components';
+import { Button, TextInput } from 'stremio/components';
 import { useInterval, useTimeout } from 'stremio/common';
 import type { RawSubtitle } from './types';
 import SubtitleLine from './SubtitleLine';
@@ -18,6 +18,7 @@ type Props = {
     videoTime: number;
     delay: number;
     onDelayChanged: (value: number) => void;
+    onClose: () => void;
 };
 
 const preventMenuClose = (event: MouseEvent) => {
@@ -32,7 +33,7 @@ const scrollToCenter = (container: HTMLDivElement, el: HTMLDivElement, behavior:
     });
 };
 
-const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ className, subtitles, videoTime, delay, onDelayChanged }: Props, ref) => {
+const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ className, subtitles, videoTime, delay, onDelayChanged, onClose }: Props, ref) => {
     const { t } = useTranslation();
     const subtitlesContainerRef = useRef<HTMLDivElement>(null);
     const currentLineRef = useRef<HTMLDivElement | null>(null);
@@ -145,7 +146,15 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
         <div ref={ref} className={classNames(className, styles['live-sync-overlay'])}>
             <div className={styles['panel']} onMouseDown={preventMenuClose}>
                 <div className={styles['header']}>
-                    <div className={styles['title']}>{t('SUBTITLES_LIVE_SYNC')}</div>
+                    <div className={styles['heading']}>
+                        <div className={styles['title']}>{t('SUBTITLES_LIVE_SYNC')}</div>
+                        <div className={styles['sub-title']}>{t('SUBTITLES_LIVE_SYNC_SUBTITLE')}</div>
+                    </div>
+                    <Button className={styles['close-button']} title={t('BUTTON_CLOSE')} onClick={onClose}>
+                        <Icon className={styles['close-icon']} name={'close'} />
+                    </Button>
+                </div>
+                <div className={styles['controls']}>
                     <div className={styles['delay-control']}>
                         <div className={styles['delay-label']}>{t('DELAY')}</div>
                         <Button
@@ -166,16 +175,18 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
                             <Icon className={styles['delay-icon']} name={'add'} />
                         </Button>
                     </div>
+                    <label className={styles['search-container']} title={t('SEARCH')}>
+                        <TextInput
+                            className={styles['search-input']}
+                            type={'text'}
+                            placeholder={searchPlaceholder}
+                            value={search}
+                            onChange={handleSearchChange}
+                            onKeyDown={handleSearchKeyDown}
+                        />
+                        <Icon className={styles['search-icon']} name={'search'} />
+                    </label>
                 </div>
-                <div className={styles['sub-title']}>{t('SUBTITLES_LIVE_SYNC_SUBTITLE')}</div>
-                <input
-                    className={styles['search-input']}
-                    type={'text'}
-                    placeholder={searchPlaceholder}
-                    value={search}
-                    onChange={handleSearchChange}
-                    onKeyDown={handleSearchKeyDown}
-                />
                 <div ref={subtitlesContainerRef} className={styles['subtitles-container']}>
                     {enrichedSubtitles?.map((line, index) => (
                         <SubtitleLine
