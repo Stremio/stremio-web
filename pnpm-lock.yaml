@@ -33,8 +33,8 @@ importers:
         specifier: private:0.60.2-premium01
         version: 0.60.2-premium01
       '@stremio/stremio-icons':
-        specifier: 5.14.0
-        version: 5.14.0
+        specifier: 5.15.0
+        version: 5.15.0
       '@stremio/stremio-video':
         specifier: 0.0.93
         version: 0.0.93
@@ -1496,8 +1496,8 @@ packages:
   '@stremio/stremio-core-web-premium@0.60.2-premium01':
     resolution: {integrity: sha512-ZX//2XoYBeVlr3BFcaKAM898nNgV22ZR+eNUZ3V9yjIOot8OGOndS+XadPaK4ba6j70YnSY3z/I6Wh+6MIrY2g==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-core-web-premium/0.60.2-premium01/f9359aad28b308b6e40e8f315bf1214232d90878}
 
-  '@stremio/stremio-icons@5.14.0':
-    resolution: {integrity: sha512-+12Y2CW2Pir4jDO9MPg4Fec+WxIUXlAJKeVK3Cq1lRWEElCpRZ/YRqsY5e28VpiYwIfbjaHElXktZRZ71vXHcg==}
+  '@stremio/stremio-icons@5.15.0':
+    resolution: {integrity: sha512-UaYBgpJBaHZOPLhfZkAIzf99Xy62mxvEKOmeOeNmsSCSc05O05/FXihbA3zKefZBKN6cOy8uWBRGsCrXryV4zg==}
 
   '@stremio/stremio-video@0.0.93':
     resolution: {integrity: sha512-/R6rHh/lekHK4ZjCeMb4O27iOXQo36jek0kfzbbpYw/3yXf9yWxX+LWK5hajBFeZWitOm8GMSnDlkb31LIeIeg==}
@@ -6711,7 +6711,7 @@ snapshots:
     dependencies:
       '@babel/runtime': 7.24.1
 
-  '@stremio/stremio-icons@5.14.0': {}
+  '@stremio/stremio-icons@5.15.0': {}
 
   '@stremio/stremio-video@0.0.93':
     dependencies:
