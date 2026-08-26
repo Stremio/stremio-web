@@ -36,7 +36,11 @@
 :global(html[data-nav-style="minimalistic"]) {
     .calendar {
         .content {
-            padding-bottom: 5.25rem;
+            padding-bottom: 0.25rem;
+
+            @media only screen and (max-width: @minimum) {
+                padding-bottom: 5.25rem;
+            }
         }
     }
 }
