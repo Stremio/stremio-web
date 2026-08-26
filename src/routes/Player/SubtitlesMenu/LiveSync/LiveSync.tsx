@@ -49,13 +49,16 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
     } = useSubtitleSearch(subtitles);
 
     const enrichedSubtitles = useMemo(() => {
+        const subtitleTime = videoTime - delay;
+
         return subtitles?.map((line, index) => ({
             ...line,
+            isCurrent: line.startTime <= subtitleTime && line.endTime >= subtitleTime,
             selected: selectedStartTime === line.startTime,
             match: matchSet.has(index),
             currentMatch: index === currentMatchIdx,
         }));
-    }, [subtitles, selectedStartTime, matchSet, currentMatchIdx]);
+    }, [subtitles, videoTime, delay, selectedStartTime, matchSet, currentMatchIdx]);
 
     const delaySeconds = useMemo(() => {
         return delay !== null && !isNaN(delay) ? delay / 1000 : 0;
