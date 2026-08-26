@@ -3,6 +3,7 @@ import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Button } from 'stremio/components';
+import { useInterval, useTimeout } from 'stremio/common';
 import type { RawSubtitle } from './types';
 import SubtitleLine from './SubtitleLine';
 import useSubtitleSearch from './useSubtitleSearch';
@@ -59,9 +60,18 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
         return delay !== null && !isNaN(delay) ? delay / 1000 : 0;
     }, [delay]);
 
+    const localDelaySeconds = useRef(delaySeconds);
+    const interval = useInterval(100);
+    const timeout = useTimeout(250);
+
+    const cancelDelayAdjustment = () => {
+        interval.cancel();
+        timeout.cancel();
+    };
+
     const handleLineSelect = useCallback((startTime: number, endTime: number) => {
         setSelectedStartTime(startTime);
-        onDelayChanged(videoTime - endTime);
+        onDelayChanged(Math.round(videoTime - endTime));
 
         if (selectedTimerRef.current) clearTimeout(selectedTimerRef.current);
         selectedTimerRef.current = setTimeout(() => setSelectedStartTime(null), SELECTED_TIMEOUT);
@@ -73,13 +83,33 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
         };
     }, []);
 
-    const handleDelayDecrement = useCallback(() => {
-        onDelayChanged((delaySeconds - DELAY_STEP) * 1000);
-    }, [delaySeconds, onDelayChanged]);
+    const updateDelay = useCallback((delta: number) => {
+        onDelayChanged(Math.round((localDelaySeconds.current + delta) * 1000));
+    }, [onDelayChanged]);
 
-    const handleDelayIncrement = useCallback(() => {
-        onDelayChanged((delaySeconds + DELAY_STEP) * 1000);
-    }, [delaySeconds, onDelayChanged]);
+    const handleDelayDecrementMouseDown = useCallback(() => {
+        cancelDelayAdjustment();
+        timeout.start(() => interval.start(() => updateDelay(-DELAY_STEP)));
+    }, [updateDelay]);
+
+    const handleDelayDecrementMouseUp = useCallback(() => {
+        cancelDelayAdjustment();
+        updateDelay(-DELAY_STEP);
+    }, [updateDelay]);
+
+    const handleDelayIncrementMouseDown = useCallback(() => {
+        cancelDelayAdjustment();
+        timeout.start(() => interval.start(() => updateDelay(DELAY_STEP)));
+    }, [updateDelay]);
+
+    const handleDelayIncrementMouseUp = useCallback(() => {
+        cancelDelayAdjustment();
+        updateDelay(DELAY_STEP);
+    }, [updateDelay]);
+
+    useEffect(() => {
+        localDelaySeconds.current = delaySeconds;
+    }, [delaySeconds]);
 
     const searchPlaceholder = matchIndices.length > 0
         ? `${t('SEARCH')} (${(matchIndex % matchIndices.length) + 1}/${matchIndices.length})`
@@ -118,11 +148,21 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
                     <div className={styles['title']}>{t('SUBTITLES_LIVE_SYNC')}</div>
                     <div className={styles['delay-control']}>
                         <div className={styles['delay-label']}>{t('DELAY')}</div>
-                        <Button className={styles['delay-button']} onClick={handleDelayDecrement}>
+                        <Button
+                            className={styles['delay-button']}
+                            onMouseDown={handleDelayDecrementMouseDown}
+                            onMouseUp={handleDelayDecrementMouseUp}
+                            onMouseLeave={cancelDelayAdjustment}
+                        >
                             <Icon className={styles['delay-icon']} name={'remove'} />
                         </Button>
                         <div className={styles['delay-value']}>{delaySeconds.toFixed(2)}s</div>
-                        <Button className={styles['delay-button']} onClick={handleDelayIncrement}>
+                        <Button
+                            className={styles['delay-button']}
+                            onMouseDown={handleDelayIncrementMouseDown}
+                            onMouseUp={handleDelayIncrementMouseUp}
+                            onMouseLeave={cancelDelayAdjustment}
+                        >
                             <Icon className={styles['delay-icon']} name={'add'} />
                         </Button>
                     </div>
