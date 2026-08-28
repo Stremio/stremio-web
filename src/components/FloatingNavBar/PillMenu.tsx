@@ -27,6 +27,7 @@ const PillMenu = memo(({ hidden }: Props) => {
     const { currentProfile } = useProfiles();
     const { avatarUrl } = useAvatar({
         profileAvatar: currentProfile?.avatar,
+        profileGravatar: currentProfile?.gravatar,
         userAvatar: profile.auth?.user?.avatar,
         anonymous: !profile.auth,
     });
@@ -78,7 +79,7 @@ const PillMenu = memo(({ hidden }: Props) => {
                 onClick={hidden ? undefined : toggle}
             >
                 {showAvatar ? (
-                    <div className={styles['trigger-avatar']} style={{ backgroundImage: `url('${avatarUrl}')` }} />
+                    <Avatar className={styles['trigger-avatar']} src={avatarUrl} small />
                 ) : (
                     <Icon className={styles['action-icon']} name={'person-outline'} />
                 )}
@@ -118,6 +119,7 @@ const PillMenuDropdown = ({ pos, onClose }: DropdownProps) => {
 
     const { avatarUrl } = useAvatar({
         profileAvatar: currentProfile?.avatar,
+        profileGravatar: currentProfile?.gravatar,
         userAvatar: profile.auth?.user?.avatar,
         anonymous: !profile.auth,
     });

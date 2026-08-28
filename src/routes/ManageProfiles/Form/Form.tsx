@@ -3,7 +3,7 @@
 import classNames from 'classnames';
 import React, { useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useBinaryState } from 'stremio/common';
+import { useBinaryState, useProfile } from 'stremio/common';
 import { Button, PinCode, TextInput, Toggle } from 'stremio/components';
 import { Avatar } from 'stremio/components';
 import { useFormState } from './useFormState';
@@ -25,6 +25,7 @@ type Props = {
 
 const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
     const { t } = useTranslation();
+    const account = useProfile();
 
     const [showDeleteConfirmation, openDeleteConfirmation, closeDeleteConfirmation] = useBinaryState(false);
 
@@ -87,7 +88,10 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
                         </div>
                         <Avatars
                             onAvatarSelect={handleAvatar}
+                            onGravatarSelect={handleFieldChange('gravatarHash')}
                             selectedAvatar={data.selectedAvatar}
+                            selectedGravatarHash={data.gravatarHash}
+                            defaultGravatarEmail={profile?.isMaster ? account.auth?.user.email : undefined}
                         />
                     </Box>
                 </Box>
