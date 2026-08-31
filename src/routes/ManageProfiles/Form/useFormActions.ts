@@ -2,6 +2,7 @@
 
 import { DependencyList, useCallback, useEffect } from 'react';
 import { useProfiles, useToast } from 'stremio/common';
+import { getGravatarHashFromUrl } from 'stremio/common/useAvatar';
 import type { Data } from './useFormState';
 import { useTranslation } from 'react-i18next';
 
@@ -74,7 +75,7 @@ export const useFormActions = ({
         const avatar = data.selectedAvatar !== null ? data.selectedAvatar : undefined;
         const pin = data.pin ? data.pin : undefined;
 
-        createProfile(data.cloneAddons, data.canManageAddons, data.name, pin, avatar);
+        createProfile(data.cloneAddons, data.canManageAddons, data.name, pin, avatar, data.gravatarHash ?? undefined);
         resetForm();
         navigateToMasterProfile();
     }, [
@@ -111,12 +112,13 @@ export const useFormActions = ({
             canManageAddons: changed(data.canManageAddons, profile.canManageAddons ?? true),
             name: changed(data.name, profile.name),
             avatar: changed(data.selectedAvatar, profile.avatar ?? null) ?? undefined,
+            gravatarHash: changed(data.gravatarHash ?? '', getGravatarHashFromUrl(profile.gravatar) ?? ''),
         };
 
         if (Object.values(changes).some((value) => value !== undefined)) {
-            updateProfile(profile._id, changes.canManageAddons, changes.name, undefined, changes.avatar);
+            updateProfile(profile._id, changes.canManageAddons, changes.name, undefined, changes.avatar, changes.gravatarHash);
         }
-    }, [profile, addMode, data.name, data.selectedAvatar, data.canManageAddons, updateProfile], AUTO_SAVE_DELAY);
+    }, [profile, addMode, data.name, data.selectedAvatar, data.gravatarHash, data.canManageAddons, updateProfile], AUTO_SAVE_DELAY);
 
     const handleDelete = useCallback(() => {
         if (profile) {

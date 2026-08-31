@@ -14,6 +14,7 @@ const Profile = (props: Props) => {
 
     const { avatarUrl } = useAvatar({
         profileAvatar: props.avatar,
+        profileGravatar: props.gravatar,
     });
 
     const onClick = useCallback(() => {

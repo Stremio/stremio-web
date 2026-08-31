@@ -27,6 +27,7 @@ const User = ({ profile }: Props) => {
 
     const { avatarUrl } = useAvatar({
         profileAvatar: currentProfile?.avatar,
+        profileGravatar: currentProfile?.gravatar,
         userAvatar: profile.auth?.user?.avatar,
         anonymous: !profile.auth
     });

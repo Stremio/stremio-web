@@ -224,7 +224,22 @@ module.exports = (env, argv) => ({
             new WorkboxPlugin.GenerateSW({
                 maximumFileSizeToCacheInBytes: 20000000,
                 clientsClaim: true,
-                skipWaiting: true
+                skipWaiting: true,
+                runtimeCaching: [{
+                    urlPattern: /^https:\/\/(?:www\.)?gravatar\.com\/avatar\//,
+                    handler: 'StaleWhileRevalidate',
+                    options: {
+                        cacheName: 'gravatar-images',
+                        cacheableResponse: {
+                            statuses: [0, 200],
+                        },
+                        expiration: {
+                            maxEntries: 20,
+                            maxAgeSeconds: 30 * 24 * 60 * 60,
+                            purgeOnQuotaError: true,
+                        },
+                    },
+                }],
             }),
         new CopyWebpackPlugin({
             patterns: [

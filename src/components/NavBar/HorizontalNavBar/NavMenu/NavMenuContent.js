@@ -41,6 +41,7 @@ const NavMenuContent = ({ onClick }) => {
     }, [profile.settings, streamingServer.settings]);
     const { avatarUrl } = useAvatar({
         profileAvatar: currentProfile?.avatar,
+        profileGravatar: currentProfile?.gravatar,
         userAvatar: profile.auth?.user?.avatar,
         anonymous: !profile.auth
     });

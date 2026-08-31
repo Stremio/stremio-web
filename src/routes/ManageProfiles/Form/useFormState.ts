@@ -1,13 +1,14 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import { useReducer, useCallback, useEffect } from 'react';
-import { useAvatar } from 'stremio/common/useAvatar';
+import { getGravatarHashFromUrl, getGravatarUrl, useAvatar } from 'stremio/common/useAvatar';
 
 export type Data = {
     name: string;
     pin: string;
     confirmPin: string;
     selectedAvatar: number | null;
+    gravatarHash: string | null;
     cloneAddons: boolean;
     canManageAddons: boolean;
 };
@@ -17,6 +18,7 @@ const initialData: Data = {
     pin: '',
     confirmPin: '',
     selectedAvatar: null,
+    gravatarHash: null,
     cloneAddons: true,
     canManageAddons: true,
 };
@@ -30,6 +32,7 @@ type Props = {
 type Action =
     | { type: 'field'; field: keyof Data; value: Data[keyof Data] }
     | { type: 'toggle'; field: keyof Data }
+    | { type: 'avatar'; avatarIdx: number }
     | { type: 'clearPin' }
     | { type: 'reset' }
     | { type: 'profile'; profile: UserProfile };
@@ -38,6 +41,7 @@ const getProfileData = (profile: UserProfile): Data => ({
     ...initialData,
     name: profile.name,
     selectedAvatar: profile.avatar ?? null,
+    gravatarHash: getGravatarHashFromUrl(profile.gravatar),
     canManageAddons: profile.canManageAddons ?? true,
 });
 
@@ -47,6 +51,8 @@ const reducer = (state: Data, action: Action): Data => {
             return { ...state, [action.field]: action.value };
         case 'toggle':
             return { ...state, [action.field]: !state[action.field] };
+        case 'avatar':
+            return { ...state, selectedAvatar: action.avatarIdx, gravatarHash: null };
         case 'clearPin':
             return { ...state, pin: '', confirmPin: '' };
         case 'reset':
@@ -78,7 +84,7 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
     }, []);
 
     const handleAvatar = useCallback((avatarIdx: number) => {
-        return () => dispatch({ type: 'field', field: 'selectedAvatar', value: avatarIdx });
+        return () => dispatch({ type: 'avatar', avatarIdx });
     }, []);
 
     const clearPinFields = useCallback(() => {
@@ -95,7 +101,7 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         } else {
             dispatch({ type: 'reset' });
         }
-    }, [profileId, profile?.name, profile?.avatar, profile?.canManageAddons, addMode]);
+    }, [profileId, profile?.name, profile?.avatar, profile?.gravatar, profile?.canManageAddons, addMode]);
 
     const hasProfileChanges = (() => {
         if (addMode) {
@@ -106,6 +112,7 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
         const checks = [
             data.name !== profile.name,
             data.selectedAvatar !== (profile.avatar ?? null),
+            data.gravatarHash !== getGravatarHashFromUrl(profile.gravatar),
             data.pin !== '',
             data.confirmPin !== '',
             data.canManageAddons !== (profile.canManageAddons ?? true),
@@ -118,6 +125,7 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
 
     const { avatarUrl } = useAvatar({
         profileAvatar: data.selectedAvatar !== null ? data.selectedAvatar : undefined,
+        profileGravatar: getGravatarUrl(data.gravatarHash),
     });
 
     return {

@@ -121,6 +121,7 @@ type UserProfile = {
     _id: string;
     name: string;
     avatar?: number;
+    gravatar?: string;
     hasPin: boolean;
     isMaster?: boolean;
     selected?: boolean;

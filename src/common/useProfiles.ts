@@ -16,7 +16,7 @@ export const useProfiles = () => {
         return userProfiles?.find((profile: UserProfile) => profile.selected);
     }, [userProfiles]);
 
-    const createProfile = (cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string, avatar?: number) => {
+    const createProfile = (cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string, avatar?: number, gravatarHash?: string) => {
         const result = core.transport.dispatch({
             action: 'ProfilesManager',
             args: {
@@ -27,13 +27,14 @@ export const useProfiles = () => {
                     pin: pin,
                     can_manage_addons: canManageAddons,
                     avatar: avatar,
+                    gravatar_hash: gravatarHash,
                 },
             },
         });
         return result;
     };
 
-    const updateProfile = (profileId: string, canManageAddons?: boolean, name?: string, pin?: string, avatar?: number) => {
+    const updateProfile = (profileId: string, canManageAddons?: boolean, name?: string, pin?: string, avatar?: number, gravatarHash?: string) => {
         const result = core.transport.dispatch({
             action: 'ProfilesManager',
             args: {
@@ -44,6 +45,7 @@ export const useProfiles = () => {
                     pin: pin,
                     can_manage_addons: canManageAddons,
                     avatar: avatar,
+                    gravatar_hash: gravatarHash,
                 },
             },
         });
