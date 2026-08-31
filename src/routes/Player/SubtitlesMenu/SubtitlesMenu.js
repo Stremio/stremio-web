@@ -47,6 +47,16 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
         return subtitlesTracks.concat(extraSubtitlesTracks);
     }, [subtitlesTracks, extraSubtitlesTracks]);
 
+    const syncCounts = React.useMemo(() => {
+        return allSubtitles.reduce((counts, track) => {
+            if (track.subGroup === 0 || typeof track.subGroupOffset === 'number') {
+                counts.set(track.lang, (counts.get(track.lang) ?? 0) + 1);
+            }
+
+            return counts;
+        }, new Map());
+    }, [allSubtitles]);
+
     const selectedSubtitlesLanguage = React.useMemo(() => {
         return typeof props.selectedSubtitlesTrackId === 'string' ?
             subtitlesTracks
@@ -176,21 +186,30 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                                 null
                         }
                     </Button>
-                    {subtitlesLanguages.map((lang, index) => (
-                        <Button key={index} title={languages.label(lang)} className={classnames(styles['language-option'], { 'selected': selectedSubtitlesLanguage === lang })} data-lang={lang} onClick={subtitlesLanguageOnClick}>
-                            <div className={styles['language-label']}>
+                    {subtitlesLanguages.map((lang, index) => {
+                        const selected = selectedSubtitlesLanguage === lang;
+                        const syncCount = syncCounts.get(lang) ?? 0;
+
+                        return (
+                            <Button key={index} title={languages.label(lang)} className={classnames(styles['language-option'], { 'selected': selected })} data-lang={lang} onClick={subtitlesLanguageOnClick}>
+                                <div className={styles['language-label']}>
+                                    {
+                                        lang === 'local' ? t('LOCAL') : languages.label(lang)
+                                    }
+                                </div>
                                 {
-                                    lang === 'local' ? t('LOCAL') : languages.label(lang)
+                                    syncCount > 0 ?
+                                        <div className={styles['sync-indicator']} title={t('PLAYER_SUBTITLES_AUTO_SYNC')}>
+                                            <Icon className={styles['sync-icon']} name={'cloud-sync'} />
+                                            {selected ? <div className={styles['sync-count']}>{syncCount}</div> : null}
+                                        </div>
+                                        :
+                                        null
                                 }
-                            </div>
-                            {
-                                selectedSubtitlesLanguage === lang ?
-                                    <div className={styles['icon']} />
-                                    :
-                                    null
-                            }
-                        </Button>
-                    ))}
+                                {selected ? <div className={styles['icon']} /> : null}
+                            </Button>
+                        );
+                    })}
                 </div>
             </div>
             <div className={styles['variants-container']}>
