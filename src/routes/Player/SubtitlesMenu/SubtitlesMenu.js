@@ -47,14 +47,14 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
         return subtitlesTracks.concat(extraSubtitlesTracks);
     }, [subtitlesTracks, extraSubtitlesTracks]);
 
-    const syncCounts = React.useMemo(() => {
-        return allSubtitles.reduce((counts, track) => {
+    const syncedLanguages = React.useMemo(() => {
+        return allSubtitles.reduce((languages, track) => {
             if (track.subGroup === 0 || typeof track.subGroupOffset === 'number') {
-                counts.set(track.lang, (counts.get(track.lang) ?? 0) + 1);
+                languages.add(track.lang);
             }
 
-            return counts;
-        }, new Map());
+            return languages;
+        }, new Set());
     }, [allSubtitles]);
 
     const selectedSubtitlesLanguage = React.useMemo(() => {
@@ -188,7 +188,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                     </Button>
                     {subtitlesLanguages.map((lang, index) => {
                         const selected = selectedSubtitlesLanguage === lang;
-                        const syncCount = syncCounts.get(lang) ?? 0;
+                        const synced = syncedLanguages.has(lang);
 
                         return (
                             <Button key={index} title={languages.label(lang)} className={classnames(styles['language-option'], { 'selected': selected })} data-lang={lang} onClick={subtitlesLanguageOnClick}>
@@ -198,10 +198,9 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                                     }
                                 </div>
                                 {
-                                    syncCount > 0 ?
+                                    synced ?
                                         <div className={styles['sync-indicator']} title={t('PLAYER_SUBTITLES_AUTO_SYNC')}>
                                             <Icon className={styles['sync-icon']} name={'cloud-sync'} />
-                                            {selected ? <div className={styles['sync-count']}>{syncCount}</div> : null}
                                         </div>
                                         :
                                         null
