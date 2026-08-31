@@ -29,15 +29,10 @@ type Subtitle = {
     subGroupOffset?: number | null,
 };
 
-type SupporterSubtitlesLoadable<T> =
-    { type: 'Loading' } |
-    { type: 'Ready', content: T } |
-    { type: 'Err', content: LoadableError };
-
 type SupporterSubtitles = {
     autoSync: {
         requestKey: string,
-        result: SupporterSubtitlesLoadable<{
+        result: Loadable<{
             matchedCount: number,
             offsetCount: number,
         }>,
@@ -93,7 +88,7 @@ type Player = {
         stream: SelectedStream,
         metaRequest: ResourceRequest,
         streamRequest: ResourceRequest,
-        subtitlesPath: ResourceRequestPath,
+        subtitlesPath: ResourceRequestPath | null,
     } | null,
     stream: Loadable<SelectedStream> | null,
     seriesInfo: SeriesInfo | null,
