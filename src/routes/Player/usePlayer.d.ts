@@ -9,7 +9,7 @@ declare const usePlayer: (urlParams: UrlParams) => [
     pausedChanged: (paused: boolean) => void,
     ended: () => void,
     nextVideo: () => void,
-    syncSubtitles: (subtitlesLanguage?: string) => void,
+    syncSubtitles: () => void,
 ];
 
 export = usePlayer;

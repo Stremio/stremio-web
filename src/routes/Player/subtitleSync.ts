@@ -4,6 +4,10 @@ import type { SubtitleTrack, SyncStatus } from './useSubtitles.types';
 
 type SyncTrack = Pick<SubtitleTrack, 'id' | 'subGroup' | 'subGroupOffset'>;
 
+export const isSynced = (track: SyncTrack): boolean => {
+    return track.subGroup === 0 || typeof track.subGroupOffset === 'number';
+};
+
 const withSync = <T extends SyncTrack>(track: T, sync?: SyncTrack): T => {
     const {
         subGroup: _subGroup,

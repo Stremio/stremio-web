@@ -7,6 +7,7 @@ const { languages } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
 const { Button } = require('stremio/components');
 const { default: Icon } = require('@stremio/stremio-icons/react');
+const { isSynced } = require('../subtitleSync');
 const styles = require('./styles');
 const { t } = require('i18next');
 const { default: AutoSync } = require('./AutoSync');
@@ -49,7 +50,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
 
     const syncedLanguages = React.useMemo(() => {
         return allSubtitles.reduce((languages, track) => {
-            if (track.subGroup === 0 || typeof track.subGroupOffset === 'number') {
+            if (isSynced(track)) {
                 languages.add(track.lang);
             }
 
