@@ -65,8 +65,9 @@ export const useAvatar = ({ profileAvatar, profileGravatar, userAvatar, anonymou
         }
 
         const profileAvatarUrl = getAvatarUrl(profileAvatar);
-        if (profileGravatar) {
-            const gravatarUrl = new URL(profileGravatar);
+        const validatedGravatarUrl = getGravatarUrl(getGravatarHashFromUrl(profileGravatar ?? undefined));
+        if (validatedGravatarUrl) {
+            const gravatarUrl = new URL(validatedGravatarUrl);
             const fallbackUrl = profileAvatarUrl ?? userAvatar;
             if (fallbackUrl) {
                 gravatarUrl.searchParams.set('d', fallbackUrl);

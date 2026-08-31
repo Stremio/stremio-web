@@ -50,13 +50,17 @@ const Avatars = ({ selectedAvatar, selectedGravatarHash, defaultGravatarEmail, o
             return;
         }
 
-        const hash = await hashGravatarEmail(input.value);
-        const url = getGravatarUrl(hash);
-        if (url && await gravatarExists(url)) {
-            onGravatarSelect(hash);
-            closeGravatarDialog();
-        } else {
-            showGravatarError('USER_PROFILES_GRAVATAR_NOT_FOUND');
+        try {
+            const hash = await hashGravatarEmail(input.value);
+            const url = getGravatarUrl(hash);
+            if (url && await gravatarExists(url)) {
+                onGravatarSelect(hash);
+                closeGravatarDialog();
+            } else {
+                showGravatarError('USER_PROFILES_GRAVATAR_NOT_FOUND');
+            }
+        } catch {
+            showGravatarError('GENERIC_ERROR_MESSAGE');
         }
     }, [closeGravatarDialog, onGravatarSelect, showGravatarError]);
 
