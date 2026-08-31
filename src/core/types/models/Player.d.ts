@@ -25,6 +25,23 @@ type Subtitle = {
     url?: string | null,
     fallbackUrl?: string | null,
     label?: string | null,
+    subGroup?: number | null,
+    subGroupOffset?: number | null,
+};
+
+type SupporterSubtitlesLoadable<T> =
+    { type: 'Loading' } |
+    { type: 'Ready', content: T } |
+    { type: 'Err', content: LoadableError };
+
+type SupporterSubtitles = {
+    autoSync: {
+        requestKey: string,
+        result: SupporterSubtitlesLoadable<{
+            matchedCount: number,
+            offsetCount: number,
+        }>,
+    } | null,
 };
 
 type SeriesInfo = {
@@ -71,6 +88,7 @@ type Player = {
     libraryItem: LibraryItemPlayer | null,
     metaItem: Loadable<MetaItemPlayer> | null,
     nextVideo: VideoPlayer | null,
+    supporterSubtitles: SupporterSubtitles,
     selected: {
         stream: SelectedStream,
         metaRequest: ResourceRequest,

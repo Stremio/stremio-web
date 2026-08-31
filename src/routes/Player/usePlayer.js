@@ -99,6 +99,14 @@ const usePlayer = (urlParams) => {
             }
         }, 'player');
     }, []);
+    const syncSubtitles = React.useCallback(() => {
+        core.transport.dispatch({
+            action: 'Player',
+            args: {
+                action: 'SupporterSubtitlesAutoSync',
+            }
+        }, 'player');
+    }, []);
     const timeChanged = React.useCallback((time, duration, device) => {
         // live streams have no duration - report 0 instead of skipping the
         // action, otherwise the library item is never updated while watching
@@ -174,7 +182,7 @@ const usePlayer = (urlParams) => {
         }, 'player');
     }, [player.streamState]);
 
-    return [player, videoParamsChanged, streamStateChanged, timeChanged, seek, pausedChanged, ended, nextVideo];
+    return [player, videoParamsChanged, streamStateChanged, timeChanged, seek, pausedChanged, ended, nextVideo, syncSubtitles];
 };
 
 module.exports = usePlayer;

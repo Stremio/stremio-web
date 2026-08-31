@@ -1,7 +1,10 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-type SubtitleTrack = {
+import type { RawSubtitle } from './SubtitlesMenu/LiveSync/types';
+
+export type SubtitleTrack = {
     id: string,
+    addonSubtitleId?: string | null,
     lang: string,
     label?: string | null,
     origin?: string,
@@ -12,16 +15,11 @@ type SubtitleTrack = {
     exclusive?: boolean,
     ass?: boolean,
     buffer?: ArrayBuffer,
+    subGroup?: number | null,
+    subGroupOffset?: number | null,
 };
 
-type SubtitleSource = 'embedded' | 'external';
-
-type RawSubtitle = {
-    startTime: number,
-    endTime: number,
-    text: string,
-    isCurrent: boolean,
-};
+export type SubtitleSource = 'embedded' | 'external';
 
 type VideoSubtitleState = {
     stream: unknown | null,
@@ -60,17 +58,28 @@ type VideoController = {
     setSubtitlesBold: (bold: boolean) => void,
 };
 
-type UseSubtitlesArgs = {
+export type UseSubtitlesArgs = {
     player: Player,
     video: VideoController,
     settings: Settings,
+    addons: Addon[],
+    hasPremium: boolean,
     streamStateChanged: (state: Partial<StreamState>) => void,
+    syncSubtitles: () => void,
     menusOpen: boolean,
     closeMenus: () => void,
     closeSubtitlesMenu: () => void,
     toggleSubtitlesMenu: () => void,
     closeButtonsMenu: () => void,
     openLiveSyncMenu: () => void,
+};
+
+export type SyncStatus = 'idle' | 'loading' | 'ready' | 'no_evidence' | 'error';
+
+export type AutoSyncMenuProps = {
+    status: SyncStatus,
+    disabled: boolean,
+    onSync: () => void,
 };
 
 type SubtitlesMenuProps = {
@@ -97,6 +106,7 @@ type SubtitlesMenuProps = {
     onExtraSubtitlesDelayChanged: (delay: number) => void,
     onExtraSubtitlesSizeChanged: (size: number) => void,
     onOpenLiveSync: () => void,
+    autoSync: AutoSyncMenuProps | null,
 };
 
 type LiveSyncMenuProps = {
@@ -106,7 +116,7 @@ type LiveSyncMenuProps = {
     onDelayChanged: (delay: number) => void,
 };
 
-type UseSubtitlesResult = {
+export type UseSubtitlesResult = {
     streamSubtitles: SubtitleTrack[],
     allSubtitleTracks: SubtitleTrack[],
     extraSubtitleTracks: SubtitleTrack[],

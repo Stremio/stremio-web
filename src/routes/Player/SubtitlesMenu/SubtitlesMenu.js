@@ -6,8 +6,10 @@ const classnames = require('classnames');
 const { languages, useProfile } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
 const { Button } = require('stremio/components');
+const { default: Icon } = require('@stremio/stremio-icons/react');
 const styles = require('./styles');
 const { t } = require('i18next');
+const { default: AutoSync } = require('./AutoSync');
 const { default: Stepper } = require('./Stepper');
 const { default: SubtitleVariant } = require('./SubtitleVariant');
 const { snapSubtitleDelay, SUBTITLES_DELAY_STEP_MS } = require('../subtitleDelay');
@@ -121,6 +123,9 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             }
         }
     }, [props.onSubtitlesTrackSelected, props.onExtraSubtitlesTrackSelected]);
+    const showLiveSync = typeof props.selectedExtraSubtitlesTrackId === 'string'
+        && props.hasExtraSubtitlesPreview
+        && profile.hasPremium;
     const onSubtitlesDelayChanged = React.useCallback((value) => {
         if (typeof props.selectedExtraSubtitlesTrackId === 'string') {
             if (props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay)) {
@@ -197,9 +202,9 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                 {
                     subtitlesTracksForLanguage.length > 0 ?
                         <div className={styles['variants-list']}>
-                            {subtitlesTracksForLanguage.map((track, index) => (
+                            {subtitlesTracksForLanguage.map((track) => (
                                 <SubtitleVariant
-                                    key={index}
+                                    key={track.id}
                                     track={track}
                                     selected={props.selectedSubtitlesTrackId === track.id || props.selectedExtraSubtitlesTrackId === track.id}
                                     onSelect={subtitlesTrackOnSelect}
@@ -218,10 +223,30 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                 <div className={styles['settings-header']}>{t('PLAYER_SUBTITLES_SETTINGS')}</div>
                 <div className={styles['settings-list']}>
                     {
-                        typeof props.selectedExtraSubtitlesTrackId === 'string'
-                            && props.hasExtraSubtitlesPreview
-                            && profile.hasPremium ?
-                            <Button className={styles['button-container']} onClick={props.onOpenLiveSync}>{t('SUBTITLES_LIVE_SYNC_SHORT')}</Button>
+                        props.autoSync || showLiveSync ?
+                            <div className={styles['sync-actions']}>
+                                {
+                                    props.autoSync ?
+                                        <AutoSync {...props.autoSync} />
+                                        :
+                                        null
+                                }
+                                {
+                                    showLiveSync ?
+                                        <Button className={styles['live-sync-button']} title={t('SUBTITLES_LIVE_SYNC_SHORT')} onClick={props.onOpenLiveSync}>
+                                            <Icon className={styles['live-sync-icon']} name={'hourglass'} />
+                                            <div className={styles['live-sync-label']}>{t('SUBTITLES_LIVE_SYNC_SHORT')}</div>
+                                        </Button>
+                                        :
+                                        null
+                                }
+                            </div>
+                            :
+                            null
+                    }
+                    {
+                        showLiveSync ?
+                            null
                             :
                             <Stepper
                                 accelerate
@@ -288,6 +313,8 @@ SubtitlesMenu.propTypes = {
         embedded: PropTypes.bool,
         local: PropTypes.bool,
         exclusive: PropTypes.bool,
+        subGroup: PropTypes.number,
+        subGroupOffset: PropTypes.number,
         ass: PropTypes.bool
     })),
     selectedExtraSubtitlesTrackId: PropTypes.string,
@@ -304,6 +331,12 @@ SubtitlesMenu.propTypes = {
     onExtraSubtitlesDelayChanged: PropTypes.func,
     onExtraSubtitlesSizeChanged: PropTypes.func,
     onOpenLiveSync: PropTypes.func,
+    autoSync: PropTypes.shape({
+        status: PropTypes.oneOf(['idle', 'loading', 'ready', 'no_evidence', 'error']).isRequired,
+        matchedCount: PropTypes.number.isRequired,
+        offsetCount: PropTypes.number.isRequired,
+        onSync: PropTypes.func.isRequired,
+    }),
 };
 
 module.exports = SubtitlesMenu;

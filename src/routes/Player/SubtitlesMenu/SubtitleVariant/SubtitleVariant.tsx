@@ -6,29 +6,22 @@ import { Button, ContextMenu } from 'stremio/components';
 import { languages, useToast } from 'stremio/common';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
+import { getOffset } from '../../subtitleSync';
+import type { SubtitleTrack } from '../../useSubtitles.types';
 import styles from './SubtitleVariant.less';
 
-type SubtitlesTrack = {
-    id: string,
-    addonSubtitleId?: string,
-    lang: string,
-    origin: string,
-    label?: string,
-    url?: string,
-    fallbackUrl?: string,
-    embedded?: boolean,
-    local?: boolean,
-    exclusive?: boolean,
-    ass?: boolean,
-};
-
 type Props = {
-    track: SubtitlesTrack,
+    track: SubtitleTrack,
     selected: boolean,
-    onSelect: (track: SubtitlesTrack) => void,
+    onSelect: (track: SubtitleTrack) => void,
 };
 
-const hasValidLabel = (label?: string) => label && label.length > 0 && !label.startsWith('http');
+const hasValidLabel = (label?: string | null): label is string => typeof label === 'string' && label.length > 0 && !label.startsWith('http');
+const formatOffset = (offset: number) => {
+    const seconds = parseFloat((offset / 1000).toFixed(2));
+
+    return `${seconds > 0 ? '+' : ''}${seconds}s`;
+};
 const ASS_BADGE = 'ASS';
 
 const SubtitleVariant = ({ track, selected, onSelect }: Props) => {
@@ -41,9 +34,24 @@ const SubtitleVariant = ({ track, selected, onSelect }: Props) => {
     const variantLabel = hasValidLabel(track.label) ? track.label : languages.label(track.lang);
     const downloadFileName = hasValidLabel(track.label) ? track.label : `subtitle-${track.lang || 'unknown'}`;
     const canCopyUrl = typeof downloadUrl === 'string' && !downloadUrl.startsWith('blob:');
-    const hoverTitle = hasValidLabel(track.label)
-        ? track.label
-        : downloadUrl?.split('/').pop()?.split('?')[0] || variantLabel;
+    const isWinner = track.subGroup === 0;
+    const offset = getOffset(track);
+    // a zero offset means nothing to correct, so it earns no badge
+    const hasOffset = offset !== null && offset !== 0;
+    const syncTitle = isWinner ?
+        t('PLAYER_SUBTITLES_AUTO_SYNC_WINNER_TOOLTIP')
+        :
+        hasOffset ?
+            t('PLAYER_SUBTITLES_AUTO_SYNC_OFFSET_TOOLTIP', {
+                offset: formatOffset(offset),
+            })
+            :
+            null;
+    const syncLabel = isWinner ?
+        t('PLAYER_SUBTITLES_AUTO_SYNC_BEST')
+        :
+        hasOffset ? formatOffset(offset) : null;
+    const hoverTitle = hasValidLabel(track.label) ? track.label : variantLabel;
 
     const onSelectClick = useCallback(() => {
         onSelect(track);
@@ -82,9 +90,23 @@ const SubtitleVariant = ({ track, selected, onSelect }: Props) => {
                     {track.ass ? <div className={styles['ass-badge']}>{ASS_BADGE}</div> : null}
                 </div>
                 <div className={styles['variant-origin']}>
-                    {t(track.origin)}
+                    {t(track.origin ?? '')}
                 </div>
             </div>
+            {
+                syncTitle !== null ?
+                    <div
+                        className={classNames(styles['sync-marker'], {
+                            [styles['winner']]: isWinner,
+                        })}
+                        title={syncTitle}
+                    >
+                        <Icon className={styles['sync-icon']} name={'cloud-sync'} />
+                        {syncLabel}
+                    </div>
+                    :
+                    null
+            }
             {selected ? <div className={styles['icon']} /> : null}
             {!track.embedded &&
                 <ContextMenu on={triggers} autoClose={true} lock={'bottom'}>

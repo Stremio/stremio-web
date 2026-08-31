@@ -79,20 +79,50 @@
     }
 
     .subtitles-settings-container {
-        width: 17rem;
+        width: 21rem;
 
-        .button-container {
+        .sync-actions {
             display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: stretch;
+            gap: 0.75rem;
+            margin: 0 1.5rem 1rem;
+        }
+
+        .live-sync-button {
+            display: flex;
+            flex: 1 1 8rem;
             flex-direction: row;
             justify-content: center;
             align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+            min-height: 2.5rem;
             border-radius: 2rem;
             border: var(--focus-outline-size) solid var(--accent-background-color);
-            background-color: var(--accent-background-color);
-            color: var(--accent-foreground-color);
-            margin: 0 1.5rem 1rem;
+            background-color: transparent;
+            color: var(--foreground-color-primary);
             padding: 0.5rem 1rem;
-            justify-self: start;
+            font-weight: 600;
+            transition: background-color 0.1s ease-out;
+
+            &:hover {
+                background-color: var(--surface-background-color);
+            }
+
+            .live-sync-icon {
+                flex: none;
+                width: 1.2rem;
+                height: 1.2rem;
+                fill: currentColor;
+            }
+
+            .live-sync-label {
+                overflow: hidden;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+            }
         }
 
         .settings-list {
