@@ -254,6 +254,12 @@ const useSubtitles = ({
     const selectedExtraTrack = useMemo(() => {
         return findTrackById(extraSubtitleTracks, video.state.selectedExtraSubtitlesTrackId);
     }, [extraSubtitleTracks, video.state.selectedExtraSubtitlesTrackId]);
+    const selectedSubtitleLanguage = useMemo(() => {
+        const selectedTrack = selectedExtraTrack ??
+            findTrackById(video.state.subtitlesTracks, video.state.selectedSubtitlesTrackId);
+
+        return normalizeLanguage(selectedTrack?.lang);
+    }, [selectedExtraTrack, video.state.selectedSubtitlesTrackId, video.state.subtitlesTracks]);
     const state = player.supporterSubtitles?.autoSync ?? null;
     const result = state?.result.type === 'Ready' ? state.result.content : null;
     const status = getStatus(state);
@@ -729,7 +735,7 @@ const useSubtitles = ({
             {
                 ready: autoSyncReady,
                 status,
-                onSync: syncSubtitles,
+                onSync: () => syncSubtitles(selectedSubtitleLanguage),
             }
             :
             null,
@@ -744,6 +750,7 @@ const useSubtitles = ({
         openLiveSync,
         selectEmbeddedTrack,
         selectExtraTrack,
+        selectedSubtitleLanguage,
         settings.interfaceLanguage,
         settings.subtitlesLanguage,
         settings.secondarySubtitlesLanguage,
