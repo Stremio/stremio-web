@@ -78,7 +78,6 @@ export type SyncStatus = 'idle' | 'loading' | 'ready' | 'no_evidence' | 'error';
 
 export type AutoSyncMenuProps = {
     status: SyncStatus,
-    disabled: boolean,
     onSync: () => void,
 };
 

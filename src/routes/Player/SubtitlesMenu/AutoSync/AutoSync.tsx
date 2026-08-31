@@ -8,7 +8,7 @@ import { Button } from 'stremio/components';
 import type { AutoSyncMenuProps as Props } from '../../useSubtitles.types';
 import styles from './AutoSync.less';
 
-const AutoSync = ({ status, disabled, onSync }: Props) => {
+const AutoSync = ({ status, onSync }: Props) => {
     const { t } = useTranslation();
     const loading = status === 'loading';
     const retry = status === 'no_evidence' || status === 'error';
@@ -17,7 +17,7 @@ const AutoSync = ({ status, disabled, onSync }: Props) => {
         <Button
             className={classNames(styles['auto-sync-button'], { [styles['loading']]: loading })}
             title={t('PLAYER_SUBTITLES_AUTO_SYNC')}
-            disabled={disabled || loading}
+            disabled={loading}
             onClick={onSync}
         >
             <Icon className={styles['icon']} name={'cloud-sync'} />

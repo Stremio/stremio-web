@@ -333,8 +333,6 @@ SubtitlesMenu.propTypes = {
     onOpenLiveSync: PropTypes.func,
     autoSync: PropTypes.shape({
         status: PropTypes.oneOf(['idle', 'loading', 'ready', 'no_evidence', 'error']).isRequired,
-        matchedCount: PropTypes.number.isRequired,
-        offsetCount: PropTypes.number.isRequired,
         onSync: PropTypes.func.isRequired,
     }),
 };
