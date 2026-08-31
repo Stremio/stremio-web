@@ -3,7 +3,7 @@
 const React = require('react');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
-const { languages, useProfile } = require('stremio/common');
+const { languages } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
 const { Button } = require('stremio/components');
 const { default: Icon } = require('@stremio/stremio-icons/react');
@@ -35,8 +35,6 @@ const sortByValues = (items, values, getValue = (item) => item) => items.sort((a
 });
 
 const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
-    const profile = useProfile();
-
     const subtitlesTracks = React.useMemo(() => {
         return normalizeTracksLang(Array.isArray(props.subtitlesTracks) ? props.subtitlesTracks : []);
     }, [props.subtitlesTracks]);
@@ -123,9 +121,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             }
         }
     }, [props.onSubtitlesTrackSelected, props.onExtraSubtitlesTrackSelected]);
-    const showLiveSync = typeof props.selectedExtraSubtitlesTrackId === 'string'
-        && props.hasExtraSubtitlesPreview
-        && profile.hasPremium;
+    const showLiveSync = props.showLiveSync;
     const onSubtitlesDelayChanged = React.useCallback((value) => {
         if (typeof props.selectedExtraSubtitlesTrackId === 'string') {
             if (props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay)) {
@@ -321,8 +317,8 @@ SubtitlesMenu.propTypes = {
     extraSubtitlesOffset: PropTypes.number,
     extraSubtitlesDelay: PropTypes.number,
     extraSubtitlesSize: PropTypes.number,
-    hasExtraSubtitlesPreview: PropTypes.bool,
     assSubtitlesStylingActive: PropTypes.bool,
+    showLiveSync: PropTypes.bool,
     onSubtitlesTrackSelected: PropTypes.func,
     onExtraSubtitlesTrackSelected: PropTypes.func,
     onSubtitlesOffsetChanged: PropTypes.func,

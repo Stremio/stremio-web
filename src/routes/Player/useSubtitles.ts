@@ -237,9 +237,6 @@ const useSubtitles = ({
     const selectedExtraTrack = useMemo(() => {
         return findTrackById(extraSubtitleTracks, video.state.selectedExtraSubtitlesTrackId);
     }, [extraSubtitleTracks, video.state.selectedExtraSubtitlesTrackId]);
-    const syncSelectedSubtitles = useCallback(() => {
-        syncSubtitles();
-    }, [syncSubtitles]);
     const state = player.supporterSubtitles?.autoSync ?? null;
     const result = state?.result.type === 'Ready' ? state.result.content : null;
     const status = getStatus(state);
@@ -250,6 +247,9 @@ const useSubtitles = ({
         && addons.some((addon) => {
             return addon.manifest.id === OPEN_SUBTITLES_ADDON_ID && addon.flags.official;
         });
+    const showLiveSync = hasPremium
+        && typeof video.state.selectedExtraSubtitlesTrackId === 'string'
+        && video.state.extraSubtitlesPreview.length > 0;
     const hasTracks = allTracks.length > 0;
     const applySubtitleStyle = useCallback(() => {
         const currentSettings = settingsRef.current;
@@ -692,10 +692,10 @@ const useSubtitles = ({
         extraSubtitlesTracks: extraSubtitleTracks,
         selectedExtraSubtitlesTrackId: video.state.selectedExtraSubtitlesTrackId,
         extraSubtitlesOffset: video.state.extraSubtitlesOffset,
-        hasExtraSubtitlesPreview: video.state.extraSubtitlesPreview.length > 0,
         extraSubtitlesDelay: video.state.selectedExtraSubtitlesTrackId === null ? null : effectiveDelay,
         extraSubtitlesSize: video.state.extraSubtitlesSize,
         assSubtitlesStylingActive: video.state.assSubtitlesStylingActive,
+        showLiveSync,
         onSubtitlesTrackSelected: selectEmbeddedTrack,
         onExtraSubtitlesTrackSelected: selectExtraTrack,
         onSubtitlesOffsetChanged: changeOffset,
@@ -707,17 +707,17 @@ const useSubtitles = ({
         autoSync: canSync ?
             {
                 status,
-                onSync: syncSelectedSubtitles,
+                onSync: syncSubtitles,
             }
             :
             null,
     }), [
         canSync,
-        changeDelay,
+        changeEffectiveDelay,
         changeOffset,
         changeSize,
+        effectiveDelay,
         extraSubtitleTracks,
-        manualDelay,
         openLiveSync,
         selectEmbeddedTrack,
         selectExtraTrack,
@@ -725,10 +725,10 @@ const useSubtitles = ({
         settings.subtitlesLanguage,
         settings.secondarySubtitlesLanguage,
         settings.subtitlesHideOtherLangs,
+        showLiveSync,
         status,
-        syncSelectedSubtitles,
+        syncSubtitles,
         video.state.extraSubtitlesOffset,
-        video.state.extraSubtitlesPreview.length,
         video.state.extraSubtitlesSize,
         video.state.assSubtitlesStylingActive,
         video.state.selectedExtraSubtitlesTrackId,
