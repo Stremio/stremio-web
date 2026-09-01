@@ -5,7 +5,14 @@
     height: calc(100% - var(--safe-area-inset-bottom));
     background-color: transparent;
 
+    .downloads-content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
     .header {
+        flex: none;
         display: flex;
         justify-content: space-between;
         gap: 1.5rem;
@@ -23,13 +30,16 @@
 }
 
     .content {
+        flex: 1;
+        min-height: 0;
         padding: 0 1.5rem;
         display: flex;
         flex-direction: column;
-        justify-content: center;
+        justify-content: flex-start;
         align-items: center;
         width: 100%;
         gap: 1.5rem;
+        overflow-y: auto;
 
         .content-empty {
             padding: 1.5rem 0;
