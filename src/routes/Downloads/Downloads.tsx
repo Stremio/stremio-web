@@ -21,7 +21,7 @@ const Downloads = () => {
         <MainNavBars className={styles['downloads']} route={'downloads'}>
             {
                 premium && profile.auth !== null && streamingServer?.settings?.type === 'Ready' && streamingServer.ipcKey !== null ?
-                    <>
+                    <div className={styles['downloads-content']}>
                         <div className={styles['header']}>
                             <HorizontalScroll className={styles['choices']}>
                                 {sortChips.options.map(({ value, label }) => (
@@ -50,7 +50,7 @@ const Downloads = () => {
                                     : null
                             }
                         </div>
-                    </>
+                    </div>
                     :
                     <Placeholder />
             }
