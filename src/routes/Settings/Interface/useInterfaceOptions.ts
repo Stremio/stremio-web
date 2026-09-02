@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useCore } from 'stremio/core';
-import { interfaceLanguages, useLanguageSorting } from 'stremio/common';
+import { CONSTANTS, interfaceLanguages, useLanguageSorting } from 'stremio/common';
 
 const useInterfaceOptions = (profile: Profile) => {
+    const { t } = useTranslation();
     const core = useCore();
 
     const interfaceLanguageOptions = useMemo(() =>
@@ -97,12 +99,39 @@ const useInterfaceOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
+    const profileLockTimeoutSelect = useMemo(() => ({
+        options: CONSTANTS.PROFILE_LOCK_TIMEOUT_DURATIONS.map((duration: number) => ({
+            value: `${duration}`,
+            label: duration === 0 ? t('SETTINGS_DISABLED') : `${duration / 60000} ${t('MINUTES')}`
+        })),
+        value: `${profile.settings.profileLockTimeout ?? 0}`,
+        title: () => {
+            return !profile.settings.profileLockTimeout ?
+                t('SETTINGS_DISABLED')
+                :
+                `${profile.settings.profileLockTimeout / 60000} ${t('MINUTES')}`;
+        },
+        onSelect: (value: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        profileLockTimeout: parseInt(value, 10)
+                    }
+                }
+            });
+        }
+    }), [profile.settings]);
+
     return {
         interfaceLanguageSelect,
         escExitFullscreenToggle,
         quitOnCloseToggle,
         hideSpoilersToggle,
         gamepadSupportToggle,
+        profileLockTimeoutSelect,
     };
 };
 

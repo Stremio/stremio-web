@@ -50,6 +50,7 @@ type Settings = {
     assSubtitlesStyling: boolean,
     surroundSound: boolean,
     pauseOnMinimize: boolean,
+    profileLockTimeout: number,
     supportersWelcomeDismissed: string | null,
     appearance: AppearanceSettings,
 };

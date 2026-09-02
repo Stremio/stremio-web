@@ -28,7 +28,15 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
         escExitFullscreenToggle,
         hideSpoilersToggle,
         gamepadSupportToggle,
+        profileLockTimeoutSelect,
     } = useInterfaceOptions(profile);
+
+    const profileLockAvailable =
+        profile.hasPremium === true &&
+        (
+            (userProfiles?.length ?? 0) > 1 ||
+            currentProfile?.hasPin === true
+        );
 
     const onOpenCinemetaConfig = useCallback(() => {
         if (!profile.auth) return;
@@ -95,6 +103,16 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                     {...gamepadSupportToggle}
                 />
             </Option>
+            {
+                profileLockAvailable ?
+                    <Option label={'SETTINGS_PROFILE_LOCK_TIMEOUT'} supporters>
+                        <MultiselectMenu
+                            className={'multiselect'}
+                            {...profileLockTimeoutSelect}
+                        />
+                    </Option>
+                    : null
+            }
             {
                 profile.hasPremium && currentProfile?.canManageAddons ?
                     <Option label={'SETTINGS_CINEMETA_CONFIG'} supporters>
