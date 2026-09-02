@@ -7,6 +7,8 @@ import FloatingNavBarContainer from 'stremio/components/FloatingNavBar/FloatingN
 import ServicesToaster from './ServicesToaster';
 import ProfilePinGate from './ProfilePinGate';
 
+const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel'];
+
 const isProfileGateBypassRoute = (pathname: string) => pathname === '/downloads';
 const isPlayerRoute = (pathname: string) => pathname.startsWith('/player/');
 
@@ -19,17 +21,24 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const authKeyRef = React.useRef(profile?.auth?.key);
     const profileSwitchKeepsRouteRef = React.useRef(false);
 
-    const profileSessionRequired =
+    const profileLockApplies =
         profile?.hasPremium === true &&
         (
             (userProfiles?.length ?? 0) > 1 ||
             currentProfile?.hasPin === true
-        ) &&
-        !isProfileSessionAuthed;
+        );
+    const profileSessionRequired = profileLockApplies && !isProfileSessionAuthed;
     const profileSessionActive =
         profileSessionRequired &&
         !isProfileGateBypassRoute(location.pathname);
     profileSwitchKeepsRouteRef.current = profileSessionActive && isPlayerRoute(location.pathname);
+
+    const profileLockTimeout = profile?.settings?.profileLockTimeout ?? 0;
+    const idleLockArmed =
+        isProfileSessionAuthed &&
+        profileLockApplies &&
+        profileLockTimeout > 0 &&
+        !isPlayerRoute(location.pathname);
 
     const markProfileSessionAuthed = React.useCallback(() => {
         setProfileSessionAuthed(true);
@@ -57,6 +66,40 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             setProfileSessionAuthed(true);
         }
     }, [profile?.auth]);
+
+    React.useEffect(() => {
+        if (!idleLockArmed) return;
+
+        let lastActivity = Date.now();
+        let timer = 0;
+
+        const tick = () => {
+            const remaining = profileLockTimeout - (Date.now() - lastActivity);
+            if (remaining <= 0) {
+                setProfileSessionAuthed(false);
+            } else {
+                timer = window.setTimeout(tick, remaining);
+            }
+        };
+        const onActivity = () => {
+            lastActivity = Date.now();
+        };
+        const onVisibilityChange = () => {
+            if (document.hidden) return;
+            window.clearTimeout(timer);
+            tick();
+        };
+
+        ACTIVITY_EVENTS.forEach((event) => window.addEventListener(event, onActivity, { capture: true, passive: true }));
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        tick();
+
+        return () => {
+            window.clearTimeout(timer);
+            ACTIVITY_EVENTS.forEach((event) => window.removeEventListener(event, onActivity, { capture: true }));
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+        };
+    }, [idleLockArmed, profileLockTimeout]);
 
     return (
         <>
