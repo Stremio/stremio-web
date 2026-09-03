@@ -38,7 +38,6 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
 
     const profileLockTimeout = profile?.settings?.profileLockTimeout ?? 0;
     const idleLockArmed = isProfileSessionAuthed && profileLockApplies && profileLockTimeout > 0;
-    const onPlayerRoute = isPlayerRoute(location.pathname);
 
     const markProfileSessionAuthed = React.useCallback(() => {
         lastActivityRef.current = Date.now();
@@ -75,7 +74,6 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         let timer = 0;
 
         const tick = () => {
-            if (onPlayerRoute) return;
             const remaining = profileLockTimeout - (Date.now() - lastActivityRef.current);
             if (remaining <= 0) {
                 setProfileSessionAuthed(false);
@@ -110,7 +108,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             document.removeEventListener('visibilitychange', onVisibilityChange);
             core.off('state', onPlayerState);
         };
-    }, [core, idleLockArmed, profileLockTimeout, onPlayerRoute]);
+    }, [core, idleLockArmed, profileLockTimeout]);
 
     return (
         <>
