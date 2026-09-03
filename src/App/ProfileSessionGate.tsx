@@ -7,7 +7,7 @@ import FloatingNavBarContainer from 'stremio/components/FloatingNavBar/FloatingN
 import ServicesToaster from './ServicesToaster';
 import ProfilePinGate from './ProfilePinGate';
 
-const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel'];
+const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'focusin', 'click'];
 
 const isProfileGateBypassRoute = (pathname: string) => pathname === '/downloads';
 const isPlayerRoute = (pathname: string) => pathname.startsWith('/player/');
@@ -71,6 +71,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         if (!idleLockArmed) return;
 
         let lastActivity = Date.now();
+        let hiddenAt = document.hidden ? Date.now() : Infinity;
         let timer = 0;
 
         const tick = () => {
@@ -85,7 +86,11 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             lastActivity = Date.now();
         };
         const onVisibilityChange = () => {
-            if (document.hidden) return;
+            if (document.hidden) {
+                hiddenAt = Date.now();
+                return;
+            }
+            lastActivity = Math.min(lastActivity, hiddenAt);
             window.clearTimeout(timer);
             tick();
         };
