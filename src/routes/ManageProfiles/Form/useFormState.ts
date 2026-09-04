@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import { useReducer, useCallback, useEffect } from 'react';
+import { useReducer, useCallback } from 'react';
 import { getGravatarHashFromUrl, getGravatarUrl, useAvatar } from 'stremio/common/useAvatar';
 
 export type Data = {
@@ -26,16 +26,14 @@ const initialData: Data = {
 type Props = {
     addMode: boolean;
     profile: UserProfile | undefined;
-    profileId?: string;
 };
 
 type Action =
     | { type: 'field'; field: keyof Data; value: Data[keyof Data] }
-    | { type: 'toggle'; field: keyof Data }
+    | { type: 'toggle'; field: keyof Data; value: Data[keyof Data] }
     | { type: 'avatar'; avatarIdx: number }
     | { type: 'clearPin' }
-    | { type: 'reset' }
-    | { type: 'profile'; profile: UserProfile };
+    | { type: 'reset' };
 
 const getProfileData = (profile: UserProfile): Data => ({
     ...initialData,
@@ -45,25 +43,27 @@ const getProfileData = (profile: UserProfile): Data => ({
     canManageAddons: profile.canManageAddons ?? true,
 });
 
-const reducer = (state: Data, action: Action): Data => {
+const reducer = (state: Partial<Data>, action: Action): Partial<Data> => {
     switch (action.type) {
         case 'field':
             return { ...state, [action.field]: action.value };
         case 'toggle':
-            return { ...state, [action.field]: !state[action.field] };
+            return { ...state, [action.field]: !(state[action.field] ?? action.value) };
         case 'avatar':
             return { ...state, selectedAvatar: action.avatarIdx, gravatarHash: null };
         case 'clearPin':
             return { ...state, pin: '', confirmPin: '' };
         case 'reset':
-            return initialData;
-        case 'profile':
-            return getProfileData(action.profile);
+            return {};
     }
 };
 
-export const useFormState = ({ addMode, profile, profileId }: Props) => {
-    const [data, dispatch] = useReducer(reducer, profile && !addMode ? getProfileData(profile) : initialData);
+export const useFormState = ({ addMode, profile }: Props) => {
+    const [fields, dispatch] = useReducer(reducer, {});
+    const data: Data = {
+        ...(profile && !addMode ? getProfileData(profile) : initialData),
+        ...fields,
+    };
 
     const handleFieldChange = useCallback((field: keyof Data) => {
         return (value: Data[keyof Data]) => {
@@ -73,9 +73,9 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
 
     const handleToggle = useCallback(<K extends keyof Data>(field: K) => {
         return () => {
-            dispatch({ type: 'toggle', field });
+            dispatch({ type: 'toggle', field, value: data[field] });
         };
-    }, []);
+    }, [data]);
 
     const handleInput = useCallback((field: keyof Data) => {
         return (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -94,14 +94,6 @@ export const useFormState = ({ addMode, profile, profileId }: Props) => {
     const resetForm = useCallback(() => {
         dispatch({ type: 'reset' });
     }, []);
-
-    useEffect(() => {
-        if (profile && !addMode) {
-            dispatch({ type: 'profile', profile });
-        } else {
-            dispatch({ type: 'reset' });
-        }
-    }, [profileId, profile?.name, profile?.avatar, profile?.gravatar, profile?.canManageAddons, addMode]);
 
     const hasProfileChanges = (() => {
         if (addMode) {

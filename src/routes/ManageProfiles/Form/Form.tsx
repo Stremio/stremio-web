@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import classNames from 'classnames';
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBinaryState, useProfile } from 'stremio/common';
 import { Button, PinCode, TextInput, Toggle } from 'stremio/components';
@@ -17,13 +17,12 @@ import ContentSettings from './ContentSettings';
 import styles from './Form.less';
 
 type Props = {
-    profile: UserProfile;
+    profile?: UserProfile;
     addMode: boolean;
-    profileId?: string;
     contentSettings?: ContentSettings;
 };
 
-const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
+const Form = ({ profile, addMode, contentSettings }: Props) => {
     const { t } = useTranslation();
     const account = useProfile();
 
@@ -40,7 +39,7 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
         clearPinFields,
         resetForm,
         avatarUrl,
-    } = useFormState({ profile, addMode, profileId });
+    } = useFormState({ profile, addMode });
 
     const { handleCreateProfile, handleSavePin, handleRemovePin, handleDelete } = useFormActions({
         data,
@@ -54,13 +53,6 @@ const Form = ({ profile, addMode, profileId, contentSettings }: Props) => {
     const addons = useMemo(() => {
         return profile?.addons;
     }, [profile?.addons]);
-
-    useEffect(() => {
-        closeDeleteConfirmation();
-        if (profileId === 'add') {
-            resetForm();
-        }
-    }, [profileId, closeDeleteConfirmation, resetForm]);
 
     return (
         <div className={styles['form']}>
