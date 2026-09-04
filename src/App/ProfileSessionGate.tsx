@@ -9,6 +9,17 @@ import ServicesToaster from './ServicesToaster';
 import ProfilePinGate from './ProfilePinGate';
 
 const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'focusin', 'click'];
+const LAST_ACTIVITY_STORAGE_KEY = 'profileLockLastActivity';
+const PERSIST_ACTIVITY_INTERVAL = 60000;
+
+const readLastActivity = () => Number(window.localStorage.getItem(LAST_ACTIVITY_STORAGE_KEY)) || 0;
+const writeLastActivity = (at: number) => {
+    if (at) {
+        window.localStorage.setItem(LAST_ACTIVITY_STORAGE_KEY, `${at}`);
+    } else {
+        window.localStorage.removeItem(LAST_ACTIVITY_STORAGE_KEY);
+    }
+};
 
 const isProfileGateBypassRoute = (pathname: string) => pathname === '/downloads';
 const isPlayerRoute = (pathname: string) => pathname.startsWith('/player/');
@@ -19,10 +30,15 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { userProfiles, currentProfile } = useProfiles();
-    const [isProfileSessionAuthed, setProfileSessionAuthed] = React.useState(false);
+    const profileLockTimeout = profile?.settings?.profileLockTimeout === undefined ? 0 : profile.settings.profileLockTimeout;
+    const [storedLastActivity] = React.useState(readLastActivity);
+    const [isProfileSessionAuthed, setProfileSessionAuthed] = React.useState(() =>
+        profileLockTimeout === null ||
+        (profileLockTimeout > 0 && Date.now() - storedLastActivity < profileLockTimeout)
+    );
     const authKeyRef = React.useRef(profile?.auth?.key);
     const profileSwitchKeepsRouteRef = React.useRef(false);
-    const lastActivityRef = React.useRef(Date.now());
+    const lastActivityRef = React.useRef(storedLastActivity || Date.now());
 
     const profileLockApplies =
         profile?.hasPremium === true &&
@@ -36,11 +52,11 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         !isProfileGateBypassRoute(location.pathname);
     profileSwitchKeepsRouteRef.current = profileSessionActive && isPlayerRoute(location.pathname);
 
-    const profileLockTimeout = profile?.settings?.profileLockTimeout ?? 0;
-    const idleLockArmed = isProfileSessionAuthed && profileLockApplies && profileLockTimeout > 0;
+    const idleLockTimeout = isProfileSessionAuthed && profileLockApplies && profileLockTimeout ? profileLockTimeout : 0;
 
     const markProfileSessionAuthed = React.useCallback(() => {
         lastActivityRef.current = Date.now();
+        writeLastActivity(lastActivityRef.current);
         setProfileSessionAuthed(true);
     }, []);
 
@@ -68,14 +84,20 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     }, [profile?.auth]);
 
     React.useEffect(() => {
-        if (!idleLockArmed) return;
+        if (!idleLockTimeout) return;
 
         let hiddenAt = document.hidden ? Date.now() : Infinity;
+        let persistedAt = 0;
         let timer = 0;
 
+        const persist = () => {
+            persistedAt = Date.now();
+            writeLastActivity(lastActivityRef.current);
+        };
         const tick = () => {
-            const remaining = profileLockTimeout - (Date.now() - lastActivityRef.current);
+            const remaining = idleLockTimeout - (Date.now() - lastActivityRef.current);
             if (remaining <= 0) {
+                writeLastActivity(0);
                 setProfileSessionAuthed(false);
             } else {
                 timer = window.setTimeout(tick, remaining);
@@ -83,6 +105,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         };
         const onActivity = () => {
             lastActivityRef.current = Date.now();
+            if (lastActivityRef.current - persistedAt > PERSIST_ACTIVITY_INTERVAL) persist();
         };
         const onPlayerState = (models: string[]) => {
             if (models.includes('player')) onActivity();
@@ -90,6 +113,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         const onVisibilityChange = () => {
             if (document.hidden) {
                 hiddenAt = Date.now();
+                persist();
                 return;
             }
             lastActivityRef.current = Math.min(lastActivityRef.current, hiddenAt);
@@ -99,6 +123,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
 
         ACTIVITY_EVENTS.forEach((event) => window.addEventListener(event, onActivity, { capture: true, passive: true }));
         document.addEventListener('visibilitychange', onVisibilityChange);
+        window.addEventListener('pagehide', persist);
         core.on('state', onPlayerState);
         tick();
 
@@ -106,9 +131,10 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             window.clearTimeout(timer);
             ACTIVITY_EVENTS.forEach((event) => window.removeEventListener(event, onActivity, { capture: true }));
             document.removeEventListener('visibilitychange', onVisibilityChange);
+            window.removeEventListener('pagehide', persist);
             core.off('state', onPlayerState);
         };
-    }, [core, idleLockArmed, profileLockTimeout]);
+    }, [core, idleLockTimeout]);
 
     return (
         <>
