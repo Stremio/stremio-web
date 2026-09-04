@@ -1,6 +1,5 @@
 import { useState, useMemo, useCallback, ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import useDownloads from './useDownloads';
 
 const mapSelectableInputs = (t: (value: string) => string, handleSelect: (value: string) => void, selected: string) => {
     const chipsProps = {
@@ -16,9 +15,8 @@ const mapSelectableInputs = (t: (value: string) => string, handleSelect: (value:
     return chipsProps;
 };
 
-const useSelectableInputs = () => {
+const useSelectableInputs = (downloads: DownloadInfo[]) => {
     const { t } = useTranslation();
-    const { downloads } = useDownloads();
     const [selected, setSelected] = useState('all');
     const [search, setSearch] = useState('');
 

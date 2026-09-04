@@ -5,6 +5,7 @@ import { withCoreSuspender, useProfile, useSupporters, useStreamingServer } from
 import { HorizontalScroll, MainNavBars, SearchBar, } from 'stremio/components';
 import { useTranslation } from 'react-i18next';
 import useSelectableInputs from './useSelectableInputs';
+import useDownloads from './useDownloads';
 import Item from './Item';
 import styles from './Downloads.less';
 import Placeholder from './Placeholder';
@@ -15,12 +16,14 @@ const Downloads = () => {
     const premium = useSupporters();
     const streamingServer = useStreamingServer();
     const profile = useProfile();
-    const { sortChips, sortSearch, filteredDownloads } = useSelectableInputs();
+    const enabled = premium && profile.auth !== null && streamingServer?.settings?.type === 'Ready' && streamingServer.ipcKey !== null;
+    const { downloads, pauseDownload, resumeDownload, removeDownload } = useDownloads(streamingServer, enabled);
+    const { sortChips, sortSearch, filteredDownloads } = useSelectableInputs(downloads);
 
     return (
         <MainNavBars className={styles['downloads']} route={'downloads'}>
             {
-                premium && profile.auth !== null && streamingServer?.settings?.type === 'Ready' && streamingServer.ipcKey !== null ?
+                enabled ?
                     <div className={styles['downloads-content']}>
                         <div className={styles['header']}>
                             <HorizontalScroll className={styles['choices']}>
@@ -40,7 +43,13 @@ const Downloads = () => {
                         </div>
                         <div className={styles['content']}>
                             {filteredDownloads.map((download) => (
-                                <Item key={download.id} {...download} />
+                                <Item
+                                    key={download.id}
+                                    {...download}
+                                    pauseDownload={pauseDownload}
+                                    resumeDownload={resumeDownload}
+                                    removeDownload={removeDownload}
+                                />
                             ))}
                             {
                                 !filteredDownloads.length ?
