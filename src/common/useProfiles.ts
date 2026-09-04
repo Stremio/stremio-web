@@ -1,11 +1,11 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import useModelState from './useModelState';
 import { useCore } from 'stremio/core';
 
 export const useProfiles = () => {
-    const core = useCore();
+    const { transport } = useCore();
     const ctx = useModelState({ model: 'ctx' }) as Ctx;
 
     const userProfiles = useMemo(() => {
@@ -16,8 +16,8 @@ export const useProfiles = () => {
         return userProfiles?.find((profile: UserProfile) => profile.selected);
     }, [userProfiles]);
 
-    const createProfile = (cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string, avatar?: number, gravatarHash?: string) => {
-        const result = core.transport.dispatch({
+    const createProfile = useCallback((cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string, avatar?: number, gravatarHash?: string) => {
+        const result = transport.dispatch({
             action: 'ProfilesManager',
             args: {
                 action: 'CreateProfile',
@@ -32,10 +32,10 @@ export const useProfiles = () => {
             },
         });
         return result;
-    };
+    }, []);
 
-    const updateProfile = (profileId: string, canManageAddons?: boolean, name?: string, pin?: string, avatar?: number, gravatarHash?: string) => {
-        const result = core.transport.dispatch({
+    const updateProfile = useCallback((profileId: string, canManageAddons?: boolean, name?: string, pin?: string, avatar?: number, gravatarHash?: string) => {
+        const result = transport.dispatch({
             action: 'ProfilesManager',
             args: {
                 action: 'UpdateProfile',
@@ -51,10 +51,10 @@ export const useProfiles = () => {
         });
 
         return result;
-    };
+    }, []);
 
-    const deleteProfile = (profileId: string) => {
-        const result = core.transport.dispatch({
+    const deleteProfile = useCallback((profileId: string) => {
+        const result = transport.dispatch({
             action: 'ProfilesManager',
             args: {
                 action: 'DeleteProfile',
@@ -65,10 +65,10 @@ export const useProfiles = () => {
         });
 
         return result;
-    };
+    }, []);
 
-    const switchProfile = (profileId?: string, pin?: string) => {
-        return core.transport.dispatch({
+    const switchProfile = useCallback((profileId?: string, pin?: string) => {
+        return transport.dispatch({
             action: 'Ctx',
             args: {
                 action: 'SwitchProfile',
@@ -78,10 +78,10 @@ export const useProfiles = () => {
                 },
             },
         });
-    };
+    }, []);
 
-    const installAddonForProfile = (profileId: string, addon: Addon) => {
-        return core.transport.dispatch({
+    const installAddonForProfile = useCallback((profileId: string, addon: Addon) => {
+        return transport.dispatch({
             action: 'ProfilesManager',
             args: {
                 action: 'InstallAddonForProfile',
@@ -91,10 +91,10 @@ export const useProfiles = () => {
                 },
             },
         });
-    };
+    }, []);
 
-    const uninstallAddonForProfile = (profileId: string, addon: Addon) => {
-        return core.transport.dispatch({
+    const uninstallAddonForProfile = useCallback((profileId: string, addon: Addon) => {
+        return transport.dispatch({
             action: 'ProfilesManager',
             args: {
                 action: 'UninstallAddonForProfile',
@@ -104,7 +104,7 @@ export const useProfiles = () => {
                 },
             },
         });
-    };
+    }, []);
 
     return {
         userProfiles,
