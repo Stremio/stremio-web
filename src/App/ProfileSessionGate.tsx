@@ -9,6 +9,8 @@ import ServicesToaster from './ServicesToaster';
 import ProfilePinGate from './ProfilePinGate';
 
 const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'focusin', 'click'];
+const PLAYING_EVENTS = ['PlayerPlaying', 'TraktPlaying'];
+const PAUSED_EVENTS = ['TraktPaused', 'PlayerEnded', 'PlayerStopped'];
 const LAST_ACTIVITY_STORAGE_KEY = 'profileLockLastActivity';
 const PERSIST_ACTIVITY_INTERVAL = 60000;
 
@@ -88,6 +90,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
 
         let hiddenAt = document.hidden ? Date.now() : Infinity;
         let persistedAt = 0;
+        let playing = false;
         let timer = 0;
 
         const persist = () => {
@@ -95,6 +98,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             writeLastActivity(lastActivityRef.current);
         };
         const tick = () => {
+            if (playing) return;
             const remaining = idleLockTimeout - (Date.now() - lastActivityRef.current);
             if (remaining <= 0) {
                 writeLastActivity(0);
@@ -107,8 +111,16 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             lastActivityRef.current = Date.now();
             if (lastActivityRef.current - persistedAt > PERSIST_ACTIVITY_INTERVAL) persist();
         };
-        const onPlayerState = (models: string[]) => {
-            if (models.includes('player')) onActivity();
+        const onPlayerEvent = (name: string) => {
+            if (PLAYING_EVENTS.includes(name)) {
+                playing = true;
+                onActivity();
+            } else if (PAUSED_EVENTS.includes(name) && playing) {
+                playing = false;
+                onActivity();
+                window.clearTimeout(timer);
+                tick();
+            }
         };
         const onVisibilityChange = () => {
             if (document.hidden) {
@@ -124,7 +136,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         ACTIVITY_EVENTS.forEach((event) => window.addEventListener(event, onActivity, { capture: true, passive: true }));
         document.addEventListener('visibilitychange', onVisibilityChange);
         window.addEventListener('pagehide', persist);
-        core.on('state', onPlayerState);
+        core.on('event', onPlayerEvent);
         tick();
 
         return () => {
@@ -132,7 +144,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             ACTIVITY_EVENTS.forEach((event) => window.removeEventListener(event, onActivity, { capture: true }));
             document.removeEventListener('visibilitychange', onVisibilityChange);
             window.removeEventListener('pagehide', persist);
-            core.off('state', onPlayerState);
+            core.off('event', onPlayerEvent);
         };
     }, [core, idleLockTimeout]);
 
