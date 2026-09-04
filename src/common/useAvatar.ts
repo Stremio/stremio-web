@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import { useCallback, useMemo, type SyntheticEvent } from 'react';
+import { useMemo } from 'react';
 import { useProfiles } from './useProfiles';
 import useProfile from './useProfile';
 
@@ -95,19 +95,7 @@ export const useAvatar = ({ profileAvatar, profileGravatar, userAvatar, anonymou
         return {
             avatarUrl: hasPremium ? require('/assets/images/avatar_fallback.png') : require('/assets/images/default_avatar.png'),
         };
-    }, [profileAvatar, profileGravatar, userAvatar, anonymous]);
-};
-
-export const useAvatarFallback = () => {
-    const { hasPremium } = useProfile();
-    const fallbackUrl = hasPremium ? require('/assets/images/avatar_fallback.png') : require('/assets/images/default_avatar.png');
-
-    return useCallback((event: SyntheticEvent<HTMLImageElement>) => {
-        const img = event.currentTarget;
-        if (img.dataset.fallback) return;
-        img.dataset.fallback = 'true';
-        img.src = fallbackUrl;
-    }, [fallbackUrl]);
+    }, [profileAvatar, profileGravatar, userAvatar, anonymous, hasPremium]);
 };
 
 export const useCurrentProfileAvatar = (): Result => {
