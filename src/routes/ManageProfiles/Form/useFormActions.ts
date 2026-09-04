@@ -41,7 +41,8 @@ export const useFormActions = ({
     }, [userProfiles]);
 
     const validatePin = useCallback(() => {
-        if (data.pin && data.pin !== data.confirmPin) {
+        const pin = data.pin.join('');
+        if (pin && pin !== data.confirmPin.join('')) {
             toast.show({
                 type: 'error',
                 title: t('USER_PROFILES_PIN_ERROR_TITLE'),
@@ -65,7 +66,7 @@ export const useFormActions = ({
         }
 
         const avatar = data.selectedAvatar !== null ? data.selectedAvatar : undefined;
-        const pin = data.pin ? data.pin : undefined;
+        const pin = data.pin.join('') || undefined;
 
         createProfile(data.cloneAddons, data.canManageAddons, data.name, pin, avatar, data.gravatarHash ?? undefined);
         resetForm();
@@ -79,11 +80,11 @@ export const useFormActions = ({
     ]);
 
     const handleSavePin = useCallback(() => {
-        if (!profile || (!data.pin && !data.confirmPin) || !validatePin()) {
+        if (!profile || (!data.pin.some(Boolean) && !data.confirmPin.some(Boolean)) || !validatePin()) {
             return;
         }
 
-        const pin = data.pin ? data.pin : undefined;
+        const pin = data.pin.join('') || undefined;
         updateProfile(profile._id, undefined, undefined, pin, undefined);
         clearPinFields();
     }, [profile, data.pin, data.confirmPin, updateProfile, clearPinFields, validatePin]);

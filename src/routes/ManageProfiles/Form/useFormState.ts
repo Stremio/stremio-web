@@ -5,8 +5,8 @@ import { getGravatarHashFromUrl, getGravatarUrl, useAvatar } from 'stremio/commo
 
 export type Data = {
     name: string;
-    pin: string;
-    confirmPin: string;
+    pin: string[];
+    confirmPin: string[];
     selectedAvatar: number | null;
     gravatarHash: string | null;
     cloneAddons: boolean;
@@ -15,8 +15,8 @@ export type Data = {
 
 const initialData: Data = {
     name: '',
-    pin: '',
-    confirmPin: '',
+    pin: ['', '', '', ''],
+    confirmPin: ['', '', '', ''],
     selectedAvatar: null,
     gravatarHash: null,
     cloneAddons: true,
@@ -52,7 +52,7 @@ const reducer = (state: Partial<Data>, action: Action): Partial<Data> => {
         case 'avatar':
             return { ...state, selectedAvatar: action.avatarIdx, gravatarHash: null };
         case 'clearPin':
-            return { ...state, pin: '', confirmPin: '' };
+            return { ...state, pin: initialData.pin, confirmPin: initialData.confirmPin };
         case 'reset':
             return {};
     }
@@ -105,15 +105,15 @@ export const useFormState = ({ addMode, profile }: Props) => {
             data.name !== profile.name,
             data.selectedAvatar !== (profile.avatar ?? null),
             data.gravatarHash !== getGravatarHashFromUrl(profile.gravatar),
-            data.pin !== '',
-            data.confirmPin !== '',
+            data.pin.some(Boolean),
+            data.confirmPin.some(Boolean),
             data.canManageAddons !== (profile.canManageAddons ?? true),
         ];
 
         return checks.some(Boolean);
     })();
 
-    const hasPinChanges = data.pin !== '' || data.confirmPin !== '';
+    const hasPinChanges = data.pin.some(Boolean) || data.confirmPin.some(Boolean);
 
     const { avatarUrl } = useAvatar({
         profileAvatar: data.selectedAvatar !== null ? data.selectedAvatar : undefined,
