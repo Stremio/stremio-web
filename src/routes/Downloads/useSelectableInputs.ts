@@ -30,13 +30,13 @@ const useSelectableInputs = (downloads: DownloadInfo[]) => {
 
     const sortChips = useMemo(() => {
         return mapSelectableInputs(t, handleSelect, selected);
-    }, [selected]);
+    }, [t, handleSelect, selected]);
 
     const sortSearch = useMemo(() => ({
         title: t('SEARCH_DOWNLOADS'),
         onChange: searchInputOnChange,
         value: search,
-    }), [search]);
+    }), [t, searchInputOnChange, search]);
 
     const filteredDownloads: DownloadInfo[] = useMemo(() => {
         const lowerCaseSearch = search.toLowerCase().trim();
