@@ -42,29 +42,33 @@ const NavMenu = (props) => {
             menuOpen,
             hidden: props.hidden
         })
-    ), [menuOpen, popupLabelOnClick, props.renderLabel, avatarUrl, props.hidden]);
+    ), [menuOpen, popupLabelOnClick, props.renderLabel, avatarUrl, props.hidden, profile]);
     const renderMenu = React.useCallback(() => {
-        return <NavMenuContent onClick={popupMenuOnClick} />;
-    }, [popupMenuOnClick]);
+        return props.renderMenu ?
+            props.renderMenu({ onClose: closeMenu, onClick: popupMenuOnClick }) :
+            <NavMenuContent onClick={popupMenuOnClick} onClose={closeMenu} />;
+    }, [props.renderMenu, popupMenuOnClick, closeMenu]);
     React.useEffect(() => {
-        if (!routeFocused) {
+        if (!routeFocused || props.hidden) {
             closeMenu();
         }
-    }, [routeFocused]);
+    }, [routeFocused, props.hidden, closeMenu]);
     return (
         <Popup
-            open={menuOpen}
+            open={menuOpen && routeFocused && !props.hidden}
             direction={'bottom-left'}
             onCloseRequest={closeMenu}
             renderLabel={renderLabel}
             renderMenu={renderMenu}
-            className={styles['nav-menu-popup-label']}
+            className={props.className || styles['nav-menu-popup-label']}
         />
     );
 };
 
 NavMenu.propTypes = {
     renderLabel: PropTypes.func,
+    renderMenu: PropTypes.func,
+    className: PropTypes.string,
     hidden: PropTypes.bool,
 };
 
