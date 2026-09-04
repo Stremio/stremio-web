@@ -99,31 +99,37 @@ const useInterfaceOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
-    const profileLockTimeoutSelect = useMemo(() => ({
-        options: CONSTANTS.PROFILE_LOCK_TIMEOUT_DURATIONS.map((duration: number) => ({
-            value: `${duration}`,
-            label: duration === 0 ? t('SETTINGS_DISABLED') : `${duration / 60000} ${t('MINUTES')}`
-        })),
-        value: `${profile.settings.profileLockTimeout ?? 0}`,
-        title: () => {
-            return !profile.settings.profileLockTimeout ?
-                t('SETTINGS_DISABLED')
-                :
-                `${profile.settings.profileLockTimeout / 60000} ${t('MINUTES')}`;
-        },
-        onSelect: (value: string) => {
-            core.transport.dispatch({
-                action: 'Ctx',
-                args: {
-                    action: 'UpdateSettings',
+    const profileLockTimeoutSelect = useMemo(() => {
+        const label = (duration: number | null) => {
+            if (duration === null) return t('NEVER');
+            if (duration === 0) return t('SETTINGS_PROFILE_LOCK_ON_RESTART');
+            const hours = duration / 3600000;
+            if (Number.isInteger(hours)) return `${hours} ${t(hours === 1 ? 'HOUR' : 'HOURS')}`;
+            return `${duration / 60000} ${t('MINUTES')}`;
+        };
+        const current = profile.settings.profileLockTimeout === undefined ? 0 : profile.settings.profileLockTimeout;
+
+        return {
+            options: CONSTANTS.PROFILE_LOCK_TIMEOUT_DURATIONS.map((duration: number | null) => ({
+                value: `${duration}`,
+                label: label(duration)
+            })),
+            value: `${current}`,
+            title: () => label(current),
+            onSelect: (value: string) => {
+                core.transport.dispatch({
+                    action: 'Ctx',
                     args: {
-                        ...profile.settings,
-                        profileLockTimeout: parseInt(value, 10)
+                        action: 'UpdateSettings',
+                        args: {
+                            ...profile.settings,
+                            profileLockTimeout: value === 'null' ? null : parseInt(value, 10)
+                        }
                     }
-                }
-            });
-        }
-    }), [profile.settings]);
+                });
+            }
+        };
+    }, [profile.settings]);
 
     return {
         interfaceLanguageSelect,
