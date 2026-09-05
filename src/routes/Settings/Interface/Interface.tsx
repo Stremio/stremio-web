@@ -33,6 +33,7 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
 
     const profileLockAvailable =
         profile.hasPremium === true &&
+        currentProfile?.isMaster === true &&
         (
             (userProfiles?.length ?? 0) > 1 ||
             currentProfile?.hasPin === true
