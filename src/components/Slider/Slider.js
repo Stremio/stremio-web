@@ -9,11 +9,14 @@ const useLiveRef = require('stremio/common/useLiveRef');
 const styles = require('./styles');
 
 const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, audioBoost, introOutro, stepValue }) => {
-    const minimumValueRef = useLiveRef(minimumValue !== null && !isNaN(minimumValue) ? minimumValue : 0);
-    const maximumValueRef = useLiveRef(maximumValue !== null && !isNaN(maximumValue) ? maximumValue : 100);
+    const minimum = minimumValue !== null && !isNaN(minimumValue) ? minimumValue : 0;
+    const maximum = maximumValue !== null && !isNaN(maximumValue) ? maximumValue : 100;
+    const currentValue = value !== null && !isNaN(value) ? Math.min(maximum, Math.max(minimum, value)) : 0;
+    const bufferedValue = buffered !== null && !isNaN(buffered) ? Math.min(maximum, Math.max(minimum, buffered)) : 0;
+    const minimumValueRef = useLiveRef(minimum);
+    const maximumValueRef = useLiveRef(maximum);
     const stepValueRef = useLiveRef(stepValue !== null && !isNaN(stepValue) ? stepValue : null);
-    const valueRef = useLiveRef(value !== null && !isNaN(value) ? Math.min(maximumValueRef.current, Math.max(minimumValueRef.current, value)) : 0);
-    const bufferedRef = useLiveRef(buffered !== null && !isNaN(buffered) ? Math.min(maximumValueRef.current, Math.max(minimumValueRef.current, buffered)) : 0);
+    const valueRef = useLiveRef(currentValue);
     const onSlideRef = useLiveRef(onSlide);
     const onCompleteRef = useLiveRef(onComplete);
     const sliderContainerRef = React.useRef(null);
@@ -132,11 +135,11 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
         };
     }, []);
     const clampToUnitInterval = (value) => Math.max(0, Math.min(1, value));
-    const range = (maximumValueRef.current - minimumValueRef.current) || 1;
-    const toPosition = (absValue) => clampToUnitInterval((absValue - minimumValueRef.current) / range);
+    const range = (maximum - minimum) || 1;
+    const toPosition = (absValue) => clampToUnitInterval((absValue - minimum) / range);
 
-    const thumbPosition = clampToUnitInterval((valueRef.current - minimumValueRef.current) / range);
-    const bufferedPosition = clampToUnitInterval((bufferedRef.current - minimumValueRef.current) / range);
+    const thumbPosition = toPosition(currentValue);
+    const bufferedPosition = toPosition(bufferedValue);
 
     const hasIntro = Boolean(
         introOutro?.intro &&
@@ -148,7 +151,7 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
 
     const hasOutro = Number.isFinite(introOutro?.outro) &&
         introOutro.outro > 0 &&
-        introOutro.outro <= maximumValueRef.current;
+        introOutro.outro <= maximum;
     const outroFromPosition = hasOutro ? toPosition(introOutro.outro) : null;
 
     const showIntro = hasIntro && Number.isFinite(introFromPosition) && Number.isFinite(introToPosition);

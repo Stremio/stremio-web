@@ -1,8 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { createPortal } from 'react-dom';
-import useBinaryState from 'stremio/common/useBinaryState';
 import styles from './BottomSheet.less';
 
 type Props = {
@@ -13,19 +12,9 @@ type Props = {
 };
 
 const BottomSheet = ({ children, title, show, onClose }: Props) => {
-    const [opened, open, close] = useBinaryState();
-
-    useEffect(() => {
-        show ? open() : close();
-    }, [show]);
-
-    useEffect(() => {
-        !opened && onClose();
-    }, [opened]);
-
-    return opened && createPortal((
+    return show ? createPortal((
         <div className={styles['bottom-sheet']}>
-            <div className={styles['backdrop']} onClick={close} />
+            <div className={styles['backdrop']} onClick={onClose} />
             <div className={styles['container']}>
                 <div className={styles['heading']}>
                     <div className={styles['handle']} />
@@ -38,7 +27,7 @@ const BottomSheet = ({ children, title, show, onClose }: Props) => {
                 </div>
             </div>
         </div>
-    ), document.body);
+    ), document.body) : null;
 };
 
 export default BottomSheet;

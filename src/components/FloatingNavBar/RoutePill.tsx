@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { memo, useRef, useEffect, useCallback, useState } from 'react';
+import React, { memo, useRef, useEffect, useCallback, useMemo, useState } from 'react';
 import classnames from 'classnames';
 import debounce from 'lodash.debounce';
 import { default as Icon } from '@stremio/stremio-icons/react';
@@ -42,7 +42,13 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
 
     const searching = selected === 'search';
     const [currentQuery, setCurrentQuery] = useState(query || '');
+    const [previousRoute, setPreviousRoute] = useState({ query, searching });
     const [dropdownOpen, setDropdownOpen] = useState(searching && !query);
+
+    if (previousRoute.query !== query || previousRoute.searching !== searching) {
+        setPreviousRoute({ query, searching });
+        setCurrentQuery(query || '');
+    }
 
     useEffect(() => {
         const container = containerRef.current;
@@ -77,7 +83,6 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
         }
         if (!searching) {
             setDropdownOpen(false);
-            setCurrentQuery('');
         }
     }, [searching]);
 
@@ -97,19 +102,13 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
         return () => document.removeEventListener('mousedown', onMouseDown);
     }, [dropdownOpen]);
 
-    const updateLocalSearchDebounced = useCallback(debounce((q: string) => {
-        localSearch.search(q);
-    }, 250), []);
+    const { search } = localSearch;
+    const updateLocalSearchDebounced = useMemo(() => debounce(search, 250), [search]);
 
     useEffect(() => {
         updateLocalSearchDebounced(currentQuery);
-    }, [currentQuery]);
-
-    useEffect(() => {
-        return () => {
-            updateLocalSearchDebounced.cancel();
-        };
-    }, []);
+        return () => updateLocalSearchDebounced.cancel();
+    }, [currentQuery, updateLocalSearchDebounced]);
 
     const onSearchClick = useCallback(() => {
         navigate('/search');
@@ -146,7 +145,6 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
 
     const onClear = useCallback(() => {
         if (inputRef.current) {
-            inputRef.current.value = '';
             setCurrentQuery('');
             inputRef.current.focus();
             navigate('/search');
@@ -196,12 +194,11 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
             <div className={classnames(styles['search-layer'], { [styles['search-layer-visible']]: searching })}>
                 <Icon className={styles['search-field-icon']} name={'search'} />
                 <TextInput
-                    key={query}
                     ref={inputRef}
                     className={styles['search-input']}
                     type={'text'}
                     placeholder={t('SEARCH_OR_PASTE_LINK')}
-                    defaultValue={query || ''}
+                    value={currentQuery}
                     tabIndex={searching ? 0 : -1}
                     onChange={onChange}
                     onPaste={onPaste}
