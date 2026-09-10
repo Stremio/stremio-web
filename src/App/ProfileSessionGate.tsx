@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { useProfile, useProfiles, withCoreSuspender } from 'stremio/common';
+import { useProfile, useProfiles, useProfileLock, withCoreSuspender } from 'stremio/common';
 import FloatingNavBarContainer from 'stremio/components/FloatingNavBar/FloatingNavBarContainer';
 import ServicesToaster from './ServicesToaster';
 import ProfilePinGate from './ProfilePinGate';
@@ -15,48 +15,29 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { userProfiles, currentProfile } = useProfiles();
-    const [isProfileSessionAuthed, setProfileSessionAuthed] = React.useState(false);
-    const authKeyRef = React.useRef(profile?.auth?.key);
     const profileSwitchKeepsRouteRef = React.useRef(false);
 
-    const profileSessionRequired =
+    const profileLockApplies =
         profile?.hasPremium === true &&
         (
             (userProfiles?.length ?? 0) > 1 ||
             currentProfile?.hasPin === true
-        ) &&
-        !isProfileSessionAuthed;
+        );
+    const { locked, unlock } = useProfileLock(profileLockApplies);
+    const profileSessionRequired = profileLockApplies && locked;
     const profileSessionActive =
         profileSessionRequired &&
         !isProfileGateBypassRoute(location.pathname);
     profileSwitchKeepsRouteRef.current = profileSessionActive && isPlayerRoute(location.pathname);
 
-    const markProfileSessionAuthed = React.useCallback(() => {
-        setProfileSessionAuthed(true);
-    }, []);
-
     const onProfileSwitched = React.useCallback(() => {
-        markProfileSessionAuthed();
+        unlock();
         return profileSwitchKeepsRouteRef.current;
-    }, [markProfileSessionAuthed]);
+    }, [unlock]);
 
     const onRequestDownloads = React.useCallback(() => {
         navigate('/downloads');
     }, [navigate]);
-
-    React.useEffect(() => {
-        const prevKey = authKeyRef.current;
-        const newKey = profile?.auth?.key;
-        authKeyRef.current = newKey;
-
-        if (profile?.auth === null || profile?.auth === undefined) {
-            setProfileSessionAuthed(false);
-        } else if (!prevKey && newKey) {
-            setProfileSessionAuthed(true);
-        } else if (prevKey && prevKey !== newKey) {
-            setProfileSessionAuthed(true);
-        }
-    }, [profile?.auth]);
 
     return (
         <>
@@ -65,7 +46,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
             <ProfilePinGate
                 active={profileSessionActive}
                 onRequestDownloads={onRequestDownloads}
-                onProfileSessionAuthed={markProfileSessionAuthed}
+                onProfileSessionAuthed={unlock}
             >
                 {children}
             </ProfilePinGate>
