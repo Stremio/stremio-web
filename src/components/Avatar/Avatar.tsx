@@ -3,7 +3,8 @@
 import React from 'react';
 import classnames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
-import { useAvatarFallback } from 'stremio/common/useAvatar';
+import { useAvatar } from 'stremio/common/useAvatar';
+import Image from 'stremio/components/Image';
 import styles from './Avatar.less';
 
 type Props = {
@@ -16,7 +17,7 @@ type Props = {
 };
 
 const Avatar = ({ className, style = {}, src, small, children, onClick }: Props) => {
-    const onError = useAvatarFallback();
+    const { avatarUrl: fallbackSrc } = useAvatar({});
 
     if (src) {
         return (
@@ -25,7 +26,7 @@ const Avatar = ({ className, style = {}, src, small, children, onClick }: Props)
                 style={style}
                 onClick={onClick}
             >
-                <img className={styles['img']} src={src} onError={onError} />
+                <Image className={styles['img']} src={src} fallbackSrc={fallbackSrc ?? undefined} alt={''} />
                 {children}
             </div>
         );

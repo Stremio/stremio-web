@@ -1,19 +1,19 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useCore } from 'stremio/core';
-import useStreamingServer from 'stremio/common/useStreamingServer';
+import { useRouteActive } from 'stremio/common/useRouteFocused';
 
-const useDownloads = () => {
-    const core = useCore();
-    const streamingServer = useStreamingServer();
+const useDownloads = (streamingServer: StreamingServer, enabled: boolean) => {
+    const { transport } = useCore();
+    const routeActive = useRouteActive();
 
-    const downloads: DownloadInfo[] | LoadableError = useMemo(() => {
+    const downloads: DownloadInfo[] = useMemo(() => {
         return streamingServer.downloads?.type === 'Ready' ? streamingServer.downloads.content : [];
     }, [streamingServer.downloads]);
 
     const addDownload = useCallback((url: string) => {
-        core.transport.dispatch({
+        transport.dispatch({
             action: 'StreamingServer',
             args: {
                 action: 'AddDownload',
@@ -23,7 +23,7 @@ const useDownloads = () => {
     }, []);
 
     const getAllDownloads = useCallback(() => {
-        core.transport.dispatch({
+        transport.dispatch({
             action: 'StreamingServer',
             args: {
                 action: 'GetDownloads',
@@ -32,7 +32,7 @@ const useDownloads = () => {
     }, []);
 
     const getDownloadById = useCallback((id: string) => {
-        core.transport.dispatch({
+        transport.dispatch({
             action: 'StreamingServer',
             args: {
                 action: 'GetDownloadById',
@@ -42,7 +42,7 @@ const useDownloads = () => {
     }, []);
 
     const pauseDownload = useCallback((id: string) => {
-        core.transport.dispatch({
+        transport.dispatch({
             action: 'StreamingServer',
             args: {
                 action: 'PauseDownload',
@@ -52,7 +52,7 @@ const useDownloads = () => {
     }, []);
 
     const resumeDownload = useCallback((id: string) => {
-        core.transport.dispatch({
+        transport.dispatch({
             action: 'StreamingServer',
             args: {
                 action: 'ResumeDownload',
@@ -62,7 +62,7 @@ const useDownloads = () => {
     }, []);
 
     const removeDownload = useCallback((id: string) => {
-        core.transport.dispatch({
+        transport.dispatch({
             action: 'StreamingServer',
             args: {
                 action: 'RemoveDownload',
@@ -70,6 +70,20 @@ const useDownloads = () => {
             },
         });
     }, []);
+
+    const anyRunning = useMemo(() => (
+        downloads.some((download) => download.status === 'running')
+    ), [downloads]);
+
+    useEffect(() => {
+        if (!enabled || !routeActive) return;
+
+        getAllDownloads();
+        if (!anyRunning) return;
+
+        const interval = setInterval(getAllDownloads, 1000);
+        return () => clearInterval(interval);
+    }, [enabled, routeActive, anyRunning, getAllDownloads]);
 
     return { downloads, addDownload, getAllDownloads, getDownloadById, pauseDownload, resumeDownload, removeDownload };
 };

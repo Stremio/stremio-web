@@ -58,12 +58,16 @@ const ManageProfiles = () => {
                         profiles={profiles}
                         selected={profileId}
                     />
-                    <Form
-                        profile={profile}
-                        contentSettings={contentSettings}
-                        addMode={addMode}
-                        profileId={profileId}
-                    />
+                    {
+                        addMode || profile?._id === profileId ?
+                            <Form
+                                key={profileId}
+                                profile={addMode ? undefined : profile}
+                                contentSettings={contentSettings}
+                                addMode={addMode}
+                            />
+                            : null
+                    }
                 </div>
             </div>
         </MainNavBars>

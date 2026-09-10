@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import { DependencyList, useCallback, useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useProfiles, useToast } from 'stremio/common';
 import { getGravatarHashFromUrl } from 'stremio/common/useAvatar';
 import type { Data } from './useFormState';
@@ -10,14 +10,6 @@ const AUTO_SAVE_DELAY = 600;
 
 const changed = <T,>(next: T, current: T) => {
     return next === current ? undefined : next;
-};
-
-const useDebouncedEffect = (callback: () => void, deps: DependencyList, delay: number) => {
-    useEffect(() => {
-        const timeout = setTimeout(callback, delay);
-
-        return () => clearTimeout(timeout);
-    }, deps);
 };
 
 type Props = {
@@ -103,22 +95,34 @@ export const useFormActions = ({
         }
     }, [profile, updateProfile, clearPinFields]);
 
-    useDebouncedEffect(() => {
-        if (!profile || addMode) {
+    const profileId = profile?._id;
+    const profileName = profile?.name;
+    const profileAvatar = profile?.avatar;
+    const profileGravatar = profile?.gravatar;
+    const profileCanManageAddons = profile?.canManageAddons;
+
+    useEffect(() => {
+        if (!profileId || addMode) {
             return;
         }
 
         const changes = {
-            canManageAddons: changed(data.canManageAddons, profile.canManageAddons ?? true),
-            name: changed(data.name, profile.name),
-            avatar: changed(data.selectedAvatar, profile.avatar ?? null) ?? undefined,
-            gravatarHash: changed(data.gravatarHash ?? '', getGravatarHashFromUrl(profile.gravatar) ?? ''),
+            canManageAddons: changed(data.canManageAddons, profileCanManageAddons ?? true),
+            name: changed(data.name, profileName),
+            avatar: changed(data.selectedAvatar, profileAvatar ?? null) ?? undefined,
+            gravatarHash: changed(data.gravatarHash ?? '', getGravatarHashFromUrl(profileGravatar) ?? ''),
         };
 
-        if (Object.values(changes).some((value) => value !== undefined)) {
-            updateProfile(profile._id, changes.canManageAddons, changes.name, undefined, changes.avatar, changes.gravatarHash);
+        if (!Object.values(changes).some((value) => value !== undefined)) {
+            return;
         }
-    }, [profile, addMode, data.name, data.selectedAvatar, data.gravatarHash, data.canManageAddons, updateProfile], AUTO_SAVE_DELAY);
+
+        const timeout = setTimeout(() => {
+            updateProfile(profileId, changes.canManageAddons, changes.name, undefined, changes.avatar, changes.gravatarHash);
+        }, AUTO_SAVE_DELAY);
+
+        return () => clearTimeout(timeout);
+    }, [profileId, profileName, profileAvatar, profileGravatar, profileCanManageAddons, addMode, data.name, data.selectedAvatar, data.gravatarHash, data.canManageAddons, updateProfile]);
 
     const handleDelete = useCallback(() => {
         if (profile) {

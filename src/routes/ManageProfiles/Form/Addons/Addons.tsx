@@ -1,8 +1,8 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCore } from 'stremio/core';
+import { useProfiles } from 'stremio/common/useProfiles';
 import { Button } from 'stremio/components';
 import Icon from '@stremio/stremio-icons/react';
 import Item from './Item';
@@ -16,7 +16,7 @@ type Props = {
 
 const Addons = ({ profileId, addons }: Props) => {
     const { t } = useTranslation();
-    const core = useCore();
+    const { installAddonForProfile, uninstallAddonForProfile } = useProfiles();
     const [addMode, setAddMode] = useState(false);
 
     const onAdd = () => {
@@ -27,32 +27,14 @@ const Addons = ({ profileId, addons }: Props) => {
         setAddMode(false);
     };
 
-    const handleAddUrl = (addon: Addon) => {
-        core.transport.dispatch({
-            action: 'ProfilesManager',
-            args: {
-                action: 'InstallAddonForProfile',
-                args: {
-                    profile_id: profileId,
-                    addon: addon,
-                },
-            },
-        });
+    const handleAddUrl = useCallback((addon: Addon) => {
+        installAddonForProfile(profileId, addon);
         setAddMode(false);
-    };
+    }, [profileId, installAddonForProfile]);
 
-    const handleUninstall = (addon: Addon) => {
-        core.transport.dispatch({
-            action: 'ProfilesManager',
-            args: {
-                action: 'UninstallAddonForProfile',
-                args: {
-                    profile_id: profileId,
-                    addon: addon,
-                },
-            },
-        });
-    };
+    const handleUninstall = useCallback((addon: Addon) => {
+        uninstallAddonForProfile(profileId, addon);
+    }, [profileId, uninstallAddonForProfile]);
 
     return (
         <div className={styles['addons']}>
