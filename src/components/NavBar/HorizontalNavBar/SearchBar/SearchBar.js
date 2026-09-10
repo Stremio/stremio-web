@@ -2,116 +2,39 @@
 
 const React = require('react');
 const { useNavigate } = require('react-router');
-const { useSearchParams } = require('react-router-dom');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
-const debounce = require('lodash.debounce');
 const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
-const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
 const Button = require('stremio/components/Button').default;
 const TextInput = require('stremio/components/TextInput').default;
-const { default: usePlayUrl } = require('stremio/common/usePlayUrl');
+const { default: useNavbarSearch } = require('stremio/common/useNavbarSearch');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
-const useSearchHistory = require('./useSearchHistory');
-const useLocalSearch = require('./useLocalSearch');
 const styles = require('./styles');
-const useBinaryState = require('stremio/common/useBinaryState');
 
 const SearchBar = React.memo(({ className, query, active }) => {
     const { t } = useTranslation();
-    const routeFocused = useRouteFocused();
-    const searchHistory = useSearchHistory();
-    const localSearch = useLocalSearch();
     const navigate = useNavigate();
-    const { handlePlayUrl } = usePlayUrl();
-
-    const [historyOpen, openHistory, closeHistory, ] = useBinaryState(query === null ? true : false);
-    const [currentQuery, setCurrentQuery] = React.useState(query || '');
-    const [previousRoute, setPreviousRoute] = React.useState({ query, active });
-    const [, setSearchParams] = useSearchParams();
-    const searchInputRef = React.useRef(null);
     const containerRef = React.useRef(null);
-
-    if (previousRoute.query !== query || previousRoute.active !== active) {
-        setPreviousRoute({ query, active });
-        setCurrentQuery(query || '');
-    }
-
+    const { inputRef, currentQuery, historyOpen, openHistory, closeHistory, searchHistory, localSearch, onChange, onPaste, onSubmit, onClear } = useNavbarSearch({ query, active, containerRef });
     const searchBarOnClick = React.useCallback(() => {
-        if (!active) {
-            navigate('/search');
-        }
+        if (!active) navigate('/search');
     }, [active, navigate]);
-
-    const searchHistoryOnClose = React.useCallback((event) => {
-        if (historyOpen && containerRef.current && !containerRef.current.contains(event.target)) {
-            closeHistory();
-        }
-    }, [historyOpen, closeHistory]);
-
-    React.useEffect(() => {
-        document.addEventListener('mousedown', searchHistoryOnClose);
-        return () => {
-            document.removeEventListener('mousedown', searchHistoryOnClose);
-        };
-    }, [searchHistoryOnClose]);
-
-    const queryInputOnChange = React.useCallback(() => {
-        const value = searchInputRef.current.value;
-        setCurrentQuery(value);
-        openHistory();
-    }, [openHistory]);
-
-    const queryInputOnPaste = React.useCallback((event) => {
-        const pasted = event.clipboardData.getData('text');
-        if (pasted) {
-            handlePlayUrl(pasted);
-        }
-    }, [handlePlayUrl]);
-
-    const queryInputOnSubmit = React.useCallback((event) => {
-        event.preventDefault();
-        const searchValue = event.currentTarget.value;
-        setCurrentQuery(searchValue);
-        setSearchParams({ search: searchValue });
-        closeHistory();
-    }, [setSearchParams, closeHistory]);
-
-    const queryInputClear = React.useCallback(() => {
-        setCurrentQuery('');
-        setSearchParams({});
-        navigate('/search');
-    }, [setSearchParams, navigate]);
-
-    const { search } = localSearch;
-    const updateLocalSearchDebounced = React.useMemo(() => debounce(search, 250), [search]);
-
-    React.useEffect(() => {
-        updateLocalSearchDebounced(currentQuery);
-        return () => updateLocalSearchDebounced.cancel();
-    }, [currentQuery, updateLocalSearchDebounced]);
-
-    React.useEffect(() => {
-        if (routeFocused && active) {
-            searchInputRef.current.focus();
-        }
-    }, [routeFocused, active]);
 
     return (
         <div className={classnames(className, styles['search-bar-container'], { 'active': active })} onClick={searchBarOnClick} ref={containerRef}>
             {
                 active ?
                     <TextInput
-                        ref={searchInputRef}
+                        ref={inputRef}
                         className={styles['search-input']}
                         type={'text'}
                         placeholder={t('SEARCH_OR_PASTE_LINK')}
                         value={currentQuery}
                         tabIndex={-1}
-                        onChange={queryInputOnChange}
-                        onPaste={queryInputOnPaste}
-                        onSubmit={queryInputOnSubmit}
+                        onChange={onChange}
+                        onPaste={onPaste}
+                        onSubmit={onSubmit}
                         onClick={openHistory}
                     />
                     :
@@ -121,7 +44,7 @@ const SearchBar = React.memo(({ className, query, active }) => {
             }
             {
                 currentQuery.length > 0 ?
-                    <Button className={styles['submit-button-container']} onClick={queryInputClear}>
+                    <Button className={styles['submit-button-container']} onClick={onClear}>
                         <Icon className={styles['icon']} name={'close'} />
                     </Button>
                     :
