@@ -30,7 +30,7 @@ const useAccountMenu = (onClose: () => void) => {
     const logout = useCallback(() => {
         transport.dispatch({ action: 'Ctx', args: { action: 'Logout' } });
         onClose();
-    }, [onClose]);
+    }, [transport, onClose]);
     const handleAuth = useCallback(() => {
         if (profile.auth !== null) {
             logout();
