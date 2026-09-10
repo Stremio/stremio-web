@@ -1,86 +1,28 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
-const { useNavigate } = require('react-router');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
-const { useCore } = require('stremio/core');
 const { Button } = require('stremio/components');
 const { default: Avatar } = require('stremio/components/Avatar');
 const { default: SupporterBadge } = require('stremio/components/SupporterBadge');
-const useProfile = require('stremio/common/useProfile');
-const { default: useAvatar } = require('stremio/common/useAvatar');
-const { default: usePlayUrl } = require('stremio/common/usePlayUrl');
-const useToast = require('stremio/common/Toast/useToast');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
 const useStreamingServer = require('stremio/common/useStreamingServer');
-const { useProfiles } = require('stremio/common/useProfiles');
+const { default: useAccountMenu } = require('stremio/common/useAccountMenu');
 const styles = require('./styles.less');
 
-const NavMenuContent = ({ onClick }) => {
+const NavMenuContent = ({ onClick, onClose }) => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
-    const core = useCore();
-    const profile = useProfile();
-    const { currentProfile } = useProfiles();
-    const currentProfileId = currentProfile?._id;
-    const canManageAddons = currentProfile?.canManageAddons;
-    const showAddonsNav = React.useMemo(() => {
-        return !(profile.hasPremium && canManageAddons === false);
-    }, [profile.hasPremium, canManageAddons, currentProfileId]);
+    const { profile, avatarUrl, profileName, showAddons, canManageProfiles, handleAuth, playClipboard } = useAccountMenu(onClose);
     const streamingServer = useStreamingServer();
-    const { handlePlayUrl } = usePlayUrl();
-    const toast = useToast();
     const streamingServerWarningDismissed = React.useMemo(() => {
         return streamingServer.settings !== null && streamingServer.settings.type === 'Ready' || (
             !isNaN(profile.settings.streamingServerWarningDismissed.getTime()) &&
             profile.settings.streamingServerWarningDismissed.getTime() > Date.now()
         );
     }, [profile.settings, streamingServer.settings]);
-    const { avatarUrl } = useAvatar({
-        profileAvatar: currentProfile?.avatar,
-        profileGravatar: currentProfile?.gravatar,
-        userAvatar: profile.auth?.user?.avatar,
-        anonymous: !profile.auth
-    });
-    const profileName = React.useMemo(() => {
-        if (!profile.auth) return t('ANONYMOUS_USER');
-
-        if (profile.hasPremium && currentProfile?.name) return currentProfile.name;
-
-        return profile.auth.user.email;
-    }, [profile, currentProfile]);
-
-    const logoutButtonOnClick = React.useCallback(() => {
-        core.transport.dispatch({
-            action: 'Ctx',
-            args: {
-                action: 'Logout'
-            }
-        });
-    }, []);
-    const onPlayMagnetLinkClick = React.useCallback(async () => {
-        try {
-            const clipboardText = await navigator.clipboard.readText();
-            const handled = await handlePlayUrl(clipboardText);
-            if (!handled) {
-                toast.show({
-                    type: 'error',
-                    title: 'Clipboard does not contain a valid URL or magnet link.',
-                    timeout: 5000
-                });
-            }
-        } catch(e) {
-            console.error(e);
-        }
-    }, [handlePlayUrl]);
-    const handleAuth = React.useCallback(() => {
-        return profile.auth !== null
-            ? logoutButtonOnClick()
-            : navigate('/intro');
-    }, [profile.auth, logoutButtonOnClick, navigate]);
 
     return (
         <div className={classnames(styles['nav-menu-container'], 'animation-fade-in', { [styles['with-warning']]: !streamingServerWarningDismissed })} onClick={onClick}>
@@ -109,7 +51,7 @@ const NavMenuContent = ({ onClick }) => {
             </div>
             <div className={styles['nav-menu-section']}>
                 {
-                    profile.hasPremium && !profile.auth.user.parent_id ?
+                    canManageProfiles ?
                         <Button className={styles['nav-menu-option-container']} title={t('USER_PROFILES_MANAGE_PROFILES')} href={'#/manage-profiles'}>
                             <Icon className={styles['icon']} name={'person-outline-edit'} />
                             <div className={styles['nav-menu-option-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
@@ -122,7 +64,7 @@ const NavMenuContent = ({ onClick }) => {
                     <div className={styles['nav-menu-option-label']}>{ t('SETTINGS') }</div>
                 </Button>
                 {
-                    showAddonsNav ?
+                    showAddons ?
                         <Button className={styles['nav-menu-option-container']} title={ t('ADDONS') } href={'#/addons'}>
                             <Icon className={styles['icon']} name={'addons-outline'} />
                             <div className={styles['nav-menu-option-label']}>{ t('ADDONS') }</div>
@@ -139,7 +81,7 @@ const NavMenuContent = ({ onClick }) => {
                         </Button>
                         : null
                 }
-                <Button className={styles['nav-menu-option-container']} title={ t('PLAY_URL_MAGNET_LINK') } onClick={onPlayMagnetLinkClick}>
+                <Button className={styles['nav-menu-option-container']} title={ t('PLAY_URL_MAGNET_LINK') } onClick={playClipboard}>
                     <Icon className={styles['icon']} name={'magnet-link'} />
                     <div className={styles['nav-menu-option-label']}>{ t('PLAY_URL_MAGNET_LINK') }</div>
                 </Button>
@@ -153,7 +95,8 @@ const NavMenuContent = ({ onClick }) => {
 };
 
 NavMenuContent.propTypes = {
-    onClick: PropTypes.func
+    onClick: PropTypes.func,
+    onClose: PropTypes.func.isRequired,
 };
 
 const NavMenuContentFallback = () => (

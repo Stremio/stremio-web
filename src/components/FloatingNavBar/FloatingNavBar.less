@@ -3,6 +3,10 @@
 @import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
+:import('~stremio/components/Popup/styles.less') {
+    popup-menu-container: menu-container;
+}
+
 @pill-height: 3.6rem;
 @pill-padding: 0.3rem;
 @pill-bg: rgba(20, 18, 35, 0.85);
@@ -292,9 +296,16 @@
     pointer-events: none;
 }
 
+.profile-menu-anchor {
+    .popup-menu-container {
+        margin-top: 8px;
+        overflow: visible;
+        background: transparent;
+        box-shadow: none;
+    }
+}
+
 .profile-menu {
-    position: fixed;
-    z-index: 11;
     min-width: 16.8rem;
     padding: 0.4rem;
     background: @pill-bg;

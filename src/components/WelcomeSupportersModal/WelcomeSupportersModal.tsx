@@ -1,30 +1,32 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import FocusLock from 'react-focus-lock';
 import classnames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Button } from 'stremio/components';
 import { useProfile } from 'stremio/common';
+import { useRouteActive } from 'stremio/common/useRouteFocused';
 import useWelcomeSupporters from './useWelcomeSupporters';
 import { Welcome, Appearance, Profiles, OrganizeContent, Cinemeta, IntroOutro, Downloads, Streams, AllSet } from './steps';
 import styles from './styles.less';
 
 const TOTAL_STEPS = 9;
 
-const WelcomeSupportersModal = () => {
+type Props = {
+    dismiss: () => void;
+};
+
+const WelcomeSupportersDialog = ({ dismiss }: Props) => {
     const { t } = useTranslation();
     const profile = useProfile();
-    const { shouldShow, dismiss } = useWelcomeSupporters();
     const [step, setStep] = useState(0);
 
     const onBack = useCallback(() => setStep((s) => Math.max(0, s - 1)), []);
     const onNext = useCallback(() => setStep((s) => Math.min(TOTAL_STEPS - 1, s + 1)), []);
-
-    useEffect(() => {
-        if (!shouldShow) setStep(0);
-    }, [shouldShow]);
 
     const stepContent = useMemo(() => {
         switch (step) {
@@ -41,19 +43,20 @@ const WelcomeSupportersModal = () => {
         }
     }, [step, profile]);
 
-    useEffect(() => {
-        if (!shouldShow) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') dismiss();
-        };
-        document.addEventListener('keydown', onKeyDown);
-        return () => document.removeEventListener('keydown', onKeyDown);
-    }, [shouldShow, dismiss]);
+    const onKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Escape' && event.currentTarget.contains(event.target as Node)) {
+            event.stopPropagation();
+            dismiss();
+        }
+    }, [dismiss]);
 
-    if (!shouldShow) return null;
-
-    return createPortal((
-        <div className={styles['welcome-modal']} data-welcome-modal>
+    return createPortal(
+        <FocusLock
+            className={styles['welcome-modal']}
+            autoFocus
+            returnFocus
+            lockProps={{ onKeyDown, role: 'dialog', 'aria-modal': true, 'aria-label': t('WELCOME_SUPPORTERS_TITLE'), 'data-welcome-modal': true }}
+        >
             <div className={styles['backdrop']} onClick={dismiss} />
 
             <div className={styles['container']}>
@@ -92,8 +95,16 @@ const WelcomeSupportersModal = () => {
                     </div>
                 </div>
             </div>
-        </div>
-    ), document.body);
+        </FocusLock>,
+        document.body
+    );
+};
+
+const WelcomeSupportersModal = () => {
+    const routeActive = useRouteActive();
+    const { shouldShow, dismiss } = useWelcomeSupporters();
+
+    return routeActive && shouldShow ? <WelcomeSupportersDialog dismiss={dismiss} /> : null;
 };
 
 WelcomeSupportersModal.displayName = 'WelcomeSupportersModal';
