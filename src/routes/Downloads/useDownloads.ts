@@ -71,13 +71,19 @@ const useDownloads = (streamingServer: StreamingServer, enabled: boolean) => {
         });
     }, []);
 
+    const anyRunning = useMemo(() => (
+        downloads.some((download) => download.status === 'running')
+    ), [downloads]);
+
     useEffect(() => {
         if (!enabled || !routeActive) return;
 
         getAllDownloads();
+        if (!anyRunning) return;
+
         const interval = setInterval(getAllDownloads, 1000);
         return () => clearInterval(interval);
-    }, [enabled, routeActive, getAllDownloads]);
+    }, [enabled, routeActive, anyRunning, getAllDownloads]);
 
     return { downloads, addDownload, getAllDownloads, getDownloadById, pauseDownload, resumeDownload, removeDownload };
 };
