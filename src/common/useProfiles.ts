@@ -32,7 +32,7 @@ export const useProfiles = () => {
             },
         });
         return result;
-    }, []);
+    }, [transport]);
 
     const updateProfile = useCallback((profileId: string, canManageAddons?: boolean, name?: string, pin?: string, avatar?: number, gravatarHash?: string) => {
         const result = transport.dispatch({
@@ -51,7 +51,7 @@ export const useProfiles = () => {
         });
 
         return result;
-    }, []);
+    }, [transport]);
 
     const deleteProfile = useCallback((profileId: string) => {
         const result = transport.dispatch({
@@ -65,7 +65,7 @@ export const useProfiles = () => {
         });
 
         return result;
-    }, []);
+    }, [transport]);
 
     const switchProfile = useCallback((profileId?: string, pin?: string) => {
         return transport.dispatch({
@@ -78,7 +78,7 @@ export const useProfiles = () => {
                 },
             },
         });
-    }, []);
+    }, [transport]);
 
     const installAddonForProfile = useCallback((profileId: string, addon: Addon) => {
         return transport.dispatch({
@@ -91,7 +91,7 @@ export const useProfiles = () => {
                 },
             },
         });
-    }, []);
+    }, [transport]);
 
     const uninstallAddonForProfile = useCallback((profileId: string, addon: Addon) => {
         return transport.dispatch({
@@ -104,7 +104,7 @@ export const useProfiles = () => {
                 },
             },
         });
-    }, []);
+    }, [transport]);
 
     return {
         userProfiles,
