@@ -30,9 +30,10 @@ const SortableList = memo(({ className, items, onPositionChanged, onActiveChange
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
 
-        if (active.id !== over?.id) {
+        if (over && active.id !== over.id) {
             const oldIndex = currentItems.findIndex((item) => item.id === active.id);
-            const newIndex = currentItems.findIndex((item) => item.id === over?.id);
+            const newIndex = currentItems.findIndex((item) => item.id === over.id);
+            if (oldIndex < 0 || newIndex < 0) return;
 
             const newArray = arrayMove(currentItems, oldIndex, newIndex);
             setCurrentItems(newArray);
