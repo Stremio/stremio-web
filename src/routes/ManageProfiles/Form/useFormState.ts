@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-import { useReducer, useCallback } from 'react';
+import { useReducer, useCallback, useMemo } from 'react';
 import { getGravatarHashFromUrl, getGravatarUrl, useAvatar } from 'stremio/common/useAvatar';
 
 export type Data = {
@@ -60,10 +60,10 @@ const reducer = (state: Partial<Data>, action: Action): Partial<Data> => {
 
 export const useFormState = ({ addMode, profile }: Props) => {
     const [fields, dispatch] = useReducer(reducer, {});
-    const data: Data = {
+    const data: Data = useMemo(() => ({
         ...(profile && !addMode ? getProfileData(profile) : initialData),
         ...fields,
-    };
+    }), [profile, addMode, fields]);
 
     const handleFieldChange = useCallback((field: keyof Data) => {
         return (value: Data[keyof Data]) => {
