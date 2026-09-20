@@ -8,12 +8,14 @@ type Props = {
     disabled?: boolean;
     selected?: boolean;
     className?: string;
+    label?: React.ReactNode;
+    ariaLabel?: string;
     onChange?: (checked: boolean) => void;
     error?: string;
     toggleable?: boolean;
 };
 
-const RadioButton = ({ disabled, selected, className, onChange, error, toggleable }: Props) => {
+const RadioButton = ({ disabled, selected, className, label, ariaLabel, onChange, error, toggleable }: Props) => {
 
     const handleSelect = useCallback(({ target }: ChangeEvent<HTMLInputElement>) => {
         if (!disabled && onChange) {
@@ -22,24 +24,22 @@ const RadioButton = ({ disabled, selected, className, onChange, error, toggleabl
     }, [disabled, onChange]);
 
     const handleClick = useCallback(() => {
-        if (!disabled && onChange && toggleable && selected) {
-            onChange(false);
+        if (!disabled && onChange && selected) {
+            onChange(!toggleable);
         }
     }, [disabled, onChange, toggleable, selected]);
 
-    const onKeyDown = useCallback(({ key }: KeyboardEvent<HTMLDivElement>) => {
-        if ((key === 'Enter' || key === ' ') && !disabled) {
-            if (toggleable) {
-                onChange && onChange(!selected);
-            } else {
-                onChange && onChange(true);
-            }
+    const onKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+        if ((event.key === 'Enter' || event.key === ' ') && !disabled) {
+            event.preventDefault();
+            onChange && onChange(toggleable ? !selected : true);
         }
     }, [disabled, selected, onChange, toggleable]);
 
     return (
         <div className={classNames(styles['radio-button'], className)}>
             <label>
+                {label}
                 <div
                     className={classNames(
                         styles['radio-container'],
@@ -50,6 +50,7 @@ const RadioButton = ({ disabled, selected, className, onChange, error, toggleabl
                     role={'radio'}
                     tabIndex={disabled ? -1 : 0}
                     aria-checked={selected}
+                    aria-label={ariaLabel}
                     onKeyDown={onKeyDown}
                 >
                     <input
@@ -57,7 +58,9 @@ const RadioButton = ({ disabled, selected, className, onChange, error, toggleabl
                         checked={selected}
                         disabled={disabled}
                         onChange={handleSelect}
-                        onClick={handleClick}
+                        onClick={selected ? handleClick : undefined}
+                        tabIndex={-1}
+                        aria-hidden={true}
                         className={styles['input']}
                     />
                     <span className={styles['inner-circle']} />

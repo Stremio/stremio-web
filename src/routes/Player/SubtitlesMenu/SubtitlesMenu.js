@@ -220,6 +220,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                             <Button className={styles['button-container']} onClick={props.onOpenLiveSync}>{t('SUBTITLES_LIVE_SYNC_SHORT')}</Button>
                             :
                             <Stepper
+                                accelerate
                                 className={styles['stepper']}
                                 label={'DELAY'}
                                 value={props.extraSubtitlesDelay / 1000}

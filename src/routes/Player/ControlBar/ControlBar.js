@@ -50,6 +50,10 @@ const ControlBar = React.forwardRef(({
     onToggleCastDevicesMenu,
     videoScale,
     videoScaleLabel,
+    live,
+    liveTiming,
+    seekable,
+    buffering,
     onVideoScaleChanged,
     onToggleStatisticsMenu,
     buttonsMenuOpen,
@@ -143,6 +147,12 @@ const ControlBar = React.forwardRef(({
                 onSeekRequested={onSeekRequested}
                 introOutro={introOutro}
                 playbackSpeed={playbackSpeed}
+                live={live}
+                liveTiming={liveTiming}
+                paused={paused}
+                onPlayRequested={onPlayRequested}
+                seekable={seekable}
+                buffering={buffering}
             />
             <div className={styles['control-bar-buttons-container']}>
                 <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onMouseDown={onPlayPauseButtonMouseDown} onClick={onPlayPauseButtonClick}>
@@ -233,6 +243,10 @@ ControlBar.propTypes = {
     playbackSpeed: PropTypes.number,
     videoScale: PropTypes.string,
     videoScaleLabel: PropTypes.string,
+    live: PropTypes.bool,
+    liveTiming: PropTypes.object,
+    seekable: PropTypes.bool,
+    buffering: PropTypes.bool,
     onVideoScaleChanged: PropTypes.func,
     subtitlesTracks: PropTypes.array,
     audioTracks: PropTypes.array,

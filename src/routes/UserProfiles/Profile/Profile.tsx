@@ -92,7 +92,7 @@ const Profile = (props: Props) => {
                     </ModalDialog>
                     : null
             }
-            <BottomSheet title='Input Pin' show={props.hasPin && pinModal && isMobileViewport} onClose={onCloseRequest}>
+            <BottomSheet title='Input Pin' show={props.hasPin && pinModal && isMobileViewport} onCloseRequest={onCloseRequest} closeOnContentClick={false}>
                 <PinCodeModal
                     name={props.name}
                     avatar={avatarUrl}

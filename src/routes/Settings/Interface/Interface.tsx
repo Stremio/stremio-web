@@ -1,6 +1,6 @@
 import React, { forwardRef, useCallback } from 'react';
 import { usePlatform } from 'stremio/common';
-import { Button, MultiselectMenu, Toggle } from 'stremio/components';
+import { Button, Scale, MultiselectMenu, Toggle } from 'stremio/components';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { Section, Option, Category } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
@@ -24,6 +24,7 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
 
     const {
         interfaceLanguageSelect,
+        interfaceSize,
         quitOnCloseToggle,
         escExitFullscreenToggle,
         hideSpoilersToggle,
@@ -73,6 +74,9 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                     className={'multiselect'}
                     {...interfaceLanguageSelect}
                 />
+            </Option>
+            <Option label={'SETTINGS_UI_ZOOM'}>
+                <Scale {...interfaceSize} />
             </Option>
             {
                 shell.active &&

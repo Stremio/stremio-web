@@ -32,6 +32,7 @@ const useTorrent = require('./useTorrent');
 const useTranslate = require('./useTranslate');
 const { default: useSupporters } = require('./useSupporters');
 const { default: useOrientation } = require('./useOrientation');
+const { default: useMediaQuery } = require('./useMediaQuery');
 const { default: useLanguageSorting } = require('./useLanguageSorting');
 const { useAvatar, getAvatarUrl, useCurrentProfileAvatar } = require('./useAvatar');
 const { useProfiles } = require('./useProfiles');
@@ -84,6 +85,7 @@ module.exports = {
     useTranslate,
     useSupporters,
     useOrientation,
+    useMediaQuery,
     useLanguageSorting,
     useProfiles,
     useProfileLock,
