@@ -5,6 +5,3 @@ blockExoticSubdeps: false
 
 namedRegistries:
   private: https://npm.pkg.github.com/
-
-patchedDependencies:
-  a-color-picker@1.2.1: patches/a-color-picker@1.2.1.patch
