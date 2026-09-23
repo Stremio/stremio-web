@@ -7,6 +7,11 @@
     popup-menu-container: menu-container;
 }
 
+:import('~stremio/components/BottomSheet/BottomSheet.less') {
+    bottom-sheet: bottom-sheet;
+    bottom-sheet-open: open;
+}
+
 @pill-height: 3.6rem;
 @pill-padding: 0.3rem;
 @pill-bg: rgba(20, 18, 35, 0.85);
@@ -31,6 +36,12 @@
     padding: 0 1.5rem;
     pointer-events: none;
     overflow: visible;
+    transition: opacity 0.25s ease-out, visibility 0.25s;
+}
+
+:global(html):has(.bottom-sheet.bottom-sheet-open) .floating-nav {
+    opacity: 0;
+    visibility: hidden;
 }
 
 .logo-pill {
