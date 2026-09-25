@@ -126,12 +126,14 @@
     border-radius: @pill-radius;
     z-index: 0;
     opacity: 0;
+    transform: scale(0.6);
     pointer-events: none;
-    transition: left 0.3s @transition-ease;
+    transition: left 0.3s @transition-ease, opacity 0.2s ease, transform 0.3s @transition-ease;
 }
 
 .route-indicator-visible {
     opacity: 1;
+    transform: scale(1);
 }
 
 .tabs-layer {
@@ -139,6 +141,7 @@
     align-items: center;
     z-index: 1;
     opacity: 1;
+    transition: opacity 0.2s ease;
 }
 
 .tabs-layer-hidden {

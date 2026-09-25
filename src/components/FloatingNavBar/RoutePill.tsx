@@ -26,6 +26,8 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
     const containerRef = useRef<HTMLElement>(null);
     const searching = selected === 'search';
     const activeIndex = searching ? -1 : tabs.findIndex((tab) => tab.id === selected);
+    const lastActiveIndex = useRef(Math.max(activeIndex, 0));
+    if (activeIndex !== -1) lastActiveIndex.current = activeIndex;
 
     const onSearchClick = useCallback(() => {
         navigate('/search');
@@ -35,7 +37,7 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
         <nav ref={containerRef} className={classnames(styles['route-pill'], { [styles['route-pill-search']]: searching })}>
             <div
                 className={classnames(styles['route-indicator'], { [styles['route-indicator-visible']]: activeIndex !== -1 })}
-                style={{ '--active-index': activeIndex } as React.CSSProperties}
+                style={{ '--active-index': lastActiveIndex.current } as React.CSSProperties}
             />
             <div className={classnames(styles['tabs-layer'], { [styles['tabs-layer-hidden']]: searching })}>
                 {tabs.map((tab) => (
