@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { memo, useRef, useEffect, useCallback } from 'react';
+import React, { memo, useRef, useCallback } from 'react';
 import classnames from 'classnames';
 import { default as Icon } from '@stremio/stremio-icons/react';
 import styles from './FloatingNavBar.less';
@@ -24,36 +24,10 @@ type Props = {
 const RoutePill = memo(({ tabs, selected, query }: Props) => {
     const navigate = useNavigate();
     const containerRef = useRef<HTMLElement>(null);
-    const indicatorRef = useRef<HTMLDivElement>(null);
-    const initialRender = useRef(true);
     const searching = selected === 'search';
-
-    useEffect(() => {
-        const container = containerRef.current;
-        const indicator = indicatorRef.current;
-        if (!container || !indicator) return;
-
-        if (searching) {
-            indicator.style.opacity = '0';
-            return;
-        }
-
-        const active = container.querySelector(`[data-tab-id="${selected}"]`) as HTMLElement | null;
-        if (!active) {
-            indicator.style.opacity = '0';
-            return;
-        }
-
-        const containerRect = container.getBoundingClientRect();
-        const activeRect = active.getBoundingClientRect();
-        const left = activeRect.left - containerRect.left;
-        const width = activeRect.width;
-
-        indicator.style.left = `${left}px`;
-        indicator.style.width = `${width}px`;
-        indicator.style.opacity = '1';
-        initialRender.current = false;
-    }, [selected, searching]);
+    const activeIndex = searching ? -1 : tabs.findIndex((tab) => tab.id === selected);
+    const lastActiveIndex = useRef(Math.max(activeIndex, 0));
+    if (activeIndex !== -1) lastActiveIndex.current = activeIndex;
 
     const onSearchClick = useCallback(() => {
         navigate('/search');
@@ -61,7 +35,10 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
 
     return (
         <nav ref={containerRef} className={classnames(styles['route-pill'], { [styles['route-pill-search']]: searching })}>
-            <div ref={indicatorRef} className={styles['route-indicator']} />
+            <div
+                className={classnames(styles['route-indicator'], { [styles['route-indicator-visible']]: activeIndex !== -1 })}
+                style={{ '--active-index': lastActiveIndex.current } as React.CSSProperties}
+            />
             <div className={classnames(styles['tabs-layer'], { [styles['tabs-layer-hidden']]: searching })}>
                 {tabs.map((tab) => (
                     <Link
