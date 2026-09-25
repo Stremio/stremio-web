@@ -120,13 +120,18 @@
     position: absolute;
     top: @pill-padding;
     bottom: @pill-padding;
-    left: 0;
-    width: 0;
+    left: calc(@pill-padding + var(--active-index) * @tab-width);
+    width: @tab-width;
     background: var(--primary-accent-color);
     border-radius: @pill-radius;
     z-index: 0;
+    opacity: 0;
     pointer-events: none;
-    transition: left 0.3s @transition-ease, width 0.3s @transition-ease;
+    transition: left 0.3s @transition-ease;
+}
+
+.route-indicator-visible {
+    opacity: 1;
 }
 
 .tabs-layer {
