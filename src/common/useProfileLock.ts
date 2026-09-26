@@ -30,9 +30,11 @@ const useProfileLock = (enabled: boolean) => {
     const timeout = enabled && !locked ? settings.profileLockTimeout : 0;
 
     const persist = useCallback((lastActivity: number | null) => {
+        const profileLockLastActivity = lastActivity === null ? null : new Date(lastActivity).toISOString();
+        if (settingsRef.current.profileLockLastActivity === profileLockLastActivity) return;
         updateSettingsRef.current({
             ...settingsRef.current,
-            profileLockLastActivity: lastActivity === null ? null : new Date(lastActivity).toISOString()
+            profileLockLastActivity
         });
     }, []);
 
