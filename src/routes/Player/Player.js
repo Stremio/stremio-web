@@ -1128,7 +1128,7 @@ const Player = () => {
                 metaItem={player.metaItem}
                 nextVideo={isEpg ? null : player.nextVideo}
                 stream={player.selected !== null ? player.selected.stream : null}
-                introOutro={player.introOutro && { ...player.introOutro, outro }}
+                introOutro={player?.introOutro}
                 statisticsAvailable={statisticsMenuAvailable}
                 onPlayRequested={onPlayRequested}
                 onPauseRequested={onPauseRequested}
