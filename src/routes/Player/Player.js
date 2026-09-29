@@ -43,7 +43,7 @@ const styles = require('./styles');
 const Video = require('./Video');
 const { default: Indicator } = require('./Indicator/Indicator');
 const { IntroOutroPopup } = require('./IntroOutroPopup');
-const { DISMISS_INTRO_TIME } = require('stremio/common/CONSTANTS');
+const { DISMISS_INTRO_TIME, MINIMUM_OUTRO_DURATION } = require('stremio/common/CONSTANTS');
 const { default: useMediaSession } = require('./useMediaSession');
 
 const GAMEPAD_HANDLER_ID = 'player';
@@ -126,7 +126,7 @@ const Player = () => {
     const nextVideoPopupDismissed = nextVideoPopupDismissal !== null && nextVideoPopupDismissal.stream === video.state.stream &&
         (!isEpg || nextVideoPopupDismissal.programId === currentEpgVideo?.id);
     const outro = Number.isFinite(player.introOutro?.outro) && Number.isFinite(video.state.duration) &&
-        player.introOutro.outro > 0 && player.introOutro.outro <= video.state.duration ?
+        player.introOutro.outro > 0 && video.state.duration - player.introOutro.outro >= MINIMUM_OUTRO_DURATION ?
         player.introOutro.outro : null;
     const liveEpgRange = currentEpgVideo === null ? null : getEpgTimeRange(currentEpgVideo);
     const nextVideoRemainingTime = isEpg ?
@@ -1128,7 +1128,7 @@ const Player = () => {
                 metaItem={player.metaItem}
                 nextVideo={isEpg ? null : player.nextVideo}
                 stream={player.selected !== null ? player.selected.stream : null}
-                introOutro={player?.introOutro}
+                introOutro={player.introOutro && { ...player.introOutro, outro }}
                 statisticsAvailable={statisticsMenuAvailable}
                 onPlayRequested={onPlayRequested}
                 onPauseRequested={onPauseRequested}
