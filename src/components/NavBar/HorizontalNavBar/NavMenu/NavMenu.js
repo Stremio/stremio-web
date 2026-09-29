@@ -57,6 +57,8 @@ const NavMenu = (props) => {
         <Popup
             open={menuOpen && routeFocused && !props.hidden}
             direction={'bottom-left'}
+            portal={props.portal}
+            menuClassName={props.menuClassName}
             onCloseRequest={closeMenu}
             renderLabel={renderLabel}
             renderMenu={renderMenu}
@@ -69,6 +71,8 @@ NavMenu.propTypes = {
     renderLabel: PropTypes.func,
     renderMenu: PropTypes.func,
     className: PropTypes.string,
+    menuClassName: PropTypes.string,
+    portal: PropTypes.bool,
     hidden: PropTypes.bool,
 };
 
