@@ -4,7 +4,7 @@
 @import (reference) '~stremio/common/screen-sizes.less';
 
 :import('~stremio/components/Popup/styles.less') {
-    popup-menu-container: menu-container;
+    popup-portal-menu: portal-menu;
 }
 
 :import('~stremio/components/BottomSheet/BottomSheet.less') {
@@ -315,8 +315,8 @@
     pointer-events: none;
 }
 
-.profile-menu-popup.popup-menu-container {
-    margin-top: 4px;
+.profile-menu-popup.popup-portal-menu {
+    margin-top: 0.5rem;
     background: @pill-bg;
     border: 1px solid @pill-border;
     backdrop-filter: blur(20px);

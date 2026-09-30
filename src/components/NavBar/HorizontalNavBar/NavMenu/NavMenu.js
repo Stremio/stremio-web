@@ -71,8 +71,8 @@ NavMenu.propTypes = {
     renderLabel: PropTypes.func,
     renderMenu: PropTypes.func,
     className: PropTypes.string,
-    menuClassName: PropTypes.string,
     portal: PropTypes.bool,
+    menuClassName: PropTypes.string,
     hidden: PropTypes.bool,
 };
 
