@@ -46,7 +46,7 @@ const PillMenu = memo(({ hidden }: Props) => {
     ), []);
     const renderMenu = useCallback(({ onClose }: DropdownProps) => <PillMenuDropdownWrapped onClose={onClose} />, []);
 
-    return <NavMenu hidden={hidden} className={styles['profile-menu-anchor']} renderLabel={renderLabel} renderMenu={renderMenu} />;
+    return <NavMenu hidden={hidden} portal={true} menuClassName={styles['profile-menu-popup']} renderLabel={renderLabel} renderMenu={renderMenu} />;
 });
 
 PillMenu.displayName = 'PillMenu';

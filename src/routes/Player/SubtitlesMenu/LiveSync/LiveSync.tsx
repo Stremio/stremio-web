@@ -73,9 +73,9 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
         timeout.cancel();
     };
 
-    const handleLineSelect = useCallback((startTime: number, endTime: number) => {
+    const handleLineSelect = useCallback((startTime: number) => {
         setSelectedStartTime(startTime);
-        onDelayChanged(Math.round(videoTime - endTime));
+        onDelayChanged(Math.round(videoTime - startTime));
 
         if (selectedTimerRef.current) clearTimeout(selectedTimerRef.current);
         selectedTimerRef.current = setTimeout(() => setSelectedStartTime(null), SELECTED_TIMEOUT);

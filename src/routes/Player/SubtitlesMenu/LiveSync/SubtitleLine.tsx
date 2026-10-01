@@ -7,12 +7,12 @@ import styles from './LiveSync.less';
 
 type Props = Subtitle & {
     index: number;
-    onSelect: (startTime: number, endTime: number) => void;
+    onSelect: (startTime: number) => void;
     onMouseDown: (event: MouseEvent) => void;
     onLineRef: (index: number, el: HTMLDivElement | null, isCurrent: boolean, isMatch: boolean) => void;
 };
 
-const SubtitleLine = ({ index, startTime, endTime, text, isCurrent, selected, match, currentMatch, onSelect, onMouseDown, onLineRef }: Props) => {
+const SubtitleLine = ({ index, startTime, text, isCurrent, selected, match, currentMatch, onSelect, onMouseDown, onLineRef }: Props) => {
     const elRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -20,8 +20,8 @@ const SubtitleLine = ({ index, startTime, endTime, text, isCurrent, selected, ma
     }, [index, isCurrent, match, onLineRef]);
 
     const onClick = useCallback(() => {
-        onSelect(startTime, endTime);
-    }, [startTime, endTime, onSelect]);
+        onSelect(startTime);
+    }, [startTime, onSelect]);
 
     return (
         <Button

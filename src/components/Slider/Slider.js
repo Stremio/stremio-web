@@ -6,6 +6,7 @@ const classnames = require('classnames');
 const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
 const useAnimationFrame = require('stremio/common/useAnimationFrame');
 const useLiveRef = require('stremio/common/useLiveRef');
+const { MINIMUM_OUTRO_DURATION } = require('stremio/common/CONSTANTS');
 const styles = require('./styles');
 
 const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, audioBoost, introOutro, stepValue }) => {
@@ -151,7 +152,7 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
 
     const hasOutro = Number.isFinite(introOutro?.outro) &&
         introOutro.outro > 0 &&
-        introOutro.outro <= maximum;
+        maximum - introOutro.outro >= MINIMUM_OUTRO_DURATION;
     const outroFromPosition = hasOutro ? toPosition(introOutro.outro) : null;
 
     const showIntro = hasIntro && Number.isFinite(introFromPosition) && Number.isFinite(introToPosition);

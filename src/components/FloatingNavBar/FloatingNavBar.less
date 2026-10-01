@@ -4,7 +4,7 @@
 @import (reference) '~stremio/common/screen-sizes.less';
 
 :import('~stremio/components/Popup/styles.less') {
-    popup-menu-container: menu-container;
+    popup-portal-menu: portal-menu;
 }
 
 :import('~stremio/components/BottomSheet/BottomSheet.less') {
@@ -315,24 +315,18 @@
     pointer-events: none;
 }
 
-.profile-menu-anchor {
-    .popup-menu-container {
-        margin-top: 8px;
-        overflow: visible;
-        background: transparent;
-        box-shadow: none;
-    }
+.profile-menu-popup.popup-portal-menu {
+    margin-top: 0.5rem;
+    background: @pill-bg;
+    border: 1px solid @pill-border;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    animation: menu-fade-in 0.15s ease-out;
 }
 
 .profile-menu {
     min-width: 16.8rem;
     padding: 0.4rem;
-    background: @pill-bg;
-    border: 1px solid @pill-border;
-    border-radius: var(--border-radius);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    animation: menu-fade-in 0.15s ease-out;
 }
 
 @keyframes menu-fade-in {
