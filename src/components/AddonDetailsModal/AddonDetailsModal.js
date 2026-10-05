@@ -11,6 +11,7 @@ const useProfile = require('stremio/common/useProfile');
 const { useProfiles } = require('stremio/common/useProfiles');
 const AddonDetailsWithRemoteAndLocalAddon = withRemoteAndLocalAddon(require('./AddonDetails'));
 const useAddonDetails = require('./useAddonDetails');
+const receivesWatchActivity = require('./receivesWatchActivity');
 const styles = require('./styles');
 
 function withRemoteAndLocalAddon(AddonDetails) {
@@ -38,6 +39,7 @@ function withRemoteAndLocalAddon(AddonDetails) {
                 types={addon.manifest.types}
                 transportUrl={addon.transportUrl}
                 official={addon.flags.official}
+                receivesWatchActivity={receivesWatchActivity(addon.manifest)}
             />
         );
     };
@@ -60,6 +62,18 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
             onChange: () => setApplyForAll((value) => !value),
         }
     ] : [], [profile, userProfiles, currentProfile, addonDetails, applyForAll, setApplyForAll]);
+    const [watchActivityTrusted, setWatchActivityTrusted] = React.useState(false);
+    const requiresWatchActivityTrust = addonDetails.localAddon === null &&
+        addonDetails.remoteAddon !== null &&
+        addonDetails.remoteAddon.content.type === 'Ready' &&
+        receivesWatchActivity(addonDetails.remoteAddon.content.content.manifest);
+    const modalCheckboxes = React.useMemo(() => requiresWatchActivityTrust ? [
+        {
+            label: t('ADDON_WATCH_ACTIVITY_TRUST'),
+            checked: watchActivityTrusted,
+            onChange: () => setWatchActivityTrusted((value) => !value),
+        }
+    ] : [], [t, requiresWatchActivityTrust, watchActivityTrusted]);
     const modalButtons = React.useMemo(() => {
         const cancelButton = {
             className: styles['cancel-button'],
@@ -138,7 +152,11 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                     className: styles['install-button'],
                     label: applyForAll ? t('ADDON_INSTALL_ALL_PROFILES') : t('ADDON_INSTALL'),
                     props: {
+                        disabled: requiresWatchActivityTrust && !watchActivityTrusted,
                         onClick: (event) => {
+                            if (requiresWatchActivityTrust && !watchActivityTrusted) {
+                                return;
+                            }
                             if (applyForAll) {
                                 core.transport.dispatch({
                                     action: 'Ctx',
@@ -169,12 +187,12 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                 :
                 null;
         return configureButton && toggleButton ? [cancelButton, configureButton, toggleButton] : configureButton ? [cancelButton, configureButton] : toggleButton ? [cancelButton, toggleButton] : [cancelButton];
-    }, [applyForAll, addonDetails, onCloseRequest]);
+    }, [applyForAll, addonDetails, onCloseRequest, requiresWatchActivityTrust, watchActivityTrusted]);
     const modalBackground = React.useMemo(() => {
         return addonDetails.remoteAddon?.content.type === 'Ready' ? addonDetails.remoteAddon.content.content.manifest.background : null;
     }, [addonDetails.remoteAddon]);
     return (
-        <ModalDialog className={styles['addon-details-modal-container']} title={t('STREMIO_COMMUNITY_ADDON')} checkboxes={addonCheckboxes} buttons={modalButtons} background={modalBackground} onCloseRequest={onCloseRequest}>
+        <ModalDialog className={styles['addon-details-modal-container']} title={t('STREMIO_COMMUNITY_ADDON')} checkboxes={[...modalCheckboxes, ...addonCheckboxes]} buttons={modalButtons} background={modalBackground} onCloseRequest={onCloseRequest}>
             {
                 addonDetails.selected === null ?
                     <div className={styles['addon-details-message-container']}>
