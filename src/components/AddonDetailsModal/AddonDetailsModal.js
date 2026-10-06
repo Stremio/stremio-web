@@ -55,13 +55,17 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
     const platform = usePlatform();
     const addonDetails = useAddonDetails(transportUrl);
     const [applyForAll, setApplyForAll] = React.useState(false);
-    const addonCheckboxes = React.useMemo(() => profile.hasPremium && currentProfile?.isMaster && userProfiles.length > 1 ? [
+    const canToggleAddon = addonDetails.localAddon !== null || (
+        addonDetails.remoteAddon?.content.type === 'Ready' &&
+        !addonDetails.remoteAddon.content.content.manifest.behaviorHints.configurationRequired
+    );
+    const addonCheckboxes = React.useMemo(() => profile.hasPremium && currentProfile?.isMaster && userProfiles.length > 1 && canToggleAddon ? [
         {
             label: t('ADDON_APPLY_FOR_ALL_PROFILES'),
             checked: applyForAll,
             onChange: () => setApplyForAll((value) => !value),
         }
-    ] : [], [profile, userProfiles, currentProfile, addonDetails, applyForAll, setApplyForAll]);
+    ] : [], [profile, userProfiles, currentProfile, canToggleAddon, applyForAll, setApplyForAll]);
     const [watchActivityTrusted, setWatchActivityTrusted] = React.useState(false);
     const requiresWatchActivityTrust = addonDetails.localAddon === null &&
         addonDetails.remoteAddon !== null &&
