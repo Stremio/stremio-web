@@ -24,17 +24,11 @@ const IntroOutroPopup = ({ className, onClick, onDismiss, type }: Props) => {
     [type, t]);
 
     return (
-        <div>
-            <Button
-                className={classNames(styles['intro-outro-button'], styles['dismiss'], styles[type], className)}
-                onClick={onDismiss}
-            >
+        <div className={classNames(className, styles['intro-outro-popup'])}>
+            <Button className={styles['intro-outro-button']} onClick={onDismiss}>
                 <div className={styles['label']}>{ t('PLAYER_NEXT_VIDEO_BUTTON_DISMISS') }</div>
             </Button>
-            <Button
-                className={classNames(styles['intro-outro-button'], className)}
-                onClick={onClick}
-            >
+            <Button className={styles['intro-outro-button']} onClick={onClick}>
                 <Icon className={styles['icon']} name={'skip-forward'} />
                 <div className={styles['label']}>
                     {buttonLabel}
