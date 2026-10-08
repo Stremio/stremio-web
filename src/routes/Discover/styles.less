@@ -3,14 +3,6 @@
 @import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
-:import('~stremio/components/Multiselect/styles.less') {
-    multiselect-menu-container: menu-container;
-    multiselect-modal-container: modal-container;
-    multiselect-option-container: option-container;
-    multiselect-icon: icon;
-    multiselect-label: label;
-}
-
 :import('~stremio/components/MultiselectMenu/Label/Label.less') {
     multiselect-button: button;
 }
@@ -25,9 +17,6 @@
 }
 
 .discover-container {
-    height: calc(100% - var(--safe-area-inset-bottom));
-    background-color: transparent;
-
     .discover-content {
         width: 100%;
         height: 100%;
@@ -78,10 +67,6 @@
                                 display: flex;
                             }
                         }
-                    }
-
-                    .multiselect-menu-container {
-                        overflow: auto;
                     }
                 }
 
@@ -259,7 +244,6 @@
 
     .catalog-type,
     .catalog-name {
-        overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -300,7 +284,7 @@
         overflow: visible;
 
         .selectable-inputs-modal-content {
-            overflow: visible !important;
+            overflow: visible;
 
             .select-input {
                 height: 3rem;
@@ -312,11 +296,6 @@
                     &:not(:last-child) {
                         margin-bottom: 1rem;
                     }
-                }
-
-                .multiselect-menu-container {
-                    max-height: calc(3rem * 3);
-                    overflow: auto;
                 }
             }
         }
