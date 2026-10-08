@@ -30,8 +30,8 @@ importers:
         specifier: 5.2.0
         version: 5.2.0
       '@stremio/stremio-core-web-premium':
-        specifier: private:0.64.1-premium01
-        version: 0.64.1-premium01
+        specifier: private:0.65.0-premium01
+        version: 0.65.0-premium01
       '@stremio/stremio-icons':
         specifier: 5.15.0
         version: 5.15.0
@@ -1479,8 +1479,8 @@ packages:
   '@stremio/stremio-colors@5.2.0':
     resolution: {integrity: sha512-dYlPgu9W/H7c9s1zmW5tiDnRenaUa4Hg1QCyOg1lhOcgSfM/bVTi5nnqX+IfvGTTUNA0zgzh8hI3o3miwnZxTg==}
 
-  '@stremio/stremio-core-web-premium@0.64.1-premium01':
-    resolution: {integrity: sha512-gnsS8KfnO989cyfoiHa+2YL3qf4OqP08aIMR1hkuZRemeNhGLCq3fpru3CcjKsg4c09BC7Vs+OWREbC+2TsTVQ==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-core-web-premium/0.64.1-premium01/877686967fef1215eb836aac1945e9cfbbfea715}
+  '@stremio/stremio-core-web-premium@0.65.0-premium01':
+    resolution: {integrity: sha512-X8s85Ww5Jlxn+/20d78924gxX5yJU3jAxvR/xqSAh8lLGfz39gDIU0ufc5uoYeKZEDEtqTD6d15h5Fvr9QA2Xw==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-core-web-premium/0.65.0-premium01/428d79b83a1752267c9ea2fc7712075a381d4701}
 
   '@stremio/stremio-icons@5.15.0':
     resolution: {integrity: sha512-UaYBgpJBaHZOPLhfZkAIzf99Xy62mxvEKOmeOeNmsSCSc05O05/FXihbA3zKefZBKN6cOy8uWBRGsCrXryV4zg==}
@@ -6612,7 +6612,7 @@ snapshots:
 
   '@stremio/stremio-colors@5.2.0': {}
 
-  '@stremio/stremio-core-web-premium@0.64.1-premium01':
+  '@stremio/stremio-core-web-premium@0.65.0-premium01':
     dependencies:
       '@babel/runtime': 7.24.1
 
