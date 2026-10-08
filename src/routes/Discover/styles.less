@@ -17,9 +17,6 @@
 }
 
 .discover-container {
-    height: calc(100% - var(--safe-area-inset-bottom));
-    background-color: transparent;
-
     .discover-content {
         width: 100%;
         height: 100%;
@@ -93,7 +90,6 @@
                             flex: none;
                             width: 1.4rem;
                             height: 1.4rem;
-                            color: var(--primary-foreground-color);
                         }
                     }
                 }
@@ -234,7 +230,6 @@
 .catalog-summary {
     flex: 1;
     min-width: 0;
-    color: var(--primary-foreground-color);
 
     .catalog-type {
         margin-bottom: 0.25rem;
@@ -249,7 +244,6 @@
 
     .catalog-type,
     .catalog-name {
-        overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -265,7 +259,6 @@
     padding: 0.75rem 1rem;
     border-radius: var(--border-radius);
     background-color: var(--overlay-color);
-    color: var(--primary-foreground-color);
 
     > svg {
         flex: none;
@@ -291,7 +284,7 @@
         overflow: visible;
 
         .selectable-inputs-modal-content {
-            overflow: visible !important;
+            overflow: visible;
 
             .select-input {
                 height: 3rem;
