@@ -176,8 +176,7 @@
         }
     }
 
-    // Welcome step (step 0): big mascot image + title + subtitle, centered.
-    .welcome-step {
+    .welcome-step, .appearance-step, .feature-step {
         flex: none;
         min-height: 100%;
         display: flex;
@@ -186,7 +185,10 @@
         justify-content: center;
         gap: 1.5rem;
         animation: welcome-fade-in 0.35s ease;
+    }
 
+    // Welcome step (step 0): big mascot image + title + subtitle, centered.
+    .welcome-step {
         .welcome-image {
             width: 26rem;
             height: 26rem;
@@ -203,15 +205,6 @@
 
     // Appearance step (step 1): title + subtitle + picker, centered.
     .appearance-step {
-        flex: none;
-        min-height: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1.5rem;
-        animation: welcome-fade-in 0.35s ease;
-
         .picker {
             width: 100%;
             max-width: 38rem;
@@ -226,14 +219,7 @@
 
     // Shared layout for icon-driven feature steps.
     .feature-step {
-        flex: none;
-        min-height: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
         gap: 2.25rem;
-        animation: welcome-fade-in 0.35s ease;
     }
 
     // Shared gradient circle icon used across feature steps.
