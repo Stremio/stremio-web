@@ -91,7 +91,7 @@ const PillMenuDropdown = ({ onClose }: DropdownProps) => {
                 <Link to={'/manage-profiles'} className={styles['profile-menu-item']} onClick={onClose}>
                     <Icon className={styles['profile-menu-icon']} name={'person-outline-edit'} />
                     <span className={styles['profile-menu-item-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</span>
-                    <SupporterBadge size={'icon-only'} className={styles['profile-menu-supporter-badge']} />
+                    <SupporterBadge size={'icon-only'} />
                 </Link>
             )}
             {showAddons && (
@@ -108,7 +108,7 @@ const PillMenuDropdown = ({ onClose }: DropdownProps) => {
                 <Link to={'/downloads'} className={styles['profile-menu-item']} onClick={onClose}>
                     <Icon className={styles['profile-menu-icon']} name={'download'} />
                     <span className={styles['profile-menu-item-label']}>{t('DOWNLOADS')}</span>
-                    <SupporterBadge size={'icon-only'} className={styles['profile-menu-supporter-badge']} />
+                    <SupporterBadge size={'icon-only'} />
                 </Link>
             )}
             <div className={styles['profile-menu-item']} onClick={playClipboard}>
