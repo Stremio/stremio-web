@@ -16,6 +16,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const navigate = useNavigate();
     const { userProfiles, currentProfile } = useProfiles();
     const profileSwitchKeepsRouteRef = React.useRef(false);
+    const downloadsBypassRef = React.useRef(false);
 
     const profileLockApplies =
         profile?.hasPremium === true &&
@@ -25,9 +26,12 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         );
     const { locked, unlock } = useProfileLock(profileLockApplies);
     const profileSessionRequired = profileLockApplies && locked;
+    downloadsBypassRef.current = isProfileGateBypassRoute(location.pathname) ?
+        profileSessionRequired :
+        downloadsBypassRef.current && isPlayerRoute(location.pathname);
     const profileSessionActive =
         profileSessionRequired &&
-        !isProfileGateBypassRoute(location.pathname);
+        !downloadsBypassRef.current;
     profileSwitchKeepsRouteRef.current = profileSessionActive && isPlayerRoute(location.pathname);
 
     const onProfileSwitched = React.useCallback(() => {
