@@ -8,6 +8,7 @@ const { default: Icon } = require('@stremio/stremio-icons/react');
 const { Button } = require('stremio/components');
 const { default: Avatar } = require('stremio/components/Avatar');
 const { default: SupporterBadge } = require('stremio/components/SupporterBadge');
+const { default: useInstallPrompt } = require('stremio/common/useInstallPrompt');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
 const useStreamingServer = require('stremio/common/useStreamingServer');
 const { default: useAccountMenu } = require('stremio/common/useAccountMenu');
@@ -17,6 +18,7 @@ const NavMenuContent = ({ onClick, onClose }) => {
     const { t } = useTranslation();
     const { profile, avatarUrl, profileName, showAddons, canManageProfiles, handleAuth, playClipboard } = useAccountMenu(onClose);
     const streamingServer = useStreamingServer();
+    const install = useInstallPrompt();
     const streamingServerWarningDismissed = React.useMemo(() => {
         return streamingServer.settings !== null && streamingServer.settings.type === 'Ready' || (
             !isNaN(profile.settings.streamingServerWarningDismissed.getTime()) &&
@@ -49,6 +51,17 @@ const NavMenuContent = ({ onClick, onClose }) => {
                     </div>
                 </div>
             </div>
+            {
+                install !== null ?
+                    <div className={styles['nav-menu-section']}>
+                        <Button className={styles['nav-menu-option-container']} title={t('INSTALL_APP')} onClick={install}>
+                            <Icon className={styles['icon']} name={'download'} />
+                            <div className={styles['nav-menu-option-label']}>{t('INSTALL_APP')}</div>
+                        </Button>
+                    </div>
+                    :
+                    null
+            }
             <div className={styles['nav-menu-section']}>
                 {
                     canManageProfiles ?

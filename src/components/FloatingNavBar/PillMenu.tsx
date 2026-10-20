@@ -7,6 +7,7 @@ import Avatar from 'stremio/components/Avatar';
 import SupporterBadge from 'stremio/components/SupporterBadge';
 import NavMenu from 'stremio/components/NavBar/HorizontalNavBar/NavMenu';
 import useAccountMenu from 'stremio/common/useAccountMenu';
+import useInstallPrompt from 'stremio/common/useInstallPrompt';
 import { withCoreSuspender } from 'stremio/common/CoreSuspender';
 import { useTranslation } from 'react-i18next';
 import classnames from 'classnames';
@@ -58,6 +59,11 @@ type DropdownProps = {
 const PillMenuDropdown = ({ onClose }: DropdownProps) => {
     const { t } = useTranslation();
     const { profile, avatarUrl, profileName, showAddons, canManageProfiles, logout, playClipboard } = useAccountMenu(onClose);
+    const install = useInstallPrompt();
+    const onInstallClick = useCallback(() => {
+        onClose();
+        install?.();
+    }, [onClose, install]);
 
     return (
         <div className={styles['profile-menu']}>
@@ -87,6 +93,12 @@ const PillMenuDropdown = ({ onClose }: DropdownProps) => {
                 </div>
             </div>
             <div className={styles['profile-menu-divider']} />
+            {install !== null && (
+                <div className={styles['profile-menu-item']} onClick={onInstallClick}>
+                    <Icon className={styles['profile-menu-icon']} name={'download'} />
+                    <span>{t('INSTALL_APP')}</span>
+                </div>
+            )}
             {canManageProfiles && (
                 <Link to={'/manage-profiles'} className={styles['profile-menu-item']} onClick={onClose}>
                     <Icon className={styles['profile-menu-icon']} name={'person-outline-edit'} />
