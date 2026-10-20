@@ -32,7 +32,7 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const profileSessionActive =
         profileSessionRequired &&
         !downloadsBypassRef.current;
-    profileSwitchKeepsRouteRef.current = profileSessionActive && isPlayerRoute(location.pathname);
+    profileSwitchKeepsRouteRef.current = profileSessionActive;
 
     const onProfileSwitched = React.useCallback(() => {
         unlock();
