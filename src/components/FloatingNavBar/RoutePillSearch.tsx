@@ -4,6 +4,7 @@ import React, { useCallback } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
 import classnames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
+import Button from 'stremio/components/Button';
 import TextInput from 'stremio/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -11,6 +12,19 @@ import { Link } from 'react-router-dom';
 import toPath from 'stremio/router/toPath';
 import useNavbarSearch from 'stremio/common/useNavbarSearch';
 import styles from './FloatingNavBar.less';
+
+const highlightMatch = (label: string, query: string) => {
+    const index = query.length > 0 ? label.toLowerCase().indexOf(query.toLowerCase()) : -1;
+    if (index === -1) return label;
+
+    return (
+        <>
+            {label.slice(0, index)}
+            <mark className={styles['match']}>{label.slice(index, index + query.length)}</mark>
+            {label.slice(index + query.length)}
+        </>
+    );
+};
 
 type Props = {
     query?: string;
@@ -39,12 +53,15 @@ const RoutePillSearch = ({ query, searching, containerRef }: Props) => {
     return (
         <>
             <div className={classnames(styles['search-layer'], { [styles['search-layer-visible']]: searching })}>
-                <Icon className={styles['search-field-icon']} name={'search'} />
+                <Button className={styles['search-button']} aria-label={t('BACK')} tabIndex={searching ? 0 : -1} onClick={onClose}>
+                    <Icon className={styles['icon']} name={'chevron-back'} />
+                </Button>
                 <TextInput
                     ref={inputRef}
                     className={styles['search-input']}
                     type={'text'}
                     placeholder={t('SEARCH_OR_PASTE_LINK')}
+                    aria-label={t('SEARCH_OR_PASTE_LINK')}
                     value={currentQuery}
                     tabIndex={searching ? 0 : -1}
                     onChange={onChange}
@@ -53,12 +70,14 @@ const RoutePillSearch = ({ query, searching, containerRef }: Props) => {
                     onKeyDown={onKeyDown}
                     onClick={openHistory}
                 />
-                <div className={styles['search-button']} onClick={onClear} title={t('CLEAR')}>
-                    <Icon className={styles['search-button-icon']} name={'close'} />
-                </div>
-                <div className={styles['search-button']} onClick={onClose}>
-                    <Icon className={styles['search-button-icon']} name={'chevron-back'} />
-                </div>
+                <Button
+                    className={classnames(styles['search-button'], { [styles['hidden']]: !currentQuery })}
+                    aria-label={t('CLEAR')}
+                    tabIndex={searching && currentQuery ? 0 : -1}
+                    onClick={onClear}
+                >
+                    <Icon className={styles['icon']} name={'close'} />
+                </Button>
             </div>
             {showDropdown && (
                 <div className={styles['search-dropdown']}>
@@ -70,12 +89,13 @@ const RoutePillSearch = ({ query, searching, containerRef }: Props) => {
                                     {t('CLEAR_HISTORY')}
                                 </button>
                             </div>
-                            {searchHistory.items.slice(0, 8).map(({ query, deepLinks }, index) => (
-                                <Link key={index} className={styles['search-dropdown-item']} to={toPath(deepLinks.search)} onClick={closeHistory}>
-                                    <Icon className={styles['search-dropdown-item-icon']} name={'time'} />
-                                    <span className={styles['search-dropdown-item-label']}>{query}</span>
-                                </Link>
-                            ))}
+                            <div className={styles['search-history']}>
+                                {searchHistory.items.slice(0, 8).map(({ query, deepLinks }, index) => (
+                                    <Link key={index} className={styles['search-history-chip']} to={toPath(deepLinks.search)} onClick={closeHistory}>
+                                        {query}
+                                    </Link>
+                                ))}
+                            </div>
                         </div>
                     )}
                     {hasSuggestions && (
@@ -86,7 +106,7 @@ const RoutePillSearch = ({ query, searching, containerRef }: Props) => {
                             {localSearch.items.map(({ query, deepLinks }, index) => (
                                 <Link key={index} className={styles['search-dropdown-item']} to={toPath(deepLinks.search)} onClick={closeHistory}>
                                     <Icon className={styles['search-dropdown-item-icon']} name={'search'} />
-                                    <span className={styles['search-dropdown-item-label']}>{query}</span>
+                                    <span className={styles['search-dropdown-item-label']}>{highlightMatch(query, currentQuery.trim())}</span>
                                 </Link>
                             ))}
                         </div>
