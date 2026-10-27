@@ -6,7 +6,7 @@
     gap: 1.5rem;
 
     .description {
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         font-size: 0.875rem;
         line-height: 1.5;
         opacity: 0.7;
@@ -15,7 +15,7 @@
     .label {
         font-size: 0.875rem;
         font-weight: 600;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 1;
         margin-bottom: 0.5rem;
     }
@@ -31,8 +31,8 @@
         align-items: center;
         justify-content: center;
         padding: 4.5rem 2rem;
-        color: var(--primary-foreground-color);
-        background-color: var(--overlay-color);
+        color: var(--foreground-color-primary);
+        background-color: var(--surface-background-color);
         border-radius: var(--border-radius);
         font-style: italic;
     }
@@ -45,20 +45,20 @@
         padding: 0.5rem 1.5rem;
         transition: 0.3s all ease-in-out;
         border-radius: 1.5rem;
-        color: var(--primary-foreground-color);
-        background-color: var(--secondary-accent-color);
+        color: var(--action-foreground-color);
+        background-color: var(--action-background-color);
         border: 2px solid transparent;
         max-width: fit-content;
 
         .icon {
             width: 1rem;
             height: 1rem;
-            color: var(--primary-foreground-color);
+            color: var(--action-foreground-color);
         }
 
         &:hover {
             background-color: transparent;
-            border: 2px solid var(--primary-foreground-color);
+            border: 2px solid var(--foreground-color-primary);
         }
     }
 }

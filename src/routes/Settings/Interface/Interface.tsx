@@ -24,6 +24,7 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
 
     const {
         interfaceLanguageSelect,
+        interfaceThemes,
         interfaceSize,
         quitOnCloseToggle,
         escExitFullscreenToggle,
@@ -75,6 +76,15 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                     {...interfaceLanguageSelect}
                 />
             </Option>
+            {
+                profile.hasPremium &&
+                    <Option label={'THEME'}>
+                        <MultiselectMenu
+                            className={'multiselect'}
+                            {...interfaceThemes}
+                        />
+                    </Option>
+            }
             <Option label={'SETTINGS_UI_ZOOM'}>
                 <Scale {...interfaceSize} />
             </Option>

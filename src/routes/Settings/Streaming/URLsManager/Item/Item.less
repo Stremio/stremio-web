@@ -7,13 +7,13 @@
     padding: 0.7rem 1.5rem;
     border-radius: 2.5rem;
     transition: 0.3s all ease-in-out;
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
     border: 2px solid transparent;
     justify-content: space-between;
     position: relative;
 
     &:hover {
-        border: 2px solid var(--overlay-color);
+        border: 2px solid var(--surface-background-color);
 
         .actions {
             .delete {
@@ -36,6 +36,7 @@
         }
 
         .label {
+            color: var(--foreground-color-primary);
             white-space: nowrap;
             text-overflow: ellipsis;
         }
@@ -58,16 +59,17 @@
                 border-radius: 1rem;
 
                 &.ready {
-                    background-color: var(--secondary-accent-color);
+                    background-color: var(--success-color);
                 }
 
                 &.error {
-                    background-color: var(--danger-accent-color);
+                    background-color: var(--danger-color);
                 }
             }
 
             .label {
-                color: var(--primary-foreground-color);
+                font-size: 1rem;
+                color: var(--foreground-color-primary);
                 white-space: nowrap;
                 text-overflow: ellipsis;
             }
@@ -93,14 +95,14 @@
                 height: 1.5rem;
                 opacity: 0;
                 transition: 0.3s all ease-in-out;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
 
             &:hover, &:focus {
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
 
                 .icon {
-                    color: var(--danger-accent-color);
+                    color: var(--danger-color);
                     opacity: 1;
                 }
             }

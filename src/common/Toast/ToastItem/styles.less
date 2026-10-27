@@ -1,7 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
-
 .toast-item-container {
     display: flex;
     flex-direction: row;
@@ -13,13 +11,14 @@
     background-color: var(--modal-background-color);
     pointer-events: auto;
     border-radius: var(--border-radius);
-    border: 0.4px solid var(--primary-accent-color);
+    border: 0.4px solid var(--accent-background-color);
     backdrop-filter: blur(10px);
     padding: 1rem;
+
     &.success {
         .icon-container {
             .icon {
-                color: @color-accent3;
+                color: var(--success-color);
             }
         }
     }
@@ -27,24 +26,21 @@
     &.error {
         .icon-container {
             .icon {
-                color: var(--danger-accent-color);
+                color: var(--danger-color);
             }
         }
     }
 
     &.info {
         .icon-container {
-            background-color: @color-primary-light2;
-
             .icon {
-                color: @color-surface-light5-90;
+                color: var(--foreground-color-primary);
             }
         }
     }
 
     .icon-container {
         border-radius: 3px;
-        background-color: var(--overlay-color);
 
         .icon {
             display: block;
@@ -61,7 +57,7 @@
 
         .title-container {
             font-size: 1.2rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
 
             &:not(:last-child) {
                 margin-bottom: 0.2rem;
@@ -70,7 +66,7 @@
 
         .message-container {
             font-size: 1.1rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             opacity: 0.8;
         }
     }
@@ -84,7 +80,7 @@
             display: block;
             width: 100%;
             height: 100%;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             opacity: 0.4;
         }
 

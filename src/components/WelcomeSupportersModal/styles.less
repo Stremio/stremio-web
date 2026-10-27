@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 .welcome-modal {
@@ -20,7 +19,7 @@
         bottom: 0;
         left: 0;
         right: 0;
-        background-color: @color-background-dark5-40;
+        background-color: var(--modal-backdrop-color);
         backdrop-filter: blur(6px);
         cursor: pointer;
     }
@@ -50,7 +49,7 @@
             display: block;
             width: 100%;
             height: 100%;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             opacity: 0.5;
         }
 
@@ -78,7 +77,7 @@
     .title {
         font-size: 2.75rem;
         font-weight: 700;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         margin: 0;
         line-height: 1.1;
         letter-spacing: -0.02em;
@@ -91,7 +90,7 @@
 
     .subtitle {
         font-size: 1.15rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.7;
         margin: 0;
         line-height: 1.5;
@@ -127,14 +126,14 @@
         width: 0.5rem;
         height: 0.5rem;
         border-radius: 50%;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         transition: background-color 0.2s ease, width 0.2s ease;
     }
 
     .dot-active {
         width: 1.5rem;
         border-radius: 0.5rem;
-        background-color: var(--primary-accent-color);
+        background-color: var(--accent-background-color);
     }
 
     .buttons {
@@ -155,12 +154,12 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
 
     .button-primary {
-        background-color: var(--primary-accent-color);
+        background-color: var(--accent-background-color);
 
         &:hover {
             opacity: 0.9;
@@ -169,10 +168,10 @@
 
     .button-secondary {
         background-color: transparent;
-        border: 1px solid var(--overlay-color);
+        border: 1px solid var(--surface-background-color);
 
         &:hover {
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
         }
     }
 
@@ -230,14 +229,14 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, var(--primary-accent-color) 0%, #b48dfb 100%);
+        background: linear-gradient(135deg, var(--accent-background-color) 0%, #b48dfb 100%);
         box-shadow: 0 12px 40px rgba(127, 70, 244, 0.4);
         animation: welcome-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 
         svg {
             width: 50%;
             height: 50%;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         @media only screen and (max-width: @minimum) {
@@ -258,7 +257,7 @@
         width: 22rem;
         max-width: 100%;
         padding: 1rem 0.5rem;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         border-radius: 1rem;
         animation: welcome-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -271,7 +270,7 @@
         padding: 0.5rem;
         margin: 0.25rem 0;
         opacity: 0.55;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         animation: profile-row-in-dim 0.45s ease both;
     }
 
@@ -318,7 +317,7 @@
         svg {
             width: 1.25rem;
             height: 1.25rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
     }
 
@@ -331,13 +330,13 @@
     .profile-name {
         font-size: 1rem;
         font-weight: 500;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     .profile-admin {
         font-size: 0.75rem;
         font-weight: 500;
-        color: var(--primary-accent-color);
+        color: var(--accent-background-color);
         margin-top: 0.15rem;
     }
 
@@ -349,7 +348,7 @@
         width: 28rem;
         max-width: 100%;
         padding: 1rem;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         border-radius: 1rem;
         animation: welcome-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -371,7 +370,7 @@
         flex: none;
         width: 1.25rem;
         height: 1.25rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.5;
     }
 
@@ -387,13 +386,13 @@
         flex: none;
         width: 1.75rem;
         height: 1.75rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     .organize-label {
         flex: 1;
         font-size: 0.95rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         text-align: left;
         white-space: nowrap;
         overflow: hidden;
@@ -415,7 +414,7 @@
         width: 1.1rem;
         height: 1.1rem;
         border-radius: 50%;
-        background-color: var(--primary-foreground-color);
+        background-color: var(--foreground-color-primary);
     }
 
     // Row 1 starts ON, then toggles OFF around 40% of the animation.
@@ -439,7 +438,7 @@
     }
 
     @keyframes organize-row1-toggle {
-        0%, 40% { background-color: var(--primary-accent-color); }
+        0%, 40% { background-color: var(--accent-background-color); }
         55%, 100% { background-color: rgba(255, 255, 255, 0.15); }
     }
 
@@ -450,7 +449,7 @@
 
     @keyframes organize-row2-toggle {
         0%, 70% { background-color: rgba(255, 255, 255, 0.15); }
-        85%, 100% { background-color: var(--primary-accent-color); }
+        85%, 100% { background-color: var(--accent-background-color); }
     }
 
     @keyframes organize-row2-knob {
@@ -465,7 +464,7 @@
         width: 30rem;
         max-width: 100%;
         padding: 0.25rem 1.5rem;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         border-radius: 1rem;
         animation: welcome-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -503,7 +502,7 @@
         width: 0.6rem;
         height: 0.6rem;
         border-radius: 50%;
-        background-color: var(--primary-accent-color);
+        background-color: var(--accent-background-color);
         opacity: 0;
         transform: scale(0);
     }
@@ -529,7 +528,7 @@
     }
 
     @keyframes preset-row1-border {
-        0%, 40% { border-color: var(--primary-accent-color); }
+        0%, 40% { border-color: var(--accent-background-color); }
         55%, 100% { border-color: rgba(255, 255, 255, 0.35); }
     }
 
@@ -540,7 +539,7 @@
 
     @keyframes preset-row2-border {
         0%, 70% { border-color: rgba(255, 255, 255, 0.35); }
-        85%, 100% { border-color: var(--primary-accent-color); }
+        85%, 100% { border-color: var(--accent-background-color); }
     }
 
     @keyframes preset-row2-dot {
@@ -560,7 +559,7 @@
     .preset-name {
         font-size: 1.05rem;
         font-weight: 500;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     .preset-keywords {
@@ -577,13 +576,13 @@
     }
 
     .preset-keyword-include {
-        background-color: color-mix(in srgb, var(--secondary-accent-color) 20%, transparent);
-        color: var(--secondary-accent-color);
+        background-color: color-mix(in srgb, var(--action-background-color) 20%, transparent);
+        color: var(--action-background-color);
     }
 
     .preset-keyword-exclude {
-        background-color: color-mix(in srgb, var(--danger-accent-color) 20%, transparent);
-        color: var(--danger-accent-color);
+        background-color: color-mix(in srgb, var(--danger-color) 20%, transparent);
+        color: var(--danger-color);
     }
 
     // Catalog row preview (Cinemeta step), mirrors MetaRow on Board.
@@ -609,7 +608,7 @@
     .catalog-title {
         font-size: 1.35rem;
         font-weight: 500;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     .catalog-see-all {
@@ -617,7 +616,7 @@
         align-items: center;
         gap: 0.4rem;
         font-size: 0.9rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.6;
 
         svg {
@@ -674,7 +673,7 @@
 
         path {
             fill: none;
-            stroke: var(--primary-foreground-color);
+            stroke: var(--foreground-color-primary);
             stroke-width: 3;
             stroke-linecap: round;
             stroke-linejoin: round;
@@ -699,7 +698,7 @@
         width: 32rem;
         max-width: 100%;
         padding: 1rem 1.5rem;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         border-radius: var(--border-radius);
         animation: welcome-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -731,7 +730,7 @@
         min-width: 0;
         font-size: 1rem;
         font-weight: 700;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -741,7 +740,7 @@
         flex: none;
         font-size: 1rem;
         font-weight: 700;
-        color: var(--primary-accent-color);
+        color: var(--accent-background-color);
         white-space: nowrap;
     }
 
@@ -755,7 +754,7 @@
 
     .download-fill {
         height: 100%;
-        background-color: var(--primary-accent-color);
+        background-color: var(--accent-background-color);
         border-radius: var(--border-radius);
     }
 
@@ -765,7 +764,7 @@
         align-items: center;
         gap: 1rem;
         font-size: 0.85rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     .download-info {
@@ -780,7 +779,7 @@
         width: 1rem;
         height: 1rem;
         opacity: 0.55;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     .download-speed {
@@ -800,7 +799,7 @@
         height: 2rem;
         padding: 0.4rem;
         opacity: 0.65;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     @media only screen and (max-width: @minimum) {
@@ -868,7 +867,7 @@
         padding: 0 1.25rem;
         border-radius: 1.5rem;
         background-color: rgba(0, 0, 0, 0.55);
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         font-size: 0.95rem;
         font-weight: 600;
         backdrop-filter: blur(8px);
@@ -876,7 +875,7 @@
         > svg:not(.skip-button-border) {
             width: 1.25rem;
             height: 1.25rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
 
             path {
                 fill: currentColor !important;
@@ -895,7 +894,7 @@
 
         rect {
             fill: none;
-            stroke: var(--primary-accent-color);
+            stroke: var(--accent-background-color);
             stroke-width: 2;
             stroke-linecap: round;
             stroke-dasharray: 1;
@@ -922,7 +921,7 @@
 
     .player-time {
         font-size: 0.8rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.7;
         font-variant-numeric: tabular-nums;
     }
@@ -938,7 +937,7 @@
     .player-progress-fill {
         width: 18%;
         height: 100%;
-        background-color: var(--primary-accent-color);
+        background-color: var(--accent-background-color);
         border-radius: 0.15rem;
     }
 }

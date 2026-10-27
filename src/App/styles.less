@@ -1,7 +1,6 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 
 @font-face {
     font-family: 'PlusJakartaSans';
@@ -57,21 +56,21 @@
     --color-imdb: #f5c518;
     --color-trakt: rgb(255, 255, 255);
     --color-placeholder: #60606080;
-    --color-placeholder-text: @color-surface-50;
-    --color-placeholder-background: @color-surface-dark5-20;
-    --primary-background-color: rgba(12, 11, 17, 1);
-    --secondary-background-color: rgba(26, 23, 62, 1);
-    --primary-foreground-color: rgba(255, 255, 255, 0.9);
-    --secondary-foreground-color: rgb(12, 11, 17, 1);
-    --primary-accent-color: rgb(123, 91, 245);
-    --secondary-accent-color: rgba(34, 179, 101, 1);
-    --tertiary-accent-color: rgba(246, 199, 0, 1);
-    --quaternary-accent-color: rgba(18, 69, 166, 1);
-    --overlay-color: rgba(255, 255, 255, 0.05);
+    --color-placeholder-text: var(--overlay-background-color);
+    --color-placeholder-background: var(--surface-background-color);
+    --player-foreground-color: rgba(255, 255, 255, 0.9);
+    --background-color-primary: rgba(12, 11, 17, 1);
+    --background-color-secondary: rgba(26, 23, 62, 1);
+    --foreground-color-primary: rgba(255, 255, 255, 0.9);
+    --foreground-color-secondary: rgb(202, 196, 208);
+    --accent-color: rgb(123, 91, 245);
+    --action-color: rgba(34, 179, 101, 1);
+    --notice-color: rgba(246, 199, 0, 1);
+    --surface-background-color: rgba(255, 255, 255, 0.05);
     --modal-background-color: rgba(15, 13, 32, 1);
-    --outer-glow: 0px 0px 15px rgba(123, 91, 245, 0.37);
-    --warning-accent-color: rgba(255, 165, 0, 1);
-    --danger-accent-color: rgba(220, 38, 38, 1);  
+    --outer-glow: 0px 0px 15px var(--drop-shadow-color);
+    --warning-color: rgba(255, 165, 0, 1);
+    --danger-color: rgba(220, 38, 38, 1);  
     --border-radius: 0.75rem;
     --top-overlay-size: @top-overlay-size;
     --bottom-overlay-size: @bottom-overlay-size;
@@ -131,7 +130,7 @@
     overflow: hidden;
     word-break: break-word;
     scrollbar-width: thin;
-    scrollbar-color: var(--overlay-color) transparent;
+    scrollbar-color: var(--surface-background-color) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -141,10 +140,10 @@
 
 ::-webkit-scrollbar-thumb {
     border-radius: var(--scroll-bar-size);
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
 
     &:hover {
-        background-color: var(--primary-accent-color);
+        background-color: var(--accent-background-color);
     }
 }
 
@@ -165,12 +164,12 @@ html {
     width: @html-width;
     height: @html-height;
     font-family: 'PlusJakartaSans', 'Arial', 'Helvetica', 'TwemojiFlags', 'sans-serif';
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     overflow: auto;
     overscroll-behavior: none;
     user-select: none;
     touch-action: manipulation;
-    background-color: var(--primary-background-color);
+    background-color: var(--background-color-primary);
     -webkit-tap-highlight-color: transparent;
 
     @media (display-mode: standalone) {
@@ -182,7 +181,7 @@ html {
     body {
         width: 100%;
         height: 100%;
-        background: linear-gradient(41deg, var(--primary-background-color) 0%, var(--secondary-background-color) 100%);
+        background: linear-gradient(41deg, var(--background-color-primary) 0%, var(--background-color-secondary) 100%);
         -webkit-font-smoothing: antialiased;
 
         :global(#app) {
@@ -214,7 +213,7 @@ html {
                 align-items: center;
                 justify-content: center;
                 padding: 0 1.5rem;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
                 border-radius: var(--border-radius);
                 background-color: var(--modal-background-color);
                 box-shadow: var(--outer-glow);

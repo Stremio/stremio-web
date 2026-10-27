@@ -9,7 +9,7 @@
     overflow: visible;
 
     &:not(:last-child) {
-        border-bottom: thin solid var(--overlay-color);
+        border-bottom: thin solid var(--surface-background-color);
     }
 
     .heading {
@@ -24,12 +24,14 @@
         .label {
             flex: none;
             font-size: 1.1rem;
+            color: var(--foreground-color-primary);
         }
 
         .icon {
             flex: none;
             width: 2rem;
             height: 2rem;
+            color: var(--foreground-color-primary);
         }
 
         .supporters-badge {

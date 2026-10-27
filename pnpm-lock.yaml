@@ -38,6 +38,9 @@ importers:
       '@stremio/stremio-video':
         specifier: 0.0.103
         version: 0.0.103
+      '@stremio/themes':
+        specifier: private:1.2.0
+        version: 1.2.0
       bowser:
         specifier: 2.14.1
         version: 2.14.1
@@ -1504,6 +1507,9 @@ packages:
 
   '@stremio/stremio-video@0.0.103':
     resolution: {integrity: sha512-6Y/IfP8UgiPINTdJae8MaNiqCrE/oC1vtPbDr4cwBbLp32Oi6ud/+GrWstuEc4NezhWQ/0YspouzvMRCk3R5Vg==}
+
+  '@stremio/themes@1.2.0':
+    resolution: {integrity: sha512-SahEoOL9iTcJUFDGYyrX39FJYLuTfi862xm7KMnSS2MWXZATdSxhnfMWaWburprwfc22o//r5Aq0H0csWQED+Q==, tarball: https://npm.pkg.github.com/download/@stremio/themes/1.2.0/973959865534fc95e062c6dd8f8412d28b969e4f}
 
   '@stylistic/eslint-plugin-jsx@4.4.1':
     resolution: {integrity: sha512-83SInq4u7z71vWwGG+6ViOtlOmZ6tSrDkMPhrvdBBTGMLA0gs22WSdhQ4vZP3oJ5Xg4ythvqeUiFSedvVxzhyA==}
@@ -6692,6 +6698,8 @@ snapshots:
       url: 0.11.4
       video-name-parser: 1.4.6
       vtt.js: https://codeload.github.com/jaruba/vtt.js/tar.gz/84d33d157848407d790d78423dacc41a096294f0
+
+  '@stremio/themes@1.2.0': {}
 
   '@stylistic/eslint-plugin-jsx@4.4.1(eslint@9.39.4(jiti@2.6.1))':
     dependencies:

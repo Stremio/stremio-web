@@ -1,12 +1,10 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
-
 @audio-boost-background: linear-gradient(to right,
-    var(--primary-foreground-color) 0%,
-    var(--primary-foreground-color) 50%,
-    var(--warning-accent-color) 75%,
-    var(--danger-accent-color) 100%) !important;
+    var(--foreground-color-primary) 0%,
+    var(--foreground-color-primary) 50%,
+    var(--warning-color) 75%,
+    var(--danger-color) 100%) !important;
 
 html.active-slider-within {
     cursor: grabbing;
@@ -46,7 +44,7 @@ html.active-slider-within {
         width: 100%;
         height: var(--track-size);
         border-radius: var(--track-size);
-        background-color: var(--primary-accent-color);
+        background-color: var(--accent-background-color);
         opacity: 0.2;
 
         &.audio-boost {
@@ -60,7 +58,7 @@ html.active-slider-within {
         flex: none;
         height: var(--track-size);
         border-radius: var(--track-size);
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
     }
 
     .intro, .outro {
@@ -68,7 +66,7 @@ html.active-slider-within {
         z-index: 3;
         flex: none;
         height: var(--track-size);
-        background-color: var(--tertiary-accent-color);
+        background-color: var(--notice-color);
         opacity: 0.3;
         overflow: visible;
         width: 100%;
@@ -94,7 +92,7 @@ html.active-slider-within {
         height: 5px;
         top: 40%;
         left: calc(100% * var(--position, 0));
-        background-color: var(--tertiary-accent-color);
+        background-color: var(--notice-color);
         transform: translate(-50%, -50%) rotate(45deg);
     }
 
@@ -104,7 +102,7 @@ html.active-slider-within {
         width: 100%;
         height: var(--track-size);
         border-radius: var(--track-size);
-        background-color: var(--primary-foreground-color);
+        background-color: var(--foreground-color-primary);
         mask-image: linear-gradient(to right,
             black 0%,
             black var(--mask-width),
@@ -122,7 +120,7 @@ html.active-slider-within {
         width: var(--thumb-size);
         height: var(--thumb-size);
         transform: translateX(-50%);
-        background-color: var(--primary-foreground-color);
+        background-color: var(--foreground-color-primary);
         border-radius: 100%;
     }
 }
