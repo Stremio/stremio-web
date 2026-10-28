@@ -14,11 +14,7 @@ type SubtitleTrack = {
     buffer?: ArrayBuffer,
 };
 
-type SelectedSubtitleTrack = {
-    id: string,
-    embedded: boolean,
-    language?: string,
-};
+type SubtitleSource = 'embedded' | 'external';
 
 type RawSubtitle = {
     startTime: number,
@@ -68,7 +64,6 @@ type UseSubtitlesArgs = {
     video: VideoController,
     settings: Settings,
     streamStateChanged: (state: Partial<StreamState>) => void,
-    subtitlePreferenceChanged: (preference: SubtitlePreference) => void,
     menusOpen: boolean,
     closeMenus: () => void,
     closeSubtitlesMenu: () => void,
