@@ -1,6 +1,7 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
 import React from 'react';
+import useProfile from 'stremio/common/useProfile';
 import Profile from './Profile';
 import Placeholder from './Placeholder';
 import styles from './Profiles.less';
@@ -11,6 +12,8 @@ type Props = {
 };
 
 const Profiles = ({ selected, profiles }: Props) => {
+    const maxProfiles = useProfile().auth?.user?.maxProfiles;
+
     return (
         <div className={styles['profiles']}>
             {profiles.map((profile) => {
@@ -23,7 +26,7 @@ const Profiles = ({ selected, profiles }: Props) => {
                 );
             })}
             {
-                profiles.length < 6 ?
+                maxProfiles && profiles.length < maxProfiles ?
                     <Placeholder selected={selected === 'add'} />
                     : null
             }

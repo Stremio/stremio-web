@@ -3,7 +3,6 @@
 import React, { memo, useMemo } from 'react';
 import classnames from 'classnames';
 import { VerticalNavBar, HorizontalNavBar } from 'stremio/components/NavBar';
-import useProfile from 'stremio/common/useProfile';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { useContentGamepadNavigation, useVerticalNavGamepadNavigation } from 'stremio/services/GamepadNavigation';
 import styles from './MainNavBars.less';
@@ -31,8 +30,7 @@ const TABS_WITHOUT_ADDONS = ALL_TABS.filter((tab) => tab.id !== 'addons');
 let lastShowAddonsTab = true;
 
 const MainNavBars = memo(({ className, route, query, children, backButton = false }: Props) => {
-    const profile = useProfile();
-    const { currentProfile } = useProfiles();
+    const { currentProfile, profilesAvailable } = useProfiles();
     const canManageAddons = currentProfile?.canManageAddons;
 
     const navRef = React.useRef(null);
@@ -40,10 +38,10 @@ const MainNavBars = memo(({ className, route, query, children, backButton = fals
 
     const tabs = useMemo(() => {
         if (children) {
-            lastShowAddonsTab = !(profile.hasPremium && canManageAddons === false);
+            lastShowAddonsTab = !(profilesAvailable && canManageAddons === false);
         }
         return lastShowAddonsTab ? TABS_WITH_ADDONS : TABS_WITHOUT_ADDONS;
-    }, [profile.hasPremium, canManageAddons, children]);
+    }, [profilesAvailable, canManageAddons, children]);
 
     const navRoute = route === 'continue_watching' ? 'library' : (route ?? '');
     useContentGamepadNavigation(contentRef, navRoute);

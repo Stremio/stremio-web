@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { Avatar, BottomSheet, ModalDialog, PinCodeModal } from 'stremio/components';
+import { Avatar, BottomSheet, ModalDialog, PinCodeModal, SupporterBadge } from 'stremio/components';
 import { useAvatar } from 'stremio/common/useAvatar';
 import classNames from 'classnames';
 import styles from './Profile.less';
@@ -34,6 +34,9 @@ const Profile = (props: Props) => {
     });
 
     const onClick = () => {
+        if (props.locked) {
+            return;
+        }
         if (props.selected && !props.hasPin) {
             props.onClick(props._id);
             return;
@@ -59,7 +62,7 @@ const Profile = (props: Props) => {
 
     return (
         <div
-            className={classNames(styles['profile'], { [styles['selected']]: props.selected })}
+            className={classNames(styles['profile'], { [styles['selected']]: props.selected, [styles['locked']]: props.locked })}
             onClick={onClick}
         >
             <div className={styles['avatar-wrapper']}>
@@ -74,6 +77,11 @@ const Profile = (props: Props) => {
             </div>
             <div className={styles['content']}>
                 <div className={styles['header']}>{props.name}</div>
+                {
+                    props.locked ?
+                        <SupporterBadge className={styles['supporter-badge']} size={'icon-only'} />
+                        : null
+                }
                 {
                     props.isMaster ?
                         <div className={styles['label']}>{t('USER_PROFILES_ADMIN')}</div>

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { useProfile, useProfiles, useProfileLock, withCoreSuspender } from 'stremio/common';
+import { useProfiles, useProfileLock, withCoreSuspender } from 'stremio/common';
 import FloatingNavBarContainer from 'stremio/components/FloatingNavBar/FloatingNavBarContainer';
 import ServicesToaster from './ServicesToaster';
 import ProfilePinGate from './ProfilePinGate';
@@ -11,21 +11,20 @@ const isProfileGateBypassRoute = (pathname: string) => pathname === '/downloads'
 const isPlayerRoute = (pathname: string) => pathname.startsWith('/player/');
 
 const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
-    const profile = useProfile();
     const location = useLocation();
     const navigate = useNavigate();
-    const { userProfiles, currentProfile } = useProfiles();
+    const { userProfiles, currentProfile, profilesAvailable } = useProfiles();
     const profileSwitchKeepsRouteRef = React.useRef(false);
     const downloadsBypassRef = React.useRef(false);
 
     const profileLockApplies =
-        profile?.hasPremium === true &&
+        profilesAvailable &&
         (
             (userProfiles?.length ?? 0) > 1 ||
             currentProfile?.hasPin === true
         );
     const { locked, unlock } = useProfileLock(profileLockApplies);
-    const profileSessionRequired = profileLockApplies && locked;
+    const profileSessionRequired = profileLockApplies && (locked || currentProfile?.locked === true);
     downloadsBypassRef.current = isProfileGateBypassRoute(location.pathname) ?
         profileSessionRequired :
         downloadsBypassRef.current && isPlayerRoute(location.pathname);

@@ -58,7 +58,7 @@ type DropdownProps = {
 
 const PillMenuDropdown = ({ onClose }: DropdownProps) => {
     const { t } = useTranslation();
-    const { profile, avatarUrl, profileName, showAddons, canManageProfiles, logout, playClipboard } = useAccountMenu(onClose);
+    const { profile, avatarUrl, profileName, showAddons, canManageProfiles, profilesAvailable, logout, playClipboard } = useAccountMenu(onClose);
     const install = useInstallPrompt();
     const onInstallClick = useCallback(() => {
         onClose();
@@ -70,10 +70,10 @@ const PillMenuDropdown = ({ onClose }: DropdownProps) => {
             <div className={styles['profile-header']}>
                 <Avatar className={styles['profile-avatar']} src={avatarUrl} small />
                 <div className={styles['profile-info']}>
-                    {profile.hasPremium && <div className={styles['profile-badge']}>{t('USER_PROFILES_LABEL')}</div>}
+                    {profilesAvailable && <div className={styles['profile-badge']}>{t('USER_PROFILES_LABEL')}</div>}
                     <div className={styles['profile-email']}>{profileName}</div>
                     <div className={styles['profile-buttons']}>
-                        {profile.hasPremium && profile.auth !== null && (
+                        {profilesAvailable && profile.auth !== null && (
                             <Link to={'/user-profiles'} className={styles['profile-action']} onClick={onClose}>
                                 <Icon className={styles['profile-action-icon']} name={'replay'} />
                                 {t('USER_PROFILES_SWITCH_PROFILE')}
@@ -116,7 +116,7 @@ const PillMenuDropdown = ({ onClose }: DropdownProps) => {
                 <Icon className={styles['profile-menu-icon']} name={'settings'} />
                 <span>{t('SETTINGS')}</span>
             </Link>
-            {profile.hasPremium && (
+            {profile.features.downloads && (
                 <Link to={'/downloads'} className={styles['profile-menu-item']} onClick={onClose}>
                     <Icon className={styles['profile-menu-icon']} name={'download'} />
                     <span className={styles['profile-menu-item-label']}>{t('DOWNLOADS')}</span>

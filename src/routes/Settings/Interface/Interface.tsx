@@ -19,7 +19,7 @@ const CINEMETA_CONFIG_URL = 'https://cinemeta-config.strem.io';
 const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, ref) => {
     const { shell } = usePlatform();
     const { t } = useTranslation();
-    const { userProfiles, currentProfile } = useProfiles();
+    const { userProfiles, currentProfile, profilesAvailable } = useProfiles();
     const platform = usePlatform();
 
     const {
@@ -33,7 +33,7 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
     } = useInterfaceOptions(profile);
 
     const profileLockAvailable =
-        profile.hasPremium === true &&
+        profilesAvailable &&
         currentProfile?.isMaster === true &&
         (
             (userProfiles?.length ?? 0) > 1 ||
@@ -128,7 +128,7 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                     : null
             }
             {
-                profile.hasPremium && currentProfile?.canManageAddons ?
+                profile.features.catalogWeights && currentProfile?.canManageAddons ?
                     <Category icon={'addons'} label={'ORGANIZE_CONTENT'} supporters>
                         <ContentSettings ctx={ctx} />
                     </Category>
@@ -140,7 +140,7 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
                     : null
             }
             {
-                profile.hasPremium ?
+                profile.features.streamPresets ?
                     <Category icon={'filters'} label={'SETTINGS_FILTER_STREAMS'} supporters>
                         <StreamFilterPresets ctx={ctx} />
                     </Category>

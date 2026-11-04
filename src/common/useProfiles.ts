@@ -16,6 +16,8 @@ export const useProfiles = () => {
         return userProfiles?.find((profile: UserProfile) => profile.selected);
     }, [userProfiles]);
 
+    const profilesAvailable = ctx.profile.features.profiles || (userProfiles?.length ?? 0) > 1;
+
     const createProfile = useCallback((cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string, avatar?: number, gravatarHash?: string) => {
         const result = transport.dispatch({
             action: 'ProfilesManager',
@@ -109,6 +111,7 @@ export const useProfiles = () => {
     return {
         userProfiles,
         currentProfile,
+        profilesAvailable,
         createProfile,
         updateProfile,
         deleteProfile,

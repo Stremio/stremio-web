@@ -148,7 +148,7 @@ const StreamsList = ({ className, video, type, externalPlayerCallbackCanMarkWatc
                         <Image className={styles['image']} src={require('/assets/images/empty.png')} alt={' '} />
                         <div className={styles['label']}>
                             {
-                                profile?.hasPremium === true ?
+                                profile.features.catalogWeights ?
                                     t('CONTENT_SETTINGS_NO_STREAMS_HINT')
                                     :
                                     t('ERR_NO_ADDONS_FOR_STREAMS')

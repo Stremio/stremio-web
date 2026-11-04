@@ -30,7 +30,6 @@ const { default: useTimeout } = require('./useTimeout');
 const { default: usePlayUrl } = require('./usePlayUrl');
 const useTorrent = require('./useTorrent');
 const useTranslate = require('./useTranslate');
-const { default: useSupporters } = require('./useSupporters');
 const { default: useOrientation } = require('./useOrientation');
 const { default: useMediaQuery } = require('./useMediaQuery');
 const { default: useLanguageSorting } = require('./useLanguageSorting');
@@ -83,7 +82,6 @@ module.exports = {
     usePlayUrl,
     useTorrent,
     useTranslate,
-    useSupporters,
     useOrientation,
     useMediaQuery,
     useLanguageSorting,

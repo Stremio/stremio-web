@@ -15,15 +15,15 @@ type Props = {
 const User = ({ profile }: Props) => {
     const { t } = useTranslation();
     const core = useCore();
-    const { currentProfile } = useProfiles();
+    const { currentProfile, profilesAvailable } = useProfiles();
 
     const profileName = React.useMemo(() => {
         if (!profile.auth) return t('ANONYMOUS_USER');
 
-        if (profile.hasPremium && currentProfile?.name && !currentProfile.isMaster) return currentProfile.name;
+        if (profilesAvailable && currentProfile?.name && !currentProfile.isMaster) return currentProfile.name;
 
         return profile.auth.user.email;
-    }, [profile, currentProfile]);
+    }, [profile, currentProfile, profilesAvailable]);
 
     const { avatarUrl } = useAvatar({
         profileAvatar: currentProfile?.avatar,
@@ -59,7 +59,7 @@ const User = ({ profile }: Props) => {
                     <div className={styles['buttons-container']}>
                         <div className={styles['account-actions']}>
                             {
-                                profile.hasPremium && currentProfile?.isMaster ?
+                                profilesAvailable && currentProfile?.isMaster ?
                                     <Button
                                         className={styles['manage-profiles-button']}
                                         title={t('USER_PROFILES_MANAGE_PROFILES')}
