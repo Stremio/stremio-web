@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import * as themes from '@stremio/themes';
 import { useCore } from 'stremio/core';
 import { CONSTANTS, interfaceLanguages, useLanguageSorting } from 'stremio/common';
 import { INTERFACE_SCALES } from 'stremio/common/CONSTANTS';
@@ -36,6 +37,26 @@ const useInterfaceOptions = (profile: Profile) => {
             });
         }
     }), [profile.settings, sortedOptions]);
+
+    const interfaceThemes = useMemo(() => ({
+        options: themes.list().map((theme) => ({
+            label: theme.manifest.name,
+            value: theme.manifest.id,
+        })),
+        value: profile.settings.interfaceTheme ?? themes.DEFAULT,
+        onSelect: (value: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        interfaceTheme: value
+                    }
+                }
+            });
+        },
+    }), [profile.settings]);
 
     const interfaceSize = useMemo(() => ({
         min: INTERFACE_SCALES[0],
@@ -155,6 +176,7 @@ const useInterfaceOptions = (profile: Profile) => {
 
     return {
         interfaceLanguageSelect,
+        interfaceThemes,
         interfaceSize,
         escExitFullscreenToggle,
         quitOnCloseToggle,

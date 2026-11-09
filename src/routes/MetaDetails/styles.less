@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 .metadetails-container {
@@ -18,7 +17,16 @@
         bottom: 0;
         left: 0;
         z-index: -1;
-        background-color: var(--modal-background-color);
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background-color: var(--overlay-background-color);
+        }
 
         .background-image {
             pointer-events: none; 
@@ -74,7 +82,7 @@
                 align-self: stretch;
                 font-size: 2rem;
                 text-align: center;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
         }
 
@@ -94,7 +102,7 @@
             flex: 0 0 30rem;
             align-self: stretch;
             border-radius: var(--border-radius) 0 0 var(--border-radius);
-            background-color: rgba(0, 0, 0, 0.4);
+            background-color: var(--overlay-background-color);
             backdrop-filter: blur(15px);
         }
     }

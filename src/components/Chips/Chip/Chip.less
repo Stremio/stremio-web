@@ -3,7 +3,7 @@
 @height: 2.75rem;
 
 .button {
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     flex: none;
     position: relative;
     display: flex;
@@ -19,22 +19,23 @@
     white-space: nowrap;
     text-transform: capitalize;
     padding: 0 1.75rem;
+    color: var(--foreground-color-primary);
+
+    &:hover {
+        background-color: var(--surface-background-color);
+        transition: background-color 0.1s ease-out;
+        opacity: 1;
+    }
 
     &.chip {
         border-radius: @height;
 
-        &:hover {
-            background-color: var(--overlay-color);
-            transition: background-color 0.1s ease-out;
-            opacity: 1;
-        }
-
         &.active {
             opacity: 1;
-            background-color: var(--quaternary-accent-color);
+            background-color: var(--accent-background-color);
+            color: var(--accent-foreground-color);
             transition: background-color 0.1s ease-in;
         }
-
     }
 
     &.category {
@@ -42,15 +43,10 @@
         border-bottom: 2px solid transparent;
         flex: 1;
 
-        &:hover {
-            background-color: var(--overlay-color);
-            transition: background-color 0.1s ease-out;
-            opacity: 1;
-        }
-
         &.active {
             opacity: 1;
-            border-bottom: 2px solid var(--quaternary-accent-color);
+            color: var(--foreground-color-primary);
+            border-bottom: 2px solid var(--accent-background-color);
         }
     }
 }

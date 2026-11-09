@@ -27,7 +27,7 @@
         content: '';
         flex: 1;
         height: 1px;
-        background: var(--overlay-color);
+        background: var(--surface-background-color);
     }
 }
 
@@ -40,7 +40,7 @@
     margin-bottom: 0.35rem;
     padding: 0.6rem 0.75rem;
     border-radius: var(--border-radius);
-    background: var(--overlay-color);
+    background: var(--surface-background-color);
     border: 1px solid transparent;
 
     &:hover {
@@ -48,12 +48,11 @@
     }
 
     &[aria-pressed='true'] {
-        background: rgba(127, 82, 233, 0.25);
-        border-color: var(--primary-accent-color);
+        border-color: var(--accent-background-color);
     }
 
     &[aria-current='true'] .time {
-        color: var(--primary-accent-color);
+        color: var(--accent-background-color);
     }
 }
 

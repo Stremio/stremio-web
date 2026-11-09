@@ -5,7 +5,7 @@
 .live-details {
     position: relative;
     isolation: isolate;
-    background: #100d20;
+    background: var(--primary-background-color);
 
     .backdrop,
     .backdrop-image,
@@ -33,7 +33,7 @@
 
     .backdrop-shade {
         background: linear-gradient(90deg, rgba(16, 13, 32, 0.8), rgba(16, 13, 32, 0.1) 70%),
-            linear-gradient(180deg, rgba(16, 13, 32, 0.05), rgba(16, 13, 32, 0.4) 45%, #100d20 90%);
+            linear-gradient(180deg, rgba(16, 13, 32, 0.05), rgba(16, 13, 32, 0.4) 45%, var(--primary-background-color) 90%);
     }
 }
 
@@ -44,7 +44,7 @@
     min-width: 0;
     min-height: 0;
     padding: 0 clamp(1.5rem, 5vw, 6rem) max(2rem, var(--safe-area-inset-bottom));
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     overflow-y: auto;
 }
 
@@ -72,7 +72,7 @@
 
 @media (max-width: @xxsmall) {
     .live-details .backdrop-shade {
-        background: linear-gradient(180deg, rgba(16, 13, 32, 0.05), rgba(16, 13, 32, 0.6) 45%, #100d20 85%);
+        background: linear-gradient(180deg, rgba(16, 13, 32, 0.05), rgba(16, 13, 32, 0.6) 45%, var(--primary-background-color) 85%);
     }
 
     .channel-page {
@@ -91,7 +91,7 @@
 
     .guide-layout {
         padding-left: 1.5rem;
-        border-left: 1px solid var(--overlay-color);
+        border-left: 1px solid var(--surface-background-color);
     }
 }
 

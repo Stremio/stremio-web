@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 .horizontal-nav-bar-container {
@@ -45,7 +44,7 @@
         letter-spacing: 0.01rem;
         white-space: nowrap;
         text-overflow: ellipsis;
-        color: @color-secondaryvariant2-light1-90;
+        color: var(--foreground-color-primary);
     }
 
     .search-bar {
@@ -73,11 +72,11 @@
                     width: 2rem;
                     height: 2rem;
                     border-radius: 1rem;
-                    border: 2px solid var(--primary-accent-color);
+                    border: 2px solid var(--accent-background-color);
                 }
 
                 &:hover, &:global(.active) {
-                    background: var(--overlay-color);
+                    background: var(--surface-background-color);
 
                     .icon {
                         opacity: 1;
@@ -87,6 +86,7 @@
                 .icon {
                     width: 1rem;
                     height: 1rem;
+                    color: var(--foreground-color-primary);
                     opacity: 0.6;
                     transition: all .3s ease-in-out;
 
@@ -113,7 +113,7 @@
             flex: none;
             width: 3rem;
             height: 1.5rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             opacity: 0.6;
         }
     }
@@ -132,15 +132,16 @@
             flex: none;
             width: 2rem;
             height: 2rem;
+            color: var(--foreground-color-primary);
             opacity: 0.6;
         }
 
         .active() {
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
             opacity: 1;
 
             .icon {
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
                 opacity: 0.8;
             }
         }

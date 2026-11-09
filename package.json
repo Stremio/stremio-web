@@ -29,6 +29,7 @@
         "@stremio/stremio-core-web-premium": "private:0.66.0-premium01",
         "@stremio/stremio-icons": "5.15.0",
         "@stremio/stremio-video": "0.0.103",
+        "@stremio/themes": "private:1.2.0",
         "bowser": "2.14.1",
         "buffer": "6.0.3",
         "bytes": "^3.1.2",

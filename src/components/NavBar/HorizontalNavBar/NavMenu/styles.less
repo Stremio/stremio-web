@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 :import('~stremio/components/Popup/styles.less') {
@@ -35,7 +34,7 @@
             height: 4rem;
             width: 4rem;
             border-radius: 50%;
-            border: 2px solid var(--primary-accent-color);
+            border: 2px solid var(--accent-background-color);
             background-size: cover;
             background-repeat: no-repeat;
             background-position: center;
@@ -61,7 +60,7 @@
 
                 .email-label {
                     flex: 1;
-                    color: var(--primary-foreground-color);
+                    color: var(--foreground-color-primary);
                     display: -webkit-box;
                     -webkit-line-clamp: 2;
                     -webkit-box-orient: vertical;
@@ -82,7 +81,7 @@
                         width: 1rem;
                         height: 1rem;
                         margin-right: 0.5rem;
-                        color: var(--primary-foreground-color);
+                        color: var(--foreground-color-primary);
                     }
 
                     &:hover, &:focus {
@@ -97,7 +96,7 @@
                         flex: 1;
                         font-size: 0.9rem;
                         font-weight: 500;
-                        color: var(--primary-foreground-color);
+                        color: var(--foreground-color-primary);
                     }
                 }
             }
@@ -107,7 +106,7 @@
     }
 
     .nav-menu-section {
-        border-top: thin solid var(--overlay-color);
+        border-top: thin solid var(--surface-background-color);
 
         .nav-menu-option-container {
             display: flex;
@@ -117,7 +116,7 @@
             padding: 0 1.5rem;
 
             &:hover {
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
             }
 
             .icon {
@@ -125,13 +124,13 @@
                 width: 2rem;
                 height: 2rem;
                 margin-right: 1rem;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
                 opacity: 0.3;
             }
 
             .nav-menu-option-label {
                 flex: 1;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
 
             .nav-menu-option-supporter-badge {

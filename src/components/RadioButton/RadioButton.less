@@ -1,7 +1,5 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
-
 .radio-button {
     display: flex;
     align-items: center;
@@ -21,7 +19,7 @@
         cursor: pointer;
         outline: none;
         outline-width: var(--focus-outline-size);
-        outline-color: @color-surface-light5;
+        outline-color: var(--foreground-color-primary);
         outline-offset: calc(-1 * var(--focus-outline-size));
 
         input[type='radio'] {
@@ -40,7 +38,7 @@
             width: 1.25rem;
             height: 1.25rem;
             border-radius: 0.675rem;
-            border: 2px solid var(--secondary-background-color);
+            border: 2px solid var(--background-color-secondary);
             transition: opacity 0.2s ease-in-out;
             opacity: 0;
         }
@@ -50,12 +48,12 @@
         }
 
         &.error {
-            border-color: var(--danger-accent-color);
+            border-color: var(--danger-color);
         }
 
         &.selected {
             .inner-circle {
-                background-color: var(--primary-accent-color);
+                background-color: var(--accent-background-color);
                 opacity: 1;
             }
         }
