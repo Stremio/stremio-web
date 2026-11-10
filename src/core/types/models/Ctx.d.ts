@@ -12,7 +12,12 @@ type Auth = {
         isNewUser: boolean,
         premium_expire: Date | null,
         parent_id: string,
-        maxProfiles?: number,
+        features?: {
+            profiles: number,
+            catalogWeights: boolean,
+            streamPresets: boolean,
+            downloads: boolean,
+        },
     },
 };
 

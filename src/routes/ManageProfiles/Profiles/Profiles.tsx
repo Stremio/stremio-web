@@ -12,7 +12,7 @@ type Props = {
 };
 
 const Profiles = ({ selected, profiles }: Props) => {
-    const maxProfiles = useProfile().auth?.user?.maxProfiles;
+    const maxProfiles = useProfile().auth?.user?.features?.profiles;
 
     return (
         <div className={styles['profiles']}>
