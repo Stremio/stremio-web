@@ -55,7 +55,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
         const spotlightRowsLabel = spotlightPicks > 1 ? t('SETTINGS_SPOTLIGHT_SHOW_ROWS') : t('SETTINGS_SPOTLIGHT_SHOW_ROW');
         const row = (page: string, rowId: string, label: string, keys = '', button = ''): Candidate => ({ terms: [`${label} ${keys} ${button}`], label, page, row: rowId });
         const premium = profile.hasPremium === true;
-        const contentManageable = premium && currentProfile?.canManageAddons === true;
+        const canManageAddons = currentProfile?.canManageAddons === true;
 
         const byPage: Record<string, Candidate[]> = {
             [PAGES.INTERFACE]: [
@@ -68,14 +68,10 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 row(PAGES.INTERFACE, 'blur', t('SETTINGS_BLUR_UNWATCHED_IMAGE'), 'spoilers hide'),
                 row(PAGES.INTERFACE, 'gamepad', t('SETTINGS_GAMEPAD'), 'controller'),
                 ...(isProfileLockAvailable(profilesAvailable, userProfiles, currentProfile) ? [row(PAGES.INTERFACE, 'profileLock', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock')] : []),
-                ...(contentManageable ? [
-                    row(PAGES.INTERFACE, 'cinemeta', t('SETTINGS_CINEMETA_CONFIG'), 'catalogs', t('ADDON_CONFIGURE')),
-                    row(PAGES.INTERFACE, 'organize', t('ORGANIZE_CONTENT'), 'catalogs hide reorder rename'),
-                ] : []),
-                ...(premium ? [
-                    row(PAGES.INTERFACE, 'navigationStyle', t('SETTINGS_NAVIGATION_STYLE'), 'navbar menu'),
-                    row(PAGES.INTERFACE, 'streamPresets', t('SETTINGS_FILTER_STREAMS'), 'presets tags'),
-                ] : []),
+                ...(premium && canManageAddons ? [row(PAGES.INTERFACE, 'cinemeta', t('SETTINGS_CINEMETA_CONFIG'), 'catalogs', t('ADDON_CONFIGURE'))] : []),
+                ...(profile.features.catalogWeights && canManageAddons ? [row(PAGES.INTERFACE, 'organize', t('ORGANIZE_CONTENT'), 'catalogs hide reorder rename')] : []),
+                ...(premium ? [row(PAGES.INTERFACE, 'navigationStyle', t('SETTINGS_NAVIGATION_STYLE'), 'navbar menu')] : []),
+                ...(profile.features.streamPresets ? [row(PAGES.INTERFACE, 'streamPresets', t('SETTINGS_FILTER_STREAMS'), 'presets tags')] : []),
             ],
             [PAGES.PLAYER]: [
                 row(PAGES.PLAYER, 'subLang', t('SETTINGS_SUBTITLES_LANGUAGE'), 'captions'),
@@ -123,7 +119,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                     { terms: [t('LOG_OUT'), 'logout', 'sign out'], label: t('LOG_OUT'), page: PAGES.ACCOUNT }
                     :
                     { terms: [`${t('LOG_IN')} / ${t('SIGN_UP')}`, 'login', 'signup'], label: `${t('LOG_IN')} / ${t('SIGN_UP')}`, page: PAGES.ACCOUNT },
-                ...(premium && currentProfile?.isMaster ? [row(PAGES.ACCOUNT, 'profiles', t('USER_PROFILES_MANAGE_PROFILES'), 'pin kids')] : []),
+                ...(profilesAvailable && currentProfile?.isMaster ? [row(PAGES.ACCOUNT, 'profiles', t('USER_PROFILES_MANAGE_PROFILES'), 'pin kids')] : []),
                 ...(premium ? [row(PAGES.ACCOUNT, 'subscription', t('SETTINGS_MANAGE_SUBSCRIPTION'), 'supporters')] : []),
                 ...(auth?.user ? [row(PAGES.ACCOUNT, 'accountSettings', t('SETTINGS_ACCOUNT_SETTINGS'))] : []),
                 ...(auth?.user?.email ? [row(PAGES.ACCOUNT, 'password', t('PASSWORD'), 'reset login security', t('SETTINGS_CHANGE_PASSWORD'))] : []),
@@ -161,7 +157,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 ...(byPage[page.id] ?? []).map((candidate) => ({ ...candidate, crumb })),
             ];
         }));
-    }, [t, groups, platform, discord.available, profile, streamingServer, shortcutGroups, spotlightPicks, userProfiles, currentProfile]);
+    }, [t, groups, platform, discord.available, profile, streamingServer, shortcutGroups, spotlightPicks, userProfiles, currentProfile, profilesAvailable]);
 
     return useMemo<SearchResult[]>(() => {
         const tokens = toWords(query);
