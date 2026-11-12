@@ -56,6 +56,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
         const row = (page: string, rowId: string, label: string, keys = '', button = ''): Candidate => ({ terms: [`${label} ${keys} ${button}`], label, page, row: rowId });
         const premium = profile.hasPremium === true;
         const contentManageable = premium && currentProfile?.canManageAddons === true;
+        const accountAdmin = currentProfile?.isMaster !== false;
 
         const byPage: Record<string, Candidate[]> = {
             [PAGES.INTERFACE]: [
@@ -123,12 +124,10 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                     { terms: [t('LOG_OUT'), 'logout', 'sign out'], label: t('LOG_OUT'), page: PAGES.ACCOUNT }
                     :
                     { terms: [`${t('LOG_IN')} / ${t('SIGN_UP')}`, 'login', 'signup'], label: `${t('LOG_IN')} / ${t('SIGN_UP')}`, page: PAGES.ACCOUNT },
-                ...(premium && currentProfile?.isMaster ? [row(PAGES.ACCOUNT, 'profiles', t('USER_PROFILES_MANAGE_PROFILES'), 'pin kids')] : []),
-                ...(premium ? [row(PAGES.ACCOUNT, 'subscription', t('SETTINGS_MANAGE_SUBSCRIPTION'), 'supporters')] : []),
-                ...(auth?.user ? [row(PAGES.ACCOUNT, 'accountSettings', t('SETTINGS_ACCOUNT_SETTINGS'))] : []),
-                ...(auth?.user?.email ? [row(PAGES.ACCOUNT, 'password', t('PASSWORD'), 'reset login security', t('SETTINGS_CHANGE_PASSWORD'))] : []),
-                ...(auth?.user ? [
-                    row(PAGES.ACCOUNT, 'export', t('SETTINGS_DATA_EXPORT'), 'download gdpr backup', t('SETTINGS_DATA_EXPORT_BUTTON')),
+                ...(auth?.user && accountAdmin ? [row(PAGES.ACCOUNT, 'plan', premium ? t('SETTINGS_PLAN_SUPPORTERS') : t('SETTINGS_PLAN_FREE'), 'plan cancel subscription payment supporters account settings sessions billing', premium ? t('SETTINGS_MANAGE_SUBSCRIPTION') : t('SETTINGS_ACCOUNT_SETTINGS'))] : []),
+                ...(auth?.user?.email && accountAdmin ? [row(PAGES.ACCOUNT, 'password', t('PASSWORD'), 'reset login security', t('SETTINGS_CHANGE_PASSWORD'))] : []),
+                ...(auth?.user ? [row(PAGES.ACCOUNT, 'export', t('SETTINGS_DATA_EXPORT'), 'download gdpr backup', t('SETTINGS_DATA_EXPORT_BUTTON'))] : []),
+                ...(auth?.user && accountAdmin ? [
                     { terms: [`${t('SETTINGS_ACCOUNT_DELETION')} ${t('SETTINGS_DELETE_ACCOUNT')} delete remove close request`], label: t('SETTINGS_DELETE_ACCOUNT'), page: PAGES.ACCOUNT, row: 'deletion' },
                 ] : []),
             ],

@@ -35,6 +35,12 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
             .filter((group) => group.pages.length > 0);
     }, [groups]);
 
+    const identitySummary = useMemo(() => {
+        if (profile.auth === null) return t('SETTINGS_GUEST_HINT');
+        if (currentProfile?.isMaster === false) return t('SETTINGS_PROFILE_ON_ACCOUNT');
+        return profile.hasPremium ? t('USER_PROFILES_LABEL') : t('SETTINGS_PLAN_FREE');
+    }, [t, profile.auth, profile.hasPremium, currentProfile?.isMaster]);
+
     const summaries = useMemo<Record<string, string | null>>(() => {
         const { settings } = profile;
         const interfaceLanguage = interfaceLanguages.find(({ codes }: { codes: string[] }) => codes.includes(settings.interfaceLanguage));
@@ -93,7 +99,7 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
                     <div className={styles['title']}>
                         {name}
                     </div>
-                    <div className={styles['summary']}>{profile.auth === null ? t('SETTINGS_GUEST_HINT') : t('ACCOUNT')}</div>
+                    <div className={styles['summary']}>{identitySummary}</div>
                 </div>
                 <Icon className={styles['chevron']} name={'chevron-forward'} />
             </Button>
