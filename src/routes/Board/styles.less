@@ -167,3 +167,19 @@
         }
     }
 }
+
+:global(html[data-nav-style="minimalistic"]) {
+    .board-container {
+        --vertical-nav-bar-size: 0rem;
+
+        .board-content-container.with-spotlight {
+            &::after {
+                display: none;
+            }
+
+            .nav-content-container {
+                padding-top: 0;
+            }
+        }
+    }
+}
