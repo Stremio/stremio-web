@@ -71,7 +71,7 @@ const Interface = ({ profile, ctx, spotlight }: Props) => {
                 </Row>
                 {
                     profile.hasPremium &&
-                        <Row rowId={'theme'} label={t('THEME')} control={'wide'}>
+                        <Row rowId={'theme'} label={t('THEME')} control={'wide'} supporters={true}>
                             <MultiselectMenu className={'multiselect'} portal={true} {...interfaceThemes} />
                         </Row>
                 }
