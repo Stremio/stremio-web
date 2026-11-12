@@ -77,10 +77,10 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
                         aria-current={selected === tab.id ? 'page' : undefined}
                         tabIndex={searching ? -1 : 0}
                     >
-                        <Icon className={styles['tab-icon']} name={selected === tab.id ? tab.icon : `${tab.icon}-outline`} />
-                        <span className={styles['tab-label']}>{t(tab.label)}</span>
+                        <Icon className={styles['tab-icon']} name={tab.icon} />
                     </Link>
                 ))}
+                <span className={styles['separator']} aria-hidden={'true'} />
                 <Link
                     to={'/search'}
                     className={classnames(styles['tab'], styles['search-tab'])}

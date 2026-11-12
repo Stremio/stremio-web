@@ -8,7 +8,6 @@ import { useNavigate } from 'react-router';
 import Button from 'stremio/components/Button';
 import styles from './FloatingNavBar.less';
 
-const LOGO_SRC = require('/assets/images/logo.png');
 const SYMBOL_SRC = require('/assets/images/stremio_symbol.png');
 
 type Props = {
@@ -32,10 +31,9 @@ const LogoPill = memo(({ backButton }: Props) => {
     }
 
     return (
-        <div className={styles['brand']}>
-            <img className={styles['wordmark']} src={LOGO_SRC} alt={' '} />
+        <Button className={styles['brand']} href={'#/'} aria-label={'Stremio'} tabIndex={-1}>
             <img className={styles['symbol']} src={SYMBOL_SRC} alt={' '} />
-        </div>
+        </Button>
     );
 });
 
