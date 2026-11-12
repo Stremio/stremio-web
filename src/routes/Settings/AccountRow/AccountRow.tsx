@@ -20,9 +20,16 @@ type Props = {
 const AccountRow = ({ className, profile, card, selected, onClick }: Props) => {
     const { t } = useTranslation();
 
-    const { avatarUrl } = useIdentity(profile);
+    const { avatarUrl, currentProfile, usesProfiles } = useIdentity(profile);
     const guest = profile.auth === null;
-    const title = profile.auth === null ? t('SETTINGS_ACCOUNT_GUEST') : profile.auth.user.email;
+
+    const label = () => {
+        if (profile.auth === null) return { title: t('SETTINGS_ACCOUNT_GUEST'), caption: t('SETTINGS_ACCOUNT_LOG_IN_SIGN_UP') };
+        if (usesProfiles && currentProfile?.name) return { title: currentProfile.name, caption: profile.auth.user.email };
+        return { title: profile.auth.user.email, caption: t('ACCOUNT') };
+    };
+
+    const { title, caption } = label();
 
     return (
         <Button
@@ -36,7 +43,7 @@ const AccountRow = ({ className, profile, card, selected, onClick }: Props) => {
             <Avatar className={styles['avatar']} src={avatarUrl} />
             <div className={styles['text']}>
                 <div className={styles['title']}>{title}</div>
-                <div className={styles['caption']}>{guest ? t('SETTINGS_ACCOUNT_LOG_IN_SIGN_UP') : t('ACCOUNT')}</div>
+                <div className={styles['caption']}>{caption}</div>
             </div>
             <Icon className={styles['chevron']} name={'chevron-forward'} />
         </Button>
