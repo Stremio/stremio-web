@@ -3,6 +3,7 @@
 import React, { useCallback, useState } from 'react';
 import { Button, TextInput } from 'stremio/components';
 import { useTranslation } from 'react-i18next';
+import { RowButton } from '../../../components';
 import { useStreamPresets } from '../useStreamPresets';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
@@ -118,7 +119,7 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
             <div className={styles['input-group']}>
                 <div className={styles['label']}>{t('SETTINGS_STREAM_PRESETS_NAME')}</div>
                 <TextInput
-                    className={styles['input']}
+                    className={styles['field']}
                     value={newPreset.name}
                     onChange={updateName}
                     placeholder={t('SETTINGS_STREAM_PRESETS_NAME_PLACEHOLDER')}
@@ -127,7 +128,7 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
             </div>
             <div className={styles['input-group']}>
                 <div className={styles['label']}>{t('SETTINGS_STREAM_PRESETS_INCLUDE')}</div>
-                <form onSubmit={onAddIncludeTag} className={styles['tag-form']}>
+                <form onSubmit={onAddIncludeTag} className={classNames(styles['field'], styles['tag-form'])}>
                     <TextInput
                         className={styles['tag-input']}
                         name={'includeTag'}
@@ -137,31 +138,31 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                         <Icon className={styles['icon']} name={'checkmark'} />
                     </button>
                 </form>
-            </div>
-            <div className={styles['tags']}>
-                {COMMON_INCLUDE_TAGS.map((tag) => (
-                    <Button
-                        key={tag}
-                        className={classNames(styles['tag'], styles['include'], { [styles['selected']]: newPreset.include.includes(tag) })}
-                        onClick={handleToggleInclude(tag)}
-                    >
-                        {tag}
-                    </Button>
-                ))}
-                {newPreset.include
-                    .filter((tag) => !COMMON_INCLUDE_TAGS.includes(tag))
-                    .map((tag) => (
-                        <div key={tag} className={classNames(styles['tag'], styles['include'], styles['custom'], styles['selected'])}>
-                            <div className={styles['label']}>{tag}</div>
-                            <Button className={styles['remove-tag']} onClick={handleRemoveInclude(tag)}>
-                                <Icon className={styles['icon']} name={'close'} />
-                            </Button>
-                        </div>
+                <div className={styles['tags']}>
+                    {COMMON_INCLUDE_TAGS.map((tag) => (
+                        <Button
+                            key={tag}
+                            className={classNames(styles['tag'], styles['include'], { [styles['selected']]: newPreset.include.includes(tag) })}
+                            onClick={handleToggleInclude(tag)}
+                        >
+                            {tag}
+                        </Button>
                     ))}
+                    {newPreset.include
+                        .filter((tag) => !COMMON_INCLUDE_TAGS.includes(tag))
+                        .map((tag) => (
+                            <div key={tag} className={classNames(styles['tag'], styles['include'], styles['custom'], styles['selected'])}>
+                                <div className={styles['tag-label']}>{tag}</div>
+                                <Button className={styles['remove-tag']} onClick={handleRemoveInclude(tag)}>
+                                    <Icon className={styles['icon']} name={'close'} />
+                                </Button>
+                            </div>
+                        ))}
+                </div>
             </div>
             <div className={styles['input-group']}>
                 <div className={styles['label']}>{t('SETTINGS_STREAM_PRESETS_EXCLUDE')}</div>
-                <form onSubmit={onAddExcludeTag} className={styles['tag-form']}>
+                <form onSubmit={onAddExcludeTag} className={classNames(styles['field'], styles['tag-form'])}>
                     <TextInput
                         className={styles['tag-input']}
                         name={'excludeTag'}
@@ -171,45 +172,41 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                         <Icon className={styles['icon']} name={'checkmark'} />
                     </button>
                 </form>
-            </div>
-            <div className={styles['tags']}>
-                {COMMON_EXCLUDE_TAGS.map((tag) => (
-                    <Button
-                        key={tag}
-                        className={classNames(styles['tag'], styles['exclude'], { [styles['selected']]: newPreset.exclude.includes(tag) })}
-                        onClick={handleToggleExclude(tag)}
-                    >
-                        {tag}
-                    </Button>
-                ))}
-                {newPreset.exclude
-                    .filter((tag) => !COMMON_EXCLUDE_TAGS.includes(tag))
-                    .map((tag) => (
-                        <div key={tag} className={classNames(styles['tag'], styles['exclude'], styles['custom'], styles['selected'])}>
-                            <div className={styles['label']}>{tag}</div>
-                            <Button className={styles['remove-tag']} onClick={handleRemoveExclude(tag)}>
-                                <Icon className={styles['icon']} name={'close'} />
-                            </Button>
-                        </div>
+                <div className={styles['tags']}>
+                    {COMMON_EXCLUDE_TAGS.map((tag) => (
+                        <Button
+                            key={tag}
+                            className={classNames(styles['tag'], styles['exclude'], { [styles['selected']]: newPreset.exclude.includes(tag) })}
+                            onClick={handleToggleExclude(tag)}
+                        >
+                            {tag}
+                        </Button>
                     ))}
+                    {newPreset.exclude
+                        .filter((tag) => !COMMON_EXCLUDE_TAGS.includes(tag))
+                        .map((tag) => (
+                            <div key={tag} className={classNames(styles['tag'], styles['exclude'], styles['custom'], styles['selected'])}>
+                                <div className={styles['tag-label']}>{tag}</div>
+                                <Button className={styles['remove-tag']} onClick={handleRemoveExclude(tag)}>
+                                    <Icon className={styles['icon']} name={'close'} />
+                                </Button>
+                            </div>
+                        ))}
+                </div>
             </div>
-
             <div className={styles['actions']}>
-                <Button
-                    className={styles['cancel']}
+                <RowButton
+                    icon={'close'}
+                    label={t('SETTINGS_STREAM_PRESETS_CANCEL')}
                     onClick={onClose}
-                >
-                    <Icon className={styles['icon']} name={'close'} />
-                    {t('SETTINGS_STREAM_PRESETS_CANCEL')}
-                </Button>
-                <Button
-                    className={styles['create']}
-                    onClick={handleCreate}
+                />
+                <RowButton
+                    icon={'checkmark'}
+                    variant={'primary'}
+                    label={t('SETTINGS_STREAM_PRESETS_CREATE_SHORT')}
                     disabled={!newPreset.name || (newPreset.include.length === 0 && newPreset.exclude.length === 0)}
-                >
-                    <Icon className={styles['icon']} name={'checkmark'} />
-                    {t('SETTINGS_STREAM_PRESETS_CREATE_SHORT')}
-                </Button>
+                    onClick={handleCreate}
+                />
             </div>
         </div>
     );
