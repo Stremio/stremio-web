@@ -110,10 +110,9 @@ const Avatars = ({ selectedAvatar, selectedGravatarHash, defaultGravatarEmail, o
                         onClick={onAvatarSelect(idx)}
                     />
                 ))}
-                { collapsed && <div className={styles['fade-overlay']} /> }
             </div>
             <div className={classnames(styles['button-wrapper'], { [styles['collapsed']]: collapsed })}>
-                <Button onClick={() => setCollapsed(!collapsed)}>
+                <Button aria-expanded={!collapsed} title={t('USER_PROFILES_SELECT_AVATAR')} onClick={() => setCollapsed(!collapsed)}>
                     <Icon name={'chevron-up'} />
                 </Button>
             </div>

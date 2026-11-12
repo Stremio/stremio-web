@@ -30,6 +30,7 @@ const useSettingsPages = () => {
     const lockAvailable = useProfileLockAvailable();
     const { userProfiles, currentProfile } = useProfiles();
     const multi = (userProfiles?.length ?? 0) > 1;
+    const canManageProfiles = profile.hasPremium && profile.auth !== null && !profile.auth.user.parent_id;
     const profileName = currentProfile?.name ?? '';
 
     const groups = useMemo<SettingsGroup[]>(() => {
@@ -69,6 +70,7 @@ const useSettingsPages = () => {
                 id: 'account',
                 label: t('ACCOUNT'),
                 pages: [
+                    ...(canManageProfiles ? [{ id: PAGES.PROFILES, icon: 'person-outline-edit', label: t('USER_PROFILES_MANAGE_PROFILES'), scope: null }] : []),
                     { id: PAGES.ACCOUNT, icon: 'account', label: t('ACCOUNT'), scope: null },
                 ],
             },
@@ -81,7 +83,7 @@ const useSettingsPages = () => {
                 ],
             },
         ];
-    }, [t, installed, platform.shell.active, platform.isMobile, profile.hasPremium, lockAvailable, multi, profileName]);
+    }, [t, installed, platform.shell.active, platform.isMobile, profile.hasPremium, lockAvailable, multi, profileName, canManageProfiles]);
 
     const pages = useMemo(() => groups.flatMap(({ pages }) => pages), [groups]);
 

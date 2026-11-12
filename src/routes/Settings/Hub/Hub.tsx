@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { interfaceLanguages, languageNames, usePlatform } from 'stremio/common';
 import { Avatar, Button } from 'stremio/components';
+import { useProfiles } from 'stremio/common/useProfiles';
 import { SearchField } from '../components';
 import { PAGES } from '../constants';
 import useIdentity from '../useIdentity';
@@ -29,6 +30,7 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
     const platform = usePlatform();
 
     const { name, avatarUrl, currentProfile } = useIdentity(profile);
+    const { userProfiles } = useProfiles();
     const hubGroups = useMemo(() => {
         return groups
             .map((group) => ({ ...group, pages: group.pages.filter(({ id }) => id !== PAGES.ACCOUNT) }))
@@ -75,9 +77,10 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
             [PAGES.INTEGRATIONS]: isTraktAuthenticated(profile) ? t('SETTINGS_SUMMARY_TRAKT_CONNECTED') : t('SETTINGS_SUMMARY_INTEGRATIONS'),
             [PAGES.DEVICE]: deviceSummary(),
             [PAGES.STREAMING]: streamingSummary(),
+            [PAGES.PROFILES]: t('SETTINGS_SUMMARY_PROFILES', { count: userProfiles?.length ?? 0 }),
             [PAGES.HELP]: t('SETTINGS_SUMMARY_HELP'),
         };
-    }, [t, profile, currentProfile?.canManageAddons, platform.shell.active, streamingServer.settings]);
+    }, [t, profile, currentProfile?.canManageAddons, userProfiles?.length, platform.shell.active, streamingServer.settings]);
 
     return (
         <div className={styles['hub']}>

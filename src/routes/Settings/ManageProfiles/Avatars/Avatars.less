@@ -14,15 +14,18 @@
     flex-direction: column;
     overflow: visible;
 
+    padding: 0 1.25rem;
+
     .header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        
+
         .title {
-            color: var(--color-placeholder-text);
+            margin: 2rem 0 1rem;
             font-size: 1rem;
-            margin: 2rem 0;
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
         }
     }
 
@@ -35,30 +38,12 @@
         overflow: visible;
         transition: max-height 0.4s ease;
 
-        &::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 2.5rem;
-            pointer-events: none;
-            background: linear-gradient(
-                to bottom,
-                rgba(0,0,0,0),
-                var(--modal-background-color)
-            );
-            opacity: 0;
-            transition: opacity 0.4s ease;
-        }
-
         &.collapsed {
             max-height: 8rem;
-            clip-path: inset(-0.25rem -0.25rem 0 -0.25rem);
-
-            &::after {
-                opacity: 1;
-            }
+            overflow: hidden;
+            padding: 0.25rem;
+            margin: -0.25rem;
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
         }
 
         .avatar {
@@ -101,7 +86,8 @@
 
         svg {
             width: 1.5rem;
-            margin: 2rem;
+            margin: 1rem;
+            color: var(--foreground-color-primary);
             opacity: 0.4;
             transition: transform 0.3s ease;
         }
@@ -229,6 +215,10 @@
 }
 
 @media only screen and (max-width: @minimum) {
+    .avatar-gallery {
+        padding: 0 1rem;
+    }
+
     .gravatar-modal-container {
         .gravatar-modal-content {
             width: auto;

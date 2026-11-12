@@ -7,24 +7,13 @@
     flex-direction: column;
     flex: 1;
     gap: 1rem;
+    padding: 1rem;
 
-    .header {
-        .title {
-            font-size: 1.2rem;
-            color: var(--foreground-color-primary);
-        }
-    }
 
     .list {
         display: flex;
         flex-direction: column;
-        max-height: 25rem;
-        min-height: 20rem;
         width: 100%;
-        overflow-y: auto;
-        scroll-behavior: auto;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior: contain;
     }
 
     .footer {
@@ -44,19 +33,20 @@
             background-color: var(--action-background-color);
             transition: 0.3s all ease-in-out;
             border-radius: 1.5rem;
-            color: var(--foreground-color-primary);
+            color: var(--action-foreground-color);
             border: 2px solid transparent;
             font-size: 0.875rem;
 
             .icon {
                 width: 1rem;
                 height: 1rem;
-                color: var(--foreground-color-primary);
+                color: currentColor;
             }
 
             &:hover {
                 background-color: transparent;
                 border: 2px solid var(--foreground-color-primary);
+                color: var(--foreground-color-primary);
             }
         }
     }

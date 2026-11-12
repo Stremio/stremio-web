@@ -38,9 +38,6 @@ const Addons = ({ profileId, addons }: Props) => {
 
     return (
         <div className={styles['addons']}>
-            <div className={styles['header']}>
-                <div className={styles['title']}>{t('USER_PROFILES_ADDONS')}</div>
-            </div>
             <div className={styles['list']}>
                 {addons?.map((addon) => (
                     <Item key={addon.transportUrl} {...addon} handleUninstall={handleUninstall} />

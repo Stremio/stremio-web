@@ -18,7 +18,6 @@ type Props = {
     profile: UserProfile | undefined;
     clearPinFields: () => void;
     resetForm: () => void;
-    closeDeleteConfirmation: () => void;
 };
 
 export const useFormActions = ({
@@ -27,7 +26,6 @@ export const useFormActions = ({
     profile,
     clearPinFields,
     resetForm,
-    closeDeleteConfirmation,
 }: Props) => {
     const { deleteProfile, createProfile, updateProfile, userProfiles } = useProfiles();
     const toast = useToast();
@@ -36,7 +34,7 @@ export const useFormActions = ({
     const navigateToMasterProfile = useCallback(() => {
         const master = userProfiles.find((p: UserProfile) => p.isMaster);
         if (master) {
-            window.location.replace(`#/manage-profiles/${master._id}`);
+            window.location.replace(`#/settings/manage-profiles/${master._id}`);
         }
     }, [userProfiles]);
 
@@ -81,12 +79,13 @@ export const useFormActions = ({
 
     const handleSavePin = useCallback(() => {
         if (!profile || (!data.pin.some(Boolean) && !data.confirmPin.some(Boolean)) || !validatePin()) {
-            return;
+            return false;
         }
 
         const pin = data.pin.join('') || undefined;
         updateProfile(profile._id, undefined, undefined, pin, undefined);
         clearPinFields();
+        return true;
     }, [profile, data.pin, data.confirmPin, updateProfile, clearPinFields, validatePin]);
 
     const handleRemovePin = useCallback(() => {
@@ -128,10 +127,9 @@ export const useFormActions = ({
     const handleDelete = useCallback(() => {
         if (profile) {
             deleteProfile(profile._id);
-            closeDeleteConfirmation();
             navigateToMasterProfile();
         }
-    }, [profile, closeDeleteConfirmation, deleteProfile, navigateToMasterProfile]);
+    }, [profile, deleteProfile, navigateToMasterProfile]);
 
     return {
         handleCreateProfile,

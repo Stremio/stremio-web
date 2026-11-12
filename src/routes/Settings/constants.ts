@@ -5,6 +5,7 @@ const PAGES = {
     INTEGRATIONS: 'integrations',
     DEVICE: 'device',
     STREAMING: 'streaming',
+    PROFILES: 'manage-profiles',
     ACCOUNT: 'account',
     SHORTCUTS: 'shortcuts',
     HELP: 'help',

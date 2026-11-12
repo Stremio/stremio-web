@@ -24,13 +24,14 @@ import Player from './Player';
 import Integrations from './Integrations';
 import Device from './Device';
 import Streaming from './Streaming';
+import ManageProfiles from './ManageProfiles';
 import Account from './Account';
 import Shortcuts from './Shortcuts';
 import Help from './Help';
 import styles from './Settings.less';
 
 const Settings = () => {
-    const { page: pageId } = useParams();
+    const { page: pageId, profileId, section } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
     const routeFocused = useRouteFocused();
@@ -117,7 +118,7 @@ const Settings = () => {
             const element = Array.from(paneRef.current.querySelectorAll<HTMLElement>(selector)).pop();
             element?.focus({ preventScroll: true });
         }
-    }, [page?.id]);
+    }, [page?.id, section]);
 
     useEffect(() => {
         closeSpotlightPicker();
@@ -178,6 +179,10 @@ const Settings = () => {
         );
     } else if (searching && !hubLayout) {
         content = resultsView;
+    } else if (page.id === PAGES.PROFILES) {
+        content = (
+            <ManageProfiles profileId={profileId} section={section} onBack={hubLayout ? onBack : undefined} />
+        );
     } else {
         content = (
             <Page title={page.label} scope={page.scope} scopeAvatar={page.scopeAvatar ? avatarUrl : null} onBack={hubLayout ? onBack : undefined}>
