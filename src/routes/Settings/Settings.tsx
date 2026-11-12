@@ -18,6 +18,7 @@ import Menu from './Menu';
 import Hub from './Hub';
 import Results from './Results';
 import Interface from './Interface';
+import Content from './Content';
 import Player from './Player';
 import Integrations from './Integrations';
 import Device from './Device';
@@ -178,7 +179,8 @@ const Settings = () => {
     } else {
         content = (
             <Page title={page.label} scope={page.scope} onBack={hubLayout ? onBack : undefined}>
-                {page.id === PAGES.INTERFACE && <Interface profile={profile} ctx={ctx} spotlight={spotlight} />}
+                {page.id === PAGES.INTERFACE && <Interface profile={profile} spotlight={spotlight} />}
+                {page.id === PAGES.CONTENT && <Content profile={profile} ctx={ctx} />}
                 {page.id === PAGES.PLAYER && <Player profile={profile} />}
                 {page.id === PAGES.INTEGRATIONS && <Integrations profile={profile} trakt={trakt} />}
                 {page.id === PAGES.DEVICE && <Device profile={profile} />}

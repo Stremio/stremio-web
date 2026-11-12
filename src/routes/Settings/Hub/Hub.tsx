@@ -28,7 +28,7 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
     const { t } = useTranslation();
     const platform = usePlatform();
 
-    const { name, avatarUrl } = useIdentity(profile);
+    const { name, avatarUrl, currentProfile } = useIdentity(profile);
     const hubGroups = useMemo(() => {
         return groups
             .map((group) => ({ ...group, pages: group.pages.filter(({ id }) => id !== PAGES.ACCOUNT) }))
@@ -59,15 +59,25 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
             }
         };
 
+        const contentSummary = () => {
+            const groups = [
+                ...(profile.hasPremium && currentProfile?.canManageAddons ? [t('ORGANIZE_CONTENT')] : []),
+                ...(profile.hasPremium ? [t('SETTINGS_FILTER_STREAMS')] : []),
+            ];
+
+            return groups.length === 1 ? groups[0] : t('SETTINGS_SUMMARY_CONTENT');
+        };
+
         return {
             [PAGES.INTERFACE]: interfaceLanguage?.name ?? settings.interfaceLanguage,
+            [PAGES.CONTENT]: contentSummary(),
             [PAGES.PLAYER]: t('SETTINGS_SUMMARY_SUBTITLES', { language: subtitlesLanguage }),
             [PAGES.INTEGRATIONS]: isTraktAuthenticated(profile) ? t('SETTINGS_SUMMARY_TRAKT_CONNECTED') : t('SETTINGS_SUMMARY_INTEGRATIONS'),
             [PAGES.DEVICE]: deviceSummary(),
             [PAGES.STREAMING]: streamingSummary(),
             [PAGES.HELP]: t('SETTINGS_SUMMARY_HELP'),
         };
-    }, [t, profile, platform.shell.active, streamingServer.settings]);
+    }, [t, profile, currentProfile?.canManageAddons, platform.shell.active, streamingServer.settings]);
 
     return (
         <div className={styles['hub']}>

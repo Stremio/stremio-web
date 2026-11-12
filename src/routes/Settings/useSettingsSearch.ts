@@ -68,14 +68,14 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 row(PAGES.INTERFACE, 'blur', t('SETTINGS_BLUR_UNWATCHED_IMAGE'), 'spoilers hide'),
                 row(PAGES.INTERFACE, 'gamepad', t('SETTINGS_GAMEPAD'), 'controller'),
                 ...(isProfileLockAvailable(profile, userProfiles, currentProfile) ? [row(PAGES.INTERFACE, 'profileLock', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock')] : []),
+                ...(premium ? [row(PAGES.INTERFACE, 'navigationStyle', t('SETTINGS_NAVIGATION_STYLE'), 'navbar menu')] : []),
+            ],
+            [PAGES.CONTENT]: [
                 ...(contentManageable ? [
-                    row(PAGES.INTERFACE, 'cinemeta', t('SETTINGS_CINEMETA_CONFIG'), 'catalogs', t('ADDON_CONFIGURE')),
-                    row(PAGES.INTERFACE, 'organize', t('ORGANIZE_CONTENT'), 'catalogs hide reorder rename'),
+                    row(PAGES.CONTENT, 'organize', t('ORGANIZE_CONTENT'), 'catalogs hide reorder rename'),
+                    row(PAGES.CONTENT, 'cinemeta', t('SETTINGS_CINEMETA_CONFIG'), 'catalogs', t('ADDON_CONFIGURE')),
                 ] : []),
-                ...(premium ? [
-                    row(PAGES.INTERFACE, 'navigationStyle', t('SETTINGS_NAVIGATION_STYLE'), 'navbar menu'),
-                    row(PAGES.INTERFACE, 'streamPresets', t('SETTINGS_FILTER_STREAMS'), 'presets tags'),
-                ] : []),
+                ...(premium ? [row(PAGES.CONTENT, 'streamPresets', t('SETTINGS_FILTER_STREAMS'), 'presets tags')] : []),
             ],
             [PAGES.PLAYER]: [
                 row(PAGES.PLAYER, 'subLang', t('SETTINGS_SUBTITLES_LANGUAGE'), 'captions'),

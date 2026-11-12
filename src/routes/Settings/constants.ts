@@ -1,5 +1,6 @@
 const PAGES = {
     INTERFACE: 'interface',
+    CONTENT: 'content',
     PLAYER: 'player',
     INTEGRATIONS: 'integrations',
     DEVICE: 'device',

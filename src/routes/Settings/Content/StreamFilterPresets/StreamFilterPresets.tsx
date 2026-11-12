@@ -30,7 +30,6 @@ const StreamFilterPresets = ({ ctx }: Props) => {
     return (
         <div>
             <div className={styles['presets-container']}>
-                <div className={styles['description']}>{t('SETTINGS_STREAM_PRESETS_DESCRIPTION')}</div>
                 <div className={styles['label']}>
                     {t('SETTINGS_STREAM_PRESETS')}
                 </div>

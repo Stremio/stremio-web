@@ -1,27 +1,20 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { usePlatform } from 'stremio/common';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { Scale, MultiselectMenu, Toggle } from 'stremio/components';
-import { Group, Row, RowButton } from '../components';
+import { Group, Row } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
 import isProfileLockAvailable from './isProfileLockAvailable';
 import SpotlightSettings, { type SpotlightState } from './SpotlightSettings';
-import { ContentSettings } from './ContentSettings';
-import { StreamFilterPresets } from './StreamFilterPresets';
 import Appearance from '../Appearance';
 
 type Props = {
     profile: Profile,
-    ctx: Ctx,
     spotlight: SpotlightState,
 };
 
-const CINEMETA_CONFIG_URL = 'https://cinemeta-config.strem.io';
-
-const Interface = ({ profile, ctx, spotlight }: Props) => {
+const Interface = ({ profile, spotlight }: Props) => {
     const { t } = useTranslation();
-    const platform = usePlatform();
     const { userProfiles, currentProfile } = useProfiles();
 
     const {
@@ -34,34 +27,6 @@ const Interface = ({ profile, ctx, spotlight }: Props) => {
     } = useInterfaceOptions(profile);
 
     const profileLockAvailable = isProfileLockAvailable(profile, userProfiles, currentProfile);
-    const contentManageable = profile.hasPremium && currentProfile?.canManageAddons;
-
-    const onOpenCinemetaConfig = useCallback(() => {
-        if (!profile.auth) return;
-
-        if (currentProfile?.isMaster) {
-            const url = new URL('/profiles/', CINEMETA_CONFIG_URL);
-            url.searchParams.set('key', profile.auth.key);
-            platform.openExternal(url.toString());
-            return;
-        }
-
-        const profileId = currentProfile?._id;
-        const masterProfileId = userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster)?._id ?? profile.auth.user.parent_id;
-        const masterKey = profile.masterKey;
-
-        if (!profileId || !masterKey || !masterProfileId) {
-            platform.openExternal(CINEMETA_CONFIG_URL);
-            return;
-        }
-
-        const url = new URL('/configure/', CINEMETA_CONFIG_URL);
-        url.searchParams.set('key', profile.auth.key);
-        url.searchParams.set('profile', profileId);
-        url.searchParams.set('masterKey', masterKey);
-        url.searchParams.set('masterProfileId', masterProfileId);
-        platform.openExternal(url.toString());
-    }, [profile.auth, profile.masterKey, userProfiles, currentProfile?._id, currentProfile?.isMaster, platform]);
 
     return (
         <React.Fragment>
@@ -95,28 +60,10 @@ const Interface = ({ profile, ctx, spotlight }: Props) => {
                             <MultiselectMenu className={'multiselect'} portal={true} {...profileLockTimeoutSelect} />
                         </Row>
                 }
-                {
-                    contentManageable &&
-                        <Row rowId={'cinemeta'} label={t('SETTINGS_CINEMETA_CONFIG')} supporters={true}>
-                            <RowButton label={t('ADDON_CONFIGURE')} external={true} onClick={onOpenCinemetaConfig} />
-                        </Row>
-                }
             </Group>
-            {
-                contentManageable &&
-                    <Group rowId={'organize'} title={t('ORGANIZE_CONTENT')} supporters={true} padded={true}>
-                        <ContentSettings ctx={ctx} />
-                    </Group>
-            }
             {
                 profile.hasPremium &&
                     <Appearance profile={profile} />
-            }
-            {
-                profile.hasPremium &&
-                    <Group rowId={'streamPresets'} title={t('SETTINGS_FILTER_STREAMS')} supporters={true} padded={true}>
-                        <StreamFilterPresets ctx={ctx} />
-                    </Group>
             }
         </React.Fragment>
     );

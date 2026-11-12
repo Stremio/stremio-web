@@ -2,9 +2,9 @@
 
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { usePlatform } from 'stremio/common';
-import usePWA from 'stremio/common/usePWA';
+import { usePlatform, useProfile } from 'stremio/common';
 import { PAGES } from './constants';
+import useInstalled from './useInstalled';
 
 type SettingsPage = {
     id: string,
@@ -22,9 +22,8 @@ type SettingsGroup = {
 const useSettingsPages = () => {
     const { t } = useTranslation();
     const platform = usePlatform();
-    const [isIOSPWA, isStandalonePWA] = usePWA();
-
-    const installed = platform.shell.active || isIOSPWA || isStandalonePWA;
+    const profile = useProfile();
+    const installed = useInstalled();
 
     const groups = useMemo<SettingsGroup[]>(() => {
         const savedScope = installed ? t('SETTINGS_SCOPE_SAVED_ON_DEVICE') : t('SETTINGS_SCOPE_SAVED_IN_BROWSER');
@@ -35,6 +34,7 @@ const useSettingsPages = () => {
                 label: t('SETTINGS_GROUP_PREFERENCES'),
                 pages: [
                     { id: PAGES.INTERFACE, icon: 'grid', label: t('INTERFACE'), scope: savedScope },
+                    ...(profile.hasPremium ? [{ id: PAGES.CONTENT, icon: 'list', label: t('SETTINGS_CONTENT'), scope: null }] : []),
                     { id: PAGES.PLAYER, icon: 'movies-outline', label: t('SETTINGS_NAV_PLAYER'), scope: savedScope },
                     { id: PAGES.INTEGRATIONS, icon: 'link', label: t('SETTINGS_NAV_INTEGRATIONS'), scope: null },
                 ],
@@ -63,7 +63,7 @@ const useSettingsPages = () => {
                 ],
             },
         ];
-    }, [t, installed, platform.shell.active, platform.isMobile]);
+    }, [t, installed, platform.shell.active, platform.isMobile, profile.hasPremium]);
 
     const pages = useMemo(() => groups.flatMap(({ pages }) => pages), [groups]);
 
