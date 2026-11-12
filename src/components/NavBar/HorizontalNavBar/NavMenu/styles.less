@@ -16,6 +16,7 @@
 }
 .nav-menu-container {
     width: 22rem;
+    max-width: calc(100vw / var(--interface-scale, 1) - 2rem);
     max-height: calc(@height - 1rem);
     overflow-y: auto;
     border-radius: var(--border-radius);
@@ -70,7 +71,8 @@
 
             .buttons-container {
                 display: flex;
-                gap: 2rem;
+                flex-wrap: wrap;
+                gap: 0.5rem 2rem;
 
                 .button-container {
                     display: flex;
