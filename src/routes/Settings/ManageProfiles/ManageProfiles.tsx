@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProfiles } from 'stremio/common/useProfiles';
 import useProfilesManager from 'stremio/common/useProfilesManager';
@@ -18,7 +18,7 @@ type Props = {
     onBack?: (event: React.MouseEvent<HTMLDivElement>) => void,
 };
 
-const ManageProfiles = ({ profileId, section, onBack }: Props) => {
+const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
     const { t } = useTranslation();
     const { userProfiles } = useProfiles();
 
@@ -56,6 +56,16 @@ const ManageProfiles = ({ profileId, section, onBack }: Props) => {
                     <ProfileForm key={id} profile={addMode ? undefined : profile} addMode={addMode} />
             }
         </Page>
+    );
+};
+
+const ManageProfiles = (props: Props) => {
+    const { t } = useTranslation();
+
+    return (
+        <Suspense fallback={<Page title={t('USER_PROFILES_MANAGE_PROFILES')} scope={t('SETTINGS_MANAGE_PROFILES_SCOPE')} scopeIcon={'person-outline'} onBack={props.onBack} />}>
+            <ManageProfilesContent {...props} />
+        </Suspense>
     );
 };
 
