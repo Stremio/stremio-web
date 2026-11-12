@@ -16,7 +16,6 @@ type Props = {
     disabled?: boolean,
     type?: string,
     role?: React.AriaRole,
-    'aria-label'?: string,
     tabIndex?: number,
     children?: React.ReactNode,
     dangerouslySetInnerHTML?: { __html: string },
