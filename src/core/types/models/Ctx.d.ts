@@ -149,7 +149,7 @@ type UserProfile = {
     isMaster?: boolean;
     selected?: boolean;
     canManageAddons: boolean;
-    locked?: boolean;
+    locked: boolean;
     addons?: Addon[];
     contentSettings?: ContentSettings;
 };
