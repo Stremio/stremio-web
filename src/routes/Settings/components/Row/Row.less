@@ -1,11 +1,10 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 
 @keyframes hit {
     0%, 55% {
-        background-color: @color-surface-light5-10;
+        background-color: color-mix(in srgb, var(--foreground-color-primary) 10%, transparent);
     }
 
     100% {
@@ -51,7 +50,7 @@
     }
 
     &:focus {
-        outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
         outline-offset: calc(-1 * var(--focus-outline-size));
     }
 
@@ -72,7 +71,7 @@
 
         @media (prefers-reduced-motion: reduce) {
             animation: none;
-            background-color: @color-surface-light5-10;
+            background-color: color-mix(in srgb, var(--foreground-color-primary) 10%, transparent);
         }
     }
 
@@ -83,7 +82,7 @@
         right: 1.25rem;
         left: 1.25rem;
         height: 1px;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
     }
 
     .heading {
@@ -97,7 +96,7 @@
             flex: none;
             width: 1.75rem;
             height: 1.75rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         .text {
@@ -106,7 +105,7 @@
 
             .label {
                 line-height: 1.4;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
 
                 .supporters-badge {
                     margin-left: 0.5rem;
@@ -118,7 +117,7 @@
                 margin-top: 0.15rem;
                 font-size: 0.875rem;
                 line-height: 1.45;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
                 opacity: 0.6;
             }
         }
@@ -143,7 +142,7 @@
 
         :global(.multiselect) {
             width: 100%;
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
         }
 
         :global(.color-input) {
@@ -154,7 +153,7 @@
             transition: 0.3s all ease-in-out;
 
             &:hover {
-                border-color: var(--overlay-color);
+                border-color: var(--surface-background-color);
             }
         }
     }

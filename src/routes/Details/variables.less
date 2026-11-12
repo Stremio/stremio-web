@@ -2,16 +2,16 @@
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
-@text-secondary: rgba(255, 255, 255, 0.64);
-@text-tertiary: rgba(255, 255, 255, 0.46);
-@overlay-hover: rgba(255, 255, 255, 0.1);
-@overlay-strong: rgba(255, 255, 255, 0.15);
+@text-secondary: ~"color-mix(in srgb, var(--foreground-color-primary) 64%, transparent)";
+@text-tertiary: ~"color-mix(in srgb, var(--foreground-color-primary) 46%, transparent)";
+@overlay-hover: ~"color-mix(in srgb, var(--foreground-color-primary) 10%, transparent)";
+@overlay-strong: ~"color-mix(in srgb, var(--foreground-color-primary) 15%, transparent)";
 @live-color: #e50914;
-@panel-background: rgba(12, 11, 17, 0.62);
+@panel-background: var(--overlay-background-color);
 @hero-base-fallback: ~"min(calc(var(--dynamic-viewport-width) * 4 / 3), calc(var(--dynamic-viewport-height) * 0.7))";
 @hero-base: ~"var(--hero-base, @{hero-base-fallback})";
 @hero-limit: ~"var(--hero-limit, calc(@{hero-base-fallback} * 0.493))";
-@scrim-color: rgb(12, 11, 17);
+@scrim-color: var(--background-color-primary);
 @ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 @ease-spring: cubic-bezier(0.33, 1, 0.68, 1);
 @ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -26,7 +26,7 @@
 @desktop-narrow: ~"only screen and (min-width: @{desktop-min}) and (max-width: @{xsmall})";
 
 .page-background(@position) {
-    background-image: linear-gradient(41deg, var(--primary-background-color) 0%, var(--secondary-background-color) 100%);
+    background-image: linear-gradient(41deg, var(--background-color-primary) 0%, var(--background-color-secondary) 100%);
     background-position: @position;
     background-size: calc(max(var(--small-viewport-width), var(--dynamic-viewport-width))) calc(max(var(--small-viewport-height), var(--dynamic-viewport-height)));
     background-repeat: no-repeat;

@@ -23,7 +23,7 @@
             right: 0;
             bottom: 0;
             left: 0;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+            background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--foreground-color-primary) 6%, transparent), transparent);
             transform: translateX(-100%);
             animation: placeholder-shimmer 1.6s infinite;
         }
@@ -330,7 +330,7 @@
         left: calc(1.25rem + var(--safe-area-inset-left));
         z-index: 10;
         border-radius: 999px;
-        background-color: var(--secondary-background-color);
+        background-color: var(--background-color-secondary);
     }
 }
 

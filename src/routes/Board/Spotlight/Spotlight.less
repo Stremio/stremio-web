@@ -9,7 +9,7 @@
     width: 100%;
     height: @hero-height;
     isolation: isolate;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     touch-action: pan-y;
 
     * {
@@ -71,7 +71,7 @@
             bottom: 0;
             left: 0;
             z-index: 1;
-            background: linear-gradient(90deg, fade(@scrim-color, 88%) 0%, fade(@scrim-color, 70%) 22%, fade(@scrim-color, 38%) 42%, fade(@scrim-color, 10%) 60%, fade(@scrim-color, 0%) 74%);
+            background: linear-gradient(90deg, color-mix(in srgb, @scrim-color 88%, transparent) 0%, color-mix(in srgb, @scrim-color 70%, transparent) 22%, color-mix(in srgb, @scrim-color 38%, transparent) 42%, color-mix(in srgb, @scrim-color 10%, transparent) 60%, color-mix(in srgb, @scrim-color 0%, transparent) 74%);
         }
     }
 
@@ -105,7 +105,7 @@
             }
 
             .scrim {
-                background: linear-gradient(180deg, fade(@scrim-color, 0%) 28%, fade(@scrim-color, 55%) 62%, fade(@scrim-color, 86%) 100%);
+                background: linear-gradient(180deg, color-mix(in srgb, @scrim-color 0%, transparent) 28%, color-mix(in srgb, @scrim-color 55%, transparent) 62%, color-mix(in srgb, @scrim-color 86%, transparent) 100%);
             }
         }
 
