@@ -141,24 +141,44 @@ const Settings = () => {
     }, [routeFocused, searching]);
 
     useEffect(() => {
-        if (hit === null || page?.id !== hitPageRef.current) return;
+        const hitPage = profileId ? `${page?.id}/${profileId}` : page?.id;
+        if (hit === null || hitPage !== hitPageRef.current) return;
 
-        const element = hit.row ? paneRef.current?.querySelector<HTMLElement>(`[data-row="${hit.row}"]`) : null;
-        element?.scrollIntoView({ block: 'center' });
-        if (pendingFocusRef.current === 'hit') {
-            pendingFocusRef.current = null;
-            const target = element ?
-                element.querySelector<HTMLElement>('[tabindex="0"]') ?? element
-                :
-                paneRef.current?.querySelector<HTMLElement>('[tabindex="0"]');
-            target?.focus({ preventScroll: true });
+        const findRow = () => hit.row ? paneRef.current?.querySelector<HTMLElement>(`[data-row="${hit.row}"]`) ?? null : null;
+        const reveal = (element: HTMLElement | null) => {
+            element?.scrollIntoView({ block: 'center' });
+            if (pendingFocusRef.current === 'hit') {
+                pendingFocusRef.current = null;
+                const target = element ?
+                    element.querySelector<HTMLElement>('[tabindex="0"]') ?? element
+                    :
+                    paneRef.current?.querySelector<HTMLElement>('[tabindex="0"]');
+                target?.focus({ preventScroll: true });
+            }
+        };
+
+        const observer = new MutationObserver(() => {
+            const element = findRow();
+            if (element) {
+                observer.disconnect();
+                reveal(element);
+            }
+        });
+        const element = findRow();
+        if (element || !hit.row || !paneRef.current) {
+            reveal(element);
+        } else {
+            observer.observe(paneRef.current, { childList: true, subtree: true });
         }
 
         const timeout = setTimeout(() => {
             setHit(null);
         }, 1900);
-        return () => clearTimeout(timeout);
-    }, [hit, page?.id]);
+        return () => {
+            clearTimeout(timeout);
+            observer.disconnect();
+        };
+    }, [hit, page?.id, profileId]);
 
     const resultsView = (
         <Results query={query} results={results} compact={hubLayout} onSelect={onSelectResult} />
