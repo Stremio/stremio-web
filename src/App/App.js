@@ -150,6 +150,15 @@ const App = () => {
                     action: 'PullNotifications'
                 }
             });
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'RemoteConfig',
+                    args: {
+                        action: 'Pull'
+                    }
+                }
+            });
         };
 
         if (window.stremio_server_ipc_key) {

@@ -4,10 +4,11 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { interfaceLanguages, languageNames, usePlatform } from 'stremio/common';
-import { Avatar, Button } from 'stremio/components';
+import { Button } from 'stremio/components';
+import { useProfiles } from 'stremio/common/useProfiles';
 import { SearchField } from '../components';
 import { PAGES } from '../constants';
-import useIdentity from '../useIdentity';
+import AccountRow from '../AccountRow';
 import isTraktAuthenticated from '../isTraktAuthenticated';
 import type { SettingsGroup } from '../useSettingsPages';
 import styles from './Hub.less';
@@ -28,18 +29,7 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
     const { t } = useTranslation();
     const platform = usePlatform();
 
-    const { name, avatarUrl, currentProfile } = useIdentity(profile);
-    const hubGroups = useMemo(() => {
-        return groups
-            .map((group) => ({ ...group, pages: group.pages.filter(({ id }) => id !== PAGES.ACCOUNT) }))
-            .filter((group) => group.pages.length > 0);
-    }, [groups]);
-
-    const identitySummary = useMemo(() => {
-        if (profile.auth === null) return t('SETTINGS_GUEST_HINT');
-        if (currentProfile?.isMaster === false) return t('SETTINGS_PROFILE_ON_ACCOUNT');
-        return profile.hasPremium ? t('USER_PROFILES_LABEL') : t('SETTINGS_PLAN_FREE');
-    }, [t, profile.auth, profile.hasPremium, currentProfile?.isMaster]);
+    const { currentProfile } = useProfiles();
 
     const summaries = useMemo<Record<string, string | null>>(() => {
         const { settings } = profile;
@@ -87,26 +77,11 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
 
     return (
         <div className={styles['hub']}>
-            <Button
-                className={styles['identity']}
-                href={`#/settings/${PAGES.ACCOUNT}`}
-                title={t('ACCOUNT')}
-                data-page={PAGES.ACCOUNT}
-                onClick={onOpenPage}
-            >
-                <Avatar className={styles['avatar']} src={avatarUrl} />
-                <div className={styles['text']}>
-                    <div className={styles['title']}>
-                        {name}
-                    </div>
-                    <div className={styles['summary']}>{identitySummary}</div>
-                </div>
-                <Icon className={styles['chevron']} name={'chevron-forward'} />
-            </Button>
+            <AccountRow className={styles['account']} profile={profile} card={true} onClick={onOpenPage} />
             <SearchField className={styles['search']} value={query} onChange={onQueryChange} />
             {results}
             {
-                !results && hubGroups.map((group) => (
+                !results && groups.map((group) => (
                     <React.Fragment key={group.id}>
                         <div className={styles['label']}>{group.label}</div>
                         <div className={styles['card']}>
