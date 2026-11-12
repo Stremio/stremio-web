@@ -3,6 +3,7 @@
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProfile } from 'stremio/common';
+import { useProfiles } from 'stremio/common/useProfiles';
 import { MultiselectMenu, PinCode } from 'stremio/components';
 import { Group, Row, RowButton } from '../../components';
 import useInstalled from '../../useInstalled';
@@ -24,6 +25,7 @@ type Props = {
 const Security = ({ addMode, hasPin, pin, confirmPin, onPinChange, onConfirmPinChange, onSave, onRemove, onCancel }: Props) => {
     const { t } = useTranslation();
     const account = useProfile();
+    const { userProfiles } = useProfiles();
     const installed = useInstalled();
     const profileLockTimeoutSelect = useProfileLockTimeout(account);
     const [open, setOpen] = useState(false);
@@ -84,7 +86,7 @@ const Security = ({ addMode, hasPin, pin, confirmPin, onPinChange, onConfirmPinC
                     </div>
             }
             {
-                hasPin && !addMode &&
+                !addMode && (hasPin || (userProfiles?.length ?? 0) > 1) &&
                     <Row
                         rowId={'profileLock'}
                         label={t('SETTINGS_PROFILE_LOCK_TIMEOUT')}

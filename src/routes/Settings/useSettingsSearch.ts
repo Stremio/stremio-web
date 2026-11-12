@@ -55,7 +55,8 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
         const row = (page: string, rowId: string, label: string, keys = '', button = ''): Candidate => ({ terms: [`${label} ${keys} ${button}`], label, page, row: rowId });
         const premium = profile.hasPremium === true;
         const contentManageable = premium && currentProfile?.canManageAddons === true;
-        const lockProfile = userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster && userProfile.hasPin) ?? userProfiles?.find((userProfile: UserProfile) => userProfile.hasPin);
+        const showsLock = (userProfile: UserProfile) => (userProfiles?.length ?? 0) > 1 || userProfile.hasPin;
+        const lockProfile = userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster && showsLock(userProfile)) ?? userProfiles?.find(showsLock);
 
         const byPage: Record<string, Candidate[]> = {
             [PAGES.INTERFACE]: [
