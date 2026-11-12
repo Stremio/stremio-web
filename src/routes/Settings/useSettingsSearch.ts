@@ -122,7 +122,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                     :
                     { terms: [`${t('LOG_IN')} / ${t('SIGN_UP')}`, 'login', 'signup'], label: `${t('LOG_IN')} / ${t('SIGN_UP')}`, page: PAGES.ACCOUNT },
                 ...(premium && currentProfile?.isMaster ? [row(PAGES.ACCOUNT, 'profiles', t('USER_PROFILES_MANAGE_PROFILES'), 'pin kids')] : []),
-                ...(premium && currentProfile?.isMaster && userProfiles?.some((userProfile: UserProfile) => userProfile.hasPin) ? [row(PAGES.ACCOUNT, 'profiles', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock timeout security')] : []),
+                ...(premium && currentProfile?.isMaster && ((userProfiles?.length ?? 0) > 1 || userProfiles?.some((userProfile: UserProfile) => userProfile.hasPin)) ? [row(PAGES.ACCOUNT, 'profiles', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock timeout security')] : []),
                 ...(premium ? [row(PAGES.ACCOUNT, 'subscription', t('SETTINGS_MANAGE_SUBSCRIPTION'), 'supporters')] : []),
                 ...(auth?.user ? [row(PAGES.ACCOUNT, 'accountSettings', t('SETTINGS_ACCOUNT_SETTINGS'))] : []),
                 ...(auth?.user?.email ? [row(PAGES.ACCOUNT, 'password', t('PASSWORD'), 'reset login security', t('SETTINGS_CHANGE_PASSWORD'))] : []),
