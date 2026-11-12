@@ -1,0 +1,37 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '../variables.less';
+
+.episode-picker {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: visible;
+
+    > * {
+        flex: none;
+    }
+
+    .button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 3rem;
+        padding: 0 1.5rem;
+        border-radius: 1.5rem;
+        background-color: var(--accent-background-color);
+        transition: background-color 0.15s @ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: color-mix(in srgb, var(--accent-background-color) 85%, #ffffff);
+        }
+
+        .label {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--accent-foreground-color);
+        }
+    }
+}

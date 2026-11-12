@@ -1,44 +1,39 @@
-import React, { forwardRef, useCallback } from 'react';
+import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { usePlatform } from 'stremio/common';
-import { Button, Scale, MultiselectMenu, Toggle } from 'stremio/components';
 import { useProfiles } from 'stremio/common/useProfiles';
-import { Section, Option, Category } from '../components';
+import { Scale, MultiselectMenu, Toggle } from 'stremio/components';
+import { Group, Row, RowButton } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
+import isProfileLockAvailable from './isProfileLockAvailable';
+import SpotlightSettings, { type SpotlightState } from './SpotlightSettings';
 import { ContentSettings } from './ContentSettings';
 import { StreamFilterPresets } from './StreamFilterPresets';
 import Appearance from '../Appearance';
-import { useTranslation } from 'react-i18next';
 
 type Props = {
     profile: Profile,
     ctx: Ctx,
+    spotlight: SpotlightState,
 };
 
 const CINEMETA_CONFIG_URL = 'https://cinemeta-config.strem.io';
 
-const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, ref) => {
-    const { shell } = usePlatform();
+const Interface = ({ profile, ctx, spotlight }: Props) => {
     const { t } = useTranslation();
-    const { userProfiles, currentProfile, profilesAvailable } = useProfiles();
     const platform = usePlatform();
+    const { userProfiles, currentProfile, profilesAvailable } = useProfiles();
 
     const {
         interfaceLanguageSelect,
+        interfaceThemes,
         interfaceSize,
-        quitOnCloseToggle,
-        escExitFullscreenToggle,
         hideSpoilersToggle,
         gamepadSupportToggle,
         profileLockTimeoutSelect,
     } = useInterfaceOptions(profile);
 
-    const profileLockAvailable =
-        profilesAvailable &&
-        currentProfile?.isMaster === true &&
-        (
-            (userProfiles?.length ?? 0) > 1 ||
-            currentProfile?.hasPin === true
-        );
+    const profileLockAvailable = isProfileLockAvailable(profilesAvailable, userProfiles, currentProfile);
 
     const onOpenCinemetaConfig = useCallback(() => {
         if (!profile.auth) return;
@@ -68,86 +63,62 @@ const Interface = forwardRef<HTMLDivElement, Props>(({ profile, ctx }: Props, re
     }, [profile.auth, profile.masterKey, userProfiles, currentProfile?._id, currentProfile?.isMaster, platform]);
 
     return (
-        <Section ref={ref} label={'INTERFACE'}>
-            <Option label={'SETTINGS_UI_LANGUAGE'}>
-                <MultiselectMenu
-                    className={'multiselect'}
-                    {...interfaceLanguageSelect}
-                />
-            </Option>
-            <Option label={'SETTINGS_UI_ZOOM'}>
-                <Scale {...interfaceSize} />
-            </Option>
+        <React.Fragment>
+            <Group title={t('SETTINGS_GROUP_LANGUAGE_DISPLAY')}>
+                <Row rowId={'lang'} label={t('SETTINGS_UI_LANGUAGE')} control={'wide'}>
+                    <MultiselectMenu className={'multiselect'} portal={true} {...interfaceLanguageSelect} />
+                </Row>
+                {
+                    profile.hasPremium &&
+                        <Row rowId={'theme'} label={t('THEME')} control={'wide'}>
+                            <MultiselectMenu className={'multiselect'} portal={true} {...interfaceThemes} />
+                        </Row>
+                }
+                <Row rowId={'zoom'} label={t('SETTINGS_UI_ZOOM')} control={'scale'} stackOnPhone={true}>
+                    <Scale {...interfaceSize} />
+                </Row>
+            </Group>
+            <Group title={t('SETTINGS_SECTION_BOARD')}>
+                <SpotlightSettings profile={profile} spotlight={spotlight} />
+            </Group>
+            <Group title={t('SETTINGS_GROUP_BEHAVIOR')}>
+                <Row rowId={'blur'} label={t('SETTINGS_BLUR_UNWATCHED_IMAGE')}>
+                    <Toggle aria-label={t('SETTINGS_BLUR_UNWATCHED_IMAGE')} {...hideSpoilersToggle} />
+                </Row>
+                <Row rowId={'gamepad'} label={t('SETTINGS_GAMEPAD')}>
+                    <Toggle aria-label={t('SETTINGS_GAMEPAD')} {...gamepadSupportToggle} />
+                </Row>
+                {
+                    profileLockAvailable &&
+                        <Row rowId={'profileLock'} label={t('SETTINGS_PROFILE_LOCK_TIMEOUT')} control={'wide'} supporters={true}>
+                            <MultiselectMenu className={'multiselect'} portal={true} {...profileLockTimeoutSelect} />
+                        </Row>
+                }
+                {
+                    profile.hasPremium && currentProfile?.canManageAddons &&
+                        <Row rowId={'cinemeta'} label={t('SETTINGS_CINEMETA_CONFIG')} supporters={true}>
+                            <RowButton label={t('ADDON_CONFIGURE')} external={true} onClick={onOpenCinemetaConfig} />
+                        </Row>
+                }
+            </Group>
             {
-                shell.active &&
-                    <Option label={'SETTINGS_QUIT_ON_CLOSE'}>
-                        <Toggle
-                            tabIndex={-1}
-                            {...quitOnCloseToggle}
-                        />
-                    </Option>
-            }
-            {
-                shell.active &&
-                    <Option label={'SETTINGS_FULLSCREEN_EXIT'}>
-                        <Toggle
-                            tabIndex={-1}
-                            {...escExitFullscreenToggle}
-                        />
-                    </Option>
-            }
-            <Option label={'SETTINGS_BLUR_UNWATCHED_IMAGE'}>
-                <Toggle
-                    tabIndex={-1}
-                    {...hideSpoilersToggle}
-                />
-            </Option>
-            <Option label={'SETTINGS_GAMEPAD'}>
-                <Toggle
-                    tabIndex={-1}
-                    {...gamepadSupportToggle}
-                />
-            </Option>
-            {
-                profileLockAvailable ?
-                    <Option label={'SETTINGS_PROFILE_LOCK_TIMEOUT'} supporters>
-                        <MultiselectMenu
-                            className={'multiselect'}
-                            {...profileLockTimeoutSelect}
-                        />
-                    </Option>
-                    : null
-            }
-            {
-                profile.hasPremium && currentProfile?.canManageAddons ?
-                    <Option label={'SETTINGS_CINEMETA_CONFIG'} supporters>
-                        <Button className={'button'} title={t('ADDON_CONFIGURE')} tabIndex={-1} onClick={onOpenCinemetaConfig}>
-                            {t('ADDON_CONFIGURE')}
-                        </Button>
-                    </Option>
-                    : null
-            }
-            {
-                profile.features.catalogWeights && currentProfile?.canManageAddons ?
-                    <Category icon={'addons'} label={'ORGANIZE_CONTENT'} supporters>
+                profile.features.catalogWeights && currentProfile?.canManageAddons &&
+                    <Group rowId={'organize'} title={t('ORGANIZE_CONTENT')} supporters={true} padded={true}>
                         <ContentSettings ctx={ctx} />
-                    </Category>
-                    : null
+                    </Group>
             }
             {
-                profile.hasPremium ?
+                profile.hasPremium &&
                     <Appearance profile={profile} />
-                    : null
             }
             {
-                profile.features.streamPresets ?
-                    <Category icon={'filters'} label={'SETTINGS_FILTER_STREAMS'} supporters>
+                profile.features.streamPresets &&
+                    <Group rowId={'streamPresets'} title={t('SETTINGS_FILTER_STREAMS')} supporters={true} padded={true}>
                         <StreamFilterPresets ctx={ctx} />
-                    </Category>
-                    : null
+                    </Group>
             }
-        </Section>
+        </React.Fragment>
     );
-});
+};
 
 export default Interface;

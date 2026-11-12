@@ -1,7 +1,8 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 import React from 'react';
-import { Category } from '../components';
+import { useTranslation } from 'react-i18next';
+import { Group } from '../components';
 import NavigationStylePicker from './NavigationStylePicker';
 
 type Props = {
@@ -9,10 +10,12 @@ type Props = {
 };
 
 const Appearance = ({ profile }: Props) => {
+    const { t } = useTranslation();
+
     return (
-        <Category icon={'color-palette'} label={'SETTINGS_NAVIGATION_STYLE'} supporters>
+        <Group rowId={'navigationStyle'} title={t('SETTINGS_NAVIGATION_STYLE')} supporters={true} padded={true}>
             <NavigationStylePicker profile={profile} />
-        </Category>
+        </Group>
     );
 };
 

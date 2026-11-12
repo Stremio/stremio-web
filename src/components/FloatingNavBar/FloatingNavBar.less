@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 :import('~stremio/components/Popup/styles.less') {
@@ -14,7 +13,7 @@
 
 @pill-height: 3.6rem;
 @pill-padding: 0.3rem;
-@pill-bg: rgba(20, 18, 35, 0.85);
+@pill-bg: var(--background-color-secondary);
 @pill-border: rgba(255, 255, 255, 0.08);
 @pill-radius: 100px;
 @nav-top: 1rem;
@@ -79,13 +78,13 @@
     .logo-back-icon {
         width: 1.5rem;
         height: 1.5rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.8;
     }
 
     @media (pointer: fine) {
         &.logo-pill-back:hover {
-            background: var(--overlay-color);
+            background: var(--surface-background-color);
 
             .logo-back-icon {
                 opacity: 1;
@@ -122,7 +121,7 @@
     bottom: @pill-padding;
     left: calc(@pill-padding + var(--active-index) * @tab-width);
     width: @tab-width;
-    background: var(--primary-accent-color);
+    background: var(--accent-background-color);
     border-radius: @pill-radius;
     z-index: 0;
     opacity: 0;
@@ -185,14 +184,14 @@
 
     @media (pointer: fine) {
         &:hover:not(.route-tab-active) {
-            background: var(--overlay-color);
+            background: var(--surface-background-color);
         }
     }
 }
 
 .route-tab-active {
     .route-tab-icon {
-        color: var(--primary-foreground-color);
+        color: var(--accent-foreground-color);
         opacity: 1;
     }
 }
@@ -200,7 +199,7 @@
 .route-tab-icon {
     width: 1.5rem;
     height: 1.5rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.6;
     pointer-events: none;
 }
@@ -208,7 +207,7 @@
 .search-field-icon {
     width: 1.3rem;
     height: 1.3rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.4;
     flex-shrink: 0;
 }
@@ -218,12 +217,12 @@
     background: none;
     border: none;
     outline: none;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     font-size: 0.95rem;
     min-width: 0;
 
     &::placeholder {
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.3;
     }
 }
@@ -242,7 +241,7 @@
     @media (pointer: fine) {
         &:hover {
             opacity: 0.8;
-            background: var(--overlay-color);
+            background: var(--surface-background-color);
         }
     }
 }
@@ -250,7 +249,7 @@
 .search-button-icon {
     width: 1.1rem;
     height: 1.1rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     pointer-events: none;
 }
 
@@ -295,7 +294,7 @@
     @media (pointer: fine) {
         &:hover {
             opacity: 1;
-            background: var(--overlay-color);
+            background: var(--surface-background-color);
         }
     }
 }
@@ -304,14 +303,14 @@
     opacity: 1;
 
     .action-icon {
-        color: var(--primary-accent-color);
+        color: var(--accent-background-color);
     }
 }
 
 .action-icon {
     width: 1.5rem;
     height: 1.5rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     pointer-events: none;
 }
 
@@ -340,7 +339,7 @@
     gap: 0.9rem;
     padding: 0.7rem 0.9rem;
     border-radius: calc(var(--border-radius) - 0.15rem);
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.8;
     text-decoration: none;
     cursor: pointer;
@@ -350,7 +349,7 @@
     @media (pointer: fine) {
         &:hover {
             opacity: 1;
-            background: var(--overlay-color);
+            background: var(--surface-background-color);
         }
     }
 }
@@ -358,7 +357,7 @@
 .profile-menu-icon {
     width: 1.4rem;
     height: 1.4rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.5;
     flex-shrink: 0;
 }
@@ -382,7 +381,7 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    background-color: var(--primary-foreground-color);
+    background-color: var(--foreground-color-primary);
     flex-shrink: 0;
 }
 
@@ -398,13 +397,13 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04rem;
-    color: var(--primary-accent-color);
+    color: var(--accent-background-color);
     opacity: 0.9;
 }
 
 .profile-email {
     font-size: 1rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.9;
     white-space: nowrap;
     overflow: hidden;
@@ -422,7 +421,7 @@
     align-items: center;
     gap: 0.3rem;
     font-size: 0.9rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.5;
     white-space: nowrap;
     cursor: pointer;
@@ -439,14 +438,14 @@
 .profile-action-icon {
     width: 0.9rem;
     height: 0.9rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     flex-shrink: 0;
 }
 
 .profile-menu-divider {
     height: 1px;
     margin: 0.3rem 0.6rem;
-    background: var(--overlay-color);
+    background: var(--surface-background-color);
 }
 
 .search-dropdown {
@@ -485,13 +484,13 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.03rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.35;
 }
 
 .search-dropdown-clear {
     font-size: 0.75rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.35;
     cursor: pointer;
     background: none;
@@ -511,13 +510,13 @@
     gap: 0.7rem;
     padding: 0.55rem 0.75rem;
     border-radius: calc(var(--border-radius) - 0.15rem);
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     text-decoration: none;
     cursor: pointer;
 
     @media (pointer: fine) {
         &:hover {
-            background: var(--overlay-color);
+            background: var(--surface-background-color);
         }
     }
 }
@@ -525,7 +524,7 @@
 .search-dropdown-item-icon {
     width: 1.1rem;
     height: 1.1rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.3;
     flex-shrink: 0;
 }
