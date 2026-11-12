@@ -14,9 +14,9 @@ type Props = {
     onClick?: () => void,
 };
 
-const Toggle = forwardRef(({ className, checked, children, onClick, ...props }: Props, ref) => {
+const Toggle = forwardRef(({ className, checked, children, ...props }: Props, ref) => {
     return (
-        <Button onClick={onClick} {...props} ref={ref} className={classnames(className, styles['toggle-container'], { 'checked': checked })}>
+        <Button role={'switch'} aria-checked={checked} {...props} ref={ref} className={classnames(className, styles['toggle-container'], { 'checked': checked })}>
             <div className={styles['toggle']} />
             {children}
         </Button>

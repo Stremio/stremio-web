@@ -51,13 +51,13 @@ export default [
         id: 'metadetails',
         path: META_DETAILS_PATH,
         view: 2,
-        element: <routes.MetaDetails />,
+        element: <routes.Details />,
     },
     {
         id: 'metadetails',
         path: LEGACY_META_DETAILS_PATH,
         view: 2,
-        element: <routes.MetaDetails />,
+        element: <routes.Details />,
     },
     {
         id: 'addons',
@@ -67,7 +67,7 @@ export default [
     },
     {
         id: 'settings',
-        path: '/settings',
+        path: '/settings/:page?',
         view: 3,
         element: <routes.Settings />,
     },

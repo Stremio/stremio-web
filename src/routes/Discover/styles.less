@@ -1,6 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/routes/Details/variables.less';
 
 :import('~stremio/components/MultiselectMenu/Label/Label.less') {
     multiselect-button: button;
@@ -207,14 +208,14 @@
             }
         }
 
-        .meta-preview-container {
+        .preview {
             flex: none;
-            align-self: stretch;
-            width: 29rem;
-            padding: 2rem 2.5rem;
-            border-radius: var(--border-radius) 0 0 var(--border-radius);
-            clip-path: inset(0 round var(--border-radius) 0 0 var(--border-radius));
-            background-color: var(--overlay-background-color);
+            width: @panel-width;
+            margin: 1rem @panel-gap @panel-gap 0;
+            padding: 2rem;
+            border-radius: @panel-radius;
+            background-color: @panel-background;
+            backdrop-filter: blur(8px) saturate(1.2);
         }
     }
 }
@@ -397,10 +398,6 @@
                     margin-right: 0;
                 }
             }
-
-            .meta-preview-container {
-                display: none;
-            }
         }
     }
 }
@@ -413,10 +410,6 @@
                     grid-template-columns: repeat(4, 1fr);
                     margin-right: 0;
                 }
-            }
-
-            .meta-preview-container {
-                display: none;
             }
         }
     }
