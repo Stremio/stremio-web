@@ -26,7 +26,7 @@ const AccountRow = ({ className, profile, card, selected, onClick }: Props) => {
     const label = () => {
         if (profile.auth === null) return { title: t('SETTINGS_ACCOUNT_GUEST'), caption: t('SETTINGS_ACCOUNT_LOG_IN_SIGN_UP') };
         if (usesProfiles && currentProfile?.name) return { title: currentProfile.name, caption: profile.auth.user.email };
-        return { title: profile.auth.user.email, caption: t('ACCOUNT') };
+        return { title: t('ACCOUNT'), caption: profile.auth.user.email };
     };
 
     const { title, caption } = label();
@@ -35,7 +35,7 @@ const AccountRow = ({ className, profile, card, selected, onClick }: Props) => {
         <Button
             className={classNames(className, styles['account-row'], { [styles['card']]: card, [styles['selected']]: selected })}
             href={guest ? '#/intro' : `#/settings/${PAGES.ACCOUNT}`}
-            title={title}
+            title={profile.auth === null ? title : profile.auth.user.email}
             data-page={guest ? undefined : PAGES.ACCOUNT}
             aria-current={selected ? 'page' : undefined}
             onClick={guest ? undefined : onClick}
