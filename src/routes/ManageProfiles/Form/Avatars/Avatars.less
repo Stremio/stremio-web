@@ -67,7 +67,7 @@
             margin: 2px;
             border-radius: 2.5rem;
             border: 3px solid transparent;
-            outline: 2px solid var(--overlay-color);
+            outline: 2px solid var(--surface-background-color);
             opacity: 0.4;
             transition: opacity 0.2s ease, outline-color 0.2s ease, transform 0.2s ease;
 
@@ -77,7 +77,7 @@
             }
 
             &.selected {
-                outline: 2px solid var(--primary-foreground-color);
+                outline: 2px solid var(--foreground-color-primary);
                 opacity: 1;
                 animation: avatar-selected 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
             }
@@ -87,8 +87,8 @@
                 align-items: center;
                 justify-content: center;
                 padding: 0;
-                background-color: var(--overlay-color);
-                color: var(--primary-foreground-color);
+                background-color: var(--surface-background-color);
+                color: var(--foreground-color-primary);
                 font-size: 2rem;
                 font-weight: 700;
             }
@@ -141,11 +141,11 @@
         padding: 1rem;
         border-radius: var(--border-radius);
         outline-offset: calc(-1 * var(--focus-outline-size));
-        color: var(--primary-foreground-color);
-        background: var(--overlay-color);
+        color: var(--foreground-color-primary);
+        background: var(--surface-background-color);
 
         &:hover, &:focus {
-            outline: var(--focus-outline-size) solid var(--overlay-color);
+            outline: var(--focus-outline-size) solid var(--surface-background-color);
         }
     }
 
@@ -153,11 +153,11 @@
         background-color: transparent;
 
         &:hover, &:focus {
-            outline-color: var(--primary-foreground-color);
+            outline-color: var(--foreground-color-primary);
         }
 
         .cancel-button-label {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
     }
 }

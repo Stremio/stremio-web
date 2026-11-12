@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/routes/Details/variables.less';
 
 :import('~stremio/components/MultiselectMenu/Label/Label.less') {
     multiselect-button: button;
@@ -53,7 +53,7 @@
 
                 .select-input {
                     flex: 0 1 15rem;
-                    background-color: var(--overlay-color);
+                    background-color: var(--surface-background-color);
 
                     &:not(:first-child) {
                         margin-left: 1.5rem;
@@ -84,12 +84,13 @@
                         height: 3rem;
                         margin-left: 1.5rem;
                         border-radius: var(--border-radius);
-                        background-color: var(--overlay-color);
+                        background-color: var(--surface-background-color);
 
                         .filter-icon {
                             flex: none;
                             width: 1.4rem;
                             height: 1.4rem;
+                            color: var(--foreground-color-primary);
                         }
                     }
                 }
@@ -109,7 +110,7 @@
                     margin-bottom: 1rem;
                     font-size: 1.4rem;
                     text-align: center;
-                    color: var(--primary-foreground-color);
+                    color: var(--foreground-color-primary);
                 }
 
                 .install-button {
@@ -117,22 +118,22 @@
                     min-width: 10rem;
                     max-width: 15rem;
                     padding: 1rem;
-                    background-color: var(--secondary-accent-color);
+                    background-color: var(--action-background-color);
 
                     &:hover {
-                        outline: var(--focus-outline-size) solid var(--secondary-accent-color);
+                        outline: var(--focus-outline-size) solid var(--action-background-color);
                         background-color: transparent;
                     }
 
                     &:focus {
-                        outline-color: var(--primary-foreground-color);
+                        outline-color: var(--foreground-color-primary);
                     }
 
                     .label {
                         max-height: 2.4em;
                         font-weight: 500;
                         text-align: center;
-                        color: var(--primary-foreground-color);
+                        color: var(--foreground-color-primary);
                     }
                 }
             }
@@ -165,7 +166,7 @@
                     font-size: 2rem;
                     font-weight: 400;
                     text-align: center;
-                    color: var(--primary-foreground-color);
+                    color: var(--foreground-color-primary);
                 }
             }
 
@@ -207,14 +208,14 @@
             }
         }
 
-        .meta-preview-container {
+        .preview {
             flex: none;
-            align-self: stretch;
-            width: 29rem;
-            padding: 2rem 2.5rem;
-            border-radius: var(--border-radius) 0 0 var(--border-radius);
-            clip-path: inset(0 round var(--border-radius) 0 0 var(--border-radius));
-            background-color: var(--modal-background-color);
+            width: @panel-width;
+            margin: 1rem @panel-gap @panel-gap 0;
+            padding: 2rem;
+            border-radius: @panel-radius;
+            background-color: @panel-background;
+            backdrop-filter: blur(8px) saturate(1.2);
         }
     }
 }
@@ -246,6 +247,7 @@
     .catalog-name {
         text-overflow: ellipsis;
         white-space: nowrap;
+        color: var(--foreground-color-primary);
     }
 }
 
@@ -257,8 +259,9 @@
     gap: 0.6rem;
     min-height: 3.25rem;
     padding: 0.75rem 1rem;
+    color: var(--foreground-color-primary);
     border-radius: var(--border-radius);
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
 
     > svg {
         flex: none;
@@ -275,7 +278,7 @@
         padding: 0 0.25rem;
         border-radius: 50%;
         font-size: 0.8rem;
-        background: var(--primary-accent-color);
+        background: var(--accent-background-color);
     }
 }
 
@@ -395,10 +398,6 @@
                     margin-right: 0;
                 }
             }
-
-            .meta-preview-container {
-                display: none;
-            }
         }
     }
 }
@@ -411,10 +410,6 @@
                     grid-template-columns: repeat(4, 1fr);
                     margin-right: 0;
                 }
-            }
-
-            .meta-preview-container {
-                display: none;
             }
         }
     }

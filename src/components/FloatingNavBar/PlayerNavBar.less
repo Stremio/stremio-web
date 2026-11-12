@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 @button-size: 4rem;
@@ -27,7 +26,7 @@
     @media (pointer: fine) {
         &:hover {
             opacity: 1;
-            background: var(--overlay-color);
+            background: var(--surface-background-color);
         }
     }
 }
@@ -35,6 +34,7 @@
 .player-icon {
     width: 2.2rem;
     height: 2.2rem;
+    color: var(--player-foreground-color);
     pointer-events: none;
 }
 
@@ -50,6 +50,7 @@
 .player-title {
     font-size: 1.1rem;
     font-weight: 500;
+    color: var(--player-foreground-color);
     opacity: 0.9;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -74,5 +75,5 @@
 .player-hdr-icon {
     width: 2.5rem;
     height: 1.25rem;
-    color: var(--primary-foreground-color);
+    color: var(--player-foreground-color);
 }

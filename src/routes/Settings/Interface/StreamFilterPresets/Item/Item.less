@@ -12,7 +12,7 @@
 
     &:hover,
     &:focus-within {
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
 
         .action {
             opacity: 1;
@@ -29,7 +29,7 @@
         .name {
             font-size: 1.1rem;
             font-weight: 500;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -45,20 +45,20 @@
 
             .keyword {
                 padding: 0.25rem 0.75rem;
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
                 border-radius: 0.25rem;
                 font-size: 0.875rem;
-                color: var(--primary-foreground-color);
-                border: 1px solid var(--overlay-color);
+                color: var(--foreground-color-primary);
+                border: 1px solid var(--surface-background-color);
 
                 &.include {
-                    background-color: color-mix(in srgb, var(--secondary-accent-color) 20%, transparent);
-                    color: var(--secondary-accent-color);
+                    background-color: color-mix(in srgb, var(--action-background-color) 20%, transparent);
+                    color: var(--action-background-color);
                 }
 
                 &.exclude {
-                    background-color: color-mix(in srgb, var(--danger-accent-color) 20%, transparent);
-                    color: var(--danger-accent-color);
+                    background-color: color-mix(in srgb, var(--danger-color) 20%, transparent);
+                    color: var(--danger-color);
                 }
             }
         }
@@ -73,7 +73,6 @@
         border: none;
         border-radius: var(--border-radius);
         background-color: transparent;
-        color: var(--secondary-foreground-color);
         cursor: pointer;
         transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
         opacity: 0;
@@ -81,8 +80,8 @@
 
         &:hover,
         &:focus {
-            background-color: color-mix(in srgb, var(--danger-accent-color) 15%, transparent);
-            color: var(--danger-accent-color);
+            background-color: color-mix(in srgb, var(--danger-color) 15%, transparent);
+            color: var(--danger-color);
             opacity: 1;
         }
 
@@ -90,12 +89,12 @@
             width: 1rem;
             height: 1rem;
             fill: currentColor;
-            color: var(--danger-accent-color);
+            color: var(--danger-color);
         }
 
         .label {
             font-size: 0.875rem;
-            color: var(--danger-accent-color);
+            color: var(--danger-color);
             font-weight: 500;
         }
     }

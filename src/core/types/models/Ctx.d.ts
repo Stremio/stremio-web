@@ -26,6 +26,7 @@ type Settings = {
     videoMode: string | null,
     escExitFullscreen: boolean,
     interfaceLanguage: string,
+    interfaceTheme: string,
     interfaceScale: number,
     quitOnClose: boolean,
     hideSpoilers: boolean,
@@ -55,10 +56,17 @@ type Settings = {
     profileLockLastActivity: string | null,
     supportersWelcomeDismissed: string | null,
     appearance: AppearanceSettings,
+    boardSpotlight: BoardSpotlight,
 };
 
 type AppearanceSettings = {
     navigationStyle: string,
+};
+
+type BoardSpotlight = {
+    enabled: boolean,
+    catalogs: ResourceRequest[],
+    showCatalogRows: boolean,
 };
 
 type Profile = {

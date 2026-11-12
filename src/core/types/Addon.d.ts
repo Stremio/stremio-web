@@ -29,6 +29,13 @@ type Addon = {
     flags: Flags,
 };
 
+type AddonPreview = {
+    manifest: {
+        id: string,
+        name: string,
+    },
+};
+
 type AddonsDeepLinks = {
     addons: string,
 };

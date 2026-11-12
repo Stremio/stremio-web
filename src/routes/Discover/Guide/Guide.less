@@ -8,6 +8,7 @@
     flex-direction: column;
     flex: 1;
     min-height: 0;
+    margin-right: 1.5rem;
     overflow: hidden;
 }
 
@@ -88,7 +89,7 @@
 
 .error-message {
     font-size: 1.6rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.5;
 }
 
@@ -98,8 +99,8 @@
     padding: 0.5rem 1.5rem;
     border-radius: 3rem;
     font-size: 1.1rem;
-    color: var(--primary-foreground-color);
-    background-color: var(--overlay-color);
+    color: var(--foreground-color-primary);
+    background-color: var(--surface-background-color);
 
     &:hover {
         background-color: var(--secondary-accent-color);
@@ -116,7 +117,7 @@
     text-align: center;
     pointer-events: none;
     font-size: 1.6rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.5;
 }
 
@@ -125,7 +126,13 @@
     left: 0;
     width: fit-content;
     padding: 1rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
+}
+
+@media only screen and (max-width: @xsmall) {
+    .guide {
+        margin-right: 0;
+    }
 }
 
 @media only screen and (max-width: @minimum) {

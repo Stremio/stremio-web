@@ -26,7 +26,7 @@
         .transparent-label {
             flex: 1;
             text-align: center;
-            color: @color-surface-light5;
+            color: var(--foreground-color-primary);
             white-space: nowrap;
             text-overflow: ellipsis;
         }
@@ -66,7 +66,7 @@
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
-        padding: 0 1.5rem max(1rem, var(--safe-area-inset-bottom));
+        padding: 0 1.5rem 1rem;
     }
 
     .color-picker {
@@ -83,6 +83,6 @@
         padding: 0.75rem 1rem;
         border-radius: var(--border-radius);
         font-weight: 600;
-        background: var(--primary-accent-color);
+        background: var(--accent-background-color);
     }
 }

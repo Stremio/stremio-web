@@ -26,7 +26,7 @@
 @ease-spring: cubic-bezier(0.33, 1, 0.68, 1);
 
 .surface() {
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);
 }
@@ -98,7 +98,7 @@
     width: @pill-height;
     height: @pill-height;
     border-radius: 999px;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     overflow: visible;
     pointer-events: auto;
     cursor: pointer;
@@ -147,7 +147,7 @@
     left: 0;
     width: 0;
     border-radius: 999px;
-    background-color: var(--primary-accent-color);
+    background-color: var(--accent-background-color);
     opacity: 0;
     transform: scale(0.8);
     pointer-events: none;
@@ -188,11 +188,11 @@
     transition: color 0.25s @ease;
 
     &:hover, &:focus-visible {
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     &:focus-visible {
-        outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
         outline-offset: calc(-1 * var(--focus-outline-size));
     }
 
@@ -255,8 +255,8 @@
     transition: color 0.15s @ease, background-color 0.15s @ease, opacity 0.15s @ease, transform 0.15s @ease;
 
     &:hover {
-        color: var(--primary-foreground-color);
-        background-color: var(--overlay-color);
+        color: var(--foreground-color-primary);
+        background-color: var(--surface-background-color);
     }
 
     &.hidden {
@@ -273,7 +273,7 @@
     padding: 0 0.25rem;
     font-size: 0.9375rem;
     font-weight: 500;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
 
     &::placeholder {
         color: @text-tertiary;
@@ -294,18 +294,18 @@
     height: @row-height;
     padding: 0 1rem;
     border-radius: 999px;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     text-decoration: none;
     cursor: pointer;
     -webkit-touch-callout: none;
     transition: background-color 0.15s @ease;
 
     &:hover, &:focus-visible {
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
     }
 
     &:focus-visible {
-        outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
         outline-offset: calc(-1 * var(--focus-outline-size));
     }
 }
@@ -358,7 +358,7 @@
     margin-bottom: 0.25rem;
     padding: 1rem;
     border-radius: (@row-height / 2);
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
 }
 
 .profile-header {
@@ -371,7 +371,7 @@
     flex: none;
     width: 3rem;
     height: 3rem;
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
 }
 
 .profile-info {
@@ -386,7 +386,7 @@
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--primary-accent-color);
+    color: var(--accent-background-color);
 }
 
 .profile-email {
@@ -417,7 +417,7 @@
     font-weight: 600;
     white-space: nowrap;
     text-decoration: none;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     background-color: @overlay-hover;
     cursor: pointer;
     transition: background-color 0.15s @ease;
@@ -428,7 +428,7 @@
 
     &.primary {
         color: #fff;
-        background-color: var(--primary-accent-color);
+        background-color: var(--accent-background-color);
 
         &:hover, &:focus-visible {
             background-color: @accent-hover;
@@ -456,7 +456,7 @@
 
     &:hover, &:focus-visible {
         .profile-menu-icon {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
     }
 
@@ -516,7 +516,7 @@
     transition: color 0.15s @ease;
 
     &:hover, &:focus-visible {
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 }
 
@@ -538,8 +538,8 @@
     white-space: nowrap;
     text-overflow: ellipsis;
     text-decoration: none;
-    color: var(--primary-foreground-color);
-    background-color: var(--overlay-color);
+    color: var(--foreground-color-primary);
+    background-color: var(--surface-background-color);
     transition: background-color 0.15s @ease;
 
     &:hover, &:focus-visible {
@@ -552,11 +552,11 @@
 
     &:hover, &:focus-visible {
         .search-dropdown-item-icon {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         .search-dropdown-item-label {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
     }
 }
@@ -620,7 +620,7 @@
         bottom: calc(var(--safe-area-inset-bottom) + 1rem);
         left: 50%;
         transform: translateX(-50%);
-        background-color: var(--secondary-background-color);
+        background-color: var(--background-color-secondary);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }

@@ -35,11 +35,17 @@
 
     &.current {
         .program-inner {
-            background-color: #5e4fa2;
+            background-color: var(--action-background-color);
 
             &:hover {
-                background-color: var(--primary-accent-color);
+                background-color: var(--accent-background-color);
             }
+        }
+    }
+
+    &.selected {
+        .program-inner {
+            outline-style: solid;
         }
     }
 }
@@ -56,12 +62,12 @@
     align-items: center;
     gap: 0.5rem;
     color: var(--color-foreground);
-    background-color: #1E1C2E;
+    background-color: var(--surface-background-color);
     transition: background-color 0.12s;
     overflow: hidden;
 
     &:hover {
-        background-color: #2B293F;
+        background-color: var(--accent-background-color);
     }
 }
 
@@ -88,12 +94,12 @@
     }
 }
 
-.program:focus-within {
+.program:not(.selected):focus-within {
     .expanded();
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .program:hover {
+    .program:not(.selected):hover {
         .expanded();
     }
 }
@@ -102,7 +108,7 @@
     flex: none;
     width: 1rem;
     height: 1rem;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     opacity: 0.65;
 }
 
@@ -133,7 +139,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
 }
 
 .program-time {
@@ -141,8 +147,8 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--primary-foreground-color);
-    opacity: 0.3;
+    color: var(--foreground-color-primary);
+    opacity: 0.5;
 }
 
 .no-programs {
