@@ -26,8 +26,9 @@ const Account = ({ profile, dataExport }: Props) => {
     const installed = useInstalled();
     const { userProfiles } = useProfiles();
 
-    const { name, avatarUrl, currentProfile } = useIdentity(profile);
+    const { name, avatarUrl, currentProfile, usesProfiles } = useIdentity(profile);
     const multi = (userProfiles?.length ?? 0) > 1;
+    const switchable = usesProfiles && multi;
     const admin = currentProfile?.isMaster !== false;
 
     const onLogout = useCallback(() => {
@@ -68,7 +69,13 @@ const Account = ({ profile, dataExport }: Props) => {
                     </div>
                     {
                         profile.auth !== null ?
-                            <RowButton icon={'exit'} label={t('LOG_OUT')} onClick={onLogout} />
+                            <div className={styles['actions']}>
+                                {
+                                    switchable &&
+                                        <RowButton icon={'replay'} label={t('USER_PROFILES_SWITCH_PROFILE')} href={'#/user-profiles'} />
+                                }
+                                <RowButton icon={'exit'} label={t('LOG_OUT')} onClick={onLogout} />
+                            </div>
                             :
                             <RowButton variant={'primary'} label={`${t('LOG_IN')} / ${t('SIGN_UP')}`} href={'#/intro'} />
                     }
