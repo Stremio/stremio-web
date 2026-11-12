@@ -58,7 +58,7 @@ type DropdownProps = {
 
 const PillMenuDropdown = ({ onClose }: DropdownProps) => {
     const { t } = useTranslation();
-    const { profile, avatarUrl, profileName, showAddons, canManageProfiles, logout, playClipboard } = useAccountMenu(onClose);
+    const { profile, avatarUrl, profileName, showAddons, logout, playClipboard } = useAccountMenu(onClose);
     const install = useInstallPrompt();
     const onInstallClick = useCallback(() => {
         onClose();
@@ -98,13 +98,6 @@ const PillMenuDropdown = ({ onClose }: DropdownProps) => {
                     <Icon className={styles['profile-menu-icon']} name={'download'} />
                     <span>{t('INSTALL_APP')}</span>
                 </div>
-            )}
-            {canManageProfiles && (
-                <Link to={'/manage-profiles'} className={styles['profile-menu-item']} onClick={onClose}>
-                    <Icon className={styles['profile-menu-icon']} name={'person-outline-edit'} />
-                    <span className={styles['profile-menu-item-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</span>
-                    <SupporterBadge size={'icon-only'} />
-                </Link>
             )}
             {showAddons && (
                 <Link to={'/addons'} className={styles['profile-menu-item']} onClick={onClose}>
