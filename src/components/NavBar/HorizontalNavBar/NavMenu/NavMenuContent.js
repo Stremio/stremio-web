@@ -68,7 +68,7 @@ const NavMenuContent = ({ onClick, onClose }) => {
                         <Button className={styles['nav-menu-option-container']} title={t('USER_PROFILES_MANAGE_PROFILES')} href={'#/manage-profiles'}>
                             <Icon className={styles['icon']} name={'person-outline-edit'} />
                             <div className={styles['nav-menu-option-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
-                            <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} />
+                            { profile.hasPremium && <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} /> }
                         </Button>
                         : null
                 }
@@ -90,7 +90,7 @@ const NavMenuContent = ({ onClick, onClose }) => {
                         <Button className={styles['nav-menu-option-container']} title={ t('DOWNLOADS') } href={'#/downloads'}>
                             <Icon className={styles['icon']} name={'download'} />
                             <div className={styles['nav-menu-option-label']}>{ t('DOWNLOADS') }</div>
-                            <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} />
+                            { profile.hasPremium && <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} /> }
                         </Button>
                         : null
                 }

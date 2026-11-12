@@ -90,7 +90,7 @@ const Interface = ({ profile, ctx, spotlight }: Props) => {
                 </Row>
                 {
                     profileLockAvailable &&
-                        <Row rowId={'profileLock'} label={t('SETTINGS_PROFILE_LOCK_TIMEOUT')} control={'wide'} supporters={true}>
+                        <Row rowId={'profileLock'} label={t('SETTINGS_PROFILE_LOCK_TIMEOUT')} control={'wide'} supporters={profile.hasPremium}>
                             <MultiselectMenu className={'multiselect'} portal={true} {...profileLockTimeoutSelect} />
                         </Row>
                 }
@@ -103,7 +103,7 @@ const Interface = ({ profile, ctx, spotlight }: Props) => {
             </Group>
             {
                 profile.features.catalogWeights && currentProfile?.canManageAddons &&
-                    <Group rowId={'organize'} title={t('ORGANIZE_CONTENT')} supporters={true} padded={true}>
+                    <Group rowId={'organize'} title={t('ORGANIZE_CONTENT')} supporters={profile.hasPremium} padded={true}>
                         <ContentSettings ctx={ctx} />
                     </Group>
             }
@@ -113,7 +113,7 @@ const Interface = ({ profile, ctx, spotlight }: Props) => {
             }
             {
                 profile.features.streamPresets &&
-                    <Group rowId={'streamPresets'} title={t('SETTINGS_FILTER_STREAMS')} supporters={true} padded={true}>
+                    <Group rowId={'streamPresets'} title={t('SETTINGS_FILTER_STREAMS')} supporters={profile.hasPremium} padded={true}>
                         <StreamFilterPresets ctx={ctx} />
                     </Group>
             }
