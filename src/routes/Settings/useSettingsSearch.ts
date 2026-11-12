@@ -6,7 +6,6 @@ import { useDiscord, usePlatform, useShortcuts } from 'stremio/common';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { PAGES } from './constants';
 import isTraktAuthenticated from './isTraktAuthenticated';
-import isProfileLockAvailable from './isProfileLockAvailable';
 import { isCacheLocationSupported } from './Streaming/useCacheLocation';
 import type { SettingsGroup } from './useSettingsPages';
 
@@ -107,7 +106,6 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                     row(PAGES.DEVICE, 'esc', t('SETTINGS_FULLSCREEN_EXIT'), 'esc keyboard fullscreen'),
                 ] : []),
                 ...(shell.active && discord.available ? [row(PAGES.DEVICE, 'discord', t('SETTINGS_DISCORD'), 'rich presence rpc')] : []),
-                ...(isProfileLockAvailable(profile, userProfiles, currentProfile) ? [row(PAGES.DEVICE, 'profileLock', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock timeout security')] : []),
             ],
             [PAGES.STREAMING]: [
                 { terms: [`${t('SETTINGS_GROUP_STREAMING_SERVER')} url address`], label: t('SETTINGS_GROUP_STREAMING_SERVER'), page: PAGES.STREAMING, row: 'urls' },
@@ -124,6 +122,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                     :
                     { terms: [`${t('LOG_IN')} / ${t('SIGN_UP')}`, 'login', 'signup'], label: `${t('LOG_IN')} / ${t('SIGN_UP')}`, page: PAGES.ACCOUNT },
                 ...(premium && currentProfile?.isMaster ? [row(PAGES.ACCOUNT, 'profiles', t('USER_PROFILES_MANAGE_PROFILES'), 'pin kids')] : []),
+                ...(premium && currentProfile?.isMaster && userProfiles?.some((userProfile: UserProfile) => userProfile.hasPin) ? [row(PAGES.ACCOUNT, 'profiles', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock timeout security')] : []),
                 ...(premium ? [row(PAGES.ACCOUNT, 'subscription', t('SETTINGS_MANAGE_SUBSCRIPTION'), 'supporters')] : []),
                 ...(auth?.user ? [row(PAGES.ACCOUNT, 'accountSettings', t('SETTINGS_ACCOUNT_SETTINGS'))] : []),
                 ...(auth?.user?.email ? [row(PAGES.ACCOUNT, 'password', t('PASSWORD'), 'reset login security', t('SETTINGS_CHANGE_PASSWORD'))] : []),
