@@ -12,7 +12,8 @@ type Props = {
 };
 
 const Profiles = ({ selected, profiles }: Props) => {
-    const maxProfiles = useProfile().auth?.user?.features?.profiles;
+    const { auth, hasPremium } = useProfile();
+    const maxProfiles = auth?.user?.features?.profiles ?? (hasPremium ? 6 : 1);
 
     return (
         <div className={styles['profiles']}>
@@ -26,7 +27,7 @@ const Profiles = ({ selected, profiles }: Props) => {
                 );
             })}
             {
-                maxProfiles && profiles.length < maxProfiles ?
+                profiles.length < maxProfiles ?
                     <Placeholder selected={selected === 'add'} />
                     : null
             }
