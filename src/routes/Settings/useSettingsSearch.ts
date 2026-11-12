@@ -6,7 +6,7 @@ import { useDiscord, usePlatform, useShortcuts } from 'stremio/common';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { PAGES } from './constants';
 import isTraktAuthenticated from './isTraktAuthenticated';
-import isProfileLockAvailable from './Interface/isProfileLockAvailable';
+import isProfileLockAvailable from './isProfileLockAvailable';
 import { isCacheLocationSupported } from './Streaming/useCacheLocation';
 import type { SettingsGroup } from './useSettingsPages';
 
@@ -67,7 +67,6 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 row(PAGES.INTERFACE, 'spotlightRows', spotlightRowsLabel),
                 row(PAGES.INTERFACE, 'blur', t('SETTINGS_BLUR_UNWATCHED_IMAGE'), 'spoilers hide'),
                 row(PAGES.INTERFACE, 'gamepad', t('SETTINGS_GAMEPAD'), 'controller'),
-                ...(isProfileLockAvailable(profile, userProfiles, currentProfile) ? [row(PAGES.INTERFACE, 'profileLock', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock')] : []),
                 ...(premium ? [row(PAGES.INTERFACE, 'navigationStyle', t('SETTINGS_NAVIGATION_STYLE'), 'navbar menu')] : []),
             ],
             [PAGES.CONTENT]: [
@@ -108,6 +107,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                     row(PAGES.DEVICE, 'esc', t('SETTINGS_FULLSCREEN_EXIT'), 'esc keyboard fullscreen'),
                 ] : []),
                 ...(shell.active && discord.available ? [row(PAGES.DEVICE, 'discord', t('SETTINGS_DISCORD'), 'rich presence rpc')] : []),
+                ...(isProfileLockAvailable(profile, userProfiles, currentProfile) ? [row(PAGES.DEVICE, 'profileLock', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock timeout security')] : []),
             ],
             [PAGES.STREAMING]: [
                 { terms: [`${t('SETTINGS_GROUP_STREAMING_SERVER')} url address`], label: t('SETTINGS_GROUP_STREAMING_SERVER'), page: PAGES.STREAMING, row: 'urls' },

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { usePlatform, useProfile } from 'stremio/common';
 import { PAGES } from './constants';
 import useInstalled from './useInstalled';
+import useProfileLockAvailable from './useProfileLockAvailable';
 
 type SettingsPage = {
     id: string,
@@ -24,8 +25,14 @@ const useSettingsPages = () => {
     const platform = usePlatform();
     const profile = useProfile();
     const installed = useInstalled();
+    const lockAvailable = useProfileLockAvailable();
 
     const groups = useMemo<SettingsGroup[]>(() => {
+        const deviceLabel = () => {
+            if (platform.shell.active) return t('SETTINGS_NAV_PLAYBACK_AND_APP');
+            if (lockAvailable) return t('SETTINGS_NAV_PLAYBACK_AND_LOCK');
+            return t('PLAYBACK');
+        };
         const savedScope = installed ? t('SETTINGS_SCOPE_SAVED_ON_DEVICE') : t('SETTINGS_SCOPE_SAVED_IN_BROWSER');
 
         return [
@@ -43,7 +50,7 @@ const useSettingsPages = () => {
                 id: 'device',
                 label: installed ? t('SETTINGS_GROUP_THIS_DEVICE') : t('SETTINGS_GROUP_THIS_BROWSER'),
                 pages: [
-                    { id: PAGES.DEVICE, icon: 'channels-outline', label: platform.shell.active ? t('SETTINGS_NAV_PLAYBACK_AND_APP') : t('PLAYBACK'), scope: null },
+                    { id: PAGES.DEVICE, icon: 'channels-outline', label: deviceLabel(), scope: null },
                     { id: PAGES.STREAMING, icon: 'network', label: t('SETTINGS_NAV_STREAMING'), scope: null },
                 ],
             },
@@ -63,7 +70,7 @@ const useSettingsPages = () => {
                 ],
             },
         ];
-    }, [t, installed, platform.shell.active, platform.isMobile, profile.hasPremium]);
+    }, [t, installed, platform.shell.active, platform.isMobile, profile.hasPremium, lockAvailable]);
 
     const pages = useMemo(() => groups.flatMap(({ pages }) => pages), [groups]);
 

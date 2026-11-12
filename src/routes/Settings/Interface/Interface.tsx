@@ -1,10 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useProfiles } from 'stremio/common/useProfiles';
 import { Scale, MultiselectMenu, Toggle } from 'stremio/components';
 import { Group, Row } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
-import isProfileLockAvailable from './isProfileLockAvailable';
 import SpotlightSettings, { type SpotlightState } from './SpotlightSettings';
 import Appearance from '../Appearance';
 
@@ -15,7 +13,6 @@ type Props = {
 
 const Interface = ({ profile, spotlight }: Props) => {
     const { t } = useTranslation();
-    const { userProfiles, currentProfile } = useProfiles();
 
     const {
         interfaceLanguageSelect,
@@ -23,10 +20,7 @@ const Interface = ({ profile, spotlight }: Props) => {
         interfaceSize,
         hideSpoilersToggle,
         gamepadSupportToggle,
-        profileLockTimeoutSelect,
     } = useInterfaceOptions(profile);
-
-    const profileLockAvailable = isProfileLockAvailable(profile, userProfiles, currentProfile);
 
     return (
         <React.Fragment>
@@ -58,12 +52,6 @@ const Interface = ({ profile, spotlight }: Props) => {
                 <Row rowId={'gamepad'} label={t('SETTINGS_GAMEPAD')}>
                     <Toggle aria-label={t('SETTINGS_GAMEPAD')} {...gamepadSupportToggle} />
                 </Row>
-                {
-                    profileLockAvailable &&
-                        <Row rowId={'profileLock'} label={t('SETTINGS_PROFILE_LOCK_TIMEOUT')} control={'wide'} supporters={true}>
-                            <MultiselectMenu className={'multiselect'} portal={true} {...profileLockTimeoutSelect} />
-                        </Row>
-                }
             </Group>
         </React.Fragment>
     );
