@@ -4,10 +4,10 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { interfaceLanguages, languageNames, usePlatform } from 'stremio/common';
-import { Avatar, Button } from 'stremio/components';
+import { Button } from 'stremio/components';
 import { SearchField } from '../components';
 import { PAGES } from '../constants';
-import useIdentity from '../useIdentity';
+import AccountRow from '../AccountRow';
 import isTraktAuthenticated from '../isTraktAuthenticated';
 import type { SettingsGroup } from '../useSettingsPages';
 import styles from './Hub.less';
@@ -27,13 +27,6 @@ type Props = {
 const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, onOpenPage }: Props) => {
     const { t } = useTranslation();
     const platform = usePlatform();
-
-    const { name, avatarUrl } = useIdentity(profile);
-    const hubGroups = useMemo(() => {
-        return groups
-            .map((group) => ({ ...group, pages: group.pages.filter(({ id }) => id !== PAGES.ACCOUNT) }))
-            .filter((group) => group.pages.length > 0);
-    }, [groups]);
 
     const summaries = useMemo<Record<string, string | null>>(() => {
         const { settings } = profile;
@@ -71,26 +64,11 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
 
     return (
         <div className={styles['hub']}>
-            <Button
-                className={styles['identity']}
-                href={`#/settings/${PAGES.ACCOUNT}`}
-                title={t('ACCOUNT')}
-                data-page={PAGES.ACCOUNT}
-                onClick={onOpenPage}
-            >
-                <Avatar className={styles['avatar']} src={avatarUrl} />
-                <div className={styles['text']}>
-                    <div className={styles['title']}>
-                        {name}
-                    </div>
-                    <div className={styles['summary']}>{profile.auth === null ? t('SETTINGS_GUEST_HINT') : t('ACCOUNT')}</div>
-                </div>
-                <Icon className={styles['chevron']} name={'chevron-forward'} />
-            </Button>
+            <AccountRow className={styles['account']} profile={profile} card={true} onClick={onOpenPage} />
             <SearchField className={styles['search']} value={query} onChange={onQueryChange} />
             {results}
             {
-                !results && hubGroups.map((group) => (
+                !results && groups.map((group) => (
                     <React.Fragment key={group.id}>
                         <div className={styles['label']}>{group.label}</div>
                         <div className={styles['card']}>
