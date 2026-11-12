@@ -3,17 +3,18 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { Button } from 'stremio/components';
+import { Avatar, Button } from 'stremio/components';
 import styles from './Page.less';
 
 type Props = {
     title: string,
     scope?: string | null,
+    scopeAvatar?: string | null,
     onBack?: (event: React.MouseEvent<HTMLDivElement>) => void,
     children?: React.ReactNode,
 };
 
-const Page = ({ title, scope, onBack, children }: Props) => {
+const Page = ({ title, scope, scopeAvatar, onBack, children }: Props) => {
     const { t } = useTranslation();
 
     return (
@@ -28,7 +29,14 @@ const Page = ({ title, scope, onBack, children }: Props) => {
             <div className={styles['head']}>
                 <h1 className={styles['title']}>{title}</h1>
                 {
-                    scope &&
+                    scope && scopeAvatar &&
+                        <div className={styles['scope-line']}>
+                            <Avatar className={styles['scope-avatar']} src={scopeAvatar} />
+                            <p className={styles['scope']}>{scope}</p>
+                        </div>
+                }
+                {
+                    scope && !scopeAvatar &&
                         <p className={styles['scope']}>{scope}</p>
                 }
             </div>

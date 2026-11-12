@@ -17,11 +17,20 @@ type Props = {
 
 const Content = ({ profile, ctx }: Props) => {
     const { t } = useTranslation();
-    const { currentProfile } = useProfiles();
+    const { userProfiles, currentProfile } = useProfiles();
     const installed = useInstalled();
     const openCinemetaConfig = useCinemetaConfig(profile);
 
     const contentManageable = profile.hasPremium && currentProfile?.canManageAddons;
+
+    const presetsScope = () => {
+        if ((userProfiles?.length ?? 0) > 1) {
+            const name = currentProfile?.name ?? '';
+            return installed ? t('SETTINGS_STREAM_PRESETS_SCOPE_FOR_ON_DEVICE', { name }) : t('SETTINGS_STREAM_PRESETS_SCOPE_FOR_IN_BROWSER', { name });
+        }
+
+        return installed ? t('SETTINGS_STREAM_PRESETS_SCOPE_ON_DEVICE') : t('SETTINGS_STREAM_PRESETS_SCOPE_IN_BROWSER');
+    };
 
     return (
         <React.Fragment>
@@ -40,7 +49,7 @@ const Content = ({ profile, ctx }: Props) => {
                     <Group
                         rowId={'streamPresets'}
                         title={t('SETTINGS_FILTER_STREAMS')}
-                        description={installed ? t('SETTINGS_STREAM_PRESETS_SCOPE_ON_DEVICE') : t('SETTINGS_STREAM_PRESETS_SCOPE_IN_BROWSER')}
+                        description={presetsScope()}
                         supporters={true}
                         padded={true}
                     >

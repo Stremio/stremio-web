@@ -13,6 +13,7 @@ import useTraktAuth from './useTraktAuth';
 import useAccountExport from './useAccountExport';
 import useBoardCatalogs from './Interface/SpotlightSettings/useBoardCatalogs';
 import useSettingsSearch from './useSettingsSearch';
+import useIdentity from './useIdentity';
 import SearchHitContext from './SearchHitContext';
 import Menu from './Menu';
 import Hub from './Hub';
@@ -38,6 +39,7 @@ const Settings = () => {
     const streamingServer = useStreamingServer();
     const hubLayout = useMediaQuery(`(max-width: ${screenSizes.xsmall})`);
     const { groups, pages } = useSettingsPages();
+    const { avatarUrl } = useIdentity(profile);
     const trakt = useTraktAuth(profile);
     const dataExport = useAccountExport();
     const [spotlightPickerOpen, openSpotlightPicker, closeSpotlightPicker] = useBinaryState(false);
@@ -178,7 +180,7 @@ const Settings = () => {
         content = resultsView;
     } else {
         content = (
-            <Page title={page.label} scope={page.scope} onBack={hubLayout ? onBack : undefined}>
+            <Page title={page.label} scope={page.scope} scopeAvatar={page.scopeAvatar ? avatarUrl : null} onBack={hubLayout ? onBack : undefined}>
                 {page.id === PAGES.INTERFACE && <Interface profile={profile} spotlight={spotlight} />}
                 {page.id === PAGES.CONTENT && <Content profile={profile} ctx={ctx} />}
                 {page.id === PAGES.PLAYER && <Player profile={profile} />}

@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatform, useProfile } from 'stremio/common';
+import { useProfiles } from 'stremio/common/useProfiles';
 import { PAGES } from './constants';
 import useInstalled from './useInstalled';
 import useProfileLockAvailable from './useProfileLockAvailable';
@@ -12,6 +13,7 @@ type SettingsPage = {
     icon: string,
     label: string,
     scope: string | null,
+    scopeAvatar?: boolean,
 };
 
 type SettingsGroup = {
@@ -26,6 +28,9 @@ const useSettingsPages = () => {
     const profile = useProfile();
     const installed = useInstalled();
     const lockAvailable = useProfileLockAvailable();
+    const { userProfiles, currentProfile } = useProfiles();
+    const multi = (userProfiles?.length ?? 0) > 1;
+    const profileName = currentProfile?.name ?? '';
 
     const groups = useMemo<SettingsGroup[]>(() => {
         const deviceLabel = () => {
@@ -33,25 +38,31 @@ const useSettingsPages = () => {
             if (lockAvailable) return t('SETTINGS_NAV_PLAYBACK_AND_LOCK');
             return t('PLAYBACK');
         };
-        const savedScope = installed ? t('SETTINGS_SCOPE_SAVED_ON_DEVICE') : t('SETTINGS_SCOPE_SAVED_IN_BROWSER');
+        const savedScope = () => {
+            if (multi) return installed ? t('SETTINGS_SCOPE_SAVED_FOR_ON_DEVICE', { name: profileName }) : t('SETTINGS_SCOPE_SAVED_FOR_IN_BROWSER', { name: profileName });
+            return installed ? t('SETTINGS_SCOPE_SAVED_ON_DEVICE') : t('SETTINGS_SCOPE_SAVED_IN_BROWSER');
+        };
+        const syncedScope = multi ? t('SETTINGS_SCOPE_SAVED_FOR', { name: profileName }) : null;
+        const sharedScope = installed ? t('SETTINGS_SCOPE_SHARED_ON_DEVICE') : t('SETTINGS_SCOPE_SHARED_IN_BROWSER');
+        const serverScope = installed ? t('SETTINGS_SCOPE_SERVER_SHARED_ON_DEVICE') : t('SETTINGS_SCOPE_SERVER_SHARED_IN_BROWSER');
 
         return [
             {
                 id: 'preferences',
                 label: t('SETTINGS_GROUP_PREFERENCES'),
                 pages: [
-                    { id: PAGES.INTERFACE, icon: 'grid', label: t('INTERFACE'), scope: savedScope },
-                    ...(profile.hasPremium ? [{ id: PAGES.CONTENT, icon: 'list', label: t('SETTINGS_CONTENT'), scope: null }] : []),
-                    { id: PAGES.PLAYER, icon: 'movies-outline', label: t('SETTINGS_NAV_PLAYER'), scope: savedScope },
-                    { id: PAGES.INTEGRATIONS, icon: 'link', label: t('SETTINGS_NAV_INTEGRATIONS'), scope: null },
+                    { id: PAGES.INTERFACE, icon: 'grid', label: t('INTERFACE'), scope: savedScope(), scopeAvatar: multi },
+                    ...(profile.hasPremium ? [{ id: PAGES.CONTENT, icon: 'list', label: t('SETTINGS_CONTENT'), scope: syncedScope, scopeAvatar: multi }] : []),
+                    { id: PAGES.PLAYER, icon: 'movies-outline', label: t('SETTINGS_NAV_PLAYER'), scope: savedScope(), scopeAvatar: multi },
+                    { id: PAGES.INTEGRATIONS, icon: 'link', label: t('SETTINGS_NAV_INTEGRATIONS'), scope: syncedScope, scopeAvatar: multi },
                 ],
             },
             {
                 id: 'device',
                 label: installed ? t('SETTINGS_GROUP_THIS_DEVICE') : t('SETTINGS_GROUP_THIS_BROWSER'),
                 pages: [
-                    { id: PAGES.DEVICE, icon: 'channels-outline', label: deviceLabel(), scope: null },
-                    { id: PAGES.STREAMING, icon: 'network', label: t('SETTINGS_NAV_STREAMING'), scope: null },
+                    { id: PAGES.DEVICE, icon: 'channels-outline', label: deviceLabel(), scope: multi ? sharedScope : null },
+                    { id: PAGES.STREAMING, icon: 'network', label: t('SETTINGS_NAV_STREAMING'), scope: multi ? serverScope : null },
                 ],
             },
             {
@@ -70,7 +81,7 @@ const useSettingsPages = () => {
                 ],
             },
         ];
-    }, [t, installed, platform.shell.active, platform.isMobile, profile.hasPremium, lockAvailable]);
+    }, [t, installed, platform.shell.active, platform.isMobile, profile.hasPremium, lockAvailable, multi, profileName]);
 
     const pages = useMemo(() => groups.flatMap(({ pages }) => pages), [groups]);
 
