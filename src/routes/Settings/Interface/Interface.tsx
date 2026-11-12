@@ -44,6 +44,10 @@ const Interface = ({ profile, spotlight }: Props) => {
                     <Scale {...interfaceSize} />
                 </Row>
             </Group>
+            {
+                profile.hasPremium &&
+                    <Appearance profile={profile} />
+            }
             <Group title={t('SETTINGS_SECTION_BOARD')}>
                 <SpotlightSettings profile={profile} spotlight={spotlight} />
             </Group>
@@ -61,10 +65,6 @@ const Interface = ({ profile, spotlight }: Props) => {
                         </Row>
                 }
             </Group>
-            {
-                profile.hasPremium &&
-                    <Appearance profile={profile} />
-            }
         </React.Fragment>
     );
 };
