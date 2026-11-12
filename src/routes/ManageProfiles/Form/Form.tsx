@@ -3,7 +3,7 @@
 import classNames from 'classnames';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useBinaryState, useProfile } from 'stremio/common';
+import { useBinaryState, useProfile, useProfiles } from 'stremio/common';
 import { Button, MultiselectMenu, PinCode, TextInput, Toggle } from 'stremio/components';
 import { Avatar } from 'stremio/components';
 import { useFormState } from './useFormState';
@@ -27,6 +27,7 @@ type Props = {
 const Form = ({ profile, addMode, contentSettings }: Props) => {
     const { t } = useTranslation();
     const account = useProfile();
+    const { userProfiles } = useProfiles();
     const installed = useInstalled();
     const profileLockTimeoutSelect = useProfileLockTimeout(account);
 
@@ -118,7 +119,7 @@ const Form = ({ profile, addMode, contentSettings }: Props) => {
                             : null
                     }
                     {
-                        !addMode && profile?.hasPin ?
+                        !addMode && (profile?.hasPin || (userProfiles?.length ?? 0) > 1) ?
                             <div className={styles['lock-timeout']}>
                                 <div className={classNames(styles['title'], styles['text-center'])}>
                                     {t('SETTINGS_PROFILE_LOCK_TIMEOUT')}
