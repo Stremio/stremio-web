@@ -6,7 +6,6 @@ import { useDiscord, usePlatform, useShortcuts } from 'stremio/common';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { PAGES } from './constants';
 import isTraktAuthenticated from './isTraktAuthenticated';
-import isProfileLockAvailable from './isProfileLockAvailable';
 import { isCacheLocationSupported } from './Streaming/useCacheLocation';
 import type { SettingsGroup } from './useSettingsPages';
 
@@ -56,6 +55,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
         const row = (page: string, rowId: string, label: string, keys = '', button = ''): Candidate => ({ terms: [`${label} ${keys} ${button}`], label, page, row: rowId });
         const premium = profile.hasPremium === true;
         const contentManageable = premium && currentProfile?.canManageAddons === true;
+        const lockProfile = userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster && userProfile.hasPin) ?? userProfiles?.find((userProfile: UserProfile) => userProfile.hasPin);
 
         const byPage: Record<string, Candidate[]> = {
             [PAGES.INTERFACE]: [
@@ -107,7 +107,6 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                     row(PAGES.DEVICE, 'esc', t('SETTINGS_FULLSCREEN_EXIT'), 'esc keyboard fullscreen'),
                 ] : []),
                 ...(shell.active && discord.available ? [row(PAGES.DEVICE, 'discord', t('SETTINGS_DISCORD'), 'rich presence rpc')] : []),
-                ...(isProfileLockAvailable(profile, userProfiles, currentProfile) ? [row(PAGES.DEVICE, 'profileLock', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock timeout security')] : []),
             ],
             [PAGES.STREAMING]: [
                 { terms: [`${t('SETTINGS_GROUP_STREAMING_SERVER')} url address`], label: t('SETTINGS_GROUP_STREAMING_SERVER'), page: PAGES.STREAMING, row: 'urls' },
@@ -121,6 +120,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
             [PAGES.PROFILES]: [
                 ...(userProfiles ?? []).map((userProfile: UserProfile) => ({ terms: [userProfile.name], label: userProfile.name, page: `${PAGES.PROFILES}/${userProfile._id}` })),
                 ...((userProfiles?.length ?? 0) < 6 ? [{ terms: [`${t('USER_PROFILES_ADD_PROFILE')} new create`], label: t('USER_PROFILES_ADD_PROFILE'), page: `${PAGES.PROFILES}/add` }] : []),
+                ...(lockProfile ? [row(`${PAGES.PROFILES}/${lockProfile._id}`, 'profileLock', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock timeout security')] : []),
             ],
             [PAGES.ACCOUNT]: [
                 auth !== null ?

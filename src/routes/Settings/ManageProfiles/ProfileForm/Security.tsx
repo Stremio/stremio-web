@@ -2,8 +2,11 @@
 
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PinCode } from 'stremio/components';
+import { useProfile } from 'stremio/common';
+import { MultiselectMenu, PinCode } from 'stremio/components';
 import { Group, Row, RowButton } from '../../components';
+import useInstalled from '../../useInstalled';
+import useProfileLockTimeout from '../useProfileLockTimeout';
 import styles from './Security.less';
 
 type Props = {
@@ -20,6 +23,9 @@ type Props = {
 
 const Security = ({ addMode, hasPin, pin, confirmPin, onPinChange, onConfirmPinChange, onSave, onRemove, onCancel }: Props) => {
     const { t } = useTranslation();
+    const account = useProfile();
+    const installed = useInstalled();
+    const profileLockTimeoutSelect = useProfileLockTimeout(account);
     const [open, setOpen] = useState(false);
 
     const complete = pin.join('').length === 4 && confirmPin.join('').length === 4;
@@ -76,6 +82,17 @@ const Security = ({ addMode, hasPin, pin, confirmPin, onPinChange, onConfirmPinC
                                 </div>
                         }
                     </div>
+            }
+            {
+                hasPin && !addMode &&
+                    <Row
+                        rowId={'profileLock'}
+                        label={t('SETTINGS_PROFILE_LOCK_TIMEOUT')}
+                        description={installed ? t('SETTINGS_SCOPE_SHARED_ON_DEVICE') : t('SETTINGS_SCOPE_SHARED_IN_BROWSER')}
+                        control={'wide'}
+                    >
+                        <MultiselectMenu className={'multiselect'} portal={true} {...profileLockTimeoutSelect} />
+                    </Row>
             }
         </Group>
     );
