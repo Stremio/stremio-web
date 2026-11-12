@@ -39,7 +39,7 @@ const Settings = () => {
     const ctx = useModelState({ model: 'ctx' });
     const streamingServer = useStreamingServer();
     const hubLayout = useMediaQuery(`(max-width: ${screenSizes.xsmall})`);
-    const { groups, pages } = useSettingsPages();
+    const { groups, pages, menuGroups } = useSettingsPages();
     const { avatarUrl } = useIdentity(profile);
     const trakt = useTraktAuth(profile);
     const dataExport = useAccountExport();
@@ -188,7 +188,7 @@ const Settings = () => {
     if (page === null) {
         content = (
             <Hub
-                groups={groups}
+                groups={menuGroups}
                 profile={profile}
                 streamingServer={streamingServer}
                 query={query}
@@ -225,7 +225,8 @@ const Settings = () => {
                 {
                     !hubLayout && page &&
                         <Menu
-                            groups={groups}
+                            groups={menuGroups}
+                            profile={profile}
                             selected={searching ? null : page.id}
                             query={query}
                             onQueryChange={onQueryChange}
