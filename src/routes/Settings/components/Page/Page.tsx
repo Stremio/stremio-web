@@ -10,20 +10,25 @@ type Props = {
     title: string,
     scope?: string | null,
     scopeAvatar?: string | null,
+    scopeIcon?: string,
+    back?: {
+        href: string,
+        label: string,
+    },
     onBack?: (event: React.MouseEvent<HTMLDivElement>) => void,
     children?: React.ReactNode,
 };
 
-const Page = ({ title, scope, scopeAvatar, onBack, children }: Props) => {
+const Page = ({ title, scope, scopeAvatar, scopeIcon, back, onBack, children }: Props) => {
     const { t } = useTranslation();
 
     return (
         <div className={styles['page']}>
             {
-                onBack &&
-                    <Button className={styles['back']} href={'#/settings'} title={t('SETTINGS')} data-back={true} onClick={onBack}>
+                (onBack || back) &&
+                    <Button className={styles['back']} href={back?.href ?? '#/settings'} title={back?.label ?? t('SETTINGS')} data-back={true} onClick={onBack}>
                         <Icon className={styles['icon']} name={'chevron-back'} />
-                        <div className={styles['label']}>{t('SETTINGS')}</div>
+                        <div className={styles['label']}>{back?.label ?? t('SETTINGS')}</div>
                     </Button>
             }
             <div className={styles['head']}>
@@ -36,7 +41,14 @@ const Page = ({ title, scope, scopeAvatar, onBack, children }: Props) => {
                         </div>
                 }
                 {
-                    scope && !scopeAvatar &&
+                    scope && !scopeAvatar && scopeIcon &&
+                        <div className={styles['scope-line']}>
+                            <Icon className={styles['scope-icon']} name={scopeIcon} />
+                            <p className={styles['scope']}>{scope}</p>
+                        </div>
+                }
+                {
+                    scope && !scopeAvatar && !scopeIcon &&
                         <p className={styles['scope']}>{scope}</p>
                 }
             </div>
