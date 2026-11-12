@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBinaryState, useProfile } from 'stremio/common';
-import { Button, PinCode, TextInput, Toggle } from 'stremio/components';
+import { Button, MultiselectMenu, PinCode, TextInput, Toggle } from 'stremio/components';
 import { Avatar } from 'stremio/components';
 import { useFormState } from './useFormState';
 import { useFormActions } from './useFormActions';
@@ -14,6 +14,8 @@ import Box from './Box';
 import Avatars from './Avatars';
 import Addons from './Addons';
 import ContentSettings from './ContentSettings';
+import useProfileLockTimeout from './useProfileLockTimeout';
+import useInstalled from '../../Settings/useInstalled';
 import styles from './Form.less';
 
 type Props = {
@@ -25,6 +27,8 @@ type Props = {
 const Form = ({ profile, addMode, contentSettings }: Props) => {
     const { t } = useTranslation();
     const account = useProfile();
+    const installed = useInstalled();
+    const profileLockTimeoutSelect = useProfileLockTimeout(account);
 
     const [showDeleteConfirmation, openDeleteConfirmation, closeDeleteConfirmation] = useBinaryState(false);
 
@@ -110,6 +114,19 @@ const Form = ({ profile, addMode, contentSettings }: Props) => {
                                         <Button onClick={handleRemovePin}>{t('USER_PROFILES_REMOVE_PIN')}</Button>
                                         : null
                                 }
+                            </div>
+                            : null
+                    }
+                    {
+                        !addMode && profile?.hasPin ?
+                            <div className={styles['lock-timeout']}>
+                                <div className={classNames(styles['title'], styles['text-center'])}>
+                                    {t('SETTINGS_PROFILE_LOCK_TIMEOUT')}
+                                </div>
+                                <div className={classNames(styles['description'], styles['text-center'])}>
+                                    {installed ? t('SETTINGS_SCOPE_SHARED_ON_DEVICE') : t('SETTINGS_SCOPE_SHARED_IN_BROWSER')}
+                                </div>
+                                <MultiselectMenu className={styles['multiselect']} portal={true} {...profileLockTimeoutSelect} />
                             </div>
                             : null
                     }

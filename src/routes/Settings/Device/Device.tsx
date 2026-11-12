@@ -5,9 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useDiscord, usePlatform } from 'stremio/common';
 import { MultiselectMenu, Toggle } from 'stremio/components';
 import { Group, Row } from '../components';
-import useProfileLockAvailable from '../useProfileLockAvailable';
 import useDeviceOptions from './useDeviceOptions';
-import useProfileLockTimeout from './useProfileLockTimeout';
 import styles from './Device.less';
 
 type Props = {
@@ -19,8 +17,6 @@ const Device = ({ profile }: Props) => {
     const platform = usePlatform();
     const { shell } = platform;
     const discord = useDiscord();
-    const profileLockAvailable = useProfileLockAvailable();
-    const profileLockTimeoutSelect = useProfileLockTimeout(profile);
 
     const {
         surroundSoundToggle,
@@ -88,14 +84,6 @@ const Device = ({ profile }: Props) => {
                                     <Toggle aria-label={t('SETTINGS_DISCORD')} {...discordRpcToggle} />
                                 </Row>
                         }
-                    </Group>
-            }
-            {
-                profileLockAvailable &&
-                    <Group title={t('SETTINGS_GROUP_PROFILE_LOCK')} supporters={true}>
-                        <Row rowId={'profileLock'} label={t('SETTINGS_PROFILE_LOCK_TIMEOUT')} control={'wide'}>
-                            <MultiselectMenu className={'multiselect'} portal={true} {...profileLockTimeoutSelect} />
-                        </Row>
                     </Group>
             }
         </React.Fragment>
