@@ -29,7 +29,7 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
     const { t } = useTranslation();
     const platform = usePlatform();
 
-    const { currentProfile } = useProfiles();
+    const { userProfiles, currentProfile } = useProfiles();
 
     const summaries = useMemo<Record<string, string | null>>(() => {
         const { settings } = profile;
@@ -71,9 +71,10 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
             [PAGES.INTEGRATIONS]: isTraktAuthenticated(profile) ? t('SETTINGS_SUMMARY_TRAKT_CONNECTED') : t('SETTINGS_SUMMARY_INTEGRATIONS'),
             [PAGES.DEVICE]: deviceSummary(),
             [PAGES.STREAMING]: streamingSummary(),
+            [PAGES.PROFILES]: t('SETTINGS_SUMMARY_PROFILES', { count: userProfiles?.length ?? 0 }),
             [PAGES.HELP]: t('SETTINGS_SUMMARY_HELP'),
         };
-    }, [t, profile, currentProfile?.canManageAddons, platform.shell.active, streamingServer.settings]);
+    }, [t, profile, currentProfile?.canManageAddons, userProfiles?.length, platform.shell.active, streamingServer.settings]);
 
     return (
         <div className={styles['hub']}>

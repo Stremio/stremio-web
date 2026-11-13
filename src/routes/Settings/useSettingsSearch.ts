@@ -6,7 +6,6 @@ import { useDiscord, usePlatform, useShortcuts } from 'stremio/common';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { PAGES } from './constants';
 import isTraktAuthenticated from './isTraktAuthenticated';
-import isProfileLockAvailable from './Interface/isProfileLockAvailable';
 import { isCacheLocationSupported } from './Streaming/useCacheLocation';
 import type { SettingsGroup } from './useSettingsPages';
 
@@ -56,6 +55,9 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
         const row = (page: string, rowId: string, label: string, keys = '', button = ''): Candidate => ({ terms: [`${label} ${keys} ${button}`], label, page, row: rowId });
         const premium = profile.hasPremium === true;
         const contentManageable = premium && currentProfile?.canManageAddons === true;
+        const accountAdmin = currentProfile?.isMaster !== false;
+        const showsLock = (userProfile: UserProfile) => (userProfiles?.length ?? 0) > 1 || userProfile.hasPin;
+        const lockProfile = userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster && showsLock(userProfile)) ?? userProfiles?.find(showsLock);
 
         const byPage: Record<string, Candidate[]> = {
             [PAGES.INTERFACE]: [
@@ -67,7 +69,6 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 row(PAGES.INTERFACE, 'spotlightRows', spotlightRowsLabel),
                 row(PAGES.INTERFACE, 'blur', t('SETTINGS_BLUR_UNWATCHED_IMAGE'), 'spoilers hide'),
                 row(PAGES.INTERFACE, 'gamepad', t('SETTINGS_GAMEPAD'), 'controller'),
-                ...(isProfileLockAvailable(profile, userProfiles, currentProfile) ? [row(PAGES.INTERFACE, 'profileLock', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock')] : []),
                 ...(premium ? [row(PAGES.INTERFACE, 'navigationStyle', t('SETTINGS_NAVIGATION_STYLE'), 'navbar menu')] : []),
             ],
             [PAGES.CONTENT]: [
@@ -118,17 +119,20 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 ...(serverReady ? [row(PAGES.STREAMING, 'torrent', t('SETTINGS_SERVER_TORRENT_PROFILE'), 'peers speed')] : []),
                 ...(serverReady && streamingServer.deviceInfo?.type === 'Ready' ? [row(PAGES.STREAMING, 'transcode', t('SETTINGS_TRANSCODE_PROFILE'), 'video convert')] : []),
             ],
+            [PAGES.PROFILES]: [
+                ...(userProfiles ?? []).map((userProfile: UserProfile) => ({ terms: [userProfile.name], label: userProfile.name, page: `${PAGES.PROFILES}/${userProfile._id}` })),
+                ...((userProfiles?.length ?? 0) < 6 ? [{ terms: [`${t('USER_PROFILES_ADD_PROFILE')} new create`], label: t('USER_PROFILES_ADD_PROFILE'), page: `${PAGES.PROFILES}/add` }] : []),
+                ...(lockProfile ? [row(`${PAGES.PROFILES}/${lockProfile._id}`, 'profileLock', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock timeout security')] : []),
+            ],
             [PAGES.ACCOUNT]: [
                 auth !== null ?
                     { terms: [t('LOG_OUT'), 'logout', 'sign out'], label: t('LOG_OUT'), page: PAGES.ACCOUNT }
                     :
                     { terms: [`${t('LOG_IN')} / ${t('SIGN_UP')}`, 'login', 'signup'], label: `${t('LOG_IN')} / ${t('SIGN_UP')}`, page: PAGES.ACCOUNT },
-                ...(premium && currentProfile?.isMaster ? [row(PAGES.ACCOUNT, 'profiles', t('USER_PROFILES_MANAGE_PROFILES'), 'pin kids')] : []),
-                ...(premium ? [row(PAGES.ACCOUNT, 'subscription', t('SETTINGS_MANAGE_SUBSCRIPTION'), 'supporters')] : []),
-                ...(auth?.user ? [row(PAGES.ACCOUNT, 'accountSettings', t('SETTINGS_ACCOUNT_SETTINGS'))] : []),
-                ...(auth?.user?.email ? [row(PAGES.ACCOUNT, 'password', t('PASSWORD'), 'reset login security', t('SETTINGS_CHANGE_PASSWORD'))] : []),
-                ...(auth?.user ? [
-                    row(PAGES.ACCOUNT, 'export', t('SETTINGS_DATA_EXPORT'), 'download gdpr backup', t('SETTINGS_DATA_EXPORT_BUTTON')),
+                ...(auth?.user && accountAdmin ? [row(PAGES.ACCOUNT, 'plan', premium ? t('SETTINGS_PLAN_SUPPORTERS') : t('SETTINGS_PLAN_FREE'), 'plan cancel subscription payment supporters account settings sessions billing', premium ? t('SETTINGS_MANAGE_SUBSCRIPTION') : t('SETTINGS_ACCOUNT_SETTINGS'))] : []),
+                ...(auth?.user?.email && accountAdmin ? [row(PAGES.ACCOUNT, 'password', t('PASSWORD'), 'reset login security', t('SETTINGS_CHANGE_PASSWORD'))] : []),
+                ...(auth?.user ? [row(PAGES.ACCOUNT, 'export', t('SETTINGS_DATA_EXPORT'), 'download gdpr backup', t('SETTINGS_DATA_EXPORT_BUTTON'))] : []),
+                ...(auth?.user && accountAdmin ? [
                     { terms: [`${t('SETTINGS_ACCOUNT_DELETION')} ${t('SETTINGS_DELETE_ACCOUNT')} delete remove close request`], label: t('SETTINGS_DELETE_ACCOUNT'), page: PAGES.ACCOUNT, row: 'deletion' },
                 ] : []),
             ],
