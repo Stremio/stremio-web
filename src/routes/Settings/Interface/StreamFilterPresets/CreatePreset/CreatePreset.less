@@ -1,24 +1,23 @@
 // Copyright (C) 2017-2025 Smart code 203358507
 
-@border-radius: 0.25rem;
+@field-height: 3rem;
+@tag-height: 2.75rem;
 
 .create-preset {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    margin-top: 1.5rem;
 
     .divider {
-        width: 100%;
         height: 1px;
-        background-color: var(--foreground-color-primary);
-        opacity: 0.2;
-        margin: 1rem 0;
+        background-color: var(--surface-background-color);
     }
 
     .title {
+        font-size: 0.875rem;
+        font-weight: 600;
         color: var(--foreground-color-primary);
-        font-size: 1rem;
-        margin-bottom: 1rem;
     }
 
     .input-group {
@@ -26,162 +25,149 @@
         flex-direction: column;
         gap: 0.5rem;
 
-        .label {
-            color: var(--foreground-color-primary);
-            opacity: 0.7;
+        > .label {
             font-size: 0.875rem;
+            line-height: 1.45;
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+
+        .field {
+            width: 100%;
+            height: @field-height;
+            padding: 0 1.5rem;
+            border-radius: @field-height;
+            border: var(--focus-outline-size) solid transparent;
+            background-color: var(--surface-background-color);
+            color: var(--foreground-color-primary);
+            cursor: text;
+
+            &::placeholder, .tag-input::placeholder {
+                color: var(--color-placeholder-text);
+            }
+
+            &:focus, &:focus-within {
+                border-color: var(--foreground-color-primary);
+            }
         }
 
         .tag-form {
-            width: fit-content;
             display: flex;
             align-items: center;
-            border-radius: @border-radius;
-            border: 2px solid transparent;
-            background-color: var(--surface-background-color);
-            color: var(--foreground-color-primary);
-            transition: 0.3s all ease-in-out;
+            gap: 0.5rem;
+            padding-right: 0.3rem;
 
             .tag-input {
-                min-width: 15rem;
                 flex: 1;
-                padding: 0.7rem 1.5rem;
+                min-width: 0;
+                height: 100%;
                 color: var(--foreground-color-primary);
-
-                &::placeholder {
-                    color: var(--color-placeholder-text);
-                }
             }
 
             .add {
+                flex: none;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border-radius: var(--border-radius);
-                padding: 0.5rem 0.75rem;
+                width: 2.25rem;
+                height: 2.25rem;
+                border-radius: 50%;
                 background-color: transparent;
                 color: var(--foreground-color-primary);
                 cursor: pointer;
-                transition: 0.3s all ease-in-out;
-                opacity: 0.5;
-
-                &:hover {
-                    opacity: 1;
-                }
 
                 .icon {
-                    width: 1rem;
-                    height: 1rem;
-                    color: var(--foreground-color-primary);
+                    width: 1.15rem;
+                    height: 1.15rem;
+                    opacity: 0.6;
                 }
-            }
 
-            &:hover {
-                border-color: var(--surface-background-color);
-            }
-
-            &:focus-within {
-                border-color: var(--foreground-color-primary);
-            }
-        }
-
-        .input {
-            width: fit-content;
-            min-width: 15rem;
-            display: flex;
-            padding: 0.7rem 1.5rem;
-            border-radius: @border-radius;
-            border: 2px solid transparent;
-            background-color: var(--surface-background-color);
-            color: var(--foreground-color-primary);
-            transition: 0.3s all ease-in-out;
-
-            &:hover {
-                border-color: var(--surface-background-color);
-            }
-
-            &:focus {
-                border-color: var(--foreground-color-primary);
-            }
-
-            &::placeholder {
-                color: var(--color-placeholder-text);
-            }
-        }
-    }
-
-    .tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-top: 0.5rem;
-
-        .tag {
-            padding: 0.25rem 0.75rem;
-            border-radius: @border-radius;
-            background-color: var(--surface-background-color);
-            color: var(--foreground-color-primary);
-            font-size: 0.875rem;
-            cursor: pointer;
-            transition: 0.3s all ease-in-out;
-            border: 2px solid transparent;
-
-            &:hover {
-                border: 2px solid var(--surface-background-color);
-            }
-
-            &.include {
-                background-color: color-mix(in srgb, var(--action-background-color) 20%, transparent);
-                color: var(--action-background-color);
-                
-                &.selected {
-                    border-color: var(--action-background-color);
-                }
-            }
-
-            &.exclude {
-                background-color: color-mix(in srgb, var(--danger-color) 20%, transparent);
-                color: var(--danger-color);
-
-                &.selected {
-                    border-color: var(--danger-color);
-                }
-            }
-
-            &.custom {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 0.5rem;
-                position: relative;
-
-                .label {
-                    margin-right: 1.25rem;
-                    font-size: 0.875rem;
-                }
-    
-                .remove-tag {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    border-radius: 50%;
-                    background-color: transparent;
-                    color: var(--foreground-color-primary);
-                    cursor: pointer;
-                    position: absolute;
-                    top: 50%;
-                    right: 0.5rem;
-                    transform: translateY(-50%);
-                    transition: 0.3s all ease-in-out;
-
-                    &:hover {
-                        background-color: var(--surface-background-color);
-                    }
+                &:hover, &:focus-visible {
+                    background-color: var(--surface-background-color);
 
                     .icon {
-                        width: 1rem;
-                        height: 1rem;
-                        fill: var(--foreground-color-primary);
+                        opacity: 1;
+                    }
+                }
+
+                &:focus-visible {
+                    outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+                    outline-offset: calc(-1 * var(--focus-outline-size));
+                }
+            }
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+
+            .tag {
+                flex: none;
+                display: flex;
+                align-items: center;
+                max-width: 100%;
+                height: @tag-height;
+                padding: 0 1.25rem;
+                border-radius: @tag-height;
+                font-weight: 500;
+                white-space: nowrap;
+                color: var(--foreground-color-primary);
+                background-color: var(--surface-background-color);
+
+                &:hover {
+                    outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+                }
+
+                &.include.selected {
+                    color: color-mix(in srgb, var(--action-background-color) 60%, var(--foreground-color-primary));
+                    background-color: color-mix(in srgb, var(--action-background-color) 20%, transparent);
+                }
+
+                &.exclude.selected {
+                    color: color-mix(in srgb, var(--danger-color) 60%, var(--foreground-color-primary));
+                    background-color: color-mix(in srgb, var(--danger-color) 20%, transparent);
+                }
+
+                &.custom {
+                    flex: 0 1 auto;
+                    min-width: 0;
+                    gap: 0.25rem;
+                    padding-right: 0.4rem;
+
+                    &:hover {
+                        outline: none;
+                    }
+
+                    .tag-label {
+                        min-width: 0;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                    }
+
+                    .remove-tag {
+                        flex: none;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 2rem;
+                        height: 2rem;
+                        border-radius: 50%;
+
+                        .icon {
+                            width: 0.85rem;
+                            height: 0.85rem;
+                            opacity: 0.7;
+                        }
+
+                        &:hover, &:focus-visible {
+                            background-color: var(--surface-background-color);
+
+                            .icon {
+                                opacity: 1;
+                            }
+                        }
                     }
                 }
             }
@@ -190,50 +176,7 @@
 
     .actions {
         display: flex;
-        justify-content: space-between;
-        padding: 0.5rem;
-
-        .cancel, .create {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 1rem;
-            height: 3rem;
-            color: var(--action-foreground-color);
-            border: 2px solid transparent;
-            border-radius: 2.5rem;
-            font-weight: 500;
-            transition: 0.3s all ease-in-out;
-            opacity: 0.5;
-
-            .icon {
-                width: 1.25rem;
-                height: 1.25rem;
-                color: var(--action-foreground-color);
-            }
-
-            &:hover {
-                opacity: 1;
-            }
-
-            &:active {
-                border: 2px solid var(--foreground-color-primary);
-            }
-        }
-
-        .create {
-            background-color: var(--action-background-color);
-            opacity: 1;
-
-            &:hover {
-                background-color: transparent;
-                border: 2px solid var(--foreground-color-primary);
-            }
-
-            &:global(.disabled) {
-                opacity: 0.3;
-            }
-        }
+        justify-content: flex-end;
+        gap: 0.5rem;
     }
 }
