@@ -8,6 +8,7 @@ import { useProfiles } from 'stremio/common/useProfiles';
 const useIdentity = (profile: Profile) => {
     const { t } = useTranslation();
     const { currentProfile } = useProfiles();
+    const usesProfiles = profile.hasPremium;
 
     const { avatarUrl } = useAvatar({
         profileAvatar: currentProfile?.avatar,
@@ -19,12 +20,12 @@ const useIdentity = (profile: Profile) => {
     const name = useMemo(() => {
         if (!profile.auth) return t('ANONYMOUS_USER');
 
-        if (profile.hasPremium && currentProfile?.name && !currentProfile.isMaster) return currentProfile.name;
+        if (usesProfiles && currentProfile?.name && !currentProfile.isMaster) return currentProfile.name;
 
         return profile.auth.user.email;
-    }, [t, profile.auth, profile.hasPremium, currentProfile?.name, currentProfile?.isMaster]);
+    }, [t, profile.auth, usesProfiles, currentProfile?.name, currentProfile?.isMaster]);
 
-    return { name, avatarUrl, currentProfile };
+    return { name, avatarUrl, currentProfile, usesProfiles };
 };
 
 export default useIdentity;

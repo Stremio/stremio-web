@@ -67,7 +67,7 @@ export default [
     },
     {
         id: 'settings',
-        path: '/settings/:page?',
+        path: '/settings/:page?/:profileId?/:section?',
         view: 3,
         element: <routes.Settings />,
     },

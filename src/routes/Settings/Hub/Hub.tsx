@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { interfaceLanguages, languageNames, usePlatform } from 'stremio/common';
 import { Button } from 'stremio/components';
+import { useProfiles } from 'stremio/common/useProfiles';
 import { SearchField } from '../components';
 import { PAGES } from '../constants';
 import AccountRow from '../AccountRow';
@@ -27,6 +28,8 @@ type Props = {
 const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, onOpenPage }: Props) => {
     const { t } = useTranslation();
     const platform = usePlatform();
+
+    const { userProfiles, currentProfile } = useProfiles();
 
     const summaries = useMemo<Record<string, string | null>>(() => {
         const { settings } = profile;
@@ -52,15 +55,26 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
             }
         };
 
+        const contentSummary = () => {
+            const groups = [
+                ...(profile.hasPremium && currentProfile?.canManageAddons ? [t('ORGANIZE_CONTENT')] : []),
+                ...(profile.hasPremium ? [t('SETTINGS_FILTER_STREAMS')] : []),
+            ];
+
+            return groups.length === 1 ? groups[0] : t('SETTINGS_SUMMARY_CONTENT');
+        };
+
         return {
             [PAGES.INTERFACE]: interfaceLanguage?.name ?? settings.interfaceLanguage,
+            [PAGES.CONTENT]: contentSummary(),
             [PAGES.PLAYER]: t('SETTINGS_SUMMARY_SUBTITLES', { language: subtitlesLanguage }),
             [PAGES.INTEGRATIONS]: isTraktAuthenticated(profile) ? t('SETTINGS_SUMMARY_TRAKT_CONNECTED') : t('SETTINGS_SUMMARY_INTEGRATIONS'),
             [PAGES.DEVICE]: deviceSummary(),
             [PAGES.STREAMING]: streamingSummary(),
+            [PAGES.PROFILES]: t('SETTINGS_SUMMARY_PROFILES', { count: userProfiles?.length ?? 0 }),
             [PAGES.HELP]: t('SETTINGS_SUMMARY_HELP'),
         };
-    }, [t, profile, platform.shell.active, streamingServer.settings]);
+    }, [t, profile, currentProfile?.canManageAddons, userProfiles?.length, platform.shell.active, streamingServer.settings]);
 
     return (
         <div className={styles['hub']}>

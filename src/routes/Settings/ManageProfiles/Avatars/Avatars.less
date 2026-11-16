@@ -1,0 +1,228 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+:import('~stremio/components/ModalDialog/styles.less') {
+    gravatar-modal-dialog: modal-dialog-container;
+    gravatar-modal-content: modal-dialog-content;
+    cancel-button-label: label;
+}
+
+.avatar-gallery {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+
+    padding: 0 1.25rem;
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .title {
+            margin: 2rem 0 1rem;
+            font-size: 1rem;
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+    }
+
+    .content {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        max-height: max-content;
+        overflow: visible;
+        interpolate-size: allow-keywords;
+        transition: max-height 0.4s ease;
+
+        &.collapsed {
+            max-height: 8rem;
+            overflow: hidden;
+            padding: 0.25rem;
+            margin: -0.25rem;
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+        }
+
+        .avatar {
+            width: 5rem;
+            height: 5rem;
+            margin: 2px;
+            border-radius: 2.5rem;
+            border: 3px solid transparent;
+            outline: 2px solid var(--surface-background-color);
+            opacity: 0.4;
+            transition: opacity 0.2s ease, outline-color 0.2s ease, transform 0.2s ease;
+
+            &:hover {
+                opacity: 0.75;
+                transform: scale(1.04);
+            }
+
+            &.selected {
+                outline: 2px solid var(--foreground-color-primary);
+                opacity: 1;
+                animation: avatar-selected 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+
+            &.gravatar {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0;
+                background-color: var(--surface-background-color);
+                color: var(--foreground-color-primary);
+                font-size: 2rem;
+                font-weight: 700;
+            }
+        }
+    }
+
+    .button-wrapper {
+        display: flex;
+        justify-content: center;
+
+        svg {
+            width: 1.5rem;
+            margin: 1rem;
+            color: var(--foreground-color-primary);
+            opacity: 0.4;
+            transition: transform 0.3s ease;
+        }
+
+        &.collapsed {
+            svg {
+                transform: rotate(180deg);
+            }
+        }
+    }
+}
+
+.gravatar-modal-container {
+    animation: gravatar-backdrop-in 0.15s ease-out both;
+
+    .gravatar-modal-dialog {
+        animation: gravatar-dialog-in 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .gravatar-modal-content {
+        width: 30rem;
+    }
+
+    .gravatar-dialog {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .gravatar-label {
+        margin-bottom: 0.5rem;
+        color: var(--color-placeholder-text);
+        font-size: 0.875rem;
+    }
+
+    .gravatar-input {
+        width: 100%;
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        outline-offset: calc(-1 * var(--focus-outline-size));
+        color: var(--foreground-color-primary);
+        background: var(--surface-background-color);
+
+        &:hover, &:focus {
+            outline: var(--focus-outline-size) solid var(--surface-background-color);
+        }
+    }
+
+    .cancel-button {
+        background-color: transparent;
+
+        &:hover, &:focus {
+            outline-color: var(--foreground-color-primary);
+        }
+
+        .cancel-button-label {
+            color: var(--foreground-color-primary);
+        }
+    }
+}
+
+@keyframes avatar-selected {
+    from {
+        transform: scale(0.92);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes gravatar-backdrop-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes gravatar-dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar-gallery {
+        .content {
+            transition: none;
+
+            &::after,
+            .avatar {
+                transition: none;
+            }
+
+            .avatar.selected {
+                animation: none;
+            }
+        }
+
+        .button-wrapper svg {
+            transition: none;
+        }
+    }
+
+    .gravatar-modal-container,
+    .gravatar-modal-container .gravatar-modal-dialog {
+        animation: none;
+    }
+}
+
+@media only screen and (max-width: @small) {
+    .avatar-gallery {
+        .content {
+            flex-direction: row;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .avatar-gallery {
+        padding: 0 1rem;
+    }
+
+    .gravatar-modal-container {
+        .gravatar-modal-content {
+            width: auto;
+        }
+    }
+}
