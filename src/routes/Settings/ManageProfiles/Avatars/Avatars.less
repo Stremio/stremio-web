@@ -34,8 +34,9 @@
         display: flex;
         flex-wrap: wrap;
         gap: 1rem;
-        max-height: 20rem;
+        max-height: max-content;
         overflow: visible;
+        interpolate-size: allow-keywords;
         transition: max-height 0.4s ease;
 
         &.collapsed {

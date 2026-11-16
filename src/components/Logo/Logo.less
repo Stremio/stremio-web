@@ -69,6 +69,18 @@
     }
 }
 
+:global(html[data-color-scheme="light"]) {
+    .logo {
+        .image {
+            filter: brightness(0);
+        }
+
+        &.revealed .image {
+            opacity: 0.88;
+        }
+    }
+}
+
 @media @desktop-short {
     .logo, .logo.small {
         height: ~"min(3.5rem, calc(16rem / var(--logo-ratio)), calc(6rem * var(--logo-root)))";

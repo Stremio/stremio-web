@@ -2,9 +2,9 @@
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
-@wireframe-bg: rgba(255, 255, 255, 0.04);
-@wireframe-element: rgba(255, 255, 255, 0.12);
-@wireframe-element-light: rgba(255, 255, 255, 0.08);
+@wireframe-bg: ~"color-mix(in srgb, var(--foreground-color-primary) 4%, transparent)";
+@wireframe-element: ~"color-mix(in srgb, var(--foreground-color-primary) 12%, transparent)";
+@wireframe-element-light: ~"color-mix(in srgb, var(--foreground-color-primary) 8%, transparent)";
 @card-radius: 0.75rem;
 @wireframe-radius: 0.35rem;
 
@@ -24,7 +24,7 @@
 
     @media (pointer: fine) {
         &:hover:not(.style-card-selected) {
-            border-color: rgba(255, 255, 255, 0.15);
+            border-color: color-mix(in srgb, var(--foreground-color-primary) 15%, transparent);
         }
     }
 }
