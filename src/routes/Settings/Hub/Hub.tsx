@@ -57,8 +57,8 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
 
         const contentSummary = () => {
             const groups = [
-                ...(profile.hasPremium && currentProfile?.canManageAddons ? [t('ORGANIZE_CONTENT')] : []),
-                ...(profile.hasPremium ? [t('SETTINGS_FILTER_STREAMS')] : []),
+                ...(profile.features.catalogWeights && currentProfile?.canManageAddons ? [t('ORGANIZE_CONTENT')] : []),
+                ...(profile.features.streamPresets ? [t('SETTINGS_FILTER_STREAMS')] : []),
             ];
 
             return groups.length === 1 ? groups[0] : t('SETTINGS_SUMMARY_CONTENT');

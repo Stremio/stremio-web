@@ -13,7 +13,7 @@ const useAccountMenu = (onClose: () => void) => {
     const navigate = useNavigate();
     const { transport } = useCore();
     const profile = useProfile();
-    const { currentProfile } = useProfiles();
+    const { currentProfile, profilesAvailable } = useProfiles();
     const { handlePlayUrl } = usePlayUrl();
     const toast = useToast();
     const { avatarUrl } = useAvatar({
@@ -23,8 +23,8 @@ const useAccountMenu = (onClose: () => void) => {
         anonymous: !profile.auth,
     });
     const profileName = !profile.auth ? t('ANONYMOUS_USER') :
-        profile.hasPremium && currentProfile?.name ? currentProfile.name : profile.auth.user.email;
-    const showAddons = !(profile.hasPremium && currentProfile?.canManageAddons === false);
+        profilesAvailable && currentProfile?.name ? currentProfile.name : profile.auth.user.email;
+    const showAddons = !(profilesAvailable && currentProfile?.canManageAddons === false);
 
     const logout = useCallback(() => {
         transport.dispatch({ action: 'Ctx', args: { action: 'Logout' } });
@@ -50,7 +50,7 @@ const useAccountMenu = (onClose: () => void) => {
         }
     }, [handlePlayUrl, toast, onClose]);
 
-    return { profile, avatarUrl, profileName, showAddons, logout, handleAuth, playClipboard };
+    return { profile, avatarUrl, profileName, showAddons, profilesAvailable, logout, handleAuth, playClipboard };
 };
 
 export default useAccountMenu;

@@ -7,8 +7,7 @@ import { useProfiles } from 'stremio/common/useProfiles';
 
 const useIdentity = (profile: Profile) => {
     const { t } = useTranslation();
-    const { currentProfile } = useProfiles();
-    const usesProfiles = profile.hasPremium;
+    const { currentProfile, profilesAvailable: usesProfiles } = useProfiles();
 
     const { avatarUrl } = useAvatar({
         profileAvatar: currentProfile?.avatar,

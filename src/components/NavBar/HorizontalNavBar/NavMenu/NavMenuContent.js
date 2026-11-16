@@ -16,7 +16,7 @@ const styles = require('./styles.less');
 
 const NavMenuContent = ({ onClick, onClose }) => {
     const { t } = useTranslation();
-    const { profile, avatarUrl, profileName, showAddons, handleAuth, playClipboard } = useAccountMenu(onClose);
+    const { profile, avatarUrl, profileName, showAddons, profilesAvailable, handleAuth, playClipboard } = useAccountMenu(onClose);
     const streamingServer = useStreamingServer();
     const install = useInstallPrompt();
     const streamingServerWarningDismissed = React.useMemo(() => {
@@ -37,7 +37,7 @@ const NavMenuContent = ({ onClick, onClose }) => {
                     </div>
                     <div className={styles['buttons-container']}>
                         {
-                            profile.hasPremium && profile.auth !== null ?
+                            profilesAvailable && profile.auth !== null ?
                                 <Button className={styles['button-container']} title={t('USER_PROFILES_SWITCH_PROFILE')} href={'#/user-profiles'}>
                                     <Icon name={'replay'} />
                                     <div className={styles['label']}>{t('USER_PROFILES_SWITCH_PROFILE')}</div>
@@ -77,11 +77,11 @@ const NavMenuContent = ({ onClick, onClose }) => {
                         null
                 }
                 {
-                    profile.hasPremium ?
+                    profile.features.downloads ?
                         <Button className={styles['nav-menu-option-container']} title={ t('DOWNLOADS') } href={'#/downloads'}>
                             <Icon className={styles['icon']} name={'download'} />
                             <div className={styles['nav-menu-option-label']}>{ t('DOWNLOADS') }</div>
-                            <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} />
+                            { profile.hasPremium && <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} /> }
                         </Button>
                         : null
                 }

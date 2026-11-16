@@ -26,9 +26,9 @@ const useSettingsPages = () => {
     const platform = usePlatform();
     const profile = useProfile();
     const installed = useInstalled();
-    const { userProfiles, currentProfile } = useProfiles();
+    const { userProfiles, currentProfile, profilesAvailable } = useProfiles();
     const multi = (userProfiles?.length ?? 0) > 1;
-    const canManageProfiles = profile.hasPremium && profile.auth !== null && !profile.auth.user.parent_id;
+    const canManageProfiles = profilesAvailable && profile.auth !== null && !profile.auth.user.parent_id;
     const profileName = currentProfile?.name ?? '';
 
     const groups = useMemo<SettingsGroup[]>(() => {
@@ -46,7 +46,7 @@ const useSettingsPages = () => {
                 label: t('SETTINGS_GROUP_PREFERENCES'),
                 pages: [
                     { id: PAGES.INTERFACE, icon: 'grid', label: t('INTERFACE'), scope: savedScope(), scopeAvatar: multi },
-                    ...(profile.hasPremium ? [{ id: PAGES.CONTENT, icon: 'list', label: t('SETTINGS_CONTENT'), scope: syncedScope, scopeAvatar: multi }] : []),
+                    ...(profile.features.catalogWeights || profile.features.streamPresets ? [{ id: PAGES.CONTENT, icon: 'list', label: t('SETTINGS_CONTENT'), scope: syncedScope, scopeAvatar: multi }] : []),
                     { id: PAGES.PLAYER, icon: 'movies-outline', label: t('SETTINGS_NAV_PLAYER'), scope: savedScope(), scopeAvatar: multi },
                     { id: PAGES.INTEGRATIONS, icon: 'link', label: t('SETTINGS_NAV_INTEGRATIONS'), scope: syncedScope, scopeAvatar: multi },
                 ],
@@ -76,7 +76,7 @@ const useSettingsPages = () => {
                 ],
             },
         ];
-    }, [t, installed, platform.shell.active, platform.isMobile, profile.hasPremium, multi, profileName, canManageProfiles]);
+    }, [t, installed, platform.shell.active, platform.isMobile, profile.features.catalogWeights, profile.features.streamPresets, multi, profileName, canManageProfiles]);
 
     const pages = useMemo(() => groups.flatMap(({ pages }) => pages), [groups]);
 

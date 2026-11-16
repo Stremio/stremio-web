@@ -43,7 +43,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
     const platform = usePlatform();
     const discord = useDiscord();
     const { grouped: shortcutGroups } = useShortcuts();
-    const { userProfiles, currentProfile } = useProfiles();
+    const { userProfiles, currentProfile, maxProfiles } = useProfiles();
 
     const candidates = useMemo(() => {
         const { shell } = platform;
@@ -54,7 +54,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
         const spotlightRowsLabel = spotlightPicks > 1 ? t('SETTINGS_SPOTLIGHT_SHOW_ROWS') : t('SETTINGS_SPOTLIGHT_SHOW_ROW');
         const row = (page: string, rowId: string, label: string, keys = '', button = ''): Candidate => ({ terms: [`${label} ${keys} ${button}`], label, page, row: rowId });
         const premium = profile.hasPremium === true;
-        const contentManageable = premium && currentProfile?.canManageAddons === true;
+        const canManageAddons = currentProfile?.canManageAddons === true;
         const accountAdmin = currentProfile?.isMaster !== false;
         const showsLock = (userProfile: UserProfile) => (userProfiles?.length ?? 0) > 1 || userProfile.hasPin;
         const lockProfile = userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster && showsLock(userProfile)) ?? userProfiles?.find(showsLock);
@@ -72,11 +72,9 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 ...(premium ? [row(PAGES.INTERFACE, 'navigationStyle', t('SETTINGS_NAVIGATION_STYLE'), 'navbar menu')] : []),
             ],
             [PAGES.CONTENT]: [
-                ...(contentManageable ? [
-                    row(PAGES.CONTENT, 'organize', t('ORGANIZE_CONTENT'), 'catalogs hide reorder rename'),
-                    row(PAGES.CONTENT, 'cinemeta', t('SETTINGS_CINEMETA_CONFIG'), 'catalogs', t('ADDON_CONFIGURE')),
-                ] : []),
-                ...(premium ? [row(PAGES.CONTENT, 'streamPresets', t('SETTINGS_FILTER_STREAMS'), 'presets tags')] : []),
+                ...(profile.features.catalogWeights && canManageAddons ? [row(PAGES.CONTENT, 'organize', t('ORGANIZE_CONTENT'), 'catalogs hide reorder rename')] : []),
+                ...(profile.features.catalogWeights && premium && canManageAddons ? [row(PAGES.CONTENT, 'cinemeta', t('SETTINGS_CINEMETA_CONFIG'), 'catalogs', t('ADDON_CONFIGURE'))] : []),
+                ...(profile.features.streamPresets ? [row(PAGES.CONTENT, 'streamPresets', t('SETTINGS_FILTER_STREAMS'), 'presets tags')] : []),
             ],
             [PAGES.PLAYER]: [
                 row(PAGES.PLAYER, 'subLang', t('SETTINGS_SUBTITLES_LANGUAGE'), 'captions'),
@@ -121,7 +119,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
             ],
             [PAGES.PROFILES]: [
                 ...(userProfiles ?? []).map((userProfile: UserProfile) => ({ terms: [userProfile.name], label: userProfile.name, page: `${PAGES.PROFILES}/${userProfile._id}` })),
-                ...((userProfiles?.length ?? 0) < 6 ? [{ terms: [`${t('USER_PROFILES_ADD_PROFILE')} new create`], label: t('USER_PROFILES_ADD_PROFILE'), page: `${PAGES.PROFILES}/add` }] : []),
+                ...((userProfiles?.length ?? 0) < maxProfiles ? [{ terms: [`${t('USER_PROFILES_ADD_PROFILE')} new create`], label: t('USER_PROFILES_ADD_PROFILE'), page: `${PAGES.PROFILES}/add` }] : []),
                 ...(lockProfile ? [row(`${PAGES.PROFILES}/${lockProfile._id}`, 'profileLock', t('SETTINGS_PROFILE_LOCK_TIMEOUT'), 'pin lock timeout security')] : []),
             ],
             [PAGES.ACCOUNT]: [
@@ -165,7 +163,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 ...(byPage[page.id] ?? []).map((candidate) => ({ ...candidate, crumb })),
             ];
         }));
-    }, [t, groups, platform, discord.available, profile, streamingServer, shortcutGroups, spotlightPicks, userProfiles, currentProfile]);
+    }, [t, groups, platform, discord.available, profile, streamingServer, shortcutGroups, spotlightPicks, userProfiles, currentProfile, maxProfiles]);
 
     return useMemo<SearchResult[]>(() => {
         const tokens = toWords(query);

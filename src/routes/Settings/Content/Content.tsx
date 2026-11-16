@@ -21,8 +21,6 @@ const Content = ({ profile, ctx }: Props) => {
     const installed = useInstalled();
     const openCinemetaConfig = useCinemetaConfig(profile);
 
-    const contentManageable = profile.hasPremium && currentProfile?.canManageAddons;
-
     const presetsScope = () => {
         if ((userProfiles?.length ?? 0) > 1) {
             const name = currentProfile?.name ?? '';
@@ -35,22 +33,25 @@ const Content = ({ profile, ctx }: Props) => {
     return (
         <React.Fragment>
             {
-                contentManageable &&
-                    <Group rowId={'organize'} title={t('ORGANIZE_CONTENT')} description={t('CONTENT_SETTINGS_DESCRIPTION')} supporters={true} padded={true}>
+                profile.features.catalogWeights && currentProfile?.canManageAddons &&
+                    <Group rowId={'organize'} title={t('ORGANIZE_CONTENT')} description={t('CONTENT_SETTINGS_DESCRIPTION')} supporters={profile.hasPremium} padded={true}>
                         <ContentSettings ctx={ctx} />
-                        <div className={styles['footer']} data-row={'cinemeta'}>
-                            <div className={styles['label']}>{t('SETTINGS_CINEMETA_CONFIG')}</div>
-                            <RowButton label={t('ADDON_CONFIGURE')} external={true} onClick={openCinemetaConfig} />
-                        </div>
+                        {
+                            profile.hasPremium &&
+                                <div className={styles['footer']} data-row={'cinemeta'}>
+                                    <div className={styles['label']}>{t('SETTINGS_CINEMETA_CONFIG')}</div>
+                                    <RowButton label={t('ADDON_CONFIGURE')} external={true} onClick={openCinemetaConfig} />
+                                </div>
+                        }
                     </Group>
             }
             {
-                profile.hasPremium &&
+                profile.features.streamPresets &&
                     <Group
                         rowId={'streamPresets'}
                         title={t('SETTINGS_FILTER_STREAMS')}
                         description={presetsScope()}
-                        supporters={true}
+                        supporters={profile.hasPremium}
                         padded={true}
                     >
                         <StreamFilterPresets ctx={ctx} />

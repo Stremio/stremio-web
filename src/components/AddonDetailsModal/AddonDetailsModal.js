@@ -59,7 +59,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
         addonDetails.remoteAddon?.content.type === 'Ready' &&
         !addonDetails.remoteAddon.content.content.manifest.behaviorHints.configurationRequired
     );
-    const addonCheckboxes = React.useMemo(() => profile.hasPremium && currentProfile?.isMaster && userProfiles.length > 1 && canToggleAddon ? [
+    const addonCheckboxes = React.useMemo(() => profile.features.profiles && currentProfile?.isMaster && userProfiles.length > 1 && canToggleAddon ? [
         {
             label: t('ADDON_APPLY_FOR_ALL_PROFILES'),
             checked: applyForAll,

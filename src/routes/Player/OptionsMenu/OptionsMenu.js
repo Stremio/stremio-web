@@ -5,19 +5,18 @@ const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
 const { useCore } = require('stremio/core');
-const { usePlatform, useToast, useStreamingServer } = require('stremio/common');
+const { usePlatform, useProfile, useToast, useStreamingServer } = require('stremio/common');
 const { default: ensureVideoDownloadUrl } = require('stremio/common/ensureVideoDownloadUrl');
 const { default: usePlayOnDevice } = require('../usePlayOnDevice');
 const Option = require('./Option');
 const styles = require('./styles');
-const { default: useSupporters } = require('stremio/common/useSupporters');
 
 const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }, ref) => {
     const { t } = useTranslation();
     const core = useCore();
     const platform = usePlatform();
     const toast = useToast();
-    const premium = useSupporters();
+    const profile = useProfile();
     const streamingServer = useStreamingServer();
     const { streamingUrl, playOnDevice } = usePlayOnDevice(stream);
     const [downloadUrl, magnetUrl] = React.useMemo(() => {
@@ -68,7 +67,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
     }, [streamingUrl, downloadUrl]);
 
     const onDownloadVideoButtonClick = React.useCallback(() => {
-        if (premium) {
+        if (profile.features.downloads) {
             core.transport.dispatch({
                 action: 'StreamingServer',
                 args: {
@@ -81,7 +80,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
                 platform.openExternal(downloadUrl);
             }
         }
-    }, [downloadUrl, premium]);
+    }, [downloadUrl, profile.features.downloads]);
 
     const onCopyMagnetButtonClick = React.useCallback(() => {
         if (magnetUrl) {

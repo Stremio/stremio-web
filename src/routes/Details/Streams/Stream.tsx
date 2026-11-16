@@ -9,6 +9,7 @@ import Image from 'stremio/components/Image';
 import Popup from 'stremio/components/Popup';
 import ProgressBar from 'stremio/components/ProgressBar';
 import useToast from 'stremio/common/Toast/useToast';
+import useProfile from 'stremio/common/useProfile';
 import useStreamingServer from 'stremio/common/useStreamingServer';
 import ensureVideoDownloadUrl from 'stremio/common/ensureVideoDownloadUrl';
 import { useCore } from 'stremio/core';
@@ -45,6 +46,7 @@ const Stream = ({ className, stream, addonName, videoId, videoReleased, canMarkW
     const { t } = useTranslation();
     const toast = useToast();
     const core = useCore();
+    const profile = useProfile();
     const streamingServer = useStreamingServer();
     const { open, closeMenu, labelProps, menuProps } = useRowMenu();
     const { href, target, download, external, play } = useStreamPlay(stream, { videoId, videoReleased, canMarkWatched, onPlay });
@@ -194,7 +196,7 @@ const Stream = ({ className, stream, addonName, videoId, videoReleased, canMarkW
                     null
             }
             {
-                !card && downloadLink && streamingServer.ipcKey !== null ?
+                !card && profile.features.downloads && downloadLink && streamingServer.ipcKey !== null ?
                     <Button className={styles['menu-option']} title={t('CTX_DOWNLOAD_VIDEO')} onClick={onDownload}>
                         <Icon className={styles['menu-icon']} name={'download'} />
                         <div className={styles['menu-label']}>{t('CTX_DOWNLOAD_VIDEO')}</div>
@@ -212,7 +214,7 @@ const Stream = ({ className, stream, addonName, videoId, videoReleased, canMarkW
                     null
             }
         </div>
-    ), [menuProps, stream.description, href, target, download, onMenuPlay, externalPlayer, onCopy, card, downloadLink, streamingServer.ipcKey, onDownload, t]);
+    ), [menuProps, stream.description, href, target, download, onMenuPlay, externalPlayer, onCopy, card, profile.features.downloads, downloadLink, streamingServer.ipcKey, onDownload, t]);
 
     return (
         <Popup

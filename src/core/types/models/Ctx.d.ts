@@ -11,7 +11,13 @@ type Auth = {
         },
         isNewUser: boolean,
         premium_expire: Date | null,
-        parent_id: string
+        parent_id: string,
+        features?: {
+            profiles: number,
+            catalogWeights: boolean,
+            streamPresets: boolean,
+            downloads: boolean,
+        },
     },
 };
 
@@ -75,6 +81,12 @@ type Profile = {
     settings: Settings,
     addons: Addon[],
     hasPremium: boolean,
+    features: {
+        profiles: boolean,
+        catalogWeights: boolean,
+        streamPresets: boolean,
+        downloads: boolean,
+    },
     addonsLocked: boolean,
 };
 
@@ -137,6 +149,7 @@ type UserProfile = {
     isMaster?: boolean;
     selected?: boolean;
     canManageAddons: boolean;
+    locked: boolean;
     addons?: Addon[];
     contentSettings?: ContentSettings;
 };

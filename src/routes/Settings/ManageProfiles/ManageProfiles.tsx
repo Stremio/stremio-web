@@ -10,8 +10,6 @@ import ProfileForm from './ProfileForm';
 import Customize from './Customize';
 import styles from './ManageProfiles.less';
 
-const MAX_PROFILES = 6;
-
 type Props = {
     profileId?: string,
     section?: string,
@@ -20,7 +18,7 @@ type Props = {
 
 const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
     const { t } = useTranslation();
-    const { userProfiles } = useProfiles();
+    const { userProfiles, maxProfiles } = useProfiles();
 
     const id = profileId ?? userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster)?._id ?? '';
     const addMode = id === 'add';
@@ -29,7 +27,7 @@ const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
     const contentSettings = profilesManager?.profileData?.contentSettings;
     const profiles: UserProfile[] = profilesManager?.profiles ?? userProfiles ?? [];
     const loaded = profile?._id === id;
-    const atLimit = profiles.length >= MAX_PROFILES;
+    const atLimit = profiles.length >= maxProfiles;
 
     if (section === 'addons' && loaded && profile.isMaster === false) {
         return (
@@ -49,7 +47,7 @@ const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
             <ProfileStrip profiles={profiles} selected={id} canAdd={!atLimit} />
             {
                 atLimit &&
-                    <p className={styles['limit']}>{t('SETTINGS_PROFILES_LIMIT', { count: MAX_PROFILES })}</p>
+                    <p className={styles['limit']}>{t('SETTINGS_PROFILES_LIMIT', { count: maxProfiles })}</p>
             }
             {
                 (addMode || loaded) &&

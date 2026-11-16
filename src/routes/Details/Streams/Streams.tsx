@@ -136,7 +136,7 @@ const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisod
                 streams.length === 0 ?
                     <div className={styles['message']}>
                         {episodePicker}
-                        <Message label={profile?.hasPremium === true ? t('CONTENT_SETTINGS_NO_STREAMS_HINT') : t('ERR_NO_ADDONS_FOR_STREAMS')} />
+                        <Message label={profile.features.catalogWeights ? t('CONTENT_SETTINGS_NO_STREAMS_HINT') : t('ERR_NO_ADDONS_FOR_STREAMS')} />
                     </div>
                     :
                     total === 0 && loadingCount === 0 ?
