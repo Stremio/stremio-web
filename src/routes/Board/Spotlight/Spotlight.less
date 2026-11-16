@@ -135,3 +135,9 @@
         transition: none;
     }
 }
+
+@media @desktop {
+    :global(html[data-color-scheme="light"]) .spotlight .art .scrim {
+        background: linear-gradient(90deg, color-mix(in srgb, @scrim-color 97%, transparent) 0%, color-mix(in srgb, @scrim-color 90%, transparent) 24%, color-mix(in srgb, @scrim-color 58%, transparent) 42%, color-mix(in srgb, @scrim-color 16%, transparent) 60%, color-mix(in srgb, @scrim-color 0%, transparent) 74%);
+    }
+}
