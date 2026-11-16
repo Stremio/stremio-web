@@ -49,6 +49,12 @@
             opacity: 0.6;
         }
     }
+
+    .actions {
+        flex: none;
+        display: flex;
+        gap: 0.5rem;
+    }
 }
 
 section.danger {
@@ -81,6 +87,10 @@ section.danger {
 
         > :last-child {
             flex: 1 1 100%;
+        }
+
+        .actions > * {
+            flex: 1;
         }
     }
 

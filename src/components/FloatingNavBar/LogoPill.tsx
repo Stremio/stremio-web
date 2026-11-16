@@ -2,31 +2,38 @@
 
 import React, { memo, useCallback } from 'react';
 import classnames from 'classnames';
+import { useTranslation } from 'react-i18next';
 import { default as Icon } from '@stremio/stremio-icons/react';
 import { useNavigate } from 'react-router';
+import Button from 'stremio/components/Button';
 import styles from './FloatingNavBar.less';
 
-const LOGO_SRC = require('/assets/images/stremio_symbol.png');
+const SYMBOL_SRC = require('/assets/images/stremio_symbol.png');
 
 type Props = {
     backButton?: boolean;
 };
 
 const LogoPill = memo(({ backButton }: Props) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
 
     const onBack = useCallback(() => {
         navigate(-1);
     }, [navigate]);
 
+    if (backButton) {
+        return (
+            <Button className={classnames(styles['round'], styles['brand'])} aria-label={t('BACK')} tabIndex={-1} onClick={onBack}>
+                <Icon className={styles['icon']} name={'chevron-back'} />
+            </Button>
+        );
+    }
+
     return (
-        <div className={classnames(styles['logo-pill'], { [styles['logo-pill-back']]: backButton, [styles['logo-pill-symbol']]: !backButton })} onClick={backButton ? onBack : undefined} style={backButton ? { cursor: 'pointer' } : undefined}>
-            {backButton ? (
-                <Icon className={styles['logo-back-icon']} name={'chevron-back'} />
-            ) : (
-                <img className={styles['logo-image']} src={LOGO_SRC} alt={' '} />
-            )}
-        </div>
+        <Button className={styles['brand']} href={'#/'} aria-label={'Stremio'} tabIndex={-1}>
+            <img className={styles['symbol']} src={SYMBOL_SRC} alt={' '} />
+        </Button>
     );
 });
 

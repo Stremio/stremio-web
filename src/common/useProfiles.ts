@@ -17,6 +17,7 @@ export const useProfiles = () => {
     }, [userProfiles]);
 
     const profilesAvailable = ctx.profile.features.profiles || (userProfiles?.length ?? 0) > 1;
+    const maxProfiles = ctx.profile.auth?.user?.features?.profiles ?? (ctx.profile.hasPremium ? 6 : 1);
 
     const createProfile = useCallback((cloneAddons: boolean, canManageAddons: boolean, name?: string, pin?: string, avatar?: number, gravatarHash?: string) => {
         const result = transport.dispatch({
@@ -112,6 +113,7 @@ export const useProfiles = () => {
         userProfiles,
         currentProfile,
         profilesAvailable,
+        maxProfiles,
         createProfile,
         updateProfile,
         deleteProfile,

@@ -25,7 +25,6 @@ const useAccountMenu = (onClose: () => void) => {
     const profileName = !profile.auth ? t('ANONYMOUS_USER') :
         profilesAvailable && currentProfile?.name ? currentProfile.name : profile.auth.user.email;
     const showAddons = !(profilesAvailable && currentProfile?.canManageAddons === false);
-    const canManageProfiles = profilesAvailable && profile.auth !== null && !profile.auth.user.parent_id;
 
     const logout = useCallback(() => {
         transport.dispatch({ action: 'Ctx', args: { action: 'Logout' } });
@@ -51,7 +50,7 @@ const useAccountMenu = (onClose: () => void) => {
         }
     }, [handlePlayUrl, toast, onClose]);
 
-    return { profile, avatarUrl, profileName, showAddons, canManageProfiles, profilesAvailable, logout, handleAuth, playClipboard };
+    return { profile, avatarUrl, profileName, showAddons, profilesAvailable, logout, handleAuth, playClipboard };
 };
 
 export default useAccountMenu;

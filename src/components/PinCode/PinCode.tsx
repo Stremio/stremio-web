@@ -8,6 +8,7 @@ import classNames from 'classnames';
 const CODE_LENGTH = 4;
 
 interface Props {
+    className?: string,
     value: string[];
     onChange: (code: string[]) => void;
     size?: 'regular' | 'small',
@@ -58,7 +59,7 @@ const PinCode = (props: Props) => {
     }, [hasError]);
 
     return (
-        <div className={styles['wrapper']}>
+        <div className={classNames(props.className, styles['wrapper'])}>
             <div className={styles['pin-code']}>
                 {Array.from({ length: CODE_LENGTH }).map((_, i) => (
                     <TextInput

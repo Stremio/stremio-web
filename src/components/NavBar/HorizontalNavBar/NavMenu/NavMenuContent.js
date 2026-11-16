@@ -16,7 +16,7 @@ const styles = require('./styles.less');
 
 const NavMenuContent = ({ onClick, onClose }) => {
     const { t } = useTranslation();
-    const { profile, avatarUrl, profileName, showAddons, canManageProfiles, profilesAvailable, handleAuth, playClipboard } = useAccountMenu(onClose);
+    const { profile, avatarUrl, profileName, showAddons, profilesAvailable, handleAuth, playClipboard } = useAccountMenu(onClose);
     const streamingServer = useStreamingServer();
     const install = useInstallPrompt();
     const streamingServerWarningDismissed = React.useMemo(() => {
@@ -63,15 +63,6 @@ const NavMenuContent = ({ onClick, onClose }) => {
                     null
             }
             <div className={styles['nav-menu-section']}>
-                {
-                    canManageProfiles ?
-                        <Button className={styles['nav-menu-option-container']} title={t('USER_PROFILES_MANAGE_PROFILES')} href={'#/manage-profiles'}>
-                            <Icon className={styles['icon']} name={'person-outline-edit'} />
-                            <div className={styles['nav-menu-option-label']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
-                            { profile.hasPremium && <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} /> }
-                        </Button>
-                        : null
-                }
                 <Button className={styles['nav-menu-option-container']} title={ t('SETTINGS') } href={'#/settings'}>
                     <Icon className={styles['icon']} name={'settings'} />
                     <div className={styles['nav-menu-option-label']}>{ t('SETTINGS') }</div>

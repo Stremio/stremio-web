@@ -112,6 +112,8 @@ const App = () => {
 
         if (typeof profile.settings?.interfaceTheme === 'string') {
             themes.set(profile.settings.interfaceTheme);
+            const theme = themes.list().find(({ manifest }) => manifest.id === profile.settings.interfaceTheme);
+            document.documentElement.setAttribute('data-color-scheme', theme?.manifest.scheme ?? 'dark');
         }
 
         if (typeof profile.settings?.gamepadSupport === 'boolean') {
@@ -148,6 +150,15 @@ const App = () => {
                 action: 'Ctx',
                 args: {
                     action: 'PullNotifications'
+                }
+            });
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'RemoteConfig',
+                    args: {
+                        action: 'Pull'
+                    }
                 }
             });
         };
