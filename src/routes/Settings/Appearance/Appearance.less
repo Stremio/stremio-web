@@ -368,7 +368,7 @@
     }
 
     .preview {
-        --preview-rem: calc(100cqw / 24.375);
+        --preview-rem: calc(100cqw * 14 / 390);
         width: auto;
         height: 11rem;
         aspect-ratio: 390 / 844;
@@ -376,16 +376,17 @@
     }
 
     .preview-content {
-        padding-left: calc(1.3 * @r);
+        padding-right: calc(1 * @r);
+        padding-left: calc(1.5 * @r);
     }
 
     .preview-poster {
         flex: none;
-        width: calc(6.1 * @r);
+        width: calc(7 * @r);
     }
 
     .preview-posters {
-        gap: calc(0.9 * @r);
+        gap: calc(1 * @r);
     }
 
     .preview-standard {
@@ -397,7 +398,7 @@
             "tabs";
 
         .preview-content {
-            padding-left: calc(1.3 * @r);
+            padding-left: calc(1.5 * @r);
         }
     }
 
