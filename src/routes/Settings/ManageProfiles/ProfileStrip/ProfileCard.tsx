@@ -4,7 +4,7 @@ import React from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { useAvatar } from 'stremio/common/useAvatar';
-import { Avatar, Button } from 'stremio/components';
+import { Avatar, Button, SupporterBadge } from 'stremio/components';
 import styles from './ProfileStrip.less';
 
 type Props = {
@@ -22,7 +22,7 @@ const ProfileCard = ({ profile, selected, onSelect }: Props) => {
 
     return (
         <Button
-            className={classNames(styles['card'], { [styles['selected']]: selected })}
+            className={classNames(styles['card'], { [styles['selected']]: selected, [styles['locked']]: profile.locked })}
             href={`#/settings/manage-profiles/${profile._id}`}
             title={profile.name}
             aria-current={selected ? 'page' : undefined}
@@ -31,7 +31,10 @@ const ProfileCard = ({ profile, selected, onSelect }: Props) => {
         >
             <Avatar className={styles['avatar']} src={avatarUrl} />
             <div className={styles['name']}>{profile.name}</div>
-            <div className={styles['role']}>{profile.isMaster ? t('USER_PROFILES_ADMIN') : null}</div>
+            <div className={styles['role']}>
+                {profile.isMaster ? t('USER_PROFILES_ADMIN') : null}
+                {profile.locked ? <SupporterBadge size={'icon-only'} /> : null}
+            </div>
         </Button>
     );
 };

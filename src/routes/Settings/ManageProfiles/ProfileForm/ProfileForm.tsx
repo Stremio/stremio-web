@@ -6,6 +6,7 @@ import Icon from '@stremio/stremio-icons/react';
 import { useProfile } from 'stremio/common';
 import { Button, Toggle } from 'stremio/components';
 import { Group, Row, RowButton } from '../../components';
+import { ACCOUNT_SETTINGS_URL } from '../../Account/Account';
 import { useFormState } from '../useFormState';
 import { useFormActions } from '../useFormActions';
 import Avatars from '../Avatars';
@@ -17,9 +18,10 @@ import styles from './ProfileForm.less';
 type Props = {
     profile?: UserProfile,
     addMode: boolean,
+    addLocked: boolean,
 };
 
-const ProfileForm = ({ profile, addMode }: Props) => {
+const ProfileForm = ({ profile, addMode, addLocked }: Props) => {
     const { t } = useTranslation();
     const account = useProfile();
 
@@ -46,6 +48,22 @@ const ProfileForm = ({ profile, addMode }: Props) => {
     const confirmLength = data.confirmPin.join('').length;
     const pinPartial = (pinLength > 0 || confirmLength > 0) && (pinLength !== 4 || confirmLength !== 4);
     const child = !addMode && profile?.isMaster === false;
+
+    if ((child && profile?.locked) || (addMode && addLocked)) {
+        return (
+            <React.Fragment>
+                <Group rowId={'locked'}>
+                    <Row label={profile?.name ?? t('USER_PROFILES_ADD_PROFILE')} supporters>
+                        <RowButton label={t('SETTINGS_MANAGE_SUBSCRIPTION')} href={ACCOUNT_SETTINGS_URL} external={true} />
+                    </Row>
+                </Group>
+                {
+                    profile &&
+                        <DeleteProfile name={profile.name} onDelete={handleDelete} />
+                }
+            </React.Fragment>
+        );
+    }
 
     return (
         <React.Fragment>

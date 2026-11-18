@@ -2,6 +2,7 @@
 
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useProfile } from 'stremio/common';
 import { useProfiles } from 'stremio/common/useProfiles';
 import useProfilesManager from 'stremio/common/useProfilesManager';
 import { Page } from '../components';
@@ -19,6 +20,7 @@ type Props = {
 const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
     const { t } = useTranslation();
     const { userProfiles, maxProfiles } = useProfiles();
+    const account = useProfile();
 
     const id = profileId ?? userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster)?._id ?? '';
     const addMode = id === 'add';
@@ -28,6 +30,8 @@ const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
     const profiles: UserProfile[] = profilesManager?.profiles ?? userProfiles ?? [];
     const loaded = profile?._id === id;
     const atLimit = profiles.length >= maxProfiles;
+    const overLimit = profiles.some((userProfile) => userProfile.locked);
+    const addLocked = atLimit && !account.hasPremium;
 
     if (section === 'addons' && loaded && profile.isMaster === false) {
         return (
@@ -44,14 +48,14 @@ const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
 
     return (
         <Page title={t('USER_PROFILES_MANAGE_PROFILES')} scope={t('SETTINGS_MANAGE_PROFILES_SCOPE')} scopeIcon={'person-outline'} onBack={onBack}>
-            <ProfileStrip profiles={profiles} selected={id} canAdd={!atLimit} />
+            <ProfileStrip profiles={profiles} selected={id} canAdd={!atLimit || addLocked} addLocked={addLocked} />
             {
-                atLimit &&
+                atLimit && !overLimit &&
                     <p className={styles['limit']}>{t('SETTINGS_PROFILES_LIMIT', { count: maxProfiles })}</p>
             }
             {
                 (addMode || loaded) &&
-                    <ProfileForm key={id} profile={addMode ? undefined : profile} addMode={addMode} />
+                    <ProfileForm key={id} profile={addMode ? undefined : profile} addMode={addMode} addLocked={addLocked} />
             }
         </Page>
     );

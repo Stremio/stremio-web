@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { Button } from 'stremio/components';
+import { Button, SupporterBadge } from 'stremio/components';
 import ProfileCard from './ProfileCard';
 import styles from './ProfileStrip.less';
 
@@ -13,9 +13,10 @@ type Props = {
     profiles: UserProfile[],
     selected: string,
     canAdd: boolean,
+    addLocked: boolean,
 };
 
-const ProfileStrip = ({ profiles, selected, canAdd }: Props) => {
+const ProfileStrip = ({ profiles, selected, canAdd, addLocked }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
@@ -38,7 +39,7 @@ const ProfileStrip = ({ profiles, selected, canAdd }: Props) => {
             {
                 canAdd &&
                     <Button
-                        className={classNames(styles['card'], { [styles['selected']]: selected === 'add' })}
+                        className={classNames(styles['card'], { [styles['selected']]: selected === 'add', [styles['locked']]: addLocked })}
                         href={'#/settings/manage-profiles/add'}
                         title={t('USER_PROFILES_ADD_PROFILE')}
                         aria-current={selected === 'add' ? 'page' : undefined}
@@ -49,7 +50,9 @@ const ProfileStrip = ({ profiles, selected, canAdd }: Props) => {
                             <Icon className={styles['icon']} name={'add'} />
                         </div>
                         <div className={styles['name']}>{t('USER_PROFILES_ADD_PROFILE')}</div>
-                        <div className={styles['role']} />
+                        <div className={styles['role']}>
+                            {addLocked ? <SupporterBadge size={'icon-only'} /> : null}
+                        </div>
                     </Button>
             }
         </nav>
