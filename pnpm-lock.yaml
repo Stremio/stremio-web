@@ -36,8 +36,8 @@ importers:
         specifier: 5.18.0
         version: 5.18.0
       '@stremio/stremio-video':
-        specifier: 0.0.103
-        version: 0.0.103
+        specifier: 0.1.1
+        version: 0.1.1
       '@stremio/themes':
         specifier: private:1.3.1
         version: 1.3.1
@@ -1505,8 +1505,8 @@ packages:
   '@stremio/stremio-icons@5.18.0':
     resolution: {integrity: sha512-Hll2y0Yb/3dkBdW8DE36QBy2jo65+OcklJ8mrBCSMjpyNOiN4GeAvnHoAazRZZc9nLssChGZdExtYHCUQCZp1g==}
 
-  '@stremio/stremio-video@0.0.103':
-    resolution: {integrity: sha512-6Y/IfP8UgiPINTdJae8MaNiqCrE/oC1vtPbDr4cwBbLp32Oi6ud/+GrWstuEc4NezhWQ/0YspouzvMRCk3R5Vg==}
+  '@stremio/stremio-video@0.1.1':
+    resolution: {integrity: sha512-G/Bz2TS9aoOkBVVIRJ+vv63Ya+BkxRIQBJj6jJAGpylli2XX3Wc8U7vNgWuVAR2HkIDdahhiUbLXCE1ZqGR00w==}
 
   '@stremio/themes@1.3.1':
     resolution: {integrity: sha512-bE1yMXsERTG2zYcnAV6qZ9KLb2k2GanogFfHlpsO9mlb9eev58YM/nAMS9WuNjS4Y38XrpWUGtCzIiNxyjJ+XQ==, tarball: https://npm.pkg.github.com/download/@stremio/themes/1.3.1/013283248c955bb352a18004d244cb205a265b11}
@@ -6684,7 +6684,7 @@ snapshots:
 
   '@stremio/stremio-icons@5.18.0': {}
 
-  '@stremio/stremio-video@0.0.103':
+  '@stremio/stremio-video@0.1.1':
     dependencies:
       '@stremio/libass-wasm': https://github.com/Stremio/JavascriptSubtitlesOctopus/releases/download/v4.2.7/stremio-libass-wasm-4.2.7.tgz
       buffer: 6.0.3

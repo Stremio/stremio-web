@@ -17,11 +17,10 @@ type Props = {
     className?: string;
     title?: string;
     hdrInfo?: HdrInfo;
-    onMouseMove?: React.MouseEventHandler;
-    onMouseOver?: React.MouseEventHandler;
+    onMouseDown?: React.MouseEventHandler;
 };
 
-const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseMove, onMouseOver }: Props) => {
+const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseDown }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
@@ -32,7 +31,7 @@ const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseMove, onMouseOver
     }, [navigate]);
 
     return (
-        <nav className={className} onMouseMove={onMouseMove} onMouseOver={onMouseOver}>
+        <nav className={className} onMouseDown={onMouseDown}>
             <div className={styles['player-nav']}>
                 <div className={styles['player-button']} onClick={onBack}>
                     <Icon className={styles['player-icon']} name={'chevron-back'} />

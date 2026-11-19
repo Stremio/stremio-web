@@ -6,8 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { useGoBack } from 'stremio-router';
 import Icon from '@stremio/stremio-icons/react';
 import Button from 'stremio/components/Button';
+import MultiselectMenu from 'stremio/components/MultiselectMenu';
 import SegmentedControl from 'stremio/components/SegmentedControl';
 import { useProfile } from 'stremio/common';
+import useMediaQuery from 'stremio/common/useMediaQuery';
+import useStreamingServer from 'stremio/common/useStreamingServer';
 import { getEpisodeLabel } from '../format';
 import Panel from '../Panel';
 import useEpisodeNavigation from '../useEpisodeNavigation';
@@ -28,11 +31,56 @@ type Props = {
     onEpisodeSearch?: (season: number, episode: number) => void,
 };
 
+type ReadyStreamsProps = {
+    groups: ReturnType<typeof useStreamsByAddon>['groups'],
+    showAddonName: boolean,
+    playerType: Settings['playerType'],
+    downloadsEnabled: boolean,
+    video: Video | null,
+    canMarkWatched: boolean,
+};
+
+const ReadyStreams = ({ groups, showAddonName, playerType, downloadsEnabled, video, canMarkWatched }: ReadyStreamsProps) => {
+    const streamingServer = useStreamingServer();
+    return (
+        <React.Fragment>
+            {
+                groups.map(({ addon, streams }) => (
+                    <section key={addon.transportUrl} className={styles['group']} aria-label={addon.manifest.name}>
+                        {
+                            showAddonName ?
+                                <p className={styles['group-label']}>{addon.manifest.name}</p>
+                                :
+                                null
+                        }
+                        {
+                            streams.map((stream, index) => (
+                                <Stream
+                                    key={index}
+                                    stream={stream}
+                                    playerType={playerType}
+                                    downloadsEnabled={downloadsEnabled}
+                                    streamingServer={streamingServer}
+                                    addonName={addon.manifest.name}
+                                    videoId={video?.id}
+                                    videoReleased={video?.released}
+                                    canMarkWatched={canMarkWatched}
+                                />
+                            ))
+                        }
+                    </section>
+                ))
+            }
+        </React.Fragment>
+    );
+};
+
 const ALL_ADDONS_KEY = 'ALL';
 
 const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisodeSearch }: Props) => {
     const { t } = useTranslation();
     const profile = useProfile();
+    const isTouch = useMediaQuery('(hover: none) and (pointer: coarse)');
     const goBack = useGoBack();
     const { openVideos } = useEpisodeNavigation();
     const { groups, loadingCount, total } = useStreamsByAddon(streams);
@@ -114,15 +162,24 @@ const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisod
                     null
             }
             {
-                streams.length > 1 ?
-                    <SegmentedControl
-                        className={styles['addons']}
-                        options={options}
-                        value={effectiveSelectedAddon}
-                        ariaLabel={t('STREAMS')}
-                        size={'large'}
-                        onSelect={setSelectedAddon}
-                    />
+                groups.length > 1 ?
+                    isTouch ?
+                        <SegmentedControl
+                            className={styles['addons']}
+                            options={options}
+                            value={effectiveSelectedAddon}
+                            ariaLabel={t('STREAMS')}
+                            size={'large'}
+                            onSelect={setSelectedAddon}
+                        />
+                        :
+                        <MultiselectMenu
+                            className={styles['addons']}
+                            options={options}
+                            value={effectiveSelectedAddon}
+                            portal={true}
+                            onSelect={setSelectedAddon}
+                        />
                     :
                     null
             }
@@ -157,30 +214,14 @@ const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisod
                             <Placeholder variant={'streams'} />
                             :
                             <div ref={groupsRef} className={styles['groups']}>
-                                {
-                                    visibleGroups.map(({ addon, streams }) => (
-                                        <section key={addon.transportUrl} className={styles['group']} aria-label={addon.manifest.name}>
-                                            {
-                                                effectiveSelectedAddon === ALL_ADDONS_KEY ?
-                                                    <p className={styles['group-label']}>{addon.manifest.name}</p>
-                                                    :
-                                                    null
-                                            }
-                                            {
-                                                streams.map((stream, index) => (
-                                                    <Stream
-                                                        key={index}
-                                                        stream={stream}
-                                                        addonName={addon.manifest.name}
-                                                        videoId={video?.id}
-                                                        videoReleased={video?.released}
-                                                        canMarkWatched={canMarkWatched}
-                                                    />
-                                                ))
-                                            }
-                                        </section>
-                                    ))
-                                }
+                                <ReadyStreams
+                                    groups={visibleGroups}
+                                    showAddonName={effectiveSelectedAddon === ALL_ADDONS_KEY}
+                                    playerType={profile.settings.playerType}
+                                    downloadsEnabled={profile.features.downloads}
+                                    video={video}
+                                    canMarkWatched={canMarkWatched}
+                                />
                                 {installAddons}
                             </div>
             }
