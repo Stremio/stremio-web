@@ -1,7 +1,7 @@
 {
     "name": "stremio",
     "displayName": "Stremio",
-    "version": "6.1.1",
+    "version": "6.1.2",
     "author": "Smart Code OOD",
     "private": true,
     "packageManager": "pnpm@11.8.0",
