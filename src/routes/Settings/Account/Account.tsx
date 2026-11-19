@@ -18,7 +18,7 @@ type Props = {
     },
 };
 
-const ACCOUNT_SETTINGS_URL = 'https://www.stremio.com/acc-settings';
+export const ACCOUNT_SETTINGS_URL ='https://www.stremio.com/acc-settings';
 
 const Account = ({ profile, dataExport }: Props) => {
     const { t } = useTranslation();
