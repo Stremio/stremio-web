@@ -45,11 +45,11 @@ const ReadyStreams = ({ groups, showAddonName, playerType, downloadsEnabled, vid
     return (
         <React.Fragment>
             {
-                groups.map(({ addon, streams }) => (
-                    <section key={addon.transportUrl} className={styles['group']} aria-label={addon.manifest.name}>
+                groups.map(({ addon, name, streams }) => (
+                    <section key={addon.transportUrl} className={styles['group']} aria-label={name}>
                         {
                             showAddonName ?
-                                <p className={styles['group-label']}>{addon.manifest.name}</p>
+                                <p className={styles['group-label']}>{name}</p>
                                 :
                                 null
                         }
@@ -61,7 +61,7 @@ const ReadyStreams = ({ groups, showAddonName, playerType, downloadsEnabled, vid
                                     playerType={playerType}
                                     downloadsEnabled={downloadsEnabled}
                                     streamingServer={streamingServer}
-                                    addonName={addon.manifest.name}
+                                    addonName={name}
                                     videoId={video?.id}
                                     videoReleased={video?.released}
                                     canMarkWatched={canMarkWatched}
@@ -100,9 +100,9 @@ const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisod
     const options = useMemo(() => {
         return [
             { value: ALL_ADDONS_KEY, label: t('ALL_ADDONS'), count: total },
-            ...groups.map(({ addon, streams }) => ({
+            ...groups.map(({ addon, name, streams }) => ({
                 value: addon.transportUrl,
-                label: addon.manifest.name,
+                label: name,
                 count: streams.length,
             })),
         ];
