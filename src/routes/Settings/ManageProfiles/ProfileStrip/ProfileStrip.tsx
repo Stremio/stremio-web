@@ -14,42 +14,50 @@ type Props = {
     selected: string,
     canAdd: boolean,
     addLocked: boolean,
+    addLabel?: string,
+    onPick?: (id: string) => void,
 };
 
-const ProfileStrip = ({ profiles, selected, canAdd, addLocked }: Props) => {
+const ProfileStrip = ({ profiles, selected, canAdd, addLocked, addLabel, onPick }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
     const onSelect = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+        if (onPick) {
+            onPick(event.currentTarget.dataset.profile ?? '');
+            return;
+        }
+
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
             return;
         }
 
         event.preventDefault();
         navigate(`/settings/manage-profiles/${event.currentTarget.dataset.profile}`, { replace: true });
-    }, [navigate]);
+    }, [navigate, onPick]);
 
     return (
         <nav className={styles['strip']} aria-label={t('USER_PROFILES_MANAGE_PROFILES')}>
             {
                 profiles.map((profile) => (
-                    <ProfileCard key={profile._id} profile={profile} selected={profile._id === selected} onSelect={onSelect} />
+                    <ProfileCard key={profile._id} profile={profile} selected={profile._id === selected} picker={!!onPick} onSelect={onSelect} />
                 ))
             }
             {
                 canAdd &&
                     <Button
                         className={classNames(styles['card'], { [styles['selected']]: selected === 'add', [styles['locked']]: addLocked })}
-                        href={'#/settings/manage-profiles/add'}
-                        title={t('USER_PROFILES_ADD_PROFILE')}
-                        aria-current={selected === 'add' ? 'page' : undefined}
+                        href={onPick ? undefined : '#/settings/manage-profiles/add'}
+                        title={addLabel ?? t('USER_PROFILES_ADD_PROFILE')}
+                        aria-current={selected === 'add' && !onPick ? 'page' : undefined}
+                        aria-pressed={onPick ? selected === 'add' : undefined}
                         data-profile={'add'}
                         onClick={onSelect}
                     >
                         <div className={styles['add']}>
                             <Icon className={styles['icon']} name={'add'} />
                         </div>
-                        <div className={styles['name']}>{t('USER_PROFILES_ADD_PROFILE')}</div>
+                        <div className={styles['name']}>{addLabel ?? t('USER_PROFILES_ADD_PROFILE')}</div>
                         <div className={styles['role']}>
                             {addLocked ? <SupporterBadge size={'icon-only'} /> : null}
                         </div>

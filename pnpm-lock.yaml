@@ -30,8 +30,8 @@ importers:
         specifier: 5.2.0
         version: 5.2.0
       '@stremio/stremio-core-web-premium':
-        specifier: private:0.67.2-premium01
-        version: 0.67.2-premium01
+        specifier: private:0.67.3-premium01
+        version: 0.67.3-premium01
       '@stremio/stremio-icons':
         specifier: 5.18.0
         version: 5.18.0
@@ -117,8 +117,8 @@ importers:
         specifier: github:Stremio/spatial-navigation#64871b1422466f5f45d24ebc8bbd315b2ebab6a6
         version: https://codeload.github.com/Stremio/spatial-navigation/tar.gz/64871b1422466f5f45d24ebc8bbd315b2ebab6a6
       stremio-translations:
-        specifier: github:Stremio/stremio-translations#5819bfed8c8cba8a746b5a11eb17169a54ede5e5
-        version: https://codeload.github.com/Stremio/stremio-translations/tar.gz/5819bfed8c8cba8a746b5a11eb17169a54ede5e5
+        specifier: github:Stremio/stremio-translations#6116ca84e32a38d5ffece5d7ee0982366a5454d0
+        version: https://codeload.github.com/Stremio/stremio-translations/tar.gz/6116ca84e32a38d5ffece5d7ee0982366a5454d0
       url:
         specifier: 0.11.4
         version: 0.11.4
@@ -1499,8 +1499,8 @@ packages:
   '@stremio/stremio-colors@5.2.0':
     resolution: {integrity: sha512-dYlPgu9W/H7c9s1zmW5tiDnRenaUa4Hg1QCyOg1lhOcgSfM/bVTi5nnqX+IfvGTTUNA0zgzh8hI3o3miwnZxTg==}
 
-  '@stremio/stremio-core-web-premium@0.67.2-premium01':
-    resolution: {integrity: sha512-/ITOuvCfJTB8ZsHctuxT9J71K6mOI7DjzJBo29ZPjSz6cOIcywaFCxv5OicIKSUstOvH5QyUS9GRv13ratArEA==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-core-web-premium/0.67.2-premium01/2de40f767b36e939d68190140274b9c24f99e763}
+  '@stremio/stremio-core-web-premium@0.67.3-premium01':
+    resolution: {integrity: sha512-OsEUbtiJTBijorxTu4s56Bvxwg8tLd+6yqCF0OpafkJSg0ft1MIJq8YDLTx4ATddzbYGIO7plbvF1peBhcw/HQ==, tarball: https://npm.pkg.github.com/download/@stremio/stremio-core-web-premium/0.67.3-premium01/569c322f7491955fddbe2bfdc2aa39cdd6a2ce64}
 
   '@stremio/stremio-icons@5.18.0':
     resolution: {integrity: sha512-Hll2y0Yb/3dkBdW8DE36QBy2jo65+OcklJ8mrBCSMjpyNOiN4GeAvnHoAazRZZc9nLssChGZdExtYHCUQCZp1g==}
@@ -4589,9 +4589,9 @@ packages:
     resolution: {integrity: sha512-eLoXW/DHyl62zxY4SCaIgnRhuMr6ri4juEYARS8E6sCEqzKpOiE521Ucofdx+KnDZl5xmvGYaaKCk5FEOxJCoQ==}
     engines: {node: '>= 0.4'}
 
-  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/5819bfed8c8cba8a746b5a11eb17169a54ede5e5:
-    resolution: {gitHosted: true, integrity: sha512-Q4ifm/Q3m/nMiCf+LeD2JkQ+kes7t89YMwnCxP8TGMn/IXgNUXJAA69oUmL5mRZr4NWWCEqG51xFDGdSajG+Ng==, tarball: https://codeload.github.com/Stremio/stremio-translations/tar.gz/5819bfed8c8cba8a746b5a11eb17169a54ede5e5}
-    version: 1.57.0
+  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/6116ca84e32a38d5ffece5d7ee0982366a5454d0:
+    resolution: {gitHosted: true, integrity: sha512-fj7aO3Nn2rrPeWZd4SFTjg6dJl8co3v0/s5mEI1YQ31MIksyDZw6toMsy3xhubEcETTIr2Rcdkt7O4isJJETwQ==, tarball: https://codeload.github.com/Stremio/stremio-translations/tar.gz/6116ca84e32a38d5ffece5d7ee0982366a5454d0}
+    version: 1.58.0
 
   string-length@4.0.2:
     resolution: {integrity: sha512-+l6rNN5fYHNhZZy41RXsYptCjA2Igmq4EG7kZAYFQI1E1VTXarr6ZPXBg6eq7Y6eK4FEhY6AJlyuFIb/v/S0VQ==}
@@ -6678,7 +6678,7 @@ snapshots:
 
   '@stremio/stremio-colors@5.2.0': {}
 
-  '@stremio/stremio-core-web-premium@0.67.2-premium01':
+  '@stremio/stremio-core-web-premium@0.67.3-premium01':
     dependencies:
       '@babel/runtime': 7.24.1
 
@@ -10311,7 +10311,7 @@ snapshots:
       es-errors: 1.3.0
       internal-slot: 1.1.0
 
-  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/5819bfed8c8cba8a746b5a11eb17169a54ede5e5: {}
+  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/6116ca84e32a38d5ffece5d7ee0982366a5454d0: {}
 
   string-length@4.0.2:
     dependencies:

@@ -10,10 +10,11 @@ import styles from './ProfileStrip.less';
 type Props = {
     profile: UserProfile,
     selected: boolean,
+    picker?: boolean,
     onSelect: (event: React.MouseEvent<HTMLDivElement>) => void,
 };
 
-const ProfileCard = ({ profile, selected, onSelect }: Props) => {
+const ProfileCard = ({ profile, selected, picker, onSelect }: Props) => {
     const { t } = useTranslation();
     const { avatarUrl } = useAvatar({
         profileAvatar: profile.avatar,
@@ -23,9 +24,10 @@ const ProfileCard = ({ profile, selected, onSelect }: Props) => {
     return (
         <Button
             className={classNames(styles['card'], { [styles['selected']]: selected, [styles['locked']]: profile.locked })}
-            href={`#/settings/manage-profiles/${profile._id}`}
+            href={picker ? undefined : `#/settings/manage-profiles/${profile._id}`}
             title={profile.name}
-            aria-current={selected ? 'page' : undefined}
+            aria-current={selected && !picker ? 'page' : undefined}
+            aria-pressed={picker ? selected : undefined}
             data-profile={profile._id}
             onClick={onSelect}
         >

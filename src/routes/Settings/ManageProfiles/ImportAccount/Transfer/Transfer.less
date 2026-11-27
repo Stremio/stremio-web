@@ -1,0 +1,90 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@keyframes flow {
+    0%, 100% {
+        opacity: 0.2;
+        transform: translateX(-0.5rem);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateX(0.5rem);
+    }
+}
+
+.transfer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    .side {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .initial, .avatar {
+        flex: none;
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 50%;
+    }
+
+    .initial {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--foreground-color-primary);
+        background-color: var(--surface-background-color);
+    }
+
+    .label {
+        min-width: 0;
+        font-weight: 600;
+        color: var(--foreground-color-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .flow {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        width: 3rem;
+        color: var(--foreground-color-primary);
+
+        .arrow {
+            width: 1.5rem;
+            height: 1.5rem;
+            opacity: 0.6;
+        }
+
+        .dot {
+            width: 0.4rem;
+            height: 0.4rem;
+            border-radius: 50%;
+            background-color: var(--foreground-color-primary);
+            animation: flow 1.2s ease-in-out infinite;
+
+            &:nth-child(2) {
+                animation-delay: 0.15s;
+            }
+
+            &:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .transfer .flow .dot {
+        animation: none;
+    }
+}

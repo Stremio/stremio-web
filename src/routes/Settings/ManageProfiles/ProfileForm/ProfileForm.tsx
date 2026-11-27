@@ -112,6 +112,14 @@ const ProfileForm = ({ profile, addMode, addLocked }: Props) => {
                     </div>
             }
             {
+                !addMode && profile &&
+                    <Group title={t('Library')}>
+                        <Row rowId={'import'} label={t('SETTINGS_IMPORT_ACCOUNT')} description={t('SETTINGS_IMPORT_ACCOUNT_DESC')} stackOnPhone={true}>
+                            <RowButton label={t('SETTINGS_IMPORT_ACCOUNT_ACTION')} href={`#/settings/manage-profiles/import/${profile._id}`} />
+                        </Row>
+                    </Group>
+            }
+            {
                 child && profile &&
                     <Group title={t('SETTINGS_GROUP_ADDONS_CATALOGS')}>
                         <Row rowId={'allowAddons'} label={t('USER_PROFILES_ALLOW_MANAGE_ADDONS')}>

@@ -8,6 +8,8 @@ import useProfilesManager from 'stremio/common/useProfilesManager';
 import { Page } from '../components';
 import ProfileStrip from './ProfileStrip';
 import ProfileForm from './ProfileForm';
+import AddChoice from './AddChoice';
+import ImportAccount from './ImportAccount';
 import Customize from './Customize';
 import styles from './ManageProfiles.less';
 
@@ -32,6 +34,8 @@ const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
     const atLimit = profiles.length >= maxProfiles;
     const overLimit = profiles.some((userProfile) => userProfile.locked);
     const addLocked = atLimit && !account.hasPremium;
+    const showChoice = addMode && !addLocked && section !== 'new';
+    const showForm = loaded || (addMode && !showChoice);
 
     if (section === 'addons' && loaded && profile.isMaster === false) {
         return (
@@ -54,7 +58,11 @@ const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
                     <p className={styles['limit']}>{t('SETTINGS_PROFILES_LIMIT', { count: maxProfiles })}</p>
             }
             {
-                (addMode || loaded) &&
+                showChoice &&
+                    <AddChoice />
+            }
+            {
+                showForm &&
                     <ProfileForm key={id} profile={addMode ? undefined : profile} addMode={addMode} addLocked={addLocked} />
             }
         </Page>
@@ -66,7 +74,7 @@ const ManageProfiles = (props: Props) => {
 
     return (
         <Suspense fallback={<Page title={t('USER_PROFILES_MANAGE_PROFILES')} scope={t('SETTINGS_MANAGE_PROFILES_SCOPE')} scopeIcon={'person-outline'} onBack={props.onBack} />}>
-            <ManageProfilesContent {...props} />
+            {props.profileId === 'import' ? <ImportAccount target={props.section} /> : <ManageProfilesContent {...props} />}
         </Suspense>
     );
 };

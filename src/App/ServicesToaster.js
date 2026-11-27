@@ -3,9 +3,12 @@
 const React = require('react');
 const PropTypes = require('prop-types');
 const { useCore } = require('stremio/core');
+const { useTranslation } = require('react-i18next');
 const { useToast, useFileDrop } = require('stremio/common');
+const { IMPORT_ROUTE } = require('stremio/routes/Settings/ManageProfiles/ImportAccount/importRoute');
 
 const ServicesToaster = ({ onProfileSwitched } = {}) => {
+    const { t } = useTranslation();
     const core = useCore();
     const toast = useToast();
     const filedrop = useFileDrop();
@@ -53,6 +56,16 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
                     });
                     break;
                 }
+                case 'AccountImported': {
+                    if (!IMPORT_ROUTE.test(window.location.hash)) {
+                        toast.show({
+                            type: 'success',
+                            title: t('SETTINGS_IMPORT_ACCOUNT_TOAST', data.imported),
+                            timeout: 4000
+                        });
+                    }
+                    break;
+                }
                 case 'ProfileSwitched': {
                     const keepCurrentRoute = onProfileSwitched?.() === true;
                     if (!keepCurrentRoute) {
@@ -95,7 +108,7 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
             core.off('error', onCoreError);
             filedrop.off('*', onFileDrop);
         };
-    }, [core, filedrop, onProfileSwitched, toast]);
+    }, [core, filedrop, onProfileSwitched, toast, t]);
     return null;
 };
 

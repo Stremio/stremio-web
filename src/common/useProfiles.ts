@@ -4,6 +4,14 @@ import { useCallback, useMemo } from 'react';
 import useModelState from './useModelState';
 import { useCore } from 'stremio/core';
 
+export type ImportSource =
+    | { type: 'Login', email: string, password: string, facebook?: boolean }
+    | { type: 'Apple', token: string, sub: string, email: string, name: string };
+
+export type ImportTarget =
+    | { type: 'New', name: string, pin: string | null, avatar: number | null, gravatar_hash: string | null, can_manage_addons: boolean }
+    | { type: 'Existing', profile_id: string };
+
 export const useProfiles = () => {
     const { transport } = useCore();
     const ctx = useModelState({ model: 'ctx' }) as Ctx;
@@ -70,6 +78,19 @@ export const useProfiles = () => {
         return result;
     }, [transport]);
 
+    const importAccount = useCallback((source: ImportSource, target: ImportTarget) => {
+        return transport.dispatch({
+            action: 'ProfilesManager',
+            args: {
+                action: 'ImportAccount',
+                args: {
+                    source,
+                    target,
+                },
+            },
+        });
+    }, [transport]);
+
     const switchProfile = useCallback((profileId?: string, pin?: string) => {
         return transport.dispatch({
             action: 'Ctx',
@@ -117,6 +138,7 @@ export const useProfiles = () => {
         createProfile,
         updateProfile,
         deleteProfile,
+        importAccount,
         switchProfile,
         installAddonForProfile,
         uninstallAddonForProfile,
