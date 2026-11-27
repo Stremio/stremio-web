@@ -17,7 +17,6 @@ const { HashRouter } = require('react-router-dom');
 const i18n = require('i18next');
 const { initReactI18next } = require('react-i18next');
 const stremioTranslations = require('stremio-translations');
-const themes = require('@stremio/themes');
 const App = require('./App');
 const { default: WebUpdateScreen } = require('./App/WebUpdateScreen');
 const { CoreProvider } = require('./core');
@@ -39,8 +38,6 @@ i18n
             escapeValue: false
         }
     });
-
-themes.init();
 
 const appInfo = {
     appVersion: process.env.VERSION,

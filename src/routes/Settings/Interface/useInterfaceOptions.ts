@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import * as themes from '@stremio/themes';
+import themes from 'stremio/themes';
 import { useCore } from 'stremio/core';
 import { interfaceLanguages, useLanguageSorting } from 'stremio/common';
 import { INTERFACE_SCALES } from 'stremio/common/CONSTANTS';
@@ -41,7 +41,7 @@ const useInterfaceOptions = (profile: Profile) => {
             label: theme.manifest.name,
             value: theme.manifest.id,
         })),
-        value: profile.settings.interfaceTheme ?? themes.DEFAULT,
+        value: profile.settings.interfaceTheme ?? themes.default,
         onSelect: (value: string) => {
             core.transport.dispatch({
                 action: 'Ctx',
