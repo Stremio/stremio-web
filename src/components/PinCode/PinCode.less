@@ -8,33 +8,42 @@
     padding: 1rem;
 
     .pin-code {
+        position: relative;
         display: flex;
         justify-content: center;
         align-items: center;
 
         .field {
+            display: flex;
+            justify-content: center;
+            align-items: center;
             width: 5rem;
             height: 5rem;
             margin: 0.5rem;
             font-size: 2rem;
-            padding: 1rem;
-            text-align: center;
             background: var(--surface-background-color);
             color: var(--foreground-color-primary);
-            border: none;
             border-radius: 9px;
-            
-            &:focus {
-                outline: none;
+
+            &.active {
                 border: 2px solid var(--color-placeholder);
             }
 
             &.small {
                 width: 3rem;
                 height: 3rem;
-                padding: 0.5rem;
                 font-size: 1rem;
             }
+        }
+
+        .input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            font-size: 16px;
+            caret-color: transparent;
+            opacity: 0;
         }
     }
     .error {
