@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCore } from 'stremio/core';
 import { CONSTANTS, languageNames, useLanguageSorting, usePlatform } from 'stremio/common';
+import { canConfigurePlayerLandscapeLock } from 'stremio/common/playerLandscapeOrientation';
 
 const LANGUAGES_NAMES: Record<string, string> = languageNames;
 const SUBTITLES_OFFSETS = Array.from({ length: 21 }, (_, i) => i * 5);
@@ -295,7 +296,25 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
+    const landscapeLockToggle = useMemo(() => ({
+        checked: profile.settings.playerLandscapeLock,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        playerLandscapeLock: !profile.settings.playerLandscapeLock
+                    }
+                }
+            });
+        }
+    }), [core, profile.settings]);
+
     return {
+        canLockLandscape: canConfigurePlayerLandscapeLock(platform, profile.settings),
+        landscapeLockToggle,
         subtitlesLanguageSelect,
         subtitlesSizeSelect,
         subtitlesOffsetSelect,

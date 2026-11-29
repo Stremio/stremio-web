@@ -13,6 +13,8 @@ const Player = ({ profile }: Props) => {
     const { t } = useTranslation();
 
     const {
+        canLockLandscape,
+        landscapeLockToggle,
         subtitlesLanguageSelect,
         subtitlesSizeSelect,
         subtitlesOffsetSelect,
@@ -80,6 +82,11 @@ const Player = ({ profile }: Props) => {
                 </Row>
             </Group>
             <Group title={t('SETTINGS_SECTION_ADVANCED')}>
+                {canLockLandscape &&
+                    <Row rowId={'landscape'} label={t('SETTINGS_PLAYER_LANDSCAPE_LOCK')}>
+                        <Toggle aria-label={t('SETTINGS_PLAYER_LANDSCAPE_LOCK')} {...landscapeLockToggle} />
+                    </Row>
+                }
                 <Row rowId={'external'} label={t('SETTINGS_PLAY_IN_EXTERNAL_PLAYER')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...playInExternalPlayerSelect} />
                 </Row>

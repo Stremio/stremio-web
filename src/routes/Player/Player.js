@@ -29,6 +29,7 @@ const SpeedMenu = require('./SpeedMenu');
 const { default: SideDrawerButton } = require('./SideDrawerButton');
 const { default: SideDrawer } = require('./SideDrawer');
 const usePlayer = require('./usePlayer');
+const { default: usePlayerLandscapeLock } = require('./usePlayerLandscapeLock');
 const { default: usePlayOnDevice } = require('./usePlayOnDevice');
 const { default: useCastDevice } = require('./useCastDevice');
 const { default: useKeyboardSeek } = require('./useKeyboardSeek');
@@ -67,6 +68,7 @@ const Player = () => {
         return queryParams.has('forceTranscoding');
     }, [queryParams]);
     const profile = useProfile();
+    const landscapeLockEnabled = usePlayerLandscapeLock(profile.settings.playerLandscapeLock);
     const [player, videoParamsChanged, streamStateChanged, timeChanged, seek, pausedChanged, ended, nextVideo] = usePlayer(urlParams);
     const [settings] = useSettings();
     const streamingServer = useStreamingServer();
@@ -1049,6 +1051,7 @@ const Player = () => {
                 title={player.title !== null ? player.title : ''}
                 backButton={true}
                 fullscreenButton={true}
+                showFullscreenOnMobile={landscapeLockEnabled}
                 hdrInfo={video.state.hdrInfo}
                 onMouseDown={onBarMouseDown}
             />

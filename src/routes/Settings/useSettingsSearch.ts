@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDiscord, usePlatform, useShortcuts } from 'stremio/common';
+import { canConfigurePlayerLandscapeLock } from 'stremio/common/playerLandscapeOrientation';
 import { PAGES } from './constants';
 import isTraktAuthenticated from './isTraktAuthenticated';
 import { isCacheLocationSupported } from './Streaming/useCacheLocation';
@@ -76,6 +77,9 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 row(PAGES.PLAYER, 'seekShift', t('SETTINGS_SEEK_KEY_SHIFT'), 'skip'),
                 row(PAGES.PLAYER, 'auto', t('AUTO_PLAY'), 'binge'),
                 row(PAGES.PLAYER, 'popup', t('SETTINGS_NEXT_VIDEO_POPUP_DURATION'), 'binge'),
+                ...(canConfigurePlayerLandscapeLock(platform, profile.settings) ? [
+                    row(PAGES.PLAYER, 'landscape', t('SETTINGS_PLAYER_LANDSCAPE_LOCK'), 'orientation rotation fullscreen'),
+                ] : []),
                 row(PAGES.PLAYER, 'external', t('SETTINGS_PLAY_IN_EXTERNAL_PLAYER'), 'vlc mpv iina'),
             ],
             [PAGES.INTEGRATIONS]: [

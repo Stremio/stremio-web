@@ -31,6 +31,7 @@ type Settings = {
     nextVideoNotificationDuration: number,
     playInBackground: boolean,
     playerType: string | null,
+    playerLandscapeLock: boolean,
     secondaryAudioLanguage: string | null,
     secondarySubtitlesLanguage: string | null,
     seekTimeDuration: number,
