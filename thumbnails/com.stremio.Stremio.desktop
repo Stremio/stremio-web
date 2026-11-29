@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Stremio
+Comment=Stremio with seekbar hover thumbnails
+Exec=flatpak run com.stremio.Stremio --url "http://127.0.0.1:11470/proxy/d=https%%3A%%2F%%2Fantekstar.github.io/stremio-web/" %u
+Icon=com.stremio.Stremio
+Terminal=false
+Type=Application
+Categories=Utility;AudioVideo;Video;Player;
+Keywords=Stremio;Media;Play;
+StartupNotify=true
+MimeType=x-scheme-handler/stremio;
+StartupWMClass=com.stremio.Stremio
+X-Flatpak=com.stremio.Stremio

@@ -11,6 +11,7 @@ const { useBinaryState } = require('stremio/common');
 const { getInterfaceScale } = require('stremio/common/interfaceScale');
 const { Button, Slider } = require('stremio/components');
 const formatTime = require('./formatTime');
+const useSeekPreview = require('./useSeekPreview');
 const styles = require('./styles');
 
 const formatLiveDelay = (delay) => `−${formatTime(Math.max(0, delay)).replace(/^00:/, '').replace(/^0(?=\d:)/, '')}`;
@@ -27,6 +28,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
     const displayedTime = seekTime !== null ? seekTime : time;
     const behindLive = live && seekable && Number.isFinite(displayedTime) && maximum - displayedTime > liveTiming.tolerance;
     const currentTime = live && !behindLive ? maximum : displayedTime;
+    const previewSrc = useSeekPreview({ hoverTime: hover !== null && seekTime === null ? hover.time : null, duration, enabled: !live && !disabled });
 
     const [remainingTimeMode,,, toggleRemainingTimeMode] = useBinaryState(false);
     const resetTimeDebounced = React.useCallback(debounce(() => {
@@ -114,7 +116,8 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                 {
                     hover !== null && seekTime === null && !disabled ?
                         ReactDOM.createPortal(
-                            <div className={styles['seek-tooltip']} style={{ left: `${hover.x}px`, top: `${hover.y}px` }}>
+                            <div className={classnames(styles['seek-tooltip'], { [styles['with-preview']]: previewSrc !== null })} style={{ left: `${hover.x}px`, top: `${hover.y}px` }}>
+                                {previewSrc !== null ? <img className={styles['seek-preview']} src={previewSrc} alt={''} /> : null}
                                 {live ? maximum - hover.time <= liveTiming.tolerance ? t('PLAYER_LIVE') : formatLiveDelay(maximum - hover.time) : formatTime(hover.time)}
                             </div>,
                             document.body

@@ -136,3 +136,21 @@
         display: none;
     }
 }
+
+.seek-tooltip.with-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.3rem 0.4rem;
+}
+
+.seek-preview {
+    display: block;
+    width: 16rem;
+    max-width: 40vw;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background-color: black;
+    border-radius: calc(var(--border-radius) * 0.75);
+}

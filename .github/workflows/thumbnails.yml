@@ -1,0 +1,124 @@
+# Rebuilds Stremio's web interface with seekbar hover thumbnails whenever
+# upstream (Stremio/stremio-web, branch "development") changes, and publishes
+# it to this fork's GitHub Pages site.
+#
+# One-time setup in the fork:
+#   - Settings > General: set the default branch to "thumbnails" (scheduled runs use the default branch)
+#   - Settings > Pages: Source = "GitHub Actions"
+#   - Actions tab: enable workflows
+name: Thumbnails build
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'   # every 3 hours
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if upstream has not changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: thumbnails-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      key: ${{ steps.check.outputs.key }}
+    steps:
+      - name: Checkout patch branch
+        uses: actions/checkout@v4
+        with:
+          ref: thumbnails
+          fetch-depth: 0
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/Stremio/stremio-web.git
+          git fetch --no-tags upstream development
+          echo "UPSTREAM_SHA=$(git rev-parse upstream/development)" >> "$GITHUB_ENV"
+          echo "PATCH_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Skip if nothing changed since the last published build
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          key="${UPSTREAM_SHA}-${PATCH_SHA}"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          last=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=build-key" \
+            --jq '[.artifacts[] | select(.expired==false)][0].workflow_run.id // empty' || true)
+          prev=""
+          if [ -n "$last" ]; then
+            gh run download "$last" -n build-key -D prev-key -R "$GITHUB_REPOSITORY" 2>/dev/null && prev=$(cat prev-key/key.txt)
+          fi
+          if [ "$prev" = "$key" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "Upstream unchanged ($UPSTREAM_SHA). Nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Put the thumbnail patch on top of the latest upstream
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git config user.name "thumbnails-bot"
+          git config user.email "thumbnails-bot@users.noreply.github.com"
+          base=$(git merge-base HEAD upstream/development)
+          if ! git rebase --onto upstream/development "$base" HEAD; then
+            echo "::error::The thumbnail patch no longer applies cleanly to upstream. The previously published version stays live. Rebase the 'thumbnails' branch by hand."
+            git rebase --abort || true
+            exit 1
+          fi
+          git log --oneline -3
+
+      - uses: pnpm/action-setup@v4
+        if: steps.check.outputs.changed == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.changed == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Build
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Upload site
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Remember what was published
+        run: mkdir -p key && echo "${{ needs.build.outputs.key }}" > key/key.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-key
+          path: key/key.txt
+          retention-days: 90
