@@ -15,7 +15,7 @@ const useOnScrollToBottom = (cb, threshold = 0) => {
         } else {
             triggeredRef.current = false;
         }
-    }, [cb]);
+    }, [cb, threshold]);
     return onScroll;
 };
 
