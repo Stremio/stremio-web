@@ -19,13 +19,13 @@
         cursor: pointer;
         transition: background-color 0.15s @ease;
 
-        &:focus-visible,
+        &:focus,
         &.selected,
         &:global(.active) {
             background-color: var(--overlay-color);
         }
 
-        &:focus-visible .image {
+        &:focus .image {
             opacity: 1;
         }
 
@@ -172,7 +172,7 @@
             transition: background-color 0.15s @ease;
 
             &:hover,
-            &:focus-visible {
+            &:focus {
                 background-color: var(--overlay-color);
             }
 
