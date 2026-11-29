@@ -41,7 +41,7 @@ const App = () => {
     const [shortcutModalOpen,, closeShortcutsModal, toggleShortcutModal] = useBinaryState(false);
     const [gamepadModalOpen,, closeGamepadModal, toggleGamepadModal] = useBinaryState(false);
 
-    const onShortcut = React.useCallback((name, combo, key) => {
+    const onShortcut = React.useCallback((name, combo) => {
         switch (name) {
             case 'interfaceScale':
                 changeInterfaceScale(['decrease', 'increase', 'reset'][combo]);
@@ -56,7 +56,7 @@ const App = () => {
                 navigate('/search');
                 break;
             case 'navigateTabs': {
-                const index = Number(key) - 1;
+                const index = combo;
                 if (index >= 0 && index < NAVIGATE_TABS_ROUTES.length)
                     navigate(NAVIGATE_TABS_ROUTES[index]);
                 break;
