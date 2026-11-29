@@ -15,7 +15,7 @@
     z-index: 10;
     box-shadow: var(--outer-glow);
     border-radius: var(--border-radius);
-    overflow: hidden;
+    --spatial-navigation-contain: contain;
 
     &.open {
         display: block;
@@ -39,7 +39,7 @@
 @media (orientation: landscape) and (max-width: @xsmall) {
     .dropdown {
         &.open {
-            max-height: calc(100dvh - var(--horizontal-nav-bar-size) - @parent-height);
+            max-height: calc(var(--dynamic-viewport-height) - var(--horizontal-nav-bar-size) - @parent-height);
         }
     }
 }

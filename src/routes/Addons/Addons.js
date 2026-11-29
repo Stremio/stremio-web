@@ -1,14 +1,16 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
-const PropTypes = require('prop-types');
+const { useParams } = require('react-router');
+const { useSearchParams } = require('react-router-dom');
 const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
+const { useCore } = require('stremio/core');
 const { usePlatform, useBinaryState, withCoreSuspender } = require('stremio/common');
 const { AddonDetailsModal, Button, Image, MainNavBars, ModalDialog, SearchBar, SharePrompt, TextInput, MultiselectMenu } = require('stremio/components');
-const { useServices } = require('stremio/services');
 const useToast = require('stremio/common/Toast/useToast');
+const receivesWatchActivity = require('stremio/components/AddonDetailsModal/receivesWatchActivity');
 const Addon = require('./Addon');
 const useInstalledAddons = require('./useInstalledAddons');
 const useRemoteAddons = require('./useRemoteAddons');
@@ -17,14 +19,21 @@ const useSelectableInputs = require('./useSelectableInputs');
 const styles = require('./styles');
 const { AddonPlaceholder } = require('./AddonPlaceholder');
 
-const Addons = ({ urlParams, queryParams }) => {
+const Addons = () => {
+    const { type, transportUrl, catalogId } = useParams();
+    const [queryParams] = useSearchParams();
+    const urlParams = React.useMemo(() => ({
+        type,
+        transportUrl,
+        catalogId
+    }), [type, transportUrl, catalogId]);
     const { t } = useTranslation();
     const platform = usePlatform();
-    const { core } = useServices();
+    const core = useCore();
     const toast = useToast();
     const installedAddons = useInstalledAddons(urlParams);
     const remoteAddons = useRemoteAddons(urlParams);
-    const [addonDetailsTransportUrl, setAddonDetailsTransportUrl] = useAddonDetailsTransportUrl(urlParams, queryParams);
+    const [addonDetailsTransportUrl, setAddonDetailsTransportUrl] = useAddonDetailsTransportUrl(urlParams);
     const selectInputs = useSelectableInputs(installedAddons, remoteAddons);
     const [filtersModalOpen, openFiltersModal, closeFiltersModal] = useBinaryState(false);
     const [addAddonModalOpen, openAddAddonModal, closeAddAddonModal] = useBinaryState(false);
@@ -73,6 +82,10 @@ const Addons = ({ urlParams, queryParams }) => {
         setSharedAddon(event.dataset.addon);
     }, []);
     const onAddonInstall = React.useCallback((event) => {
+        if (receivesWatchActivity(event.dataset.addon.manifest)) {
+            setAddonDetailsTransportUrl(event.dataset.addon.transportUrl);
+            return;
+        }
         core.transport.dispatch({
             action: 'Ctx',
             args: {
@@ -80,7 +93,7 @@ const Addons = ({ urlParams, queryParams }) => {
                 args: event.dataset.addon,
             }
         });
-    }, []);
+    }, [setAddonDetailsTransportUrl]);
     const onAddonUninstall = React.useCallback((event) => {
         core.transport.dispatch({
             action: 'Ctx',
@@ -93,23 +106,6 @@ const Addons = ({ urlParams, queryParams }) => {
     const onAddonConfigure = React.useCallback((event) => {
         platform.openExternal(event.dataset.addon.transportUrl.replace('manifest.json', 'configure'));
     }, []);
-    const hasUpdatableInstalledAddons = React.useMemo(() => {
-        if (installedAddons.selected === null) {
-            return false;
-        }
-        return installedAddons.catalog.some((addon) =>
-            !addon.manifest?.behaviorHints?.configurationRequired && !addon.flags?.protected
-        );
-    }, [installedAddons.selected, installedAddons.catalog]);
-    const onUpdateAllAddons = React.useCallback(() => {
-        if (!hasUpdatableInstalledAddons) {
-            return;
-        }
-        core.transport.dispatch({
-            action: 'Ctx',
-            args: { action: 'UpgradeUserAddons' }
-        });
-    }, [hasUpdatableInstalledAddons]);
     const onAddonOpen = React.useCallback((event) => {
         setAddonDetailsTransportUrl(event.dataset.addon.transportUrl);
     }, [setAddonDetailsTransportUrl]);
@@ -147,37 +143,12 @@ const Addons = ({ urlParams, queryParams }) => {
                         <Icon className={styles['icon']} name={'add'} />
                         <div className={styles['add-button-label']}>{t('ADD_ADDON')}</div>
                     </Button>
-                    {
-                        hasUpdatableInstalledAddons ?
-                            <Button
-                                className={styles['update-all-button-container']}
-                                title={t('ADDONS_CHECK_FOR_UPDATES')}
-                                onClick={onUpdateAllAddons}
-                            >
-                                <Icon className={styles['icon']} name={'reset'} />
-                                <div className={styles['update-all-button-label']}>{t('ADDONS_CHECK_FOR_UPDATES')}</div>
-                            </Button>
-                            :
-                            null
-                    }
                     <SearchBar
                         className={styles['search-bar']}
                         title={t('ADDON_SEARCH')}
                         value={search}
                         onChange={searchInputOnChange}
                     />
-                    {
-                        hasUpdatableInstalledAddons ?
-                            <Button
-                                className={styles['mobile-update-all-button']}
-                                title={t('ADDONS_CHECK_FOR_UPDATES')}
-                                onClick={onUpdateAllAddons}
-                            >
-                                <Icon className={styles['mobile-update-all-icon']} name={'reset'} />
-                            </Button>
-                            :
-                            null
-                    }
                     <Button className={styles['filter-button']} title={t('ALL_FILTERS')} onClick={openFiltersModal}>
                         <Icon className={styles['filter-icon']} name={'filters'} />
                     </Button>
@@ -344,16 +315,6 @@ const Addons = ({ urlParams, queryParams }) => {
             }
         </MainNavBars>
     );
-};
-
-Addons.propTypes = {
-    urlParams: PropTypes.shape({
-        path: PropTypes.string,
-        transportUrl: PropTypes.string,
-        catalogId: PropTypes.string,
-        type: PropTypes.string
-    }),
-    queryParams: PropTypes.instanceOf(URLSearchParams)
 };
 
 const AddonsFallback = () => (

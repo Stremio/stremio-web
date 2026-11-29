@@ -10,6 +10,10 @@
     align-items: center;
     justify-content: center;
     height: 100%;
+    padding-top: var(--safe-area-inset-top);
+    padding-right: var(--safe-area-inset-right);
+    padding-bottom: var(--safe-area-inset-bottom);
+    padding-left: var(--safe-area-inset-left);
     overflow-y: auto;
 
     .background-container {
@@ -45,10 +49,6 @@
             }
         }
 
-        .title-container, .slogan-container {
-            color: var(--primary-foreground-color);
-        }
-
         .title-container {
             font-size: 3rem;
             font-weight: 600;
@@ -80,16 +80,19 @@
             flex-direction: row;
             align-items: center;
             justify-content: center;
+            width: 100%;
             height: 4rem;
             border-radius: 3.5rem;
             padding: 0 1rem;
+            outline-offset: calc(-1 * var(--focus-outline-size));
+            background: none;
+            cursor: pointer;
 
             .icon {
                 flex: none;
                 height: 2rem;
                 width: 2rem;
                 margin-right: 1rem;
-                color: var(--primary-foreground-color);
             }
 
             .label {
@@ -98,7 +101,6 @@
                 flex-basis: auto;
                 font-size: 1.1rem;
                 font-weight: 700;
-                color: var(--primary-foreground-color);
                 text-align: center;
             }
         }
@@ -106,11 +108,6 @@
         .submit-button, .guest-login-button, .signup-form-button, .login-form-button {
             margin-top: 1rem;
             outline: var(--focus-outline-size) solid var(--primary-foreground-color);
-            background-color: transparent;
-
-            .label {
-                color: var(--primary-foreground-color);
-            }
 
             &:hover {
                 background-color: var(--primary-foreground-color);
@@ -134,7 +131,6 @@
                 padding: 1rem;
                 border-radius: var(--border-radius);
                 outline-offset: calc(-1 * var(--focus-outline-size));
-                color: var(--primary-foreground-color);
                 background: var(--overlay-color);
 
                 &:hover, &:focus {
@@ -283,7 +279,10 @@
 @media only screen and (max-width: @xsmall) {
     .intro-container {
         justify-content: initial;
-        padding: 3rem 1.5rem;
+        padding-top: max(3rem, calc(var(--safe-area-inset-top) + 1.5rem));
+        padding-right: max(1.5rem, calc(var(--safe-area-inset-right) + 1rem));
+        padding-bottom: max(3rem, calc(var(--safe-area-inset-bottom) + 1.5rem));
+        padding-left: max(1.5rem, calc(var(--safe-area-inset-left) + 1rem));
 
         .heading-container {
             align-items: flex-start;
@@ -324,7 +323,6 @@
         .content-container {
             .form-container, .options-container {
                 width: 100%;
-                margin: 0;
             }
 
             .options-container {

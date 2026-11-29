@@ -2,6 +2,8 @@
 
 @import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/components/MetaRow/styles.less';
+@import (reference) './Spotlight/variables.less';
 
 :import('~stremio/components/MetaRow/styles.less') {
     meta-item: meta-item;
@@ -9,6 +11,10 @@
 
 :import('~stremio/components/MetaRow/MetaRowPlaceholder/styles.less') {
     meta-item-placeholder: meta-item;
+}
+
+:import('~stremio/components/MainNavBars/MainNavBars.less') {
+    nav-content-container: nav-content-container;
 }
 
 .board-container {
@@ -20,7 +26,48 @@
     .board-content-container {
         flex: 1;
         align-self: stretch;
-        background: transparent;
+
+        &.with-spotlight {
+            &::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                left: 0;
+                z-index: 0;
+                background: linear-gradient(41deg, var(--primary-background-color) 0%, var(--secondary-background-color) 100%);
+                clip-path: inset(0 0 calc(100% - var(--horizontal-nav-bar-size) - var(--safe-area-inset-top)) 0);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.2s ease-out;
+            }
+
+            &.scrolled::after {
+                opacity: 1;
+            }
+
+            .nav-content-container {
+                top: 0;
+                left: 0;
+            }
+
+            .board-content {
+                padding-left: calc(var(--vertical-nav-bar-size) + 1rem);
+                scroll-padding-top: calc(var(--horizontal-nav-bar-size) + var(--safe-area-inset-top));
+
+                .board-spotlight {
+                    margin: 0 -1rem 0 calc(-1 * (var(--vertical-nav-bar-size) + 1rem));
+                    width: auto;
+                }
+
+                .board-spotlight + .board-row {
+                    position: relative;
+                    z-index: 1;
+                    margin-top: -@row-overlap;
+                }
+            }
+        }
 
         .board-content {
             height: 100%;
@@ -43,146 +90,10 @@
     }
 }
 
-@media only screen and (max-width: @large) {
-    .board-container {
-        .board-content-container {
-            .board-content {
-                .board-row-poster, .board-row-square, .continue-watching-row {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+10) {
-                            display: none;
-                        }
-                    }
-                }
-
-                .board-row-landscape {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+9) {
-                            display: none;
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@media only screen and (max-width: @normal) {
-    .board-container {
-        .board-content-container {
-            .board-content {
-                .board-row-poster, .board-row-square, .continue-watching-row {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+9) {
-                            display: none;
-                        }
-                    }
-                }
-
-                .board-row-landscape {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+8) {
-                            display: none;
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@media only screen and (max-width: @medium) {
-    .board-container {
-        .board-content-container {
-            .board-content {
-                .board-row-poster, .board-row-square, .continue-watching-row {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+8) {
-                            display: none;
-                        }
-                    }
-                }
-
-                .board-row-landscape {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+7) {
-                            display: none;
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@media only screen and (max-width: @small) {
-    .board-container {
-        .board-content-container {
-            .board-content {
-                .board-row-poster, .board-row-square, .continue-watching-row {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+7) {
-                            display: none;
-                        }
-                    }
-                }
-
-                .board-row-landscape {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+6) {
-                            display: none;
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@media only screen and (max-width: @xsmall) {
-    .board-container {
-        .board-content-container {
-            .board-content {
-                .board-row-poster, .board-row-square, .continue-watching-row {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+6) {
-                            display: none;
-                        }
-                    }
-                }
-
-                .board-row-landscape {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+5) {
-                            display: none;
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@media only screen and (max-width: @xxsmall) {
-    .board-container {
-        .board-content-container {
-            .board-content {
-                .board-row-poster, .board-row-square, .continue-watching-row {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+5) {
-                            display: none;
-                        }
-                    }
-                }
-
-                .board-row-landscape {
-                    .meta-item, .meta-item-placeholder {
-                        &:nth-child(n+4) {
-                            display: none;
-                        }
-                    }
-                }
-            }
+.board-container {
+    .board-content-container {
+        .board-content {
+            .visible-items(~".board-row-poster, .board-row-square, .continue-watching-row", ~".board-row-landscape");
         }
     }
 }
@@ -198,8 +109,16 @@
                     margin-bottom: 1.5rem;
                 }
 
+                .board-row-poster, .board-row-square, .continue-watching-row, .board-row-landscape {
+                    .meta-item {
+                        &:not(:empty) {
+                            display: block;
+                        }
+                    }
+                }
+
                 .board-row-poster, .board-row-square, .continue-watching-row {
-                    .meta-item, .meta-item-placeholder {
+                    .meta-item-placeholder {
                         &:nth-child(n+4) {
                             display: none;
                         }
@@ -207,7 +126,7 @@
                 }
 
                 .board-row-landscape {
-                    .meta-item, .meta-item-placeholder {
+                    .meta-item-placeholder {
                         &:nth-child(n+3) {
                             display: none;
                         }
@@ -219,6 +138,24 @@
         .board-warning-container {
             bottom: calc(var(--vertical-nav-bar-size) + 0.5rem);
             height: 7rem;
+        }
+    }
+}
+
+@media @mobile {
+    .board-container {
+        .board-content-container.with-spotlight {
+            .board-content {
+                padding-left: 1rem;
+
+                .board-spotlight {
+                    margin-left: -1rem;
+                }
+
+                .board-spotlight + .board-row {
+                    margin-top: -@row-overlap-mobile;
+                }
+            }
         }
     }
 }

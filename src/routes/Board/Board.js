@@ -2,14 +2,18 @@
 
 const React = require('react');
 const classnames = require('classnames');
-const debounce = require('lodash.debounce');
 const useTranslate = require('stremio/common/useTranslate');
-const { useStreamingServer, useNotifications, withCoreSuspender, getVisibleChildrenRange, useProfile } = require('stremio/common');
-const { ContinueWatchingItem, EventModal, MainNavBars, MetaItem, MetaRow } = require('stremio/components');
+const { default: useVisibleCatalogs } = require('stremio/common/useVisibleCatalogs');
+const { useStreamingServer, useNotifications, withCoreSuspender, useProfile } = require('stremio/common');
+const { ContinueWatchingItem, EventModal, LiveTvContinueWatchingItem, MainNavBars, MetaItem, MetaRow } = require('stremio/components');
 const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
+const { default: useLiveTvContinueWatching } = require('./useLiveTvContinueWatching');
+const { default: Spotlight, Placeholder: SpotlightPlaceholder } = require('./Spotlight');
+const { default: useScrolledPast } = require('./Spotlight/useScrolledPast');
 const styles = require('./styles');
 const { default: StreamingServerWarning } = require('./StreamingServerWarning');
+const { default: RemoteNotification } = require('stremio/components/RemoteNotification');
 
 const THRESHOLD = 5;
 
@@ -17,39 +21,53 @@ const Board = () => {
     const t = useTranslate();
     const streamingServer = useStreamingServer();
     const continueWatchingPreview = useContinueWatchingPreview();
+    const liveTvContinueWatching = useLiveTvContinueWatching();
     const [board, loadBoardRows] = useBoard();
     const notifications = useNotifications();
     const profile = useProfile();
-    const boardCatalogsOffset = continueWatchingPreview.items.length > 0 ? 1 : 0;
-    const scrollContainerRef = React.useRef();
+    const liveTvCatalog = React.useMemo(() => ({
+        items: (Array.isArray(liveTvContinueWatching.items) ? liveTvContinueWatching.items : [])
+            .map((item) => ({ ...item, posterShape: 'landscape' })),
+    }), [liveTvContinueWatching.items]);
+    const spotlightItems = board.spotlight?.type === 'Ready' ? board.spotlight.content : [];
+    const spotlightVisible = spotlightItems.length > 0 || board.spotlight?.type === 'Loading';
+    const boardCatalogsOffset =
+        (spotlightVisible ? 1 : 0) +
+        (continueWatchingPreview.items.length > 0 ? 1 : 0) +
+        (liveTvCatalog.items.length > 0 ? 1 : 0);
     const showStreamingServerWarning = React.useMemo(() => {
         return streamingServer.settings !== null && streamingServer.settings.type === 'Err' && (
             isNaN(profile.settings.streamingServerWarningDismissed.getTime()) ||
             profile.settings.streamingServerWarningDismissed.getTime() < Date.now());
     }, [profile.settings, streamingServer.settings]);
-    const onVisibleRangeChange = React.useCallback(() => {
-        const range = getVisibleChildrenRange(scrollContainerRef.current);
-        if (range === null) {
-            return;
-        }
-
-        const start = Math.max(0, range.start - boardCatalogsOffset - THRESHOLD);
-        const end = range.end - boardCatalogsOffset + THRESHOLD;
-        if (end < start) {
-            return;
-        }
-
-        loadBoardRows({ start, end });
-    }, [boardCatalogsOffset]);
-    const onScroll = React.useCallback(debounce(onVisibleRangeChange, 250), [onVisibleRangeChange]);
-    React.useLayoutEffect(() => {
-        onVisibleRangeChange();
-    }, [board.catalogs, onVisibleRangeChange]);
+    const { catalogRows, scrollContainerRef, onScroll } = useVisibleCatalogs({
+        catalogs: board.catalogs,
+        loadRange: loadBoardRows,
+        leadingRows: boardCatalogsOffset,
+        preloadRows: THRESHOLD,
+    });
+    const spotlightSentinelRef = React.useRef(null);
+    const scrolledPastSpotlight = useScrolledPast(spotlightSentinelRef, scrollContainerRef, spotlightItems.length > 0);
     return (
         <div className={styles['board-container']}>
             <EventModal />
-            <MainNavBars className={styles['board-content-container']} route={'board'}>
+            <RemoteNotification catalogs={board.catalogs} watching={continueWatchingPreview.items} />
+            <MainNavBars className={classnames(styles['board-content-container'], { [styles['with-spotlight']]: spotlightVisible, [styles['scrolled']]: scrolledPastSpotlight })} route={'board'}>
                 <div ref={scrollContainerRef} className={styles['board-content']} onScroll={onScroll}>
+                    {
+                        spotlightItems.length > 0 ?
+                            <Spotlight
+                                key={spotlightItems[0].id}
+                                className={styles['board-spotlight']}
+                                items={spotlightItems}
+                                sentinelRef={spotlightSentinelRef}
+                            />
+                            :
+                            spotlightVisible ?
+                                <SpotlightPlaceholder className={styles['board-spotlight']} />
+                                :
+                                null
+                    }
                     {
                         continueWatchingPreview.items.length > 0 ?
                             <MetaRow
@@ -62,7 +80,19 @@ const Board = () => {
                             :
                             null
                     }
-                    {board.catalogs.map((catalog, index) => {
+                    {
+                        liveTvCatalog.items.length > 0 ?
+                            <MetaRow
+                                className={classnames(styles['board-row'], styles['board-row-landscape'], 'animation-fade-in')}
+                                title={t.string('BOARD_CONTINUE_WATCHING_LIVE')}
+                                catalog={liveTvCatalog}
+                                itemComponent={LiveTvContinueWatchingItem}
+                                notifications={notifications}
+                            />
+                            :
+                            null
+                    }
+                    {catalogRows.map(({ catalog, index }) => {
                         switch (catalog.content?.type) {
                             case 'Ready': {
                                 return (

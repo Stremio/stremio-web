@@ -47,16 +47,17 @@ html:not(.active-slider-within) {
 
         &.background-layer {
             .image {
-                width: 100vw;
-                height: 100vh;
+                width: var(--dynamic-viewport-width);
+                height: var(--dynamic-viewport-height);
                 object-fit: cover;
                 opacity: 0.6;
             }
         }
 
         &.nav-bar-layer {
+            left: var(--safe-area-inset-left);
+            right: var(--safe-area-inset-right);
             bottom: initial;
-            background: transparent;
             overflow: visible;
 
             &::before {
@@ -64,18 +65,16 @@ html:not(.active-slider-within) {
                 right: 0;
                 top: 0;
                 left: 0;
+                height: 8rem;
                 z-index: -1;
-                box-shadow: 0 0 8rem 6rem @color-background-dark5;
                 content: "";
+                background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, transparent 100%);
+                pointer-events: none;
             }
 
             .nav-bar-button-container {
                 &:hover {
                     background: transparent;
-                }
-
-                .nav-bar-icon {
-                    color: var(--primary-foreground-color);
                 }
             }
 
@@ -87,23 +86,33 @@ html:not(.active-slider-within) {
         &.side-drawer-button-layer {
             position: fixed;
             top: 50%;
-            right: -4rem;
+            right: calc(var(--safe-area-inset-right) - 4rem);
             left: initial;
             transform: translateY(-50%);
+
+            &.hidden {
+                opacity: 0;
+                pointer-events: none;
+            }
         }
 
         &.control-bar-layer {
+            left: var(--safe-area-inset-left);
+            right: var(--safe-area-inset-right);
             top: initial;
             overflow: visible;
+            padding-bottom: calc(0.5rem + var(--safe-area-inset-bottom));
 
             &::before {
                 position: absolute;
                 right: 0;
                 bottom: 0;
                 left: 0;
+                height: 10rem;
                 z-index: -1;
-                box-shadow: 0 0 8rem 8rem @color-background-dark5;
                 content: "";
+                background: linear-gradient(to top, rgba(0, 0, 0, 0.35) 0%, transparent 100%);
+                pointer-events: none;
             }
         }
 
@@ -117,10 +126,10 @@ html:not(.active-slider-within) {
         &.menu-layer {
             top: initial;
             left: initial;
-            right: 4rem;
-            bottom: 8rem;
-            max-height: calc(100% - 13.5rem);
-            max-width: calc(100% - 4rem);
+            right: calc(4rem + var(--safe-area-inset-right));
+            bottom: calc(7.5rem + var(--safe-area-inset-bottom));
+            max-height: calc(100% - 13rem - var(--safe-area-inset-bottom));
+            max-width: calc(100% - 4rem - var(--safe-area-inset-left) - var(--safe-area-inset-right));
             border-radius: var(--border-radius);
             background-color: var(--modal-background-color);
             box-shadow: 0 1.35rem 2.7rem @color-background-dark5-40,
@@ -142,7 +151,7 @@ html:not(.active-slider-within) {
     .player-container {
         .layer {
             &.side-drawer-button-layer {
-                right: -2rem;
+                right: calc(var(--safe-area-inset-right) - 2rem);
             }
         }
     }
@@ -153,7 +162,7 @@ html:not(.active-slider-within) {
         .layer {
             &.menu-layer {
                 right: 2.5rem;
-                bottom: 11rem;
+                bottom: calc(11rem + var(--safe-area-inset-bottom));
             }
         }
     }

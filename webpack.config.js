@@ -103,7 +103,7 @@ module.exports = (env, argv) => ({
                         options: {
                             postcssOptions: {
                                 plugins: [
-                                    require('cssnano')({
+                                    ['cssnano', {
                                         preset: [
                                             'advanced',
                                             {
@@ -133,7 +133,7 @@ module.exports = (env, argv) => ({
                                                 zindex: false
                                             }
                                         ]
-                                    })
+                                    }]
                                 ]
                             }
                         }
@@ -150,7 +150,7 @@ module.exports = (env, argv) => ({
                 ]
             },
             {
-                test: /\.ttf$/,
+                test: /\.(ttf|woff2)$/,
                 exclude: /node_modules/,
                 type: 'asset/resource',
                 generator: {
@@ -160,6 +160,13 @@ module.exports = (env, argv) => ({
             {
                 test: /\.(png|jpe?g|svg)$/,
                 exclude: /node_modules/,
+                resourceQuery: /inline/,
+                type: 'asset/inline'
+            },
+            {
+                test: /\.(png|jpe?g|svg)$/,
+                exclude: /node_modules/,
+                resourceQuery: { not: [/inline/] },
                 type: 'asset/resource',
                 generator: {
                     filename: 'images/[name][ext][query]'
@@ -224,7 +231,7 @@ module.exports = (env, argv) => ({
             new WorkboxPlugin.GenerateSW({
                 maximumFileSizeToCacheInBytes: 20000000,
                 clientsClaim: true,
-                skipWaiting: true
+                skipWaiting: false
             }),
         new CopyWebpackPlugin({
             patterns: [

@@ -8,12 +8,26 @@
     outline-offset: calc(-1 * var(--focus-outline-size));
     cursor: pointer;
 
-    &:focus {
+    &:focus-visible {
         outline-style: solid;
     }
 
     &:global(.disabled) {
         pointer-events: none;
         opacity: 0.5;
+    }
+}
+
+@media (pointer: coarse) {
+    .button-container {
+        transition: scale 100ms ease-out;
+
+        &:active:not(:global(.active)) {
+            scale: 0.97;
+        }
+
+        &:global(.active) {
+            transition: none;
+        }
     }
 }

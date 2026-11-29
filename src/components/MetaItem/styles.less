@@ -16,10 +16,11 @@
 @play-icon-size: 4rem;
 
 .meta-item-container {
+    position: relative;
     padding: 1rem;
     overflow: visible;
 
-    &:hover, &:focus, &:global(.active), &:global(.selected) {
+    &:global(.hovered), &:focus-within, &:global(.active), &:global(.selected) {
         outline-style: none;
         transition: background-color 100ms ease-out;
 
@@ -28,6 +29,7 @@
 
             .dismiss-icon-layer {
                 opacity: 1;
+                pointer-events: auto;
             }
 
             .poster-image-layer {
@@ -46,9 +48,22 @@
             }
         }
 
-        .title-bar-container {
-            .menu-label-container {
-                opacity: 1;
+        .menu-label-container {
+            opacity: 1;
+        }
+    }
+
+    .meta-item-link {
+        display: block;
+        overflow: visible;
+
+        &:focus {
+            outline-style: none;
+        }
+
+        @media (pointer: coarse) {
+            &:active:not(:global(.active)) {
+                scale: none;
             }
         }
     }
@@ -71,11 +86,20 @@
         }
     }
 
+    &:active:not(:global(.active)) {
+        scale: none;
+
+        .poster-container {
+            scale: 0.95;
+        }
+    }
+
     .poster-container {
         position: relative;
         z-index: 0;
         background-color: var(--overlay-color);
         border-radius: var(--border-radius);
+        transition: scale 100ms ease-out;
 
         &:global(.poster-change-cursor) {
             .poster-image-layer {
@@ -97,6 +121,7 @@
             width: 1.5rem;
             border-radius: 100%;
             opacity: 0;
+            pointer-events: none;
             transition: opacity 0.1s ease-in;
 
             .dismiss-icon {
@@ -124,20 +149,7 @@
             position: absolute;
             top: 0;
             left: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 1.5rem;
-            height: 1.5rem;
-            background-color: var(--primary-accent-color);
-            border-radius: 50%;
             margin: 0.5rem;
-
-            .watched-icon {
-                width: 0.75rem;
-                height: 0.75rem;
-                color: var(--primary-foreground-color);
-            }
         }
 
         .poster-image-layer {
@@ -167,9 +179,31 @@
                 flex: none;
                 width: 80%;
                 height: 50%;
-                color: var(--primary-foreground-color);
                 opacity: 0.2;
             }
+
+            .live-badge-layer {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 3.25rem;
+                height: 1.5rem;
+                padding: 0 0.5rem;
+                border-radius: 0.25rem;
+                background-color: #e50914;
+
+                .live-badge-label {
+                    font-size: 0.75rem;
+                    font-weight: 700;
+                    line-height: 1;
+                    text-transform: uppercase;
+                    color: #fff;
+                }
+            }
+
         }
 
         .play-icon-layer {
@@ -310,61 +344,73 @@
         height: 4rem;
         overflow: visible;
 
+        &.has-menu {
+            .title-label {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+        }
+
         .title-label {
             flex: 1;
             padding-left: 1.5rem;
             font-weight: 600;
             text-align: center;
-            color: var(--primary-foreground-color);
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
-            overflow: hidden;
 
             &:only-child {
                 padding: 0 0.5rem;
             }
         }
+    }
 
-        .menu-label-container {
-            z-index: 1;
-            flex: none;
-            width: 1.5rem;
-            height: 4rem;
-            padding: 1rem 0;
-            background-color: transparent;
-            opacity: 0;
-            transform: translateX(1rem);
-            transition: opacity 0.1s ease-out;
+    .menu-label-container {
+        position: absolute;
+        right: 1rem;
+        bottom: 1rem;
+        z-index: 1;
+        flex: none;
+        width: 1.5rem;
+        height: 4rem;
+        padding: 1rem 0;
+        background-color: transparent;
+        opacity: 0;
+        transform: translateX(1rem);
+        transition: opacity 0.1s ease-out;
 
-            .icon {
-                display: block;
-                width: 100%;
-                height: 100%;
-                color: var(--primary-foreground-color);
-                opacity: 0.6;
-            }
+        @media (any-pointer: coarse) {
+            opacity: 1;
+        }
 
-            .popup-menu-container {
-                width: auto;
+        .icon {
+            display: block;
+            width: 100%;
+            height: 100%;
+            color: var(--primary-foreground-color);
+            opacity: 0.6;
+        }
 
-                .multiselect-menu-container {
-                    min-width: 9rem;
-                    max-width: 14rem;
+        .popup-menu-container {
+            width: auto;
 
-                    .multiselect-option-container {
-                        padding: 1rem 1.5rem;
+            .multiselect-menu-container {
+                min-width: 9rem;
+                max-width: 14rem;
 
-                        &:hover, &:focus {
-                            outline: none;
-                            background-color: var(--overlay-color);
-                        }
+                .multiselect-option-container {
+                    padding: 1rem 1.5rem;
 
-                        .multiselect-option-label {
-                            font-weight: 500;
-                            color: var(--primary-foreground-color);
-                            opacity: 0.8;
-                        }
+                    &:hover, &:focus {
+                        outline: none;
+                        background-color: var(--overlay-color);
+                    }
+
+                    .multiselect-option-label {
+                        font-weight: 500;
+                        color: var(--primary-foreground-color);
+                        opacity: 0.8;
                     }
                 }
             }
@@ -375,6 +421,11 @@
 @media only screen and (max-width: @minimum) {
     .meta-item-container {
         padding: 0.5rem;
+
+        .menu-label-container {
+            right: 0.5rem;
+            bottom: 0.5rem;
+        }
 
         .title-bar-container {
             margin-top: 0.5rem;
