@@ -6,7 +6,7 @@ import { Button, ContextMenu } from 'stremio/components';
 import { languages, useToast } from 'stremio/common';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
-import { getOffset } from '../../subtitleSync';
+import { formatOffset, getOffset } from '../../subtitleSync';
 import type { SubtitleTrack } from '../../useSubtitles.types';
 import styles from './SubtitleVariant.less';
 
@@ -18,11 +18,6 @@ type Props = {
 };
 
 const hasValidLabel = (label?: string | null): label is string => typeof label === 'string' && label.length > 0 && !label.startsWith('http');
-const formatOffset = (offset: number) => {
-    const seconds = parseFloat((offset / 1000).toFixed(2));
-
-    return `${seconds > 0 ? '+' : ''}${seconds}s`;
-};
 const ASS_BADGE = 'ASS';
 
 const SubtitleVariant = ({ track, selected, delay, onSelect }: Props) => {

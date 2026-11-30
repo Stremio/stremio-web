@@ -12,6 +12,7 @@ import {
 } from './subtitleDelay';
 import {
     findBestTrack,
+    formatOffset,
     getAutoSyncState,
     getDelay,
     getOffset,
@@ -37,6 +38,13 @@ const withFallbackLabels = (tracks?: SubtitleTrack[] | null): SubtitleTrack[] =>
         ...track,
         label: track.label || track.url || '',
     }));
+};
+
+const formatSyncedMessage = (track: SubtitleTrack) => {
+    const language = languages.label(track.lang);
+    const offset = getOffset(track);
+
+    return offset ? `${language} · ${formatOffset(offset)}` : language;
 };
 
 const findTrackById = (tracks: SubtitleTrack[], id?: string | null) => {
@@ -266,32 +274,11 @@ const useSubtitles = ({
     const state = player.supporterSubtitles?.autoSync ?? null;
     const result = state?.result.type === 'Ready' ? state.result.content : null;
     const status = getStatus(state);
-    const syncSummary = useMemo(() => {
-        if (result === null || selectedSubtitleLanguage === undefined) {
-            return {
-                matchedCount: result?.matchedCount ?? 0,
-                offsetCount: result?.offsetCount ?? 0,
-                otherCount: 0,
-            };
-        }
-
-        return allTracks.reduce((summary, track) => {
-            if (!isSynced(track)) {
-                return summary;
-            }
-
-            if (normalizeLanguage(track.lang) === selectedSubtitleLanguage) {
-                summary.matchedCount += 1;
-                if (typeof track.subGroupOffset === 'number' && track.subGroupOffset !== 0) {
-                    summary.offsetCount += 1;
-                }
-            } else {
-                summary.otherCount += 1;
-            }
-
-            return summary;
-        }, { matchedCount: 0, offsetCount: 0, otherCount: 0 });
-    }, [allTracks, result, selectedSubtitleLanguage]);
+    const otherSyncedCount = useMemo(() => {
+        return extraSubtitleTracks.filter((track) => {
+            return isSynced(track) && normalizeLanguage(track.lang) !== selectedSubtitleLanguage;
+        }).length;
+    }, [extraSubtitleTracks, selectedSubtitleLanguage]);
     // the outcome is announced by a toast, so only report each transition once
     const reportedSyncStatus = useRef(status);
     const canSync = hasPremium
@@ -614,35 +601,33 @@ const useSubtitles = ({
 
         switch (status) {
             case 'ready':
-                if (bestTrack && selectedExtraTrack?.subGroup !== 0) {
-                    selectExtraTrack(bestTrack);
+                if (bestTrack) {
+                    if (selectedExtraTrack?.subGroup !== 0) {
+                        selectExtraTrack(bestTrack);
+                        toast.show({
+                            type: 'success',
+                            title: t('PLAYER_SUBTITLES_SYNCED'),
+                            message: formatSyncedMessage(bestTrack),
+                            timeout: 5000,
+                        });
+                    }
+                    break;
                 }
 
-                if (selectedSubtitleLanguage !== undefined && syncSummary.matchedCount === 0) {
+                if (selectedSubtitleLanguage !== undefined) {
                     toast.show({
                         type: 'info',
                         title: t('PLAYER_SUBTITLES_AUTO_SYNC'),
-                        message: syncSummary.otherCount > 0 ?
+                        message: otherSyncedCount > 0 ?
                             t('PLAYER_SUBTITLES_AUTO_SYNC_OTHER_LANGUAGES', {
                                 language: languages.label(selectedSubtitleLanguage),
-                                matchedCount: syncSummary.otherCount,
+                                matchedCount: otherSyncedCount,
                             })
                             :
                             t('PLAYER_SUBTITLES_AUTO_SYNC_INSUFFICIENT'),
                         timeout: 5000,
                     });
-                    break;
                 }
-
-                toast.show({
-                    type: 'success',
-                    title: t('PLAYER_SUBTITLES_AUTO_SYNC'),
-                    message: t('PLAYER_SUBTITLES_AUTO_SYNC_READY', {
-                        matchedCount: syncSummary.matchedCount,
-                        offsetCount: syncSummary.offsetCount,
-                    }),
-                    timeout: 5000,
-                });
                 break;
             case 'no_evidence':
                 toast.show({
@@ -661,7 +646,7 @@ const useSubtitles = ({
                 });
                 break;
         }
-    }, [bestTrack, selectExtraTrack, selectedExtraTrack, selectedSubtitleLanguage, status, syncSummary, t, toast]);
+    }, [bestTrack, otherSyncedCount, selectExtraTrack, selectedExtraTrack, selectedSubtitleLanguage, status, t, toast]);
 
     useEffect(() => {
         const onSubtitlesTrackLoaded = () => {

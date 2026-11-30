@@ -39,6 +39,12 @@ export const getOffset = (track?: SyncTrack): number | null => {
     return track?.subGroupOffset ?? null;
 };
 
+export const formatOffset = (offset: number): string => {
+    const seconds = parseFloat((offset / 1000).toFixed(2));
+
+    return `${seconds > 0 ? '+' : ''}${seconds}s`;
+};
+
 export const getDelay = (manualDelay: number, track?: SyncTrack): number => {
     return manualDelay + (getOffset(track) ?? 0);
 };
