@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import useRouteFocused from 'stremio/common/useRouteFocused';
 import { useGamepad } from '../GamepadContext';
 
 const ROUTES = ['search', 'board', 'discover', 'library', 'calendar', 'addons', 'settings'];
@@ -10,8 +11,11 @@ const PATHS = ['/search', '/', '/discover', '/library', '/calendar', '/addons', 
 const useVerticalGamepadNavigation = (_sectionRef: React.RefObject<HTMLElement>, currentRoute: string) => {
     const gamepad = useGamepad();
     const navigate = useNavigate();
+    const routeFocused = useRouteFocused();
 
     useEffect(() => {
+        if (!routeFocused) return;
+
         const navigateTab = (direction: 'prev' | 'next') => {
             const currentIndex = ROUTES.indexOf(currentRoute);
             if (currentIndex === -1) return;
@@ -34,7 +38,7 @@ const useVerticalGamepadNavigation = (_sectionRef: React.RefObject<HTMLElement>,
             gamepad?.off('buttonLT', currentRoute, onPrev);
             gamepad?.off('buttonRT', currentRoute, onNext);
         };
-    }, [gamepad, currentRoute, navigate]);
+    }, [gamepad, currentRoute, navigate, routeFocused]);
 };
 
 export default useVerticalGamepadNavigation;
