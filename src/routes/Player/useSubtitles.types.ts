@@ -128,4 +128,5 @@ export type UseSubtitlesResult = {
     selectedExtraSubtitleTrackId: string | null,
     subtitlesMenuProps: SubtitlesMenuProps,
     liveSyncMenuProps: LiveSyncMenuProps,
+    subtitlesLoading: boolean,
 };

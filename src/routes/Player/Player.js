@@ -209,6 +209,7 @@ const Player = () => {
         selectedExtraSubtitleTrackId,
         subtitlesMenuProps,
         liveSyncMenuProps,
+        subtitlesLoading,
     } = useSubtitles({
         player,
         video,
@@ -1156,7 +1157,7 @@ const Player = () => {
                 muted={video.state.muted}
                 playbackSpeed={video.state.playbackSpeed}
                 subtitlesTracks={allSubtitleTracks}
-                subtitlesLoading={subtitlesMenuProps.autoSync?.state === 'syncing'}
+                subtitlesLoading={subtitlesLoading}
                 audioTracks={video.state.audioTracks}
                 metaItem={player.metaItem}
                 nextVideo={isEpg ? null : player.nextVideo}
