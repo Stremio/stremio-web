@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { getInterfaceRect } from 'stremio/common/interfaceScale';
 import useMediaQuery from 'stremio/common/useMediaQuery';
@@ -59,7 +59,7 @@ const Panel = ({ className, ariaLabel, header, resetKey, hidden = false, childre
         return () => observer.disconnect();
     }, [hasHeader, isMobile, hidden]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const panel = panelRef.current;
         const body = bodyRef.current;
         const stickyOffset = getStickyOffset(headerRef.current);
