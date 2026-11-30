@@ -10,8 +10,7 @@ const { useServices } = require('stremio/services');
 const SeekBar = require('./SeekBar');
 const VolumeSlider = require('./VolumeSlider');
 const styles = require('./styles');
-const { useBinaryState, useMediaQuery, usePlatform } = require('stremio/common');
-const screenSizes = require('stremio/common/screen-sizes.less');
+const { usePlatform } = require('stremio/common');
 const { t } = require('i18next');
 
 const VIDEO_SCALE_ICONS = {
@@ -36,6 +35,7 @@ const ControlBar = React.forwardRef(({
     metaItem,
     nextVideo,
     stream,
+    introOutro,
     statisticsAvailable,
     onPlayRequested,
     onPauseRequested,
@@ -62,15 +62,14 @@ const ControlBar = React.forwardRef(({
     onTogglePictureInPicture,
     menusHidden,
     container,
+    buttonsMenuOpen,
+    onToggleButtonsMenu,
     onTouchEnd,
-    onButtonsMenuOpenChanged,
     ...props
 }, ref) => {
     const { chromecast } = useServices();
     const platform = usePlatform();
     const [chromecastServiceActive, setChromecastServiceActive] = React.useState(() => chromecast.active);
-    const [buttonsMenuOpen, , , toggleButtonsMenu] = useBinaryState(false);
-    const buttonsMenuCollapsed = useMediaQuery(`(max-width: ${screenSizes.minimum})`);
     const onSubtitlesButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.subtitlesMenuClosePrevented = true;
     }, []);
@@ -91,6 +90,9 @@ const ControlBar = React.forwardRef(({
     }, []);
     const onCastDevicesButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.castDevicesMenuClosePrevented = true;
+    }, []);
+    const onPlayPauseButtonMouseDown = React.useCallback((event) => {
+        event.nativeEvent.liveSyncMenuClosePrevented = true;
     }, []);
     const onPlayPauseButtonClick = React.useCallback(() => {
         if (paused) {
@@ -133,11 +135,6 @@ const ControlBar = React.forwardRef(({
         chromecast.transport.requestSession();
     }, [castButtonDisabled, platform.shell.active, shellCastSupported, onToggleCastDevicesMenu]);
     React.useEffect(() => {
-        if (typeof onButtonsMenuOpenChanged === 'function') {
-            onButtonsMenuOpenChanged(buttonsMenuOpen && buttonsMenuCollapsed);
-        }
-    }, [buttonsMenuOpen, buttonsMenuCollapsed, onButtonsMenuOpenChanged]);
-    React.useEffect(() => {
         const onStateChanged = () => {
             setChromecastServiceActive(chromecast.active);
         };
@@ -154,6 +151,7 @@ const ControlBar = React.forwardRef(({
                 duration={duration}
                 buffered={buffered}
                 onSeekRequested={onSeekRequested}
+                introOutro={introOutro}
                 playbackSpeed={playbackSpeed}
                 live={live}
                 liveTiming={liveTiming}
@@ -163,7 +161,7 @@ const ControlBar = React.forwardRef(({
                 buffering={buffering}
             />
             <div className={classnames(styles['control-bar-buttons-container'], { [styles['menus-hidden']]: menusHidden })}>
-                <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onClick={onPlayPauseButtonClick}>
+                <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onMouseDown={onPlayPauseButtonMouseDown} onClick={onPlayPauseButtonClick}>
                     <Icon className={styles['icon']} name={typeof paused !== 'boolean' || paused ? 'play' : 'pause'} />
                 </Button>
                 {
@@ -198,7 +196,7 @@ const ControlBar = React.forwardRef(({
                         : null
                 }
                 <div className={styles['spacing']} />
-                <Button className={styles['control-bar-buttons-menu-button']} onClick={toggleButtonsMenu}>
+                <Button className={styles['control-bar-buttons-menu-button']} onClick={onToggleButtonsMenu}>
                     <Icon className={styles['icon']} name={'more-vertical'} />
                 </Button>
                 <div className={classnames(styles['control-bar-buttons-menu-container'], { 'open': buttonsMenuOpen })}>
@@ -272,6 +270,13 @@ ControlBar.propTypes = {
     metaItem: PropTypes.object,
     nextVideo: PropTypes.object,
     stream: PropTypes.object,
+    introOutro: PropTypes.shape({
+        intro: PropTypes.shape({
+            from: PropTypes.number,
+            to: PropTypes.number,
+        }),
+        outro: PropTypes.number,
+    }),
     statisticsAvailable: PropTypes.bool,
     onPlayRequested: PropTypes.func,
     onPauseRequested: PropTypes.func,
@@ -289,10 +294,11 @@ ControlBar.propTypes = {
     onToggleCastDevicesMenu: PropTypes.func,
     onToggleStatisticsMenu: PropTypes.func,
     onTogglePictureInPicture: PropTypes.func,
+    buttonsMenuOpen: PropTypes.bool,
+    onToggleButtonsMenu: PropTypes.func,
     onMouseOver: PropTypes.func,
     onMouseMove: PropTypes.func,
     onTouchEnd: PropTypes.func,
-    onButtonsMenuOpenChanged: PropTypes.func,
 };
 
 module.exports = ControlBar;

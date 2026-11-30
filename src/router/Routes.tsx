@@ -67,6 +67,11 @@ const Routes = () => {
         if (profile.auth !== null && location.pathname === '/intro') {
             navigate('/', { replace: true });
         }
+
+        if (profile.auth === null && location.pathname === '/user-profiles') {
+            navigate('/intro', { replace: true });
+        }
+
         previousAuthRef.current = profile.auth;
     }, [location.pathname, profile.auth]);
 

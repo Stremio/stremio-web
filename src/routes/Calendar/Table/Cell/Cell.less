@@ -27,7 +27,7 @@
     flex-direction: column;
     justify-content: space-between;
     gap: 0.5rem;
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
     border: 0.15rem solid transparent;
     overflow: hidden;
     cursor: pointer;
@@ -61,7 +61,7 @@
             border-radius: 100%;
             font-size: 1rem;
             font-weight: 500;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
     }
 
@@ -95,8 +95,8 @@
                 height: 2rem;
                 padding: 0.5rem;
                 border-radius: 50%;
-                color: var(--primary-foreground-color);
-                background-color: var(--secondary-accent-color);
+                color: var(--action-foreground-color);
+                background-color: var(--action-background-color);
                 opacity: 0;
             }
 
@@ -131,14 +131,16 @@
         height: 2rem;
         padding: 0.5rem;
         align-self: center;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     &.today {
         .heading {
             padding: 0.3rem;
+
             .day {
-                background-color: var(--primary-accent-color);
+                color: var(--accent-foreground-color);
+                background-color: var(--accent-background-color);
                 height: 1.5rem;
                 width: 1.5rem;
             }
@@ -146,12 +148,12 @@
     }
 
     &.active {
-        border-color: var(--primary-foreground-color);
+        border-color: var(--foreground-color-primary);
     }
 
     @media (pointer: fine) {
         &:not(.active):hover {
-            border-color: var(--overlay-color);
+            border-color: var(--surface-background-color);
         }
     }
 }

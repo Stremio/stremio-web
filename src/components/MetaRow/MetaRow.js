@@ -27,18 +27,20 @@ const MetaRow = ({ className, title, catalog, message, itemComponent, notificati
     }, [catalog]);
 
     return (
-        <div className={classnames(className, styles['meta-row-container'])} data-board-row={catalogTitle ?? ''}>
+        <div className={classnames(className, styles['meta-row-container'])}>
             <div className={styles['header-container']}>
-                {
-                    typeof catalogTitle === 'string' && catalogTitle.length > 0 ?
-                        <div className={styles['title-container']} title={catalogTitle}>{catalogTitle}</div>
-                        :
-                        null
-                }
+                <div className={styles['title-container']}>
+                    {
+                        typeof catalogTitle === 'string' && catalogTitle.length > 0 ?
+                            <div className={styles['title']} title={catalogTitle}>{catalogTitle}</div>
+                            :
+                            null
+                    }
+                </div>
                 {
                     href ?
                         <Button className={styles['see-all-container']} title={t.string('BUTTON_SEE_ALL')} href={href} tabIndex={-1}>
-                            <div className={styles['label']}>{ t.string('BUTTON_SEE_ALL') }</div>
+                            <div className={styles['label']}>{t.string('BUTTON_SEE_ALL')}</div>
                             <Icon className={styles['icon']} name={'chevron-forward'} />
                         </Button>
                         :
@@ -58,7 +60,6 @@ const MetaRow = ({ className, title, catalog, message, itemComponent, notificati
                                         key: index,
                                         className: classnames(styles['meta-item'], styles['poster-shape-poster'], styles[`poster-shape-${item.posterShape}`]),
                                         notifications,
-                                        'data-board-tile': item.id ?? item._id,
                                     });
                                 })
                                 :
@@ -109,6 +110,8 @@ MetaRow.propTypes = {
     }),
     itemComponent: PropTypes.elementType,
     notifications: PropTypes.object,
+    openCustomize: PropTypes.func,
+    ctx: PropTypes.object,
 };
 
 module.exports = MemoMetaRow;

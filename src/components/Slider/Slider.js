@@ -6,9 +6,10 @@ const classnames = require('classnames');
 const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
 const useAnimationFrame = require('stremio/common/useAnimationFrame');
 const useLiveRef = require('stremio/common/useLiveRef');
+const { MINIMUM_OUTRO_DURATION } = require('stremio/common/CONSTANTS');
 const styles = require('./styles');
 
-const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, audioBoost, stepValue }) => {
+const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, audioBoost, introOutro, stepValue }) => {
     const minimum = minimumValue !== null && !isNaN(minimumValue) ? minimumValue : 0;
     const maximum = maximumValue !== null && !isNaN(maximumValue) ? maximumValue : 100;
     const currentValue = value !== null && !isNaN(value) ? Math.min(maximum, Math.max(minimum, value)) : 0;
@@ -140,8 +141,29 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
             releaseThumb();
         };
     }, []);
-    const thumbPosition = Math.max(0, Math.min(1, (currentValue - minimum) / (maximum - minimum)));
-    const bufferedPosition = Math.max(0, Math.min(1, (bufferedValue - minimum) / (maximum - minimum)));
+    const clampToUnitInterval = (value) => Math.max(0, Math.min(1, value));
+    const range = (maximum - minimum) || 1;
+    const toPosition = (absValue) => clampToUnitInterval((absValue - minimum) / range);
+
+    const thumbPosition = toPosition(currentValue);
+    const bufferedPosition = toPosition(bufferedValue);
+
+    const hasIntro = Boolean(
+        introOutro?.intro &&
+        Number.isFinite(introOutro.intro.from) &&
+        Number.isFinite(introOutro.intro.to)
+    );
+    const introFromPosition = hasIntro ? toPosition(introOutro.intro.from) : null;
+    const introToPosition = hasIntro ? toPosition(introOutro.intro.to) : null;
+
+    const hasOutro = Number.isFinite(introOutro?.outro) &&
+        introOutro.outro > 0 &&
+        maximum - introOutro.outro >= MINIMUM_OUTRO_DURATION;
+    const outroFromPosition = hasOutro ? toPosition(introOutro.outro) : null;
+
+    const showIntro = hasIntro && Number.isFinite(introFromPosition) && Number.isFinite(introToPosition);
+    const showOutro = hasOutro && Number.isFinite(outroFromPosition);
+
     return (
         <div ref={sliderContainerRef} className={classnames(className, styles['slider-container'], { 'disabled': disabled })} onMouseDown={onMouseDown} onTouchStart={onTouchStart}>
             <div className={styles['layer']}>
@@ -156,6 +178,22 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
                     style={{ '--mask-width': `calc(${thumbPosition.toFixed(3)} * 100%)` }}
                 />
             </div>
+            {
+                showIntro ?
+                    <div className={styles['layer']}>
+                        <div className={classnames(styles['intro'], { [styles['rounded']]: introFromPosition === 0 })} style={{ marginLeft: `calc(100% * ${introFromPosition})`, width: `calc(100% * (${introToPosition} - ${introFromPosition}))` }} />
+                        <div className={styles['marker']} style={{ '--position': introFromPosition }} />
+                    </div>
+                    : null
+            }
+            {
+                showOutro ?
+                    <div className={styles['layer']}>
+                        <div className={styles['outro']} style={{ marginLeft: `calc(100% * ${outroFromPosition})`, width: `calc(100% * (1 - ${outroFromPosition}))` }} />
+                        <div className={styles['marker']} style={{ '--position': outroFromPosition }} />
+                    </div>
+                    : null
+            }
             <div className={styles['layer']}>
                 <div className={styles['thumb']} style={{ marginLeft: `calc(100% * ${thumbPosition.toFixed(3)})` }} />
             </div>
@@ -173,7 +211,14 @@ Slider.propTypes = {
     disabled: PropTypes.bool,
     onSlide: PropTypes.func,
     onComplete: PropTypes.func,
-    audioBoost: PropTypes.bool
+    audioBoost: PropTypes.bool,
+    introOutro: PropTypes.shape({
+        intro: PropTypes.shape({
+            from: PropTypes.number,
+            to: PropTypes.number
+        }),
+        outro: PropTypes.number,
+    })
 };
 
 module.exports = Slider;

@@ -1,0 +1,141 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 12rem;
+    color: var(--foreground-color-primary);
+    padding: 1.5rem;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.15s ease-out;
+
+    .avatar-wrapper {
+        position: relative;
+        display: inline-flex;
+        margin-bottom: 2rem;
+
+        .lock-badge {
+            position: absolute;
+            right: 6%;
+            bottom: 6%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30%;
+            height: 30%;
+            border-radius: 50%;
+            border: 0.15rem solid var(--foreground-color-primary);
+            background-color: var(--accent-background-color);
+
+            .lock-icon {
+                width: 55%;
+                height: 55%;
+                color: var(--accent-foreground-color);
+            }
+        }
+    }
+
+    .avatar {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 8rem;
+        height: 8rem;
+        border-radius: 4rem;
+        border: 2px solid var(--foreground-color-primary);
+        font-size: 3rem;
+    }
+
+    .content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        .header {
+            font-size: 2rem;
+            font-weight: 500;
+            text-align: center;
+            display: -webkit-box;
+            line-clamp: 2;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .label {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--accent-background-color);
+            margin-top: 0.5rem;
+        }
+    }
+
+    &:hover {
+        opacity: 1;
+    }
+
+    &.selected {
+        opacity: 1;
+
+        .avatar {
+            border: 2px solid var(--foreground-color-primary);
+        }
+    }
+
+    &.locked {
+        opacity: 0.3;
+        cursor: default;
+
+        .supporter-badge {
+            margin-top: 0.5rem;
+        }
+    }
+}
+
+@media only screen and (max-width: @medium) {
+    .profile {
+        .avatar {
+            width: 7rem;
+            height: 7rem;
+            border-radius: 3.5rem;
+            font-size: 2.5rem;
+        }
+        .content {
+            .header {
+                font-size: 1.5rem;
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .profile {
+        width: 7rem;
+        padding: 1rem 0.5rem;
+
+        .avatar-wrapper {
+            margin-bottom: 0.75rem;
+        }
+
+        .avatar {
+            width: 5rem;
+            height: 5rem;
+            border-radius: 2.5rem;
+            font-size: 2rem;
+        }
+
+        .content {
+            .header {
+                font-size: 1rem;
+            }
+
+            .label {
+                font-size: 0.8rem;
+            }
+        }
+    }
+}

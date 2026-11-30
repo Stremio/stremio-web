@@ -15,7 +15,7 @@ const styles = require('./styles');
 
 const formatLiveDelay = (delay) => `−${formatTime(Math.max(0, delay)).replace(/^00:/, '').replace(/^0(?=\d:)/, '')}`;
 
-const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayRequested, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
+const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayRequested, introOutro, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
     const { t } = useTranslation();
     const minimum = live && seekable ? liveTiming.start : 0;
     const maximum = live ? seekable ? liveTiming.end : 100 : duration;
@@ -110,6 +110,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                     disabled={disabled}
                     onSlide={onSlide}
                     onComplete={onComplete}
+                    introOutro={introOutro}
                 />
                 {
                     hover !== null && seekTime === null && !disabled ?
@@ -145,6 +146,13 @@ SeekBar.propTypes = {
     buffered: PropTypes.number,
     onSeekRequested: PropTypes.func,
     onPlayRequested: PropTypes.func,
+    introOutro: PropTypes.shape({
+        intro: PropTypes.shape({
+            from: PropTypes.number,
+            to: PropTypes.number,
+        }),
+        outro: PropTypes.number,
+    }),
     playbackSpeed: PropTypes.number,
     live: PropTypes.bool,
     liveTiming: PropTypes.shape({ start: PropTypes.number, end: PropTypes.number, tolerance: PropTypes.number }),

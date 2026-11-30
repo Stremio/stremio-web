@@ -44,6 +44,7 @@ const useVideo = () => {
         extraSubtitlesBackgroundColor: null,
         extraSubtitlesOutlineColor: null,
         extraSubtitlesBold: null,
+        extraSubtitlesPreview: [],
         assSubtitlesStylingActive: false,
         fullscreen: null,
         pictureInPicturePossible: null,

@@ -1,0 +1,161 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.item {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    border-radius: var(--border-radius);
+    background-color: var(--surface-background-color);
+    width: 100%;
+    padding: 1rem 1.5rem;
+
+    .content {
+        display: flex;
+        gap: 1rem;
+        color: var(--foreground-color-primary);
+        width: 70%;
+
+        .statistics {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            color: var(--foreground-color-primary);
+            width: 100%;
+        
+            .header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 1rem;
+
+                .title {
+                    font-size: 1rem;
+                    font-weight: 700;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    max-width: 80%;
+
+                    &.error {
+                        color: var(--color-trakt);
+                    }
+                }
+
+                .error-container {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.5rem;
+                }
+
+                .progress {
+                    font-size: 1rem;
+                    color: var(--accent-background-color);
+                    font-weight: 700;
+                }
+            }
+        
+            .bar {
+                width: 100%;
+                height: 0.775rem;
+                background-color: var(--surface-background-color);
+                border-radius: var(--border-radius);
+                overflow: hidden;
+                position: relative;
+                transition: 0.3s all ease-in-out;
+        
+                .fill {
+                    height: 100%;
+                    background-color: var(--accent-background-color);
+                    position: absolute;
+                    transition: 0.3s all ease-in-out;
+                    top: 0;
+                    left: 0;
+                }
+            }
+        
+            .footer {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 1rem;
+
+                .info {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+            
+                    .label {
+                        font-size: 1rem;
+                        color: var(--foreground-color-primary);
+                    }
+            
+                    .icon {
+                        width: 1rem;
+                        height: 1rem;
+                        opacity: 0.5;
+                    }
+                }
+            
+                .speed {
+                    color: var(--foreground-color-primary);
+                    text-align: right;
+                }
+            }
+        }
+        
+    }
+
+    .actions {
+        display: flex;
+        gap: 2rem;
+        justify-content: center;
+        align-items: center;
+
+        .icon {
+            width: 3rem;
+            height: 3rem;
+            color: var(--foreground-color-primary);
+            border-radius: var(--border-radius);
+            transition: 0.3s all ease-in-out;
+            padding: 0.5rem 0.25rem;
+            opacity: 0.6;
+
+            &.delete {
+                &:hover {
+                    color: var(--color-trakt);
+                }
+            }
+
+            &.play {
+                &:hover {
+                    color: var(--accent-background-color);
+                }
+            }
+
+            &:hover {
+                opacity: 1;
+                background-color: var(--surface-background-color);
+            }
+        }
+    }
+
+    &.finished {
+        .content {
+            .statistics {
+                .footer {
+                    .info {
+                        .icon {
+                            width: 1rem;
+                            height: 1rem;
+                            color: var(--accent-background-color);
+                            opacity: 0.8;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
