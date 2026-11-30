@@ -1,5 +1,11 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
+@import (reference) '~stremio/routes/Details/variables.less';
+
+:import('~stremio/components/Chips/Chip/Chip.less') {
+    chip-button: button;
+}
+
 .subtitles-menu-container {
     height: 25rem;
     display: flex;
@@ -107,8 +113,16 @@
     display: flex;
     flex-direction: column;
 
-    .languages-chips {
+    .languages-row {
         flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .languages-chips {
+        flex: 1;
+        min-width: 0;
         display: flex;
         gap: 1rem;
         padding: 0 1.5rem;
@@ -156,5 +170,67 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1rem;
         padding: 0.75rem 1.5rem 0;
+    }
+
+    .close-button {
+        flex: none;
+        width: 3rem;
+        height: 3rem;
+        padding: 0.5rem;
+        border-radius: var(--border-radius);
+
+        .close-icon {
+            display: block;
+            width: 2rem;
+            height: 2rem;
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+
+        &:hover {
+            background-color: var(--surface-background-color);
+
+            .close-icon {
+                opacity: 1;
+            }
+        }
+    }
+
+    &.panel {
+        width: 25.75rem;
+        max-width: 100%;
+        padding: 1rem;
+        padding-top: calc(1rem + var(--safe-area-inset-top));
+        padding-right: max(1rem, var(--safe-area-inset-right));
+        padding-bottom: max(1rem, var(--safe-area-inset-bottom));
+        border-top-left-radius: @panel-radius;
+        border-bottom-left-radius: @panel-radius;
+        background-color: var(--modal-background-color);
+
+        .languages-chips {
+            gap: 0.5rem;
+            padding: 0;
+
+            .chip-button {
+                padding: 0 1.25rem;
+            }
+        }
+
+        .sync-row {
+            margin-top: 0.75rem;
+            padding: 0 0.25rem;
+        }
+
+        .variants-list {
+            padding: 0 0.25rem;
+        }
+
+        .no-variants-label {
+            padding: 0 0.75rem;
+        }
+
+        .steppers {
+            padding: 0.75rem 0.25rem 0;
+        }
     }
 }

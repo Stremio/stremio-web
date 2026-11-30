@@ -7,6 +7,7 @@ const { languages } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
 const { Button, HorizontalScroll } = require('stremio/components');
 const { default: Chip } = require('stremio/components/Chips/Chip');
+const { default: Icon } = require('@stremio/stremio-icons/react');
 const { getSyncRank } = require('../subtitleSync');
 const styles = require('./styles');
 const { t } = require('i18next');
@@ -133,7 +134,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             }
         }
     }, [props.onSubtitlesTrackSelected, props.onExtraSubtitlesTrackSelected]);
-    const compact = props.layout === 'sheet';
+    const compact = props.layout === 'sheet' || props.layout === 'panel';
     const autoSyncState = props.autoSync ? props.autoSync.state : null;
     const previousAutoSyncState = React.useRef(autoSyncState);
     const [autoSyncSucceeded, setAutoSyncSucceeded] = React.useState(false);
@@ -249,28 +250,38 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
     );
     if (compact) {
         return (
-            <div ref={ref} className={classnames(props.className, styles['subtitles-menu-compact'])} onMouseDown={onMouseDown}>
-                <HorizontalScroll className={styles['languages-chips']}>
-                    <Chip
-                        type={'chip'}
-                        label={t('OFF')}
-                        value={OFF_LANGUAGE}
-                        active={selectedSubtitlesLanguage === null}
-                        scrollable={false}
-                        onSelect={subtitlesLanguageOnSelect}
-                    />
-                    {subtitlesLanguages.map((lang) => (
+            <div ref={ref} className={classnames(props.className, styles['subtitles-menu-compact'], styles[props.layout])} onMouseDown={onMouseDown}>
+                <div className={styles['languages-row']}>
+                    <HorizontalScroll className={styles['languages-chips']}>
                         <Chip
-                            key={lang}
                             type={'chip'}
-                            label={getLanguageLabel(lang)}
-                            value={lang}
-                            active={selectedSubtitlesLanguage === lang}
+                            label={t('OFF')}
+                            value={OFF_LANGUAGE}
+                            active={selectedSubtitlesLanguage === null}
                             scrollable={false}
                             onSelect={subtitlesLanguageOnSelect}
                         />
-                    ))}
-                </HorizontalScroll>
+                        {subtitlesLanguages.map((lang) => (
+                            <Chip
+                                key={lang}
+                                type={'chip'}
+                                label={getLanguageLabel(lang)}
+                                value={lang}
+                                active={selectedSubtitlesLanguage === lang}
+                                scrollable={false}
+                                onSelect={subtitlesLanguageOnSelect}
+                            />
+                        ))}
+                    </HorizontalScroll>
+                    {
+                        props.layout === 'panel' ?
+                            <Button className={styles['close-button']} title={t('BUTTON_CLOSE')} onClick={props.onClose}>
+                                <Icon className={styles['close-icon']} name={'close'} />
+                            </Button>
+                            :
+                            null
+                    }
+                </div>
                 <div className={styles['sync-row']}>
                     {autoSync}
                     {liveSyncButton}
@@ -361,7 +372,7 @@ SubtitlesMenu.displayName = 'SubtitlesMenu';
 
 SubtitlesMenu.propTypes = {
     className: PropTypes.string,
-    layout: PropTypes.oneOf(['sheet']),
+    layout: PropTypes.oneOf(['sheet', 'panel']),
     subtitlesLanguage: PropTypes.string,
     secondarySubtitlesLanguage: PropTypes.string,
     subtitlesHideOtherLangs: PropTypes.bool,
@@ -402,6 +413,7 @@ SubtitlesMenu.propTypes = {
     onExtraSubtitlesDelayChanged: PropTypes.func,
     onExtraSubtitlesSizeChanged: PropTypes.func,
     onOpenLiveSync: PropTypes.func,
+    onClose: PropTypes.func,
     autoSync: PropTypes.shape({
         state: PropTypes.oneOf(['preparing', 'idle', 'syncing', 'synced', 'in-sync', 'no-match', 'error']).isRequired,
         onClick: PropTypes.func.isRequired,
