@@ -32,14 +32,21 @@ import SearchBar from './SearchBar';
 import SegmentedControl from './SegmentedControl';
 import SharePrompt from './SharePrompt';
 import Slider from './Slider';
+import SortableList from './SortableList';
 import ShortcutsGroup from './ShortcutsGroup';
 import TextInput from './TextInput';
 import Toggle from './Toggle';
 import Transition from './Transition';
 import UpdateBanner from './UpdateBanner';
+import PinCode from './PinCode';
+import PinCodeModal from './PinCodeModal';
+import Avatar from './Avatar';
+import { SortableArea, SortableItem } from './SortableArea';
 import ActionsGroup from './ActionsGroup';
+import SupporterBadge from './SupporterBadge';
 
 export {
+    Avatar,
     AddonDetailsModal,
     ActionMenu,
     BottomSheet,
@@ -73,10 +80,16 @@ export {
     SegmentedControl,
     SharePrompt,
     Slider,
+    SortableList,
+    SortableArea,
+    SortableItem,
     ShortcutsGroup,
     TextInput,
     Toggle,
     Transition,
     UpdateBanner,
-    ActionsGroup
+    PinCode,
+    PinCodeModal,
+    ActionsGroup,
+    SupporterBadge,
 };

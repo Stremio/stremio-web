@@ -1,0 +1,60 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+
+    .card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 1.5rem;
+        border-radius: 1.25rem;
+        background-color: var(--surface-background-color);
+        color: var(--foreground-color-primary);
+
+        &:hover, &:focus-visible {
+            outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+            outline-offset: calc(-1 * var(--focus-outline-size));
+        }
+
+        .icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 3.5rem;
+            height: 3.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 50%;
+            background-color: var(--surface-background-color);
+
+            .icon {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+        }
+
+        .title {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .description {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            opacity: 0.6;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .choice {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 1.5rem;
+    }
+}

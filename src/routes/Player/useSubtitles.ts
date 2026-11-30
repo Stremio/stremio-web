@@ -180,6 +180,8 @@ const useSubtitles = ({
     closeMenus,
     closeSubtitlesMenu,
     toggleSubtitlesMenu,
+    closeButtonsMenu,
+    openLiveSyncMenu,
 }: UseSubtitlesArgs): UseSubtitlesResult => {
     const { t } = useTranslation();
     const { setSubtitlesTrack, setSubtitlesDelay, setSubtitlesSize, setSubtitlesOffset } = video;
@@ -358,6 +360,12 @@ const useSubtitles = ({
         setSubtitlesOffset(offset);
         streamStateChanged({ subtitleOffset: offset });
     }, [streamStateChanged, setSubtitlesOffset]);
+
+    const openLiveSync = useCallback(() => {
+        closeSubtitlesMenu();
+        closeButtonsMenu();
+        openLiveSyncMenu();
+    }, [closeButtonsMenu, closeSubtitlesMenu, openLiveSyncMenu]);
 
     const onSubtitlesDrop = useCallback((file: File, buffer: ArrayBuffer) => {
         videoRef.current.addLocalSubtitles(file.name, buffer);
@@ -611,6 +619,7 @@ const useSubtitles = ({
         selectedExtraSubtitlesTrackId: video.state.selectedExtraSubtitlesTrackId,
         loadingExtraSubtitleId,
         extraSubtitlesOffset: video.state.extraSubtitlesOffset,
+        hasExtraSubtitlesPreview: video.state.extraSubtitlesPreview.length > 0,
         extraSubtitlesDelay: video.state.extraSubtitlesDelay,
         extraSubtitlesSize: video.state.extraSubtitlesSize,
         assSubtitlesStylingActive: video.state.assSubtitlesStylingActive,
@@ -621,17 +630,20 @@ const useSubtitles = ({
         onExtraSubtitlesOffsetChanged: changeOffset,
         onExtraSubtitlesDelayChanged: changeDelay,
         onExtraSubtitlesSizeChanged: changeSize,
+        onOpenLiveSync: openLiveSync,
     }), [
         changeDelay,
         changeOffset,
         changeSize,
         loadingExtraSubtitleId,
+        openLiveSync,
         selectEmbeddedTrack,
         selectExtraTrack,
         settings.interfaceLanguage,
         settings.subtitlesLanguage,
         video.state.extraSubtitlesDelay,
         video.state.extraSubtitlesOffset,
+        video.state.extraSubtitlesPreview.length,
         video.state.extraSubtitlesSize,
         video.state.extraSubtitlesTracks,
         video.state.assSubtitlesStylingActive,
@@ -642,12 +654,25 @@ const useSubtitles = ({
         video.state.subtitlesTracks,
     ]);
 
+    const liveSyncMenuProps = useMemo(() => ({
+        subtitles: video.state.extraSubtitlesPreview,
+        videoTime: video.state.time ?? 0,
+        delay: video.state.extraSubtitlesDelay ?? 0,
+        onDelayChanged: changeDelay,
+    }), [
+        changeDelay,
+        video.state.extraSubtitlesDelay,
+        video.state.extraSubtitlesPreview,
+        video.state.time,
+    ]);
+
     return {
         streamSubtitles,
         allSubtitleTracks: allTracks,
         extraSubtitleTracks: video.state.extraSubtitlesTracks,
         selectedExtraSubtitleTrackId: video.state.selectedExtraSubtitlesTrackId,
         subtitlesMenuProps: menuProps,
+        liveSyncMenuProps,
     };
 };
 

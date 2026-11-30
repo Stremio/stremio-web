@@ -7,7 +7,7 @@
     z-index: 0;
     display: flex;
     flex-direction: column;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
 
     .art {
         position: absolute;
@@ -34,11 +34,6 @@
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
     }
 
     .logo, .name {
@@ -121,5 +116,12 @@
             gap: 0.75rem;
             padding-top: 0;
         }
+    }
+}
+
+:global(html[data-color-scheme="light"]) {
+    .meta-preview .logo {
+        filter: brightness(0);
+        opacity: 0.88;
     }
 }

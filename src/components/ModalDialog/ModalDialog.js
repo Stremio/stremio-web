@@ -77,20 +77,25 @@ const ModalDialog = ({ className, title, buttons, checkboxes, children, dataset,
                     <div className={styles['body-container']}>
                         {children}
                     </div>
-                    {
-                        Array.isArray(checkboxes) && checkboxes.length > 0 ?
-                            <div className={styles['checkboxes-container']}>
-                                {checkboxes.map(({ label, checked, onChange }, i) => (
-                                    <Checkbox key={i} label={label} checked={checked} onChange={onChange} />
-                                ))}
-                            </div>
-                            :
-                            null
-                    }
-                    {
-                        Array.isArray(buttons) && buttons.length > 0 ?
-                            <div className={styles['buttons-container']}>
-                                {buttons.map(({ className, label, icon, props }, index) => (
+                </div>
+                {
+                    Array.isArray(checkboxes) && checkboxes.length > 0 ?
+                        <div className={styles['checkboxes-container']}>
+                            {checkboxes.map(({ label, checked, onChange}, i) => (
+                                <Checkbox key={i} label={label} checked={checked} onChange={onChange} />
+                            ))}
+                        </div>
+                        : null
+                }
+                {
+                    Array.isArray(buttons) && buttons.length > 0 ?
+                        <div className={styles['buttons-container']}>
+                            {buttons.map(({ className, label, icon, props, render }, index) => (
+                                render ?
+                                    <React.Fragment key={index}>
+                                        {render()}
+                                    </React.Fragment>
+                                    :
                                     <Button title={label} {...props} key={index} className={classnames(className, styles['action-button'])}>
                                         {
                                             typeof icon === 'string' && icon.length > 0 ?
@@ -105,12 +110,11 @@ const ModalDialog = ({ className, title, buttons, checkboxes, children, dataset,
                                                 null
                                         }
                                     </Button>
-                                ))}
-                            </div>
-                            :
-                            null
-                    }
-                </div>
+                            ))}
+                        </div>
+                        :
+                        null
+                }
             </div>
         </Modal>
     );
@@ -120,16 +124,18 @@ ModalDialog.propTypes = {
     className: PropTypes.string,
     title: PropTypes.string,
     background: PropTypes.string,
-    checkboxes: PropTypes.arrayOf(PropTypes.shape({
+    checkboxes:  PropTypes.arrayOf(PropTypes.shape({
         label: PropTypes.string,
         checked: PropTypes.bool,
-        onChange: PropTypes.func
+        onChange: PropTypes.func,
+        props: PropTypes.object
     })),
     buttons: PropTypes.arrayOf(PropTypes.shape({
         className: PropTypes.string,
         label: PropTypes.string,
         icon: PropTypes.string,
-        props: PropTypes.object
+        props: PropTypes.object,
+        render: PropTypes.func
     })),
     children: PropTypes.oneOfType([
         PropTypes.arrayOf(PropTypes.node),

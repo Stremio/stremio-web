@@ -4,13 +4,13 @@
     position: relative;
     height: 0.25rem;
     border-radius: 0.25rem;
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: color-mix(in srgb, var(--foreground-color-primary) 20%, transparent);
     overflow: hidden;
 
     .value {
         height: 100%;
         border-radius: inherit;
-        background-color: var(--primary-accent-color);
+        background-color: var(--accent-background-color);
         transition: width 0.3s ease-out;
     }
 }

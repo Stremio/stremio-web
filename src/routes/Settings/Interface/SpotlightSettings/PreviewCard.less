@@ -9,8 +9,8 @@
     aspect-ratio: 16 / 6.4;
     border-radius: 1rem;
     isolation: isolate;
-    background-color: var(--overlay-color);
-    color: var(--primary-foreground-color);
+    background-color: var(--surface-background-color);
+    color: var(--foreground-color-primary);
     text-align: left;
     transition: filter 0.15s ease-out;
 
@@ -19,7 +19,7 @@
     }
 
     &:focus {
-        outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
         outline-offset: -0.25rem;
     }
 
@@ -37,7 +37,7 @@
 
         .title {
             font-weight: 600;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
     }
 
@@ -59,7 +59,7 @@
         right: 0;
         bottom: 0;
         left: 0;
-        background: linear-gradient(90deg, fade(@scrim-color, 82%) 0%, fade(@scrim-color, 40%) 45%, fade(@scrim-color, 0%) 75%), linear-gradient(0deg, fade(@scrim-color, 70%) 0%, fade(@scrim-color, 0%) 60%);
+        background: linear-gradient(90deg, color-mix(in srgb, @scrim-color 82%, transparent) 0%, color-mix(in srgb, @scrim-color 40%, transparent) 45%, color-mix(in srgb, @scrim-color 0%, transparent) 75%), linear-gradient(0deg, color-mix(in srgb, @scrim-color 70%, transparent) 0%, color-mix(in srgb, @scrim-color 0%, transparent) 60%);
     }
 
     .count {
@@ -148,7 +148,7 @@
                     width: 1.1rem;
                     height: 0.25rem;
                     border-radius: 0.25rem;
-                    background-color: fade(@media-ink, 30%);
+                    background-color: color-mix(in srgb, @media-ink 30%, transparent);
 
                     &.on {
                         width: 2.2rem;

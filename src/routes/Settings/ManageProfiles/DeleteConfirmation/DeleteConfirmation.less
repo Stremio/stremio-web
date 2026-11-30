@@ -1,0 +1,61 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+.confirmation {
+    display: flex;
+    flex-direction: column;
+    margin-top: 1rem;
+    padding: 1.5rem;
+    background: var(--modal-background-color);
+    border-radius: 0.5rem;
+    gap: 1rem;
+
+    .message {
+        font-size: 1rem;
+        line-height: 1.45;
+        color: var(--foreground-color-primary);
+        opacity: 0.8;
+    }
+
+    .buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+
+        .cancel {
+            padding: 0.5rem 1.5rem;
+            background: var(--surface-background-color);
+            color: var(--foreground-color-primary);
+            border-radius: 0.5rem;
+            opacity: 0.8;
+
+            &:hover {
+                opacity: 1;
+            }
+        }
+
+        .delete {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1.5rem;
+            background: var(--accent-background-color);
+            color: var(--accent-foreground-color);
+            border-radius: 0.5rem;
+            opacity: 0.9;
+
+            .icon {
+                width: 1.2rem;
+                height: 1.2rem;
+                margin-right: 0.5rem;
+            }
+
+            .label {
+                font-size: 1rem;
+            }
+
+            &:hover {
+                opacity: 1;
+            }
+        }
+    }
+}
+

@@ -1,10 +1,14 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
+const PropTypes = require('prop-types');
 const { useCore } = require('stremio/core');
+const { useTranslation } = require('react-i18next');
 const { useToast, useFileDrop } = require('stremio/common');
+const { IMPORT_ROUTE } = require('stremio/routes/Settings/ManageProfiles/ImportAccount/importRoute');
 
-const ServicesToaster = () => {
+const ServicesToaster = ({ onProfileSwitched } = {}) => {
+    const { t } = useTranslation();
     const core = useCore();
     const toast = useToast();
     const filedrop = useFileDrop();
@@ -12,6 +16,14 @@ const ServicesToaster = () => {
     React.useEffect(() => {
         const onCoreEvent = (name, data) => {
             switch (name) {
+                case 'AddonUpgraded': {
+                    toast.show({
+                        type: 'success',
+                        title: t('ADDON_UPGRADED_MSG'),
+                        timeout: 4000
+                    });
+                    break;
+                }
                 case 'TorrentParsed': {
                     toast.show({
                         type: 'success',
@@ -28,12 +40,45 @@ const ServicesToaster = () => {
                     });
                     break;
                 }
+                case 'DownloadAdded': {
+                    toast.show({
+                        type: 'success',
+                        title: 'Download added',
+                        timeout: 4000
+                    });
+                    break;
+                }
+                case 'DownloadOpened': {
+                    toast.show({
+                        type: 'success',
+                        title: 'Download opened',
+                        timeout: 4000
+                    });
+                    break;
+                }
                 case 'PlayingOnDevice': {
                     toast.show({
                         type: 'success',
                         title: `Stream opened in ${data.device}`,
                         timeout: 4000
                     });
+                    break;
+                }
+                case 'AccountImported': {
+                    if (!IMPORT_ROUTE.test(window.location.hash)) {
+                        toast.show({
+                            type: 'success',
+                            title: t('SETTINGS_IMPORT_ACCOUNT_TOAST', data.imported),
+                            timeout: 4000
+                        });
+                    }
+                    break;
+                }
+                case 'ProfileSwitched': {
+                    const keepCurrentRoute = onProfileSwitched?.() === true;
+                    if (!keepCurrentRoute) {
+                        window.location.replace('#/');
+                    }
                     break;
                 }
             }
@@ -71,8 +116,12 @@ const ServicesToaster = () => {
             core.off('error', onCoreError);
             filedrop.off('*', onFileDrop);
         };
-    }, [core, filedrop, toast]);
+    }, [core, filedrop, onProfileSwitched, toast, t]);
     return null;
 };
 
 module.exports = ServicesToaster;
+
+ServicesToaster.propTypes = {
+    onProfileSwitched: PropTypes.func,
+};

@@ -54,7 +54,7 @@
                 flex: 1;
                 height: 0.3rem;
                 border-radius: 0.3rem;
-                background-color: fade(@media-ink, 30%);
+                background-color: color-mix(in srgb, @media-ink 30%, transparent);
                 transition: background-color 0.15s @ease;
 
                 .fill {
@@ -78,14 +78,14 @@
             }
 
             &:hover .bar {
-                background-color: fade(@media-ink, 50%);
+                background-color: color-mix(in srgb, @media-ink 50%, transparent);
             }
 
             &:focus {
                 outline-style: none;
 
                 .bar {
-                    outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+                    outline: var(--focus-outline-size) solid var(--foreground-color-primary);
                     outline-offset: 0.25rem;
                 }
             }
