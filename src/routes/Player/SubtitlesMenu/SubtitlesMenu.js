@@ -125,6 +125,13 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
     }, [props.onSubtitlesTrackSelected, props.onExtraSubtitlesTrackSelected]);
     const showLiveSync = props.showLiveSync;
     const suggestedLanguage = props.autoSync && props.autoSync.state === 'other-language' ? props.autoSync.language : null;
+    const autoSyncState = props.autoSync ? props.autoSync.state : null;
+    const previousAutoSyncState = React.useRef(autoSyncState);
+    const [autoSyncSucceeded, setAutoSyncSucceeded] = React.useState(false);
+    React.useEffect(() => {
+        setAutoSyncSucceeded(previousAutoSyncState.current === 'syncing' && autoSyncState === 'synced');
+        previousAutoSyncState.current = autoSyncState;
+    }, [autoSyncState]);
     const onSubtitlesDelayChanged = React.useCallback((value) => {
         if (typeof props.selectedExtraSubtitlesTrackId === 'string') {
             if (props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay)) {
@@ -212,6 +219,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                                     track={track}
                                     selected={props.selectedSubtitlesTrackId === track.id || props.selectedExtraSubtitlesTrackId === track.id}
                                     delay={props.extraSubtitlesDelay}
+                                    success={autoSyncSucceeded}
                                     onSelect={subtitlesTrackOnSelect}
                                 />
                             ))}
@@ -232,7 +240,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                             <div className={styles['sync-actions']}>
                                 {
                                     props.autoSync ?
-                                        <AutoSync {...props.autoSync} />
+                                        <AutoSync {...props.autoSync} success={autoSyncSucceeded} />
                                         :
                                         null
                                 }

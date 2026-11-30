@@ -14,13 +14,14 @@ type Props = {
     track: SubtitleTrack,
     selected: boolean,
     delay: number | null,
+    success: boolean,
     onSelect: (track: SubtitleTrack) => void,
 };
 
 const hasValidLabel = (label?: string | null): label is string => typeof label === 'string' && label.length > 0 && !label.startsWith('http');
 const ASS_BADGE = 'ASS';
 
-const SubtitleVariant = ({ track, selected, delay, onSelect }: Props) => {
+const SubtitleVariant = ({ track, selected, delay, success, onSelect }: Props) => {
     const { t } = useTranslation();
     const toast = useToast();
     const buttonRef = useRef<HTMLElement>(null);
@@ -61,7 +62,7 @@ const SubtitleVariant = ({ track, selected, delay, onSelect }: Props) => {
             ref={buttonRef}
             title={hoverTitle}
             onClick={onSelectClick}
-            className={classNames(styles['variant-option'], { 'selected': selected })}
+            className={classNames(styles['variant-option'], { 'selected': selected, [styles['success']]: success && best })}
         >
             <div className={styles['info']}>
                 <div className={styles['variant-title']}>

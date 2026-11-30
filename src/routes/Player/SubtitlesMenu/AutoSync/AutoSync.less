@@ -74,8 +74,24 @@
     }
 }
 
+@keyframes auto-sync-check {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    14%, to {
+        clip-path: inset(0);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .auto-sync-button .spinner {
         animation-duration: 2.4s;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .auto-sync-button.success .icon {
+        animation: auto-sync-check 1.75s ease-out;
     }
 }

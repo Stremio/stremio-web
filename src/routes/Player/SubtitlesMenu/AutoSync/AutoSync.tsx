@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { languages } from 'stremio/common';
 import { Button } from 'stremio/components';
-import type { AutoSyncMenuProps as Props, AutoSyncState } from '../../useSubtitles.types';
+import type { AutoSyncMenuProps, AutoSyncState } from '../../useSubtitles.types';
 import styles from './AutoSync.less';
 
 const LABELS: Record<AutoSyncState, string> = {
@@ -29,15 +29,19 @@ const ICONS: Partial<Record<AutoSyncState, string>> = {
     'error': 'reset',
 };
 
+type Props = AutoSyncMenuProps & {
+    success: boolean,
+};
+
 const ENABLED_STATES: AutoSyncState[] = ['idle', 'other-language', 'error'];
 
-const AutoSync = ({ state, language, onClick }: Props) => {
+const AutoSync = ({ state, language, success, onClick }: Props) => {
     const { t } = useTranslation();
     const icon = ICONS[state];
 
     return (
         <Button
-            className={classNames(styles['auto-sync-button'], styles[state])}
+            className={classNames(styles['auto-sync-button'], styles[state], { [styles['success']]: success })}
             title={t('PLAYER_SUBTITLES_AUTO_SYNC')}
             disabled={!ENABLED_STATES.includes(state)}
             aria-busy={state === 'syncing'}

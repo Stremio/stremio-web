@@ -85,6 +85,22 @@
     }
 }
 
+@keyframes variant-success {
+    from, 27%, 55%, to {
+        box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0);
+    }
+
+    41% {
+        box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0.05);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .variant-option.success {
+        animation: variant-success 1.75s ease-out;
+    }
+}
+
 .context-menu-option {
     display: flex;
     flex-direction: row;
