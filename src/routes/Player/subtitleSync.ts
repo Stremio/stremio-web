@@ -60,6 +60,14 @@ export const getStatus = (
     }
 };
 
+export const getSyncRank = (track: SyncTrack): number => {
+    if (track.subGroup === 0) {
+        return 0;
+    }
+
+    return getOffset(track) ? 1 : 2;
+};
+
 export const findBestTrack = <T extends SyncTrack>(tracks: T[]): T | undefined => {
     return tracks.find((track) => track.subGroup === 0) ?? tracks.find(isSynced);
 };

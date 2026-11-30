@@ -7,7 +7,7 @@ const { languages } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
 const { Button } = require('stremio/components');
 const { default: Icon } = require('@stremio/stremio-icons/react');
-const { isSynced } = require('../subtitleSync');
+const { getSyncRank, isSynced } = require('../subtitleSync');
 const styles = require('./styles');
 const { t } = require('i18next');
 const { default: AutoSync } = require('./AutoSync');
@@ -95,7 +95,8 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
 
     const subtitlesTracksForLanguage = React.useMemo(() => {
         const tracks = allSubtitles.filter(({ lang }) => lang === selectedSubtitlesLanguage);
-        return sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin);
+        return sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin)
+            .sort((a, b) => getSyncRank(a) - getSyncRank(b));
     }, [allSubtitles, selectedSubtitlesLanguage]);
     const onMouseDown = React.useCallback((event) => {
         event.nativeEvent.subtitlesMenuClosePrevented = true;
@@ -222,6 +223,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                                     key={track.id}
                                     track={track}
                                     selected={props.selectedSubtitlesTrackId === track.id || props.selectedExtraSubtitlesTrackId === track.id}
+                                    delay={props.extraSubtitlesDelay}
                                     onSelect={subtitlesTrackOnSelect}
                                 />
                             ))}

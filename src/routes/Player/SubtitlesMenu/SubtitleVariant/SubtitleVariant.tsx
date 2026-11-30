@@ -13,6 +13,7 @@ import styles from './SubtitleVariant.less';
 type Props = {
     track: SubtitleTrack,
     selected: boolean,
+    delay: number | null,
     onSelect: (track: SubtitleTrack) => void,
 };
 
@@ -24,7 +25,7 @@ const formatOffset = (offset: number) => {
 };
 const ASS_BADGE = 'ASS';
 
-const SubtitleVariant = ({ track, selected, onSelect }: Props) => {
+const SubtitleVariant = ({ track, selected, delay, onSelect }: Props) => {
     const { t } = useTranslation();
     const toast = useToast();
     const buttonRef = useRef<HTMLElement>(null);
@@ -34,23 +35,8 @@ const SubtitleVariant = ({ track, selected, onSelect }: Props) => {
     const variantLabel = hasValidLabel(track.label) ? track.label : languages.label(track.lang);
     const downloadFileName = hasValidLabel(track.label) ? track.label : `subtitle-${track.lang || 'unknown'}`;
     const canCopyUrl = typeof downloadUrl === 'string' && !downloadUrl.startsWith('blob:');
-    const isWinner = track.subGroup === 0;
-    const offset = getOffset(track);
-    // a zero offset means nothing to correct, so it earns no badge
-    const hasOffset = offset !== null && offset !== 0;
-    const syncTitle = isWinner ?
-        t('PLAYER_SUBTITLES_AUTO_SYNC_WINNER_TOOLTIP')
-        :
-        hasOffset ?
-            t('PLAYER_SUBTITLES_AUTO_SYNC_OFFSET_TOOLTIP', {
-                offset: formatOffset(offset),
-            })
-            :
-            null;
-    const syncLabel = isWinner ?
-        t('PLAYER_SUBTITLES_AUTO_SYNC_BEST')
-        :
-        hasOffset ? formatOffset(offset) : null;
+    const best = track.subGroup === 0;
+    const offset = selected ? delay : getOffset(track);
     const hoverTitle = hasValidLabel(track.label) ? track.label : variantLabel;
 
     const onSelectClick = useCallback(() => {
@@ -87,26 +73,14 @@ const SubtitleVariant = ({ track, selected, onSelect }: Props) => {
                     <div className={styles['variant-label']}>
                         {variantLabel}
                     </div>
+                    {best ? <div className={styles['best-badge']}>{t('PLAYER_SUBTITLES_AUTO_SYNC_BEST')}</div> : null}
                     {track.ass ? <div className={styles['ass-badge']}>{ASS_BADGE}</div> : null}
                 </div>
                 <div className={styles['variant-origin']}>
+                    {best && offset ? <span className={styles['variant-offset']}>{formatOffset(offset)} · </span> : null}
                     {t(track.origin ?? '')}
                 </div>
             </div>
-            {
-                syncTitle !== null ?
-                    <div
-                        className={classNames(styles['sync-marker'], {
-                            [styles['winner']]: isWinner,
-                        })}
-                        title={syncTitle}
-                    >
-                        <Icon className={styles['sync-icon']} name={'cloud-sync'} />
-                        {syncLabel}
-                    </div>
-                    :
-                    null
-            }
             {selected ? <div className={styles['icon']} /> : null}
             {!track.embedded &&
                 <ContextMenu on={triggers} autoClose={true} lock={'bottom'}>

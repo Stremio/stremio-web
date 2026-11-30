@@ -28,7 +28,7 @@
         }
 
         .variant-label {
-            flex: 1;
+            flex: 0 1 auto;
             min-width: 0;
             font-size: 1.1rem;
             line-height: 1.5rem;
@@ -36,6 +36,20 @@
             text-wrap: nowrap;
             text-overflow: ellipsis;
             overflow: hidden;
+        }
+
+        .best-badge {
+            flex: none;
+            display: flex;
+            align-items: center;
+            height: 1.3rem;
+            padding: 0 0.4rem;
+            border-radius: 0.4rem;
+            background-color: color-mix(in srgb, var(--foreground-color-primary) 10%, transparent);
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1;
+            color: var(--foreground-color-primary);
         }
 
         .ass-badge {
@@ -54,6 +68,10 @@
             text-wrap: nowrap;
             text-overflow: ellipsis;
             overflow: hidden;
+
+            .variant-offset {
+                font-variant-numeric: tabular-nums;
+            }
         }
     }
 
@@ -64,36 +82,6 @@
         border-radius: 100%;
         margin-left: 1rem;
         background-color: var(--action-background-color);
-    }
-
-    .sync-marker {
-        flex: none;
-        display: flex;
-        align-items: center;
-        gap: 0.3rem;
-        max-width: 7rem;
-        padding: 0.25rem 0.5rem;
-        overflow: hidden;
-        border-radius: var(--border-radius);
-        background-color: var(--surface-background-color);
-        color: var(--foreground-color-primary);
-        font-size: 0.75rem;
-        font-weight: 600;
-        line-height: 1rem;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-
-        &.winner {
-            background-color: var(--accent-background-color);
-            color: var(--accent-foreground-color);
-        }
-
-        .sync-icon {
-            flex: none;
-            width: 0.9rem;
-            height: 0.9rem;
-            fill: currentColor;
-        }
     }
 }
 
