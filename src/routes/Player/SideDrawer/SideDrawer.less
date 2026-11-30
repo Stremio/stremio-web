@@ -68,7 +68,20 @@
     }
 
     .seasons {
+        max-width: calc(100% - @padding * 2);
         margin: 0.5rem @padding @padding;
+    }
+
+    .programme {
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+
+        .logo {
+            flex: none;
+            max-width: calc(100% - 3rem);
+            margin-bottom: 1rem;
+        }
     }
 
     .videos {
@@ -76,12 +89,7 @@
         min-height: 0;
         padding-bottom: 2rem;
         overflow-y: auto;
-        scrollbar-width: none;
         mask-image: linear-gradient(180deg, transparent, #000000 0.75rem, #000000 calc(100% - 3rem), transparent);
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
     }
 }
 
@@ -125,6 +133,12 @@
 
         .info {
             padding: calc(@padding / 2);
+        }
+
+        .seasons {
+            max-width: calc(100% - @padding);
+            margin-right: calc(@padding / 2);
+            margin-left: calc(@padding / 2);
         }
     }
 }

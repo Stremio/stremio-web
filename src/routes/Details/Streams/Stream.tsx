@@ -11,7 +11,7 @@ import ProgressBar from 'stremio/components/ProgressBar';
 import useToast from 'stremio/common/Toast/useToast';
 import ensureVideoDownloadUrl from 'stremio/common/ensureVideoDownloadUrl';
 import { useCore } from 'stremio/core';
-import useRowMenu from '../useRowMenu';
+import useRowMenu from 'stremio/common/useRowMenu';
 import useStreamPlay from './useStreamPlay';
 import styles from './Stream.less';
 

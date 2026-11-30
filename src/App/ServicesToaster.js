@@ -16,6 +16,14 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
     React.useEffect(() => {
         const onCoreEvent = (name, data) => {
             switch (name) {
+                case 'AddonUpgraded': {
+                    toast.show({
+                        type: 'success',
+                        title: t('ADDON_UPGRADED_MSG'),
+                        timeout: 4000
+                    });
+                    break;
+                }
                 case 'TorrentParsed': {
                     toast.show({
                         type: 'success',
