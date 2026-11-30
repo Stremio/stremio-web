@@ -1,12 +1,16 @@
-const SECTIONS = {
-    GENERAL: 'general',
-    PLAYER: 'player',
+const PAGES = {
     INTERFACE: 'interface',
-    PREMIUM: 'premium',
+    CONTENT: 'content',
+    PLAYER: 'player',
+    INTEGRATIONS: 'integrations',
+    DEVICE: 'device',
     STREAMING: 'streaming',
+    PROFILES: 'manage-profiles',
+    ACCOUNT: 'account',
     SHORTCUTS: 'shortcuts',
+    HELP: 'help',
 };
 
 export {
-    SECTIONS,
+    PAGES,
 };

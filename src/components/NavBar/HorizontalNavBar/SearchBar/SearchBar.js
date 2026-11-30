@@ -1,131 +1,49 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
+const { useNavigate } = require('react-router');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
-const debounce = require('lodash.debounce');
 const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
-const { useRouteFocused } = require('stremio-router');
 const Button = require('stremio/components/Button').default;
 const TextInput = require('stremio/components/TextInput').default;
-const useTorrent = require('stremio/common/useTorrent');
+const { default: useNavbarSearch } = require('stremio/common/useNavbarSearch');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
-const useSearchHistory = require('./useSearchHistory');
-const useLocalSearch = require('./useLocalSearch');
 const styles = require('./styles');
-const useBinaryState = require('stremio/common/useBinaryState');
 
 const SearchBar = React.memo(({ className, query, active }) => {
     const { t } = useTranslation();
-    const routeFocused = useRouteFocused();
-    const searchHistory = useSearchHistory();
-    const localSearch = useLocalSearch();
-    const { createTorrentFromMagnet } = useTorrent();
-
-    const [historyOpen, openHistory, closeHistory, ] = useBinaryState(query === null ? true : false);
-    const [currentQuery, setCurrentQuery] = React.useState(query || '');
-
-    const searchInputRef = React.useRef(null);
+    const navigate = useNavigate();
     const containerRef = React.useRef(null);
-
+    const { inputRef, currentQuery, historyOpen, openHistory, closeHistory, searchHistory, localSearch, onChange, onPaste, onSubmit, onClear } = useNavbarSearch({ query, active, containerRef });
     const searchBarOnClick = React.useCallback(() => {
-        if (!active) {
-            window.location = '#/search';
-        }
-    }, [active]);
-
-    const searchHistoryOnClose = React.useCallback((event) => {
-        if (historyOpen && containerRef.current && !containerRef.current.contains(event.target)) {
-            closeHistory();
-        }
-    }, [historyOpen]);
-
-    React.useEffect(() => {
-        document.addEventListener('mousedown', searchHistoryOnClose);
-        return () => {
-            document.removeEventListener('mousedown', searchHistoryOnClose);
-        };
-    }, [searchHistoryOnClose]);
-
-    const queryInputOnChange = React.useCallback(() => {
-        const value = searchInputRef.current.value;
-        setCurrentQuery(value);
-        openHistory();
-        try {
-            createTorrentFromMagnet(value);
-        } catch (error) {
-            console.error('Failed to create torrent from magnet:', error);
-        }
-    }, [createTorrentFromMagnet]);
-
-    const queryInputOnSubmit = React.useCallback((event) => {
-        event.preventDefault();
-        const searchValue = `/search?search=${encodeURIComponent(event.target.value)}`;
-        setCurrentQuery(searchValue);
-        if (searchInputRef.current && searchValue) {
-            window.location.hash = searchValue;
-            closeHistory();
-        }
-    }, []);
-
-    const queryInputClear = React.useCallback(() => {
-        searchInputRef.current.value = '';
-        setCurrentQuery('');
-        window.location.hash = '/search';
-    }, []);
-
-    const updateLocalSearchDebounced = React.useCallback(debounce((query) => {
-        localSearch.search(query);
-    }, 250), []);
-
-    React.useEffect(() => {
-        updateLocalSearchDebounced(currentQuery);
-    }, [currentQuery]);
-
-    React.useEffect(() => {
-        if (routeFocused && active) {
-            searchInputRef.current.focus();
-        }
-    }, [routeFocused, active]);
-
-    React.useEffect(() => {
-        return () => {
-            updateLocalSearchDebounced.cancel();
-        };
-    }, []);
+        if (!active) navigate('/search');
+    }, [active, navigate]);
 
     return (
         <div className={classnames(className, styles['search-bar-container'], { 'active': active })} onClick={searchBarOnClick} ref={containerRef}>
             {
                 active ?
                     <TextInput
-                        key={query}
-                        ref={searchInputRef}
+                        ref={inputRef}
                         className={styles['search-input']}
                         type={'text'}
                         placeholder={t('SEARCH_OR_PASTE_LINK')}
-                        defaultValue={query}
-                        tabIndex={-1}
-                        onChange={queryInputOnChange}
-                        onSubmit={queryInputOnSubmit}
+                        value={currentQuery}
+                        onChange={onChange}
+                        onPaste={onPaste}
+                        onSubmit={onSubmit}
                         onClick={openHistory}
                     />
                     :
-                    <div className={styles['search-input']}>
+                    <Button className={styles['search-input']}>
                         <div className={styles['placeholder-label']}>{ t('SEARCH_OR_PASTE_LINK') }</div>
-                    </div>
-            }
-            {
-                currentQuery.length > 0 ?
-                    <Button className={styles['submit-button-container']} onClick={queryInputClear}>
-                        <Icon className={styles['icon']} name={'close'} />
-                    </Button>
-                    :
-                    <Button className={styles['submit-button-container']}>
-                        <Icon className={styles['icon']} name={'search'} />
                     </Button>
             }
+            <Button className={styles['submit-button-container']} title={currentQuery.length > 0 ? t('CLEAR') : undefined} onClick={currentQuery.length > 0 ? onClear : undefined}>
+                <Icon className={styles['icon']} name={currentQuery.length > 0 ? 'close' : 'search'} />
+            </Button>
             {
                 historyOpen && (searchHistory?.items?.length || localSearch?.items?.length) ?
                     <div className={styles['menu-container']}>

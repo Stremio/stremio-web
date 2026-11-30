@@ -1,74 +1,82 @@
-// Copyright (C) 2017-2025 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useMemo } from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useProfiles, withCoreSuspender } from 'stremio/common';
-import { MainNavBars } from 'stremio/components';
+import { useProfile } from 'stremio/common';
+import { useProfiles } from 'stremio/common/useProfiles';
 import useProfilesManager from 'stremio/common/useProfilesManager';
-import Profiles from './Profiles';
-import Form from './Form';
+import { Page } from '../components';
+import ProfileStrip from './ProfileStrip';
+import ProfileForm from './ProfileForm';
+import AddChoice from './AddChoice';
+import ImportAccount from './ImportAccount';
+import Customize from './Customize';
 import styles from './ManageProfiles.less';
 
 type Props = {
-    urlParams: {
-        id: string,
-    }
+    profileId?: string,
+    section?: string,
+    onBack?: (event: React.MouseEvent<HTMLDivElement>) => void,
 };
 
-const ManageProfiles = ({ urlParams }: Props) => {
+const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
     const { t } = useTranslation();
-    const { userProfiles } = useProfiles();
+    const { userProfiles, maxProfiles } = useProfiles();
+    const account = useProfile();
 
-    const profileId = useMemo(() => {
-        if (urlParams.id) {
-            return urlParams.id;
-        }
-        const master = userProfiles?.find((p) => p.isMaster);
+    const id = profileId ?? userProfiles?.find((userProfile: UserProfile) => userProfile.isMaster)?._id ?? '';
+    const addMode = id === 'add';
+    const profilesManager = useProfilesManager(id);
+    const profile = profilesManager?.profileData?.profile;
+    const contentSettings = profilesManager?.profileData?.contentSettings;
+    const profiles: UserProfile[] = profilesManager?.profiles ?? userProfiles ?? [];
+    const loaded = profile?._id === id;
+    const atLimit = profiles.length >= maxProfiles;
+    const overLimit = profiles.some((userProfile) => userProfile.locked);
+    const addLocked = atLimit && !account.hasPremium;
+    const showChoice = addMode && !addLocked && section !== 'new';
+    const showForm = loaded || (addMode && !showChoice);
 
-        return master?._id || '';
-    }, [urlParams.id, userProfiles]);
-
-    const profilesManager = useProfilesManager(profileId);
-
-    const addMode = useMemo(() => profileId === 'add', [profileId]);
-
-    const profile = useMemo(() => {
-        return profilesManager?.profileData?.profile;
-    }, [profilesManager]);
-
-    const contentSettings = useMemo(() => {
-        return profilesManager?.profileData?.contentSettings;
-    }, [profilesManager]);
-
-    React.useEffect(() => {
-        if (!urlParams.id && profileId && profileId !== 'add') {
-            window.location.replace(`#/settings/manage-profiles/${profileId}`);
-        }
-    }, [urlParams.id, profileId]);
+    if (section === 'addons' && loaded && profile.isMaster === false) {
+        return (
+            <Page
+                title={t('USER_PROFILES_CUSTOMIZE_ADDONS_CATALOGS')}
+                scope={t('SETTINGS_PROFILE_SCOPE', { name: profile.name })}
+                scopeIcon={'person-outline'}
+                back={{ href: `#/settings/manage-profiles/${profile._id}`, label: profile.name }}
+            >
+                <Customize profile={profile} contentSettings={contentSettings as unknown as ContentSettings} />
+            </Page>
+        );
+    }
 
     return (
-        <MainNavBars
-            className={styles['manage-profiles-container']}
-            route={'settings/manage-profiles'}
-            backButton
-        >
-            <div className={styles['content-wrapper']}>
-                <div className={styles['title']}>{t('USER_PROFILES_MANAGE_PROFILES')}</div>
-                <div className={styles['content']}>
-                    <Profiles
-                        profiles={userProfiles}
-                        selected={profileId}
-                    />
-                    <Form
-                        profile={profile}
-                        contentSettings={contentSettings}
-                        addMode={addMode}
-                        profileId={profileId}
-                    />
-                </div>
-            </div>
-        </MainNavBars>
+        <Page title={t('USER_PROFILES_MANAGE_PROFILES')} scope={t('SETTINGS_MANAGE_PROFILES_SCOPE')} scopeIcon={'person-outline'} onBack={onBack}>
+            <ProfileStrip profiles={profiles} selected={id} canAdd={!atLimit || addLocked} addLocked={addLocked} />
+            {
+                atLimit && !overLimit &&
+                    <p className={styles['limit']}>{t('SETTINGS_PROFILES_LIMIT', { count: maxProfiles })}</p>
+            }
+            {
+                showChoice &&
+                    <AddChoice />
+            }
+            {
+                showForm &&
+                    <ProfileForm key={id} profile={addMode ? undefined : profile} addMode={addMode} addLocked={addLocked} />
+            }
+        </Page>
     );
 };
 
-export default withCoreSuspender(ManageProfiles);
+const ManageProfiles = (props: Props) => {
+    const { t } = useTranslation();
+
+    return (
+        <Suspense fallback={<Page title={t('USER_PROFILES_MANAGE_PROFILES')} scope={t('SETTINGS_MANAGE_PROFILES_SCOPE')} scopeIcon={'person-outline'} onBack={props.onBack} />}>
+            {props.profileId === 'import' ? <ImportAccount target={props.section} /> : <ManageProfilesContent {...props} />}
+        </Suspense>
+    );
+};
+
+export default ManageProfiles;

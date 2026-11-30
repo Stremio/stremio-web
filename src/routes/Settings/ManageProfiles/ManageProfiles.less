@@ -1,52 +1,9 @@
-// Copyright (C) 2017-2025 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
-@import (reference) '~stremio/common/screen-sizes.less';
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
-
-.manage-profiles-container {
-    height: calc(100% - var(--safe-area-inset-bottom));
-    width: 100%;
-    color: var(--primary-foreground-color);
-
-    .content-wrapper {
-        height: 100%;
-        overflow: hidden;
-        padding: 1rem 2rem;
-
-        .title {
-            font-size: 1.5rem;
-            font-weight: 500;
-            height: 2rem;
-        }
-
-        .content {
-            display: flex;
-            align-items: flex-start;
-            gap: 2rem;
-            height: calc(100vh - var(--horizontal-nav-bar-size) - 6rem);
-        }
-    }
-}
-
-@media only screen and (max-width: @minimum) {
-    .manage-profiles-container {
-        .content-wrapper {
-            display: block;
-            overflow: scroll;
-
-            .content {
-                gap: 1rem;
-                flex-direction: column;
-                height: auto;
-            }
-        }
-    }
-}
-
-@media only screen and (max-width: @xxsmall) {
-    .manage-profiles-container {
-        .content-wrapper {
-            padding: 2rem 1rem;
-        }
-    }
+.limit {
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--foreground-color-primary);
+    opacity: 0.6;
 }

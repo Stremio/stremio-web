@@ -16,7 +16,7 @@
     .handle {
         height: 1.5rem;
         width: 1.5rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.6;
         cursor: grab;
         touch-action: none;
@@ -31,13 +31,14 @@
         display: flex;
         align-items: center;
         gap: 0.75rem;
+        min-width: 0;
 
         .icon {
             flex: none;
             width: 2rem;
             height: 2rem;
             border-radius: 0.25rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             object-fit: contain;
         }
 
@@ -47,8 +48,9 @@
             height: 2rem;
             line-height: 2rem;
             font-size: 1rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             cursor: pointer;
+            overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -56,11 +58,12 @@
         .text-input {
             padding: 0 0.5rem;
             border-radius: 0.25rem;
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
         }
     }
 
     .toggle {
+        flex: none;
         overflow: visible;
     }
 
@@ -81,21 +84,21 @@
             .icon {
                 height: 1.25rem;
                 width: 1.25rem;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
 
             &:hover {
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
             }
         }
     }
 
     &.dragging {
-        background-color: var(--overlay-color);
-        box-shadow: 0 0 0 0.1rem var(--primary-foreground-color) inset;
+        background-color: var(--surface-background-color);
+        box-shadow: 0 0 0 0.1rem var(--foreground-color-primary) inset;
     }
 
     &:hover {
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
     }
 }

@@ -1,38 +1,35 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
+const { useGoBack } = require('stremio-router');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { Button } = require('stremio/components');
 const { default: Avatar } = require('stremio/components/Avatar');
-const { default: useFullscreen } = require('stremio/common/useFullscreen');
-const usePWA = require('stremio/common/usePWA');
+const { useFullscreen } = require('stremio/common/Fullscreen');
+const { useHorizontalNavGamepadNavigation } = require('stremio/services/GamepadNavigation');
 const SearchBar = require('./SearchBar');
 const NavMenu = require('./NavMenu');
 const styles = require('./styles');
 const { t } = require('i18next');
-const { default: useSupporters } = require('stremio/common/useSupporters');
 
-const HorizontalNavBar = React.memo(({ className, route, query, title, backButton, searchBar, fullscreenButton, navMenu, simplified, ...props }) => {
-    const backButtonOnClick = React.useCallback(() => {
-        window.history.back();
-    }, []);
-    const premium = useSupporters();
-    const [fullscreen, requestFullscreen, exitFullscreen] = useFullscreen();
-    const [isIOSPWA] = usePWA();
-    const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, avatar, menuOpen }) => (
-        <Button ref={ref} className={classnames(className, styles['menu-toggle'], styles['menu-button-container'])} tabIndex={-1} onClick={onClick}>
+const HorizontalNavBar = React.memo(({ className, route, query, title, backButton, searchBar, fullscreenButton, navMenu, hidden, originPath, onBackButtonClick, hdrInfo, ...props }) => {
+    const goBack = useGoBack(originPath);
+    const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
+    const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, avatar, menuOpen, hidden }) => (
+        <Button ref={ref} className={classnames(className, styles['menu-toggle'], styles['menu-button-container'])} onClick={onClick}>
             <Avatar src={avatar} className={styles['avatar']} small />
-            <Icon name={'caret-down'} className={classnames(styles['icon'], { [styles['open']]: menuOpen })} />
+            {!hidden && <Icon name={'caret-down'} className={classnames(styles['icon'], { [styles['open']]: menuOpen })} />}
             {children}
         </Button>
     ), []);
+    useHorizontalNavGamepadNavigation(route || className, backButton ? goBack : undefined);
     return (
         <nav {...props} className={classnames(className, styles['horizontal-nav-bar-container'])}>
             {
                 backButton ?
-                    <Button className={classnames(styles['button-container'], styles['back-button-container'])} tabIndex={-1} onClick={backButtonOnClick}>
+                    <Button className={classnames(styles['button-container'], styles['back-button-container'])} tabIndex={-1} onClick={onBackButtonClick || goBack}>
                         <Icon className={styles['icon']} name={'chevron-back'} />
                     </Button>
                     :
@@ -58,7 +55,15 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
             }
             <div className={styles['buttons-container']}>
                 {
-                    !isIOSPWA && fullscreenButton ?
+                    hdrInfo && (hdrInfo.gamma === 'pq' || hdrInfo.gamma === 'hlg') ?
+                        <div className={styles['hdr-indicator']} title={hdrInfo.gamma === 'pq' ? 'HDR10' : 'HLG'}>
+                            <Icon className={styles['icon']} name={'hdr'} />
+                        </div>
+                        :
+                        null
+                }
+                {
+                    supported && fullscreenButton ?
                         <Button className={styles['button-container']} title={fullscreen ? t('EXIT_FULLSCREEN') : t('ENTER_FULLSCREEN')} tabIndex={-1} onClick={fullscreen ? exitFullscreen : requestFullscreen}>
                             <Icon className={styles['icon']} name={fullscreen ? 'minimize' : 'maximize'} />
                         </Button>
@@ -66,16 +71,8 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
                         null
                 }
                 {
-                    premium && !simplified ?
-                        <Button className={styles['button-container']} href={'#/downloads'} title={t('DOWNLOADS')} tabIndex={-1}>
-                            <Icon className={classnames(styles['icon'], styles['download'])} name={'download'} />
-                        </Button>
-                        :
-                        null
-                }
-                {
                     navMenu ?
-                        <NavMenu renderLabel={renderNavMenuLabel} simplified={simplified} />
+                        <NavMenu renderLabel={renderNavMenuLabel} hidden={hidden} />
                         :
                         null
                 }
@@ -95,7 +92,12 @@ HorizontalNavBar.propTypes = {
     searchBar: PropTypes.bool,
     fullscreenButton: PropTypes.bool,
     navMenu: PropTypes.bool,
-    simplified: PropTypes.bool,
+    hidden: PropTypes.bool,
+    originPath: PropTypes.string,
+    onBackButtonClick: PropTypes.func,
+    hdrInfo: PropTypes.shape({
+        gamma: PropTypes.string,
+    }),
 };
 
 module.exports = HorizontalNavBar;

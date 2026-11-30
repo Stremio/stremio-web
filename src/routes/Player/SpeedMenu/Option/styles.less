@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 
 .option {
     display: flex;
@@ -11,7 +10,7 @@
     border-radius: var(--border-radius);
     
     &:global(.selected) {
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
 
         .icon {
             display: block;
@@ -19,13 +18,13 @@
     }
 
     &:hover, &:focus {
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
     }
 
     .label {
         flex: 1;
         font-weight: 400;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     .icon {
@@ -35,6 +34,6 @@
         height: 0.5rem;
         border-radius: 100%;
         margin-left: 1rem;
-        background-color: var(--secondary-accent-color);
+        background-color: var(--action-background-color);
     }
 }

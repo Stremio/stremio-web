@@ -1,21 +1,22 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import classNames from 'classnames';
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './Item.less';
-import useDownloads from '../useDownloads';
 import { Button } from 'stremio/components';
 import Icon from '@stremio/stremio-icons/react';
 import bytes from 'bytes';
 
 type Props = DownloadInfo & {
     className?: string;
+    pauseDownload: (id: string) => void;
+    resumeDownload: (id: string) => void;
+    removeDownload: (id: string) => void;
 };
 
-const Item = ({ className, status, id, fileName: rawFileName, speed, total, progress, downloaded, error, deepLinks }: Props) => {
+const Item = ({ className, status, id, fileName: rawFileName, speed, total, progress, downloaded, error, deepLinks, pauseDownload, resumeDownload, removeDownload }: Props) => {
     const { t } = useTranslation();
-    const { removeDownload, pauseDownload, resumeDownload, getDownloadById } = useDownloads();
 
     const fileName = useMemo(() => {
         try {
@@ -30,25 +31,19 @@ const Item = ({ className, status, id, fileName: rawFileName, speed, total, prog
 
     const handlePause = React.useCallback(() => {
         pauseDownload(id);
-    }, [id]);
+    }, [id, pauseDownload]);
 
     const handleResume = React.useCallback(() => {
         resumeDownload(id);
-    }, [id]);
+    }, [id, resumeDownload]);
 
     const handleRemove = React.useCallback(() => {
         removeDownload(id);
-    }, [id]);
+    }, [id, removeDownload]);
 
     const handlePlay = React.useCallback(() => {
         window.location.href = deepLinks.player;
     }, [deepLinks]);
-
-    useEffect(() => {
-        running && getDownloadById(id);
-        const interval = setInterval(() => running && getDownloadById(id), 1000);
-        return () => clearInterval(interval);
-    }, [id, status]);
 
     return (
         <div className={classNames(styles['item'], { [styles['finished']]: ready }, className)}>
@@ -84,7 +79,7 @@ const Item = ({ className, status, id, fileName: rawFileName, speed, total, prog
                                     <div className={styles['info']}>
                                         <Icon className={styles['icon']} name={'download'} />
                                         <div className={styles['label']}>
-                                            {bytes(downloaded)} {t('OF')} {bytes(total)}
+                                            {bytes(downloaded)} {t('DOWNLOADS_OF')} {bytes(total)}
                                         </div>
                                     </div>
                                     <div className={styles['speed']}>{bytes(speed)}{t('DOWNLOAD_PER_SECOND')}</div>

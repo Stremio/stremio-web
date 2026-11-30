@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 import { useEffect, useRef } from 'react';
-import { useServices } from 'stremio/services';
+import { useCore } from 'stremio/core';
 
 const LAST_CHECKED_KEY = 'push_notifications_last_checked';
 const ONE_HOUR_MS = 3_600_000;
@@ -27,30 +27,25 @@ const setLastChecked = (timestamp: number): void => {
     localStorage.setItem(LAST_CHECKED_KEY, String(timestamp));
 };
 
-type CoreEvent = {
-    event: string;
-    args?: unknown;
-};
-
 type ContinueWatchingItem = {
     _id: string;
     name: string;
 };
 
 const PushNotificationHandler = (): null => {
-    const { core } = useServices();
+    const core = useCore();
     const settingsRef = useRef<{ pushNotifications: boolean }>({ pushNotifications: false });
 
     useEffect(() => {
-        core.transport.getState('ctx').then((ctx: Ctx) => {
+        (core.transport.getState('ctx') as Promise<Ctx>).then((ctx) => {
             settingsRef.current = { pushNotifications: ctx.profile.settings.pushNotifications };
         });
     }, []);
 
     useEffect(() => {
-        const onCoreEvent = async ({ event }: CoreEvent) => {
+        const onCoreEvent = async (event: string) => {
             if (event === 'SettingsUpdated') {
-                const ctx: Ctx = await core.transport.getState('ctx');
+                const ctx = await core.transport.getState('ctx') as Ctx;
                 settingsRef.current = { pushNotifications: ctx.profile.settings.pushNotifications };
                 return;
             }
@@ -62,7 +57,7 @@ const PushNotificationHandler = (): null => {
             const swReg = await navigator.serviceWorker?.ready;
             if (!swReg?.active) return;
 
-            const ctx: Ctx = await core.transport.getState('ctx');
+            const ctx = await core.transport.getState('ctx') as Ctx;
             const { items } = ctx.notifications;
             if (!items) return;
 
@@ -72,8 +67,8 @@ const PushNotificationHandler = (): null => {
             // Build metaId → name map from ContinueWatchingPreview
             const nameMap: Record<string, string> = {};
             try {
-                const cwp = await core.transport.getState('ContinueWatchingPreview');
-                for (const item of (cwp?.items ?? []) as ContinueWatchingItem[]) {
+                const cwp = await core.transport.getState('ContinueWatchingPreview') as { items?: ContinueWatchingItem[] };
+                for (const item of cwp?.items ?? []) {
                     if (item._id && item.name) nameMap[item._id] = item.name;
                 }
             } catch { /* proceed without names */ }
@@ -106,8 +101,8 @@ const PushNotificationHandler = (): null => {
             setLastChecked(now);
         };
 
-        core.transport.on('CoreEvent', onCoreEvent);
-        return () => { core.transport.off('CoreEvent', onCoreEvent); };
+        core.on('event', onCoreEvent);
+        return () => { core.off('event', onCoreEvent); };
     }, []);
 
     return null;

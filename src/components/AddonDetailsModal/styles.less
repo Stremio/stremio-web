@@ -1,12 +1,10 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
-
 .addon-details-modal-container {
     .addon-details-container, .addon-details-message-container {
         width: 40rem;
         max-width: 100%;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     .cancel-button {
@@ -14,29 +12,29 @@
         opacity: 0.3;
 
         &:hover {
-            outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+            outline: var(--focus-outline-size) solid var(--foreground-color-primary);
             opacity: 1;
         }
 
         &:focus {
-            outline-color: var(--primary-foreground-color);
+            outline-color: var(--foreground-color-primary);
         }
 
         .cancel-button-label {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
     }
 
     .uninstall-button {
-        background-color: var(--overlay-color);
-    
+        background-color: var(--surface-background-color);
+
         &:hover {
-            outline: var(--focus-outline-size) solid var(--overlay-color);
+            outline: var(--focus-outline-size) solid var(--surface-background-color);
             background-color: transparent;
         }
 
         &:focus {
-            outline-color: var(--primary-foreground-color);
+            outline-color: var(--foreground-color-primary);
         }
     }
 }

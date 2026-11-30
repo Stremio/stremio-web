@@ -42,7 +42,7 @@ const Chip = memo(({ label, value, active, type, onSelect, scrollable = true }: 
                 { [styles['category']]: type === 'category' },
                 { [styles['active']]: active }
             )}
-            tabIndex={-1}
+            tabIndex={0}
             data-value={value}
             onClick={onClick}
         >

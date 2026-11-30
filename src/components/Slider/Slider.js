@@ -3,16 +3,21 @@
 const React = require('react');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
-const { useRouteFocused } = require('stremio-router');
+const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
 const useAnimationFrame = require('stremio/common/useAnimationFrame');
 const useLiveRef = require('stremio/common/useLiveRef');
+const { MINIMUM_OUTRO_DURATION } = require('stremio/common/CONSTANTS');
 const styles = require('./styles');
 
-const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, audioBoost, introOutro }) => {
-    const minimumValueRef = useLiveRef(minimumValue !== null && !isNaN(minimumValue) ? minimumValue : 0);
-    const maximumValueRef = useLiveRef(maximumValue !== null && !isNaN(maximumValue) ? maximumValue : 100);
-    const valueRef = useLiveRef(value !== null && !isNaN(value) ? Math.min(maximumValueRef.current, Math.max(minimumValueRef.current, value)) : 0);
-    const bufferedRef = useLiveRef(buffered !== null && !isNaN(buffered) ? Math.min(maximumValueRef.current, Math.max(minimumValueRef.current, buffered)) : 0);
+const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, audioBoost, introOutro, stepValue }) => {
+    const minimum = minimumValue !== null && !isNaN(minimumValue) ? minimumValue : 0;
+    const maximum = maximumValue !== null && !isNaN(maximumValue) ? maximumValue : 100;
+    const currentValue = value !== null && !isNaN(value) ? Math.min(maximum, Math.max(minimum, value)) : 0;
+    const bufferedValue = buffered !== null && !isNaN(buffered) ? Math.min(maximum, Math.max(minimum, buffered)) : 0;
+    const minimumValueRef = useLiveRef(minimum);
+    const maximumValueRef = useLiveRef(maximum);
+    const stepValueRef = useLiveRef(stepValue !== null && !isNaN(stepValue) ? stepValue : null);
+    const valueRef = useLiveRef(currentValue);
     const onSlideRef = useLiveRef(onSlide);
     const onCompleteRef = useLiveRef(onComplete);
     const sliderContainerRef = React.useRef(null);
@@ -26,7 +31,8 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
         const { x: sliderX, width: sliderWidth } = sliderContainerRef.current.getBoundingClientRect();
         const thumbStart = Math.min(Math.max(mouseX - sliderX, 0), sliderWidth);
         const value = (thumbStart / sliderWidth) * (maximumValueRef.current - minimumValueRef.current) + minimumValueRef.current;
-        return value;
+        const normalizedValue = stepValueRef.current ? parseFloat((Math.round(value / stepValueRef.current) * stepValueRef.current).toFixed(2)) : value;
+        return normalizedValue;
     }, []);
     const retainThumb = React.useCallback(() => {
         window.addEventListener('blur', onBlur);
@@ -130,11 +136,11 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
         };
     }, []);
     const clampToUnitInterval = (value) => Math.max(0, Math.min(1, value));
-    const range = (maximumValueRef.current - minimumValueRef.current) || 1;
-    const toPosition = (absValue) => clampToUnitInterval((absValue - minimumValueRef.current) / range);
+    const range = (maximum - minimum) || 1;
+    const toPosition = (absValue) => clampToUnitInterval((absValue - minimum) / range);
 
-    const thumbPosition = clampToUnitInterval((valueRef.current - minimumValueRef.current) / range);
-    const bufferedPosition = clampToUnitInterval((bufferedRef.current - minimumValueRef.current) / range);
+    const thumbPosition = toPosition(currentValue);
+    const bufferedPosition = toPosition(bufferedValue);
 
     const hasIntro = Boolean(
         introOutro?.intro &&
@@ -144,7 +150,9 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
     const introFromPosition = hasIntro ? toPosition(introOutro.intro.from) : null;
     const introToPosition = hasIntro ? toPosition(introOutro.intro.to) : null;
 
-    const hasOutro = Number.isFinite(introOutro?.outro);
+    const hasOutro = Number.isFinite(introOutro?.outro) &&
+        introOutro.outro > 0 &&
+        maximum - introOutro.outro >= MINIMUM_OUTRO_DURATION;
     const outroFromPosition = hasOutro ? toPosition(introOutro.outro) : null;
 
     const showIntro = hasIntro && Number.isFinite(introFromPosition) && Number.isFinite(introToPosition);
@@ -193,6 +201,7 @@ Slider.propTypes = {
     buffered: PropTypes.number,
     minimumValue: PropTypes.number,
     maximumValue: PropTypes.number,
+    stepValue: PropTypes.number,
     disabled: PropTypes.bool,
     onSlide: PropTypes.func,
     onComplete: PropTypes.func,

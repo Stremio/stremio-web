@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import Icon from '@stremio/stremio-icons/react';
 import { Button } from 'stremio/components';
 import classNames from 'classnames';
 import styles from './IntroOutroPopup.less';
@@ -23,21 +24,12 @@ const IntroOutroPopup = ({ className, onClick, onDismiss, type }: Props) => {
     [type, t]);
 
     return (
-        <div>
-            {
-                type === 'outro' ?
-                    <Button
-                        className={classNames(styles['intro-outro-button'], styles['dismiss'], className)}
-                        onClick={onDismiss}
-                    >
-                        <div className={styles['label']}>{ t('PLAYER_NEXT_VIDEO_BUTTON_DISMISS') }</div>
-                    </Button>
-                    : null
-            }
-            <Button
-                className={classNames(styles['intro-outro-button'], className)}
-                onClick={onClick}
-            >
+        <div className={classNames(className, styles['intro-outro-popup'])}>
+            <Button className={styles['intro-outro-button']} onClick={onDismiss}>
+                <div className={styles['label']}>{ t('PLAYER_NEXT_VIDEO_BUTTON_DISMISS') }</div>
+            </Button>
+            <Button className={styles['intro-outro-button']} onClick={onClick}>
+                <Icon className={styles['icon']} name={'skip-forward'} />
                 <div className={styles['label']}>
                     {buttonLabel}
                 </div>

@@ -2,43 +2,26 @@
 
 import React from 'react';
 import { UserProfiles } from 'stremio/routes';
-import { useProfile, useProfiles, useProfileSessionAuth, withCoreSuspender } from 'stremio/common';
+import { withCoreSuspender } from 'stremio/common';
 import { ModalsContainerProvider } from 'stremio/router/ModalsContainerContext';
 import styles from './styles';
 
-const ProfilePinGate = ({ children }: { children: React.ReactNode }) => {
-    const profile = useProfile();
-    const { currentProfile } = useProfiles();
-    const { isProfileSessionAuthed, markProfileSessionAuthed, resetProfileSessionAuth } = useProfileSessionAuth();
-    const authKeyRef = React.useRef(profile?.auth?.key);
+type Props = {
+    children: React.ReactNode,
+    active: boolean,
+    onRequestDownloads: () => void,
+    onProfileSessionAuthed: () => void,
+};
 
-    React.useEffect(() => {
-        const prevKey = authKeyRef.current;
-        const newKey = profile?.auth?.key;
-        authKeyRef.current = newKey;
-
-        if (profile?.auth === null || profile?.auth === undefined) {
-            resetProfileSessionAuth();
-        } else if (!prevKey && newKey) {
-            markProfileSessionAuthed();
-        } else if (prevKey && prevKey !== newKey) {
-            markProfileSessionAuthed();
-        }
-    }, [profile?.auth]);
-
-    const needsPinSession =
-        profile?.hasPremium === true &&
-        currentProfile?.hasPin === true &&
-        !isProfileSessionAuthed;
-
-    if (!needsPinSession || isProfileSessionAuthed) {
+const ProfilePinGate = ({ children, active, onRequestDownloads, onProfileSessionAuthed }: Props) => {
+    if (!active) {
         return <>{children}</>;
     }
 
     return (
         <div className={styles['router']}>
             <ModalsContainerProvider>
-                <UserProfiles />
+                <UserProfiles onRequestDownloads={onRequestDownloads} onCurrentProfileSelected={onProfileSessionAuthed} />
             </ModalsContainerProvider>
         </div>
     );

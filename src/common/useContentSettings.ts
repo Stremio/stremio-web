@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 import { useCallback, useMemo, useState } from 'react';
-import { useServices } from 'stremio/services';
+import { useCore } from 'stremio/core';
 import useTranslate from 'stremio/common/useTranslate';
 
 const GROUPS = ['Board', 'Search', 'Streams'];
@@ -30,14 +30,14 @@ type Props = {
 };
 
 const useContentSettings = ({ contentSettings, variant, profileId }: Props) => {
-    const t = useTranslate();
-    const { core } = useServices();
+    const { string, catalogTitle } = useTranslate();
+    const core = useCore();
 
-    const contentToLabel = (addon: Addon, catalog: ResourceRequestPath) => {
+    const contentToLabel = useCallback((addon: Addon, catalog: ResourceRequestPath) => {
         const name = addon.manifest.name;
-        const catalogTitle = t.catalogTitle({ addon, ...catalog }, true);
-        return name + (catalogTitle ? ` - ${catalogTitle}` : '');
-    };
+        const title = catalogTitle({ addon, ...catalog }, true);
+        return name + (title ? ` - ${title}` : '');
+    }, [catalogTitle]);
 
     const [group, setGroup] = useState(GROUPS[0]);
 
@@ -83,13 +83,13 @@ const useContentSettings = ({ contentSettings, variant, profileId }: Props) => {
 
     const categories = useMemo(() => ({
         options: GROUPS.map((id) => ({
-            label: t.string(id),
+            label: string(id),
             value: id,
         })),
         selected: [group],
         renderLabelText: () => group,
         onSelect: setGroup,
-    }), [group]);
+    }), [group, string]);
 
     const settings = useMemo(() => (
         contentSettings
@@ -101,7 +101,7 @@ const useContentSettings = ({ contentSettings, variant, profileId }: Props) => {
                 position,
                 active: !hidden,
             }))
-    ), [contentSettings, group]);
+    ), [contentSettings, group, contentToLabel]);
 
     return {
         categories,

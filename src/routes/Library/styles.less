@@ -1,21 +1,8 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
-:import('~stremio/components/Multiselect/styles.less') {
-    multiselect-menu-container: menu-container;
-}
-
-:import('~stremio/components/ModalDialog/styles.less') {
-    selectable-inputs-modal-container: modal-dialog-container;
-    selectable-inputs-modal-content: modal-dialog-content;
-}
-
 .library-container {
-    height: calc(100% - var(--safe-area-inset-bottom));
-    background-color: transparent;
-
     .library-content {
         width: 100%;
         height: 100%;
@@ -25,6 +12,7 @@
 
         .meta-items-container {
             padding: 0 1.5rem;
+            padding-bottom: var(--floating-nav-clearance, 0rem);
             z-index: 1;
         }
 
@@ -37,25 +25,15 @@
             overflow: visible;
             z-index: 2;
 
-            .chips {
-                .library-chip {
-                    opacity: 0.6;
-                }
-            }
-
             .select-input-container {
                 flex-grow: 0;
                 flex-shrink: 1;
                 flex-basis: 15rem;
                 height: 2.75rem;
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
 
                 &:not(:last-child) {
                     margin-right: 1.5rem;
-                }
-
-                .multiselect-menu-container {
-                    overflow: auto;
                 }
             }
         }
@@ -89,7 +67,7 @@
                 font-size: 2rem;
                 font-weight: 400;
                 text-align: center;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
         }
 
@@ -101,24 +79,6 @@
             align-items: center;
             grid-gap: 0.5rem;
             overflow-y: auto;
-        }
-    }
-}
-
-.selectable-inputs-modal {
-    .selectable-inputs-modal-container {
-        overflow: visible;
-
-        .selectable-inputs-modal-content {
-            overflow: visible;
-
-            .select-input-container {
-                height: 3.5rem;
-
-                &:not(:last-child) {
-                    margin-bottom: 1rem;
-                }
-            }
         }
     }
 }

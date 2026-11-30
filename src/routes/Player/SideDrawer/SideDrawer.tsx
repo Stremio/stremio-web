@@ -1,141 +1,63 @@
-// Copyright (C) 2017-2024 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useMemo, useCallback, useState, forwardRef, memo } from 'react';
+import React, { useMemo, forwardRef, memo } from 'react';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
-import { useServices } from 'stremio/services';
 import { CONSTANTS } from 'stremio/common';
-import { MetaPreview, Video } from 'stremio/components';
-import SeasonsBar from 'stremio/routes/MetaDetails/VideosList/SeasonsBar';
+import { MetaPreview } from 'stremio/components';
+import Episodes from './Episodes';
+import Schedule from './Schedule';
 import styles from './SideDrawer.less';
 
 type Props = {
     className?: string;
-    seriesInfo: SeriesInfo;
+    seriesInfo: SeriesInfo | null;
     metaItem: MetaItem;
     closeSideDrawer: () => void;
-    selected: string;
-    transitionEnded: boolean;
+    selected: string | undefined;
+    isEpg: boolean;
 };
 
-const SideDrawer = memo(forwardRef<HTMLDivElement, Props>(({ seriesInfo, className, closeSideDrawer, selected, ...props }: Props, ref) => {
-    const { core } = useServices();
-    const [season, setSeason] = useState<number>(seriesInfo?.season);
-    const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
-
-    const metaItem = useMemo(() => {
-        return seriesInfo ?
-            {
-                ...props.metaItem,
-                links: props.metaItem.links.filter(({ category }) => category === CONSTANTS.SHARE_LINK_CATEGORY)
-            }
+const SideDrawer = memo(forwardRef<HTMLDivElement, Props>(({ seriesInfo, className, closeSideDrawer, selected, isEpg, metaItem }: Props, ref) => {
+    const links = useMemo(() => {
+        return seriesInfo !== null ?
+            metaItem.links.filter(({ category }) => category === CONSTANTS.SHARE_LINK_CATEGORY)
             :
-            props.metaItem;
-    }, [props.metaItem]);
-    const videos = useMemo(() => {
-        return Array.isArray(metaItem.videos) ?
-            metaItem.videos.filter((video) => video.season === season)
-            :
-            metaItem.videos;
-    }, [metaItem, season]);
-    const seasons = useMemo(() => {
-        return props.metaItem.videos
-            .map(({ season }) => season)
-            .filter((season, index, seasons) => {
-                return seasons.indexOf(season) === index;
-            })
-            .sort((a, b) => (a || Number.MAX_SAFE_INTEGER) - (b || Number.MAX_SAFE_INTEGER));
-    }, [props.metaItem.videos]);
-
-    const seasonOnSelect = useCallback((event: { value: string }) => {
-        setSeason(parseInt(event.value));
-    }, []);
-
-    const seasonWatched = React.useMemo(() => {
-        return videos.every((video) => video.watched);
-    }, [videos]);
-
-    const onMarkVideoAsWatched = useCallback((video: Video, watched: boolean) => {
-        core.transport.dispatch({
-            action: 'Player',
-            args: {
-                action: 'MarkVideoAsWatched',
-                args: [video, !watched]
-            }
-        });
-    }, []);
-
-    const onMarkSeasonAsWatched = (season: number, watched: boolean) => {
-        core.transport.dispatch({
-            action: 'Player',
-            args: {
-                action: 'MarkSeasonAsWatched',
-                args: [season, !watched]
-            }
-        });
-    };
+            metaItem.links;
+    }, [metaItem.links, seriesInfo]);
 
     const onMouseDown = (event: React.MouseEvent) => {
         event.stopPropagation();
     };
 
-    const onTransitionEnd = useCallback(() => {
-        setSelectedVideoId(selected);
-    }, [selected]);
-
     return (
-        <div ref={ref} className={classNames(styles['side-drawer'], className)} onMouseDown={onMouseDown} onTransitionEnd={onTransitionEnd}>
+        <div ref={ref} className={classNames(styles['side-drawer'], className)} onMouseDown={onMouseDown}>
             <div className={styles['close-button']} onClick={closeSideDrawer}>
                 <Icon className={styles['icon']} name={'chevron-forward'} />
             </div>
-            <div className={styles['info']}>
-                <MetaPreview
-                    className={styles['side-drawer-meta-preview']}
-                    compact={true}
-                    name={metaItem.name}
-                    logo={metaItem.logo}
-                    runtime={metaItem.runtime}
-                    releaseInfo={metaItem.releaseInfo}
-                    released={metaItem.released}
-                    description={metaItem.description}
-                    links={metaItem.links}
-                />
-            </div>
             {
-                seriesInfo ?
-                    <div className={styles['series-content']}>
-                        <SeasonsBar
-                            season={season}
-                            seasons={seasons}
-                            onSelect={seasonOnSelect}
+                isEpg ?
+                    <Schedule metaItem={metaItem} />
+                    :
+                    <React.Fragment>
+                        <MetaPreview
+                            className={styles['info']}
+                            name={metaItem.name}
+                            logo={metaItem.logo}
+                            runtime={metaItem.runtime}
+                            releaseInfo={metaItem.releaseInfo}
+                            released={metaItem.released}
+                            description={metaItem.description}
+                            links={links}
                         />
-                        <div className={styles['videos']}>
-                            {videos.map((video, index) => (
-                                <Video
-                                    key={index}
-                                    className={styles['video']}
-                                    id={video.id}
-                                    title={video.title}
-                                    thumbnail={video.thumbnail}
-                                    season={video.season}
-                                    episode={video.episode}
-                                    released={video.released}
-                                    upcoming={video.upcoming}
-                                    watched={video.watched}
-                                    seasonWatched={seasonWatched}
-                                    progress={video.progress}
-                                    deepLinks={video.deepLinks}
-                                    scheduled={video.scheduled}
-                                    selected={video.id === selectedVideoId}
-                                    onMarkVideoAsWatched={onMarkVideoAsWatched}
-                                    onMarkSeasonAsWatched={onMarkSeasonAsWatched}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                    : null
+                        {
+                            seriesInfo !== null ?
+                                <Episodes videos={metaItem.videos} season={seriesInfo.season} selected={selected} />
+                                :
+                                null
+                        }
+                    </React.Fragment>
             }
-
         </div>
     );
 }));

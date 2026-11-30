@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
+import themes from 'stremio/themes';
+import { useCore } from 'stremio/core';
 import { interfaceLanguages, useLanguageSorting } from 'stremio/common';
-import { useServices } from 'stremio/services';
+import { INTERFACE_SCALES } from 'stremio/common/CONSTANTS';
+import { normalizeInterfaceScale } from 'stremio/common/interfaceScale';
 import usePushNotifications from 'stremio/common/usePushNotifications';
 
 const useInterfaceOptions = (profile: Profile) => {
-    const { core } = useServices();
+    const core = useCore();
 
     const interfaceLanguageOptions = useMemo(() =>
         interfaceLanguages.map(({ name, codes }) => ({
@@ -34,37 +37,42 @@ const useInterfaceOptions = (profile: Profile) => {
         }
     }), [profile.settings, sortedOptions]);
 
-    const escExitFullscreenToggle = useMemo(() => ({
-        checked: profile.settings.escExitFullscreen,
-        onClick: () => {
+    const interfaceThemes = useMemo(() => ({
+        options: themes.list().map((theme) => ({
+            label: theme.manifest.name,
+            value: theme.manifest.id,
+        })),
+        value: profile.settings.interfaceTheme ?? themes.default,
+        onSelect: (value: string) => {
             core.transport.dispatch({
                 action: 'Ctx',
                 args: {
                     action: 'UpdateSettings',
                     args: {
                         ...profile.settings,
-                        escExitFullscreen: !profile.settings.escExitFullscreen
+                        interfaceTheme: value
                     }
                 }
             });
-        }
+        },
     }), [profile.settings]);
 
-    const quitOnCloseToggle = useMemo(() => ({
-        checked: profile.settings.quitOnClose,
-        onClick: () => {
+    const interfaceSize = useMemo(() => ({
+        value: normalizeInterfaceScale(profile.settings.interfaceScale),
+        options: INTERFACE_SCALES,
+        onChange: (value: number) => {
             core.transport.dispatch({
                 action: 'Ctx',
                 args: {
                     action: 'UpdateSettings',
                     args: {
                         ...profile.settings,
-                        quitOnClose: !profile.settings.quitOnClose
+                        interfaceScale: normalizeInterfaceScale(value)
                     }
                 }
             });
         }
-    }), [profile.settings]);
+    }), [profile.settings, core.transport]);
 
     const hideSpoilersToggle = useMemo(() => ({
         checked: profile.settings.hideSpoilers,
@@ -76,6 +84,22 @@ const useInterfaceOptions = (profile: Profile) => {
                     args: {
                         ...profile.settings,
                         hideSpoilers: !profile.settings.hideSpoilers
+                    }
+                }
+            });
+        }
+    }), [profile.settings]);
+
+    const gamepadSupportToggle = useMemo(() => ({
+        checked: profile.settings.gamepadSupport,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        gamepadSupport: !profile.settings.gamepadSupport
                     }
                 }
             });
@@ -108,9 +132,10 @@ const useInterfaceOptions = (profile: Profile) => {
 
     return {
         interfaceLanguageSelect,
-        escExitFullscreenToggle,
-        quitOnCloseToggle,
+        interfaceThemes,
+        interfaceSize,
         hideSpoilersToggle,
+        gamepadSupportToggle,
         pushSupported,
         pushPermission,
         pushNotificationsToggle,

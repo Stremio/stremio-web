@@ -1,7 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
-
 .addon-details-container {
     .title-container {
         display: flex;
@@ -22,7 +20,7 @@
         }
 
         .icon {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         .name-container {
@@ -40,7 +38,7 @@
                 flex-basis: auto;
                 margin-right: 0.5rem;
                 font-size: 1.6rem;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
     
             .version {
@@ -48,7 +46,7 @@
                 flex-shrink: 1;
                 flex-basis: auto;
                 margin-top: 0.5rem;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
         }
     }
@@ -58,13 +56,13 @@
 
         .section-header {
             font-size: 1.1rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         .section-label {
             font-size: 1.1rem;
             font-weight: 300;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
 
             &.transport-url-label {
                 user-select: text;
@@ -72,6 +70,23 @@
 
             &.disclaimer-label {
                 font-style: italic;
+            }
+        }
+
+        &.watch-activity-container {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            background-color: var(--surface-background-color);
+
+            .watch-activity-icon {
+                flex: none;
+                width: 1.5rem;
+                height: 1.5rem;
+                color: var(--foreground-color-primary);
             }
         }
     }

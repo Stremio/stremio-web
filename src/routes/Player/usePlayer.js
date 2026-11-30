@@ -1,7 +1,7 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
-const { useServices } = require('stremio/services');
+const { useCore } = require('stremio/core');
 const { useModelState, useCoreSuspender } = require('stremio/common');
 
 const map = (player) => ({
@@ -34,7 +34,7 @@ const map = (player) => ({
 });
 
 const usePlayer = (urlParams) => {
-    const { core } = useServices();
+    const core = useCore();
     const { decodeStream } = useCoreSuspender();
     const stream = decodeStream(urlParams.stream);
     const action = React.useMemo(() => {
@@ -100,14 +100,16 @@ const usePlayer = (urlParams) => {
         }, 'player');
     }, []);
     const timeChanged = React.useCallback((time, duration, device) => {
-        if (typeof time === 'number' && typeof duration === 'number' && typeof device === 'string') {
+        // live streams have no duration - report 0 instead of skipping the
+        // action, otherwise the library item is never updated while watching
+        if (typeof time === 'number' && typeof device === 'string') {
             core.transport.dispatch({
                 action: 'Player',
                 args: {
                     action: 'TimeChanged',
                     args: {
                         time: Math.max(0, Math.round(time)),
-                        duration: Math.max(0, Math.round(duration)),
+                        duration: typeof duration === 'number' ? Math.max(0, Math.round(duration)) : 0,
                         device,
                     }
                 }

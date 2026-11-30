@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 .nav-tab-button-container {
@@ -8,12 +7,24 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background-color: transparent;
     border-radius: 0.75rem;
+
+    &:focus-visible {
+        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+        outline-offset: calc(-1 * var(--focus-outline-size));
+
+        .label {
+            opacity: 0.6;
+        }
+
+        &:global(.selected) .label {
+            opacity: 1;
+        }
+    }
 
     @media (pointer: fine) {
         &:hover {
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
 
             .label {
                 opacity: 0.6;
@@ -33,7 +44,7 @@
         }
 
         .icon, .label {
-            color: var(--primary-accent-color);
+            color: var(--accent-background-color);
         }
     }
 
@@ -45,7 +56,7 @@
     }
 
     .icon {
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.35;
     }
 
@@ -61,9 +72,8 @@
         text-align: center;
         white-space: nowrap;
         text-overflow: ellipsis;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0;
-        overflow: hidden;
     }
 }
 
@@ -77,6 +87,16 @@
             .label {
                 opacity: 1;
             }
+        }
+    }
+}
+
+@media (pointer: coarse) {
+    .nav-tab-button-container {
+        transition: scale 100ms ease-out;
+
+        &:active {
+            scale: 0.9;
         }
     }
 }

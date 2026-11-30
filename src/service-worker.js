@@ -2,16 +2,36 @@
 
 import { precacheAndRoute } from 'workbox-precaching';
 import { clientsClaim } from 'workbox-core';
+import { registerRoute } from 'workbox-routing';
+import { StaleWhileRevalidate } from 'workbox-strategies';
+import { CacheableResponsePlugin } from 'workbox-cacheable-response';
+import { ExpirationPlugin } from 'workbox-expiration';
 
-// Take control immediately on install/activate
-self.skipWaiting();
 clientsClaim();
 
 // Precache all assets from the webpack build
 precacheAndRoute(self.__WB_MANIFEST);
 
+registerRoute(
+    /^https:\/\/(?:www\.)?gravatar\.com\/avatar\//,
+    new StaleWhileRevalidate({
+        cacheName: 'gravatar-images',
+        plugins: [
+            new CacheableResponsePlugin({ statuses: [0, 200] }),
+            new ExpirationPlugin({
+                maxEntries: 20,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+            }),
+        ],
+    })
+);
+
 // Handle notification requests from the main thread
 self.addEventListener('message', (event) => {
+    if (event.data?.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
     if (event.data?.type === 'SHOW_NOTIFICATION') {
         const { title, body, icon, tag, data } = event.data.payload;
         event.waitUntil(

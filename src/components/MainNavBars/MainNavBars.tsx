@@ -2,9 +2,11 @@
 
 import React, { memo, useMemo } from 'react';
 import classnames from 'classnames';
+import { useLocation } from 'react-router';
+import { useRouteActive } from 'stremio/common/useRouteFocused';
 import { VerticalNavBar, HorizontalNavBar } from 'stremio/components/NavBar';
-import useProfile from 'stremio/common/useProfile';
 import { useProfiles } from 'stremio/common/useProfiles';
+import { useContentGamepadNavigation, useVerticalNavGamepadNavigation } from 'stremio/services/GamepadNavigation';
 import styles from './MainNavBars.less';
 
 type Props = {
@@ -16,31 +18,44 @@ type Props = {
 };
 
 const ALL_TABS = [
-    { id: 'board', label: 'Board', icon: 'home', href: '#/' },
-    { id: 'discover', label: 'Discover', icon: 'discover', href: '#/discover' },
-    { id: 'library', label: 'Library', icon: 'library', href: '#/library' },
-    { id: 'calendar', label: 'Calendar', icon: 'calendar', href: '#/calendar' },
-    { id: 'addons', label: 'ADDONS', icon: 'addons', href: '#/addons' },
-    { id: 'settings', label: 'SETTINGS', icon: 'settings', href: '#/settings' },
+    { id: 'board', label: 'Board', icon: 'home', href: '/' },
+    { id: 'discover', label: 'Discover', icon: 'discover', href: '/discover' },
+    { id: 'library', label: 'Library', icon: 'library', href: '/library' },
+    { id: 'calendar', label: 'Calendar', icon: 'calendar', href: '/calendar' },
+    { id: 'addons', label: 'ADDONS', icon: 'addons', href: '/addons' },
+    { id: 'settings', label: 'SETTINGS', icon: 'settings', href: '/settings' },
 ] as const;
 
 const TABS_WITH_ADDONS = [...ALL_TABS];
 const TABS_WITHOUT_ADDONS = ALL_TABS.filter((tab) => tab.id !== 'addons');
 
-// this is needed because of stale state which causes the addons tab to briefly appear on rerender
 let lastShowAddonsTab = true;
 
 const MainNavBars = memo(({ className, route, query, children, backButton = false }: Props) => {
-    const profile = useProfile();
-    const { currentProfile } = useProfiles();
+    const { currentProfile, profilesAvailable } = useProfiles();
     const canManageAddons = currentProfile?.canManageAddons;
+
+    const location = useLocation();
+    const routeActive = useRouteActive();
+    const navRef = React.useRef<HTMLElement | null>(null);
+    const contentRef = React.useRef(null);
 
     const tabs = useMemo(() => {
         if (children) {
-            lastShowAddonsTab = !(profile.hasPremium && canManageAddons === false);
+            lastShowAddonsTab = !(profilesAvailable && canManageAddons === false);
         }
         return lastShowAddonsTab ? TABS_WITH_ADDONS : TABS_WITHOUT_ADDONS;
-    }, [profile.hasPremium, canManageAddons, children]);
+    }, [profilesAvailable, canManageAddons, children]);
+
+    const navRoute = route === 'continue_watching' ? 'library' : (route ?? '');
+    useContentGamepadNavigation(contentRef, navRoute);
+    useVerticalNavGamepadNavigation(navRef, navRoute);
+
+    React.useLayoutEffect(() => {
+        if (routeActive && location.state?.focusSidebar && document.activeElement === document.body) {
+            navRef.current?.querySelector<HTMLElement>('a.selected')?.focus({ preventScroll: true });
+        }
+    }, [location.key, location.state, routeActive]);
 
     return (
         <div className={classnames(className, styles['main-nav-bars-container'])}>
@@ -54,11 +69,12 @@ const MainNavBars = memo(({ className, route, query, children, backButton = fals
                 navMenu={true}
             />
             <VerticalNavBar
+                ref={navRef}
                 className={styles['vertical-nav-bar']}
                 selected={route}
                 tabs={tabs}
             />
-            <div className={styles['nav-content-container']}>{children}</div>
+            <div ref={contentRef} className={styles['nav-content-container']}>{children}</div>
         </div>
     );
 });

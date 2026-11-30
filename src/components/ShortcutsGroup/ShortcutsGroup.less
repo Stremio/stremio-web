@@ -1,7 +1,7 @@
 .shortcuts-group {
     flex: 1 1 0;
     position: relative;
-    width: 30rem;
+    width: 35rem;
     display: flex;
     flex-direction: column;
     gap: 2rem;
@@ -10,9 +10,8 @@
     .title {
         flex: none;
         display: flex;
-        font-size: 1rem;
         font-weight: 400;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.6;
     }
 
@@ -26,18 +25,15 @@
         .shortcut {
             position: relative;
             display: flex;
-            align-items: center;
+            align-items: baseline;
             justify-content: space-between;
             gap: 2rem;
             overflow: visible;
 
             .label {
                 position: relative;
-                font-size: 1rem;
-                color: var(--primary-foreground-color);
-                white-space: nowrap;
+                color: var(--foreground-color-primary);
                 text-overflow: ellipsis;
-                overflow: hidden;
             }
         }
     }

@@ -4,30 +4,36 @@ const React = require('react');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
-const { usePlatform, useToast } = require('stremio/common');
-const { useServices } = require('stremio/services');
+const { useCore } = require('stremio/core');
+const { usePlatform, useProfile, useToast, useStreamingServer } = require('stremio/common');
+const { default: ensureVideoDownloadUrl } = require('stremio/common/ensureVideoDownloadUrl');
+const { default: usePlayOnDevice } = require('../usePlayOnDevice');
 const Option = require('./Option');
 const styles = require('./styles');
-const { default: useSupporters } = require('stremio/common/useSupporters');
 
-const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }) => {
+const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }, ref) => {
     const { t } = useTranslation();
-    const { core } = useServices();
+    const core = useCore();
     const platform = usePlatform();
     const toast = useToast();
-    const premium = useSupporters();
-    const [streamingUrl, downloadUrl, magnetUrl] = React.useMemo(() => {
+    const profile = useProfile();
+    const streamingServer = useStreamingServer();
+    const { streamingUrl, playOnDevice } = usePlayOnDevice(stream);
+    const [downloadUrl, magnetUrl] = React.useMemo(() => {
         return stream !== null ?
             stream.deepLinks &&
             stream.deepLinks.externalPlayer &&
             [
-                stream.deepLinks.externalPlayer.streaming,
-                stream.deepLinks.externalPlayer.download,
+                ensureVideoDownloadUrl(stream.deepLinks.externalPlayer.download, [
+                    streamingServer.baseUrl,
+                    streamingServer.remoteUrl,
+                    streamingServer.selected?.transportUrl,
+                ]),
                 stream.deepLinks.externalPlayer.magnet,
             ]
             :
-            [null, null, null];
-    }, [stream]);
+            [null, null];
+    }, [stream, streamingServer.baseUrl, streamingServer.remoteUrl, streamingServer.selected?.transportUrl]);
     const externalDevices = React.useMemo(() => {
         return playbackDevices.filter(({ type }) => type === 'external');
     }, [playbackDevices]);
@@ -61,7 +67,7 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
     }, [streamingUrl, downloadUrl]);
 
     const onDownloadVideoButtonClick = React.useCallback(() => {
-        if (premium) {
+        if (profile.features.downloads) {
             core.transport.dispatch({
                 action: 'StreamingServer',
                 args: {
@@ -70,11 +76,11 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
                 }
             });
         } else {
-            if (streamingUrl || downloadUrl) {
-                platform.openExternal(streamingUrl || downloadUrl);
+            if (downloadUrl) {
+                platform.openExternal(downloadUrl);
             }
         }
-    }, [streamingUrl, downloadUrl, premium]);
+    }, [downloadUrl, profile.features.downloads]);
 
     const onCopyMagnetButtonClick = React.useCallback(() => {
         if (magnetUrl) {
@@ -103,26 +109,12 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
         subtitlesTrackUrl && platform.openExternal(subtitlesTrackUrl);
     }, [subtitlesTrackUrl]);
 
-    const onExternalDeviceRequested = React.useCallback((deviceId) => {
-        if (streamingUrl) {
-            core.transport.dispatch({
-                action: 'StreamingServer',
-                args: {
-                    action: 'PlayOnDevice',
-                    args: {
-                        device: deviceId,
-                        source: streamingUrl,
-                    }
-                }
-            });
-        }
-    }, [streamingUrl]);
     const onMouseDown = React.useCallback((event) => {
         event.nativeEvent.optionsMenuClosePrevented = true;
     }, []);
 
     return (
-        <div className={classnames(className, styles['options-menu-container'])} onMouseDown={onMouseDown}>
+        <div ref={ref} className={classnames(className, styles['options-menu-container'])} onMouseDown={onMouseDown}>
             {
                 streamingUrl || downloadUrl ?
                     <Option
@@ -175,13 +167,13 @@ const OptionsMenu = ({ className, stream, playbackDevices, extraSubtitlesTracks,
                         label={t('PLAYER_PLAY_IN', { device: name })}
                         deviceId={id}
                         disabled={stream === null}
-                        onClick={onExternalDeviceRequested}
+                        onClick={playOnDevice}
                     />
                 ))
             }
         </div>
     );
-};
+}));
 
 OptionsMenu.propTypes = {
     className: PropTypes.string,

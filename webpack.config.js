@@ -38,7 +38,7 @@ module.exports = (env, argv) => ({
     devtool: argv.mode === 'production' ? 'source-map' : 'eval-source-map',
     entry: {
         main: './src/index.js',
-        worker: './node_modules/@stremio/stremio-core-web-premium/worker.js'
+        worker: './node_modules/@stremio/stremio-core-web/worker.js'
     },
     output: {
         path: path.join(__dirname, 'build'),
@@ -103,7 +103,7 @@ module.exports = (env, argv) => ({
                         options: {
                             postcssOptions: {
                                 plugins: [
-                                    require('cssnano')({
+                                    ['cssnano', {
                                         preset: [
                                             'advanced',
                                             {
@@ -133,7 +133,7 @@ module.exports = (env, argv) => ({
                                                 zindex: false
                                             }
                                         ]
-                                    })
+                                    }]
                                 ]
                             }
                         }
@@ -150,7 +150,7 @@ module.exports = (env, argv) => ({
                 ]
             },
             {
-                test: /\.ttf$/,
+                test: /\.(ttf|woff2)$/,
                 exclude: /node_modules/,
                 type: 'asset/resource',
                 generator: {
@@ -160,6 +160,13 @@ module.exports = (env, argv) => ({
             {
                 test: /\.(png|jpe?g|svg)$/,
                 exclude: /node_modules/,
+                resourceQuery: /inline/,
+                type: 'asset/inline'
+            },
+            {
+                test: /\.(png|jpe?g|svg)$/,
+                exclude: /node_modules/,
+                resourceQuery: { not: [/inline/] },
                 type: 'asset/resource',
                 generator: {
                     filename: 'images/[name][ext][query]'

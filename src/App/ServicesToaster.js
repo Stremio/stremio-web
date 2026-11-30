@@ -1,36 +1,26 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
-const { useServices } = require('stremio/services');
-const { useToast } = require('stremio/common');
+const PropTypes = require('prop-types');
+const { useCore } = require('stremio/core');
+const { useTranslation } = require('react-i18next');
+const { useToast, useFileDrop } = require('stremio/common');
+const { IMPORT_ROUTE } = require('stremio/routes/Settings/ManageProfiles/ImportAccount/importRoute');
 
-const ServicesToaster = () => {
-    const { core, dragAndDrop } = useServices();
+const ServicesToaster = ({ onProfileSwitched } = {}) => {
+    const { t } = useTranslation();
+    const core = useCore();
     const toast = useToast();
+    const filedrop = useFileDrop();
+
     React.useEffect(() => {
-        const onCoreEvent = ({ event, args }) => {
-            switch (event) {
-                case 'Error': {
-                    if (args.source.event === 'UserPulledFromAPI' && args.source.args.uid === null) {
-                        break;
-                    }
-
-                    if (args.source.event === 'LibrarySyncWithAPIPlanned' && args.source.args.uid === null) {
-                        break;
-                    }
-
-                    if (args.error.type === 'Other' && args.error.code === 3 && args.source.event === 'AddonInstalled' && args.source.args.transport_url.startsWith('https://www.strem.io/trakt/addon')) {
-                        break;
-                    }
-
+        const onCoreEvent = (name, data) => {
+            switch (name) {
+                case 'AddonUpgraded': {
                     toast.show({
-                        type: 'error',
-                        title: args.source.event,
-                        message: args.error.message,
-                        timeout: 4000,
-                        dataset: {
-                            type: 'CoreEvent'
-                        }
+                        type: 'success',
+                        title: t('ADDON_UPGRADED_MSG'),
+                        timeout: 4000
                     });
                     break;
                 }
@@ -44,7 +34,7 @@ const ServicesToaster = () => {
                 }
                 case 'MagnetParsed': {
                     toast.show({
-                        type: 'success',
+                        type: 'info',
                         title: 'Magnet link parsed',
                         timeout: 4000
                     });
@@ -69,33 +59,69 @@ const ServicesToaster = () => {
                 case 'PlayingOnDevice': {
                     toast.show({
                         type: 'success',
-                        title: `Stream opened in ${args.device}`,
+                        title: `Stream opened in ${data.device}`,
                         timeout: 4000
                     });
                     break;
                 }
+                case 'AccountImported': {
+                    if (!IMPORT_ROUTE.test(window.location.hash)) {
+                        toast.show({
+                            type: 'success',
+                            title: t('SETTINGS_IMPORT_ACCOUNT_TOAST', data.imported),
+                            timeout: 4000
+                        });
+                    }
+                    break;
+                }
                 case 'ProfileSwitched': {
-                    window.location.replace('#/');
+                    const keepCurrentRoute = onProfileSwitched?.() === true;
+                    if (!keepCurrentRoute) {
+                        window.location.replace('#/');
+                    }
                     break;
                 }
             }
         };
-        const onDragAndDropError = (error) => {
+        const onCoreError = (source, error) => {
+            if (source.event === 'UserPulledFromAPI' && source.args.uid === null) return;
+            if (source.event === 'LibrarySyncWithAPIPlanned' && source.args.uid === null) return;
+            if (error.type === 'Other' && error.code === 3 && source.event === 'AddonInstalled' && source.args.transport_url.startsWith('https://www.strem.io/trakt/addon')) return;
+
             toast.show({
                 type: 'error',
-                title: error.message,
-                message: error.file?.name,
-                timeout: 4000
+                title: source.event,
+                message: error.message,
+                timeout: 4000,
+                dataset: {
+                    type: 'CoreEvent'
+                }
             });
         };
-        core.transport.on('CoreEvent', onCoreEvent);
-        dragAndDrop.on('error', onDragAndDropError);
-        return () => {
-            core.transport.off('CoreEvent', onCoreEvent);
-            dragAndDrop.off('error', onDragAndDropError);
+        const onFileDrop = (file, buffer, supported) => {
+            if (!supported) {
+                toast.show({
+                    type: 'error',
+                    title: 'Unsupported file',
+                    message: file.name,
+                    timeout: 4000
+                });
+            }
         };
-    }, []);
+        core.on('event', onCoreEvent);
+        core.on('error', onCoreError);
+        filedrop.on('*', onFileDrop);
+        return () => {
+            core.off('event', onCoreEvent);
+            core.off('error', onCoreError);
+            filedrop.off('*', onFileDrop);
+        };
+    }, [core, filedrop, onProfileSwitched, toast, t]);
     return null;
 };
 
 module.exports = ServicesToaster;
+
+ServicesToaster.propTypes = {
+    onProfileSwitched: PropTypes.func,
+};

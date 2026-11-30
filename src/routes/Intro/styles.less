@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 .intro-container {
@@ -10,6 +9,10 @@
     align-items: center;
     justify-content: center;
     height: 100%;
+    padding-top: var(--safe-area-inset-top);
+    padding-right: var(--safe-area-inset-right);
+    padding-bottom: var(--safe-area-inset-bottom);
+    padding-left: var(--safe-area-inset-left);
     overflow-y: auto;
 
     .background-container {
@@ -20,7 +23,7 @@
         left: -1rem;
         right: -1rem;
         background: url('/assets/images/background_1.svg'), url('/assets/images/background_2.svg');
-        background-color: var(--primary-background-color);
+        background-color: var(--background-color-primary);
         background-position: bottom left, top right;
         background-size: 53%, 54%;
         background-repeat: no-repeat;
@@ -46,7 +49,7 @@
         }
 
         .title-container, .slogan-container {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         .title-container {
@@ -80,16 +83,20 @@
             flex-direction: row;
             align-items: center;
             justify-content: center;
+            width: 100%;
             height: 4rem;
             border-radius: 3.5rem;
             padding: 0 1rem;
+            outline-offset: calc(-1 * var(--focus-outline-size));
+            background: none;
+            cursor: pointer;
 
             .icon {
                 flex: none;
                 height: 2rem;
                 width: 2rem;
                 margin-right: 1rem;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
 
             .label {
@@ -98,25 +105,20 @@
                 flex-basis: auto;
                 font-size: 1.1rem;
                 font-weight: 700;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
                 text-align: center;
             }
         }
 
         .submit-button, .guest-login-button, .signup-form-button, .login-form-button {
             margin-top: 1rem;
-            outline: var(--focus-outline-size) solid var(--primary-foreground-color);
-            background-color: transparent;
-
-            .label {
-                color: var(--primary-foreground-color);
-            }
+            outline: var(--focus-outline-size) solid var(--foreground-color-primary);
 
             &:hover {
-                background-color: var(--primary-foreground-color);
+                background-color: var(--foreground-color-primary);
 
                 .label {
-                    color: var(--secondary-foreground-color);
+                    color: var(--background-color-primary);
                 }
             }
         }
@@ -134,11 +136,11 @@
                 padding: 1rem;
                 border-radius: var(--border-radius);
                 outline-offset: calc(-1 * var(--focus-outline-size));
-                color: var(--primary-foreground-color);
-                background: var(--overlay-color);
+                color: var(--foreground-color-primary);
+                background: var(--surface-background-color);
 
                 &:hover, &:focus {
-                    outline: var(--focus-outline-size) solid var(--overlay-color);
+                    outline: var(--focus-outline-size) solid var(--surface-background-color);
                 }
             }
 
@@ -154,7 +156,7 @@
                     flex-shrink: 1;
                     flex-basis: auto;
                     padding: 0.5rem 1rem;
-                    color: var(--primary-foreground-color);
+                    color: var(--foreground-color-primary);
 
                     &:hover {
                         text-decoration: underline;
@@ -166,7 +168,7 @@
                 margin: 1rem 0;
                 padding: 0 1rem;
                 text-align: center;
-                color: var(--tertiary-accent-color);
+                color: var(--notice-color);
             }
         }
 
@@ -189,26 +191,26 @@
             }
 
             .apple-button {
-                background: var(--primary-foreground-color);
+                background: var(--foreground-color-primary);
 
                 .icon {
-                    color: var(--primary-background-color);
+                    color: var(--background-color-primary);
                 }
 
                 .label {
-                    color: var(--primary-background-color);
+                    color: var(--background-color-primary);
                 }
                 
                 &:hover, &:focus {
-                    outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+                    outline: var(--focus-outline-size) solid var(--foreground-color-primary);
                     background-color: transparent;
 
                     .icon {
-                        color: var(--primary-foreground-color);
+                        color: var(--foreground-color-primary);
                     }
 
                     .label {
-                        color: var(--primary-foreground-color);
+                        color: var(--foreground-color-primary);
                     }
                 }
             }
@@ -220,7 +222,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: @color-background-dark5-40;
+    background-color: var(--modal-backdrop-color);
 
     .loader-container {
         flex: none;
@@ -247,13 +249,13 @@
             flex: none;
             width: 5rem;
             height: 5rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             animation: 1s linear infinite alternate flash;
         }
 
         .label {
             font-size: 1.5rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             animation: 1s linear infinite alternate flash;
         }
 
@@ -269,12 +271,12 @@
             margin-top: 2rem;
             font-size: 1.1rem;
             font-weight: 700;
-            color: var(--primary-foreground-color);
-            outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
+            background: var(--surface-background-color);
 
             &:hover {
-                color: var(--secondary-foreground-color);
-                background-color: var(--primary-foreground-color);
+                outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+                background-color: transparent;
             }
         }
     }
@@ -283,7 +285,10 @@
 @media only screen and (max-width: @xsmall) {
     .intro-container {
         justify-content: initial;
-        padding: 3rem 1.5rem;
+        padding-top: max(3rem, calc(var(--safe-area-inset-top) + 1.5rem));
+        padding-right: max(1.5rem, calc(var(--safe-area-inset-right) + 1rem));
+        padding-bottom: max(3rem, calc(var(--safe-area-inset-bottom) + 1.5rem));
+        padding-left: max(1.5rem, calc(var(--safe-area-inset-left) + 1rem));
 
         .heading-container {
             align-items: flex-start;
@@ -324,7 +329,6 @@
         .content-container {
             .form-container, .options-container {
                 width: 100%;
-                margin: 0;
             }
 
             .options-container {

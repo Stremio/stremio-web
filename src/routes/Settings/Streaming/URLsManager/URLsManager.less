@@ -5,8 +5,6 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    max-width: 35rem;
-    margin-bottom: 2rem;
 
     .header {
         display: flex;
@@ -16,7 +14,7 @@
         
         .label {
             font-size: 1rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             font-weight: 400;
             opacity: 0.6;
 
@@ -32,17 +30,6 @@
         gap: 1rem;
         padding: 1.5rem 0;
     }
-    
-    .item {
-        display: flex;
-        padding: 1rem 1.5rem;
-        border-radius: var(--border-radius);
-        transition: 0.3s all ease-in-out;
-        background-color: transparent;
-        border: 2px solid transparent;
-        justify-content: space-between;
-        position: relative;
-    }
 
     .footer {
         display: flex;
@@ -54,21 +41,21 @@
             align-items: center;
             justify-content: center;
             padding: 0.5rem 1.5rem;
-            background-color: var(--secondary-accent-color);
+            background-color: var(--action-background-color);
             transition: 0.3s all ease-in-out;
             border-radius: 1.5rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             border: 2px solid transparent;
 
             .icon {
                 width: 1rem;
                 height: 1rem;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
 
             &:hover {
                 background-color: transparent;
-                border: 2px solid var(--primary-foreground-color);
+                border: 2px solid var(--foreground-color-primary);
             }
         }
 
@@ -78,21 +65,21 @@
             align-items: center;
             justify-content: center;
             padding: 0.5rem 1.5rem;
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
             border-radius: 1.5rem;
             transition: 0.3s all ease-in-out;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             border: 2px solid transparent;
 
             .icon {
                 width: 1rem;
                 height: 1rem;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
 
             &:hover {
                 background-color: transparent;
-                border: 2px solid var(--primary-foreground-color);
+                border: 2px solid var(--foreground-color-primary);
             }
         }
     }

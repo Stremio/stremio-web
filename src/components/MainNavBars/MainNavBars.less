@@ -2,6 +2,8 @@
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
+@floating-nav-clearance: 5.25rem;
+
 .main-nav-bars-container {
     position: relative;
     z-index: 0;
@@ -9,7 +11,7 @@
     margin-left: var(--safe-area-inset-left);
     margin-right: var(--safe-area-inset-right);
     width: calc(100% - var(--safe-area-inset-left) - var(--safe-area-inset-right));
-    height: 100%;
+    height: calc(100% - var(--safe-area-inset-bottom));
 
     .horizontal-nav-bar {
         position: absolute;
@@ -21,7 +23,7 @@
 
     .vertical-nav-bar {
         position: absolute;
-        top: var(--horizontal-nav-bar-size);
+        top: calc(var(--horizontal-nav-bar-size) + var(--safe-area-inset-top));
         bottom: 0;
         left: 0;
         z-index: 1;
@@ -34,7 +36,6 @@
         bottom: 0;
         left: var(--vertical-nav-bar-size);
         z-index: 0;
-        overflow: hidden;
     }
 }
 
@@ -47,6 +48,34 @@
 
         .vertical-nav-bar {
             top: initial;
+        }
+    }
+}
+
+:global(html[data-nav-style="minimalistic"]) {
+    .main-nav-bars-container {
+        .horizontal-nav-bar {
+            display: none;
+        }
+
+        .vertical-nav-bar {
+            display: none;
+        }
+
+        .nav-content-container {
+            top: 0;
+            left: 0;
+            padding-top: calc(@floating-nav-clearance + var(--safe-area-inset-top));
+        }
+    }
+
+    @media only screen and (max-width: @minimum) {
+        .main-nav-bars-container {
+            .nav-content-container {
+                bottom: 0;
+                padding-bottom: 0;
+                --floating-nav-clearance: @floating-nav-clearance;
+            }
         }
     }
 }

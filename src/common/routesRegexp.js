@@ -38,7 +38,7 @@ const routesRegexp = {
         urlParamsNames: ['type', 'transportUrl', 'catalogId']
     },
     manage: {
-        regexp: /^\/settings\/manage-profiles(?:\/([^/]*))?$/,
+        regexp: /^\/manage-profiles(?:\/([^/]*))?$/,
         urlParamsNames: ['id']
     },
     downloads: {
@@ -54,7 +54,7 @@ const routesRegexp = {
         urlParamsNames: ['stream', 'streamTransportUrl', 'metaTransportUrl', 'type', 'id', 'videoId']
     },
     profiles: {
-        regexp: /^\/settings\/user-profiles$/,
+        regexp: /^\/user-profiles$/,
         urlParamsNames: []
     }
 };

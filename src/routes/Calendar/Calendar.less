@@ -3,9 +3,6 @@
 @import (reference) '~stremio/common/screen-sizes.less';
 
 .calendar {
-    height: calc(100% - var(--safe-area-inset-bottom));
-    background-color: transparent;
-
     .content {
         position: relative;
         display: flex;
@@ -29,6 +26,14 @@
     .calendar {
         .content {
             padding: 0;
+        }
+    }
+}
+
+:global(html[data-nav-style="minimalistic"]) {
+    .calendar {
+        .content {
+            padding-bottom: max(0.25rem, var(--floating-nav-clearance, 0rem));
         }
     }
 }
