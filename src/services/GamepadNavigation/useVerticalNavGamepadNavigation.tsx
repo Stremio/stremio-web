@@ -1,15 +1,22 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router';
+import useRouteFocused from 'stremio/common/useRouteFocused';
 import { useGamepad } from '../GamepadContext';
 
 const ROUTES = ['search', 'board', 'discover', 'library', 'calendar', 'addons', 'settings'];
+const PATHS = ['/search', '/', '/discover', '/library', '/calendar', '/addons', '/settings'];
 
 const useVerticalGamepadNavigation = (_sectionRef: React.RefObject<HTMLElement>, currentRoute: string) => {
     const gamepad = useGamepad();
+    const navigate = useNavigate();
+    const routeFocused = useRouteFocused();
 
     useEffect(() => {
-        const navigate = (direction: 'prev' | 'next') => {
+        if (!routeFocused) return;
+
+        const navigateTab = (direction: 'prev' | 'next') => {
             const currentIndex = ROUTES.indexOf(currentRoute);
             if (currentIndex === -1) return;
 
@@ -18,12 +25,12 @@ const useVerticalGamepadNavigation = (_sectionRef: React.RefObject<HTMLElement>,
             if (direction === 'prev') nextIndex = Math.max(currentIndex - 1, 0);
 
             if (nextIndex !== currentIndex) {
-                document.dispatchEvent(new KeyboardEvent('keydown', { key: String(nextIndex), code: `Digit${nextIndex}`, bubbles: true }));
+                navigate(PATHS[nextIndex]);
             }
         };
 
-        const onPrev = () => navigate('prev');
-        const onNext = () => navigate('next');
+        const onPrev = () => navigateTab('prev');
+        const onNext = () => navigateTab('next');
         gamepad?.on('buttonLT', currentRoute, onPrev);
         gamepad?.on('buttonRT', currentRoute, onNext);
 
@@ -31,7 +38,7 @@ const useVerticalGamepadNavigation = (_sectionRef: React.RefObject<HTMLElement>,
             gamepad?.off('buttonLT', currentRoute, onPrev);
             gamepad?.off('buttonRT', currentRoute, onNext);
         };
-    }, [gamepad, currentRoute]);
+    }, [gamepad, currentRoute, navigate, routeFocused]);
 };
 
 export default useVerticalGamepadNavigation;
