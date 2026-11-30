@@ -22,7 +22,7 @@
         &:focus-visible,
         &.selected,
         &:global(.active) {
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
         }
 
         &:focus-visible .image {
@@ -31,7 +31,7 @@
 
         @media (hover: hover) {
             &:hover {
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
             }
 
             &:hover .image {
@@ -44,7 +44,7 @@
             aspect-ratio: 16 / 9;
             border-radius: 0.375rem;
             overflow: hidden;
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
 
             .image {
                 display: block;
@@ -68,7 +68,7 @@
                 left: 0;
                 display: grid;
                 place-items: center;
-                color: rgba(255, 255, 255, 0.28);
+                color: color-mix(in srgb, var(--foreground-color-primary) 28%, transparent);
 
                 .thumbnail-empty-icon {
                     width: 1.75rem;
@@ -106,7 +106,7 @@
                 font-size: 0.9375rem;
                 line-height: 1.3125rem;
                 font-weight: 500;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
                 transition: color 0.15s @ease;
             }
 
@@ -126,7 +126,7 @@
                 }
 
                 .time-left {
-                    color: rgba(255, 255, 255, 0.75);
+                    color: color-mix(in srgb, var(--foreground-color-primary) 75%, transparent);
                 }
 
                 .upcoming {
@@ -135,8 +135,8 @@
                     height: 1.25rem;
                     padding: 0 0.375rem;
                     border-radius: 0.25rem;
-                    background-color: var(--secondary-accent-color);
-                    color: @scrim-color;
+                    background-color: var(--action-background-color);
+                    color: var(--action-foreground-color);
                     font-size: 0.656rem;
                     font-weight: 800;
                     letter-spacing: 0.04em;
@@ -173,13 +173,13 @@
 
             &:hover,
             &:focus-visible {
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
             }
 
             .option-label {
                 font-size: 1rem;
                 font-weight: 500;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
         }
     }

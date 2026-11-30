@@ -22,7 +22,8 @@ const useBoard = () => {
             }
         }, 'board');
     }, []);
-    const board = useModelState({ model: 'board', action });
+    const board = useModelState({ model: 'board', action, deps: ['ctx'] });
+
     return [board, loadRange];
 };
 

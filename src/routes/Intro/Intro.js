@@ -280,8 +280,10 @@ const Intro = () => {
         const onCoreEvent = (name) => {
             if (name === 'UserAuthenticated') {
                 closeLoaderModal();
-                if (routeFocused) {
+                if (routeFocused && !queryParams.get('settings')) {
                     navigate('/');
+                } else if (routeFocused && queryParams.get('settings')) {
+                    navigate('/settings');
                 }
             }
         };

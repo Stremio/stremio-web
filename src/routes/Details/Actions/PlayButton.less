@@ -12,12 +12,12 @@
     max-width: 100%;
     padding: 0 1.75rem;
     border-radius: 999px;
-    background-color: var(--secondary-accent-color);
-    color: #ffffff;
+    background-color: var(--action-background-color);
+    color: var(--action-foreground-color);
     transition: background-color 0.15s @ease, transform 0.15s @ease;
 
     &:hover, &:focus {
-        background-color: #27c470;
+        background-color: color-mix(in srgb, var(--action-background-color) 90%, #ffffff);
     }
 
     &:active {
@@ -25,7 +25,7 @@
     }
 
     &.disabled {
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         color: @text-secondary;
     }
 
@@ -46,7 +46,7 @@
         flex: none;
         width: 1px;
         height: 1.25rem;
-        background-color: rgba(255, 255, 255, 0.4);
+        background-color: color-mix(in srgb, var(--action-foreground-color) 40%, transparent);
     }
 
     .sublabel {

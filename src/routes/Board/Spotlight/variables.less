@@ -3,11 +3,11 @@
 @import (reference) '~stremio/common/screen-sizes.less';
 @import (reference) '~stremio/routes/Details/variables.less';
 
-@media-ink: #ffffff;
-@media-text-secondary: rgba(255, 255, 255, 0.8);
-@media-surface: rgba(255, 255, 255, 0.1);
-@media-surface-strong: rgba(255, 255, 255, 0.24);
-@media-pill-background: rgba(0, 0, 0, 0.4);
+@media-ink: var(--foreground-color-primary);
+@media-text-secondary: ~"color-mix(in srgb, var(--foreground-color-primary) 80%, transparent)";
+@media-surface: ~"color-mix(in srgb, var(--foreground-color-primary) 10%, transparent)";
+@media-surface-strong: ~"color-mix(in srgb, var(--foreground-color-primary) 24%, transparent)";
+@media-pill-background: var(--overlay-background-color);
 @row-overlap: 3.5rem;
 @row-overlap-mobile: 2rem;
 @hero-height: ~"clamp(38rem, min(calc(var(--dynamic-viewport-height) * 0.62), calc(var(--dynamic-viewport-width) * 0.56)), 56rem)";

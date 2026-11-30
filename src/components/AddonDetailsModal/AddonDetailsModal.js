@@ -8,6 +8,8 @@ const { useCore } = require('stremio/core');
 const ModalDialog = require('stremio/components/ModalDialog');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
 const { usePlatform } = require('stremio/common/Platform');
+const useProfile = require('stremio/common/useProfile');
+const { useProfiles } = require('stremio/common/useProfiles');
 const AddonDetailsWithRemoteAndLocalAddon = withRemoteAndLocalAddon(require('./AddonDetails'));
 const useAddonDetails = require('./useAddonDetails');
 const receivesWatchActivity = require('./receivesWatchActivity');
@@ -49,6 +51,8 @@ function withRemoteAndLocalAddon(AddonDetails) {
 const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
     const { t } = useTranslation();
     const core = useCore();
+    const profile = useProfile();
+    const { userProfiles, currentProfile } = useProfiles();
     const platform = usePlatform();
     const addonDetails = useAddonDetails(transportUrl);
     const { localAddon } = addonDetails;
@@ -58,6 +62,15 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
         localAddon.transportUrl === remoteAddon.transportUrl &&
         !localAddon.flags.protected && !remoteAddon.flags.protected &&
         !deepEqual(localAddon.manifest, remoteAddon.manifest);
+    const [applyForAll, setApplyForAll] = React.useState(false);
+    const canToggleAddon = localAddon !== null || canInstallAddon;
+    const addonCheckboxes = React.useMemo(() => profile.features.profiles && currentProfile?.isMaster && userProfiles.length > 1 && canToggleAddon ? [
+        {
+            label: t('ADDON_APPLY_FOR_ALL_PROFILES'),
+            checked: applyForAll,
+            onChange: () => setApplyForAll((value) => !value),
+        }
+    ] : [], [profile, userProfiles, currentProfile, canToggleAddon, applyForAll, setApplyForAll]);
     const [watchActivityTrusted, setWatchActivityTrusted] = React.useState(false);
     const requiresWatchActivityTrust = canInstallAddon &&
         (localAddon === null || (canUpgradeAddon && !receivesWatchActivity(localAddon.manifest))) &&
@@ -127,18 +140,28 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
             :
             null;
         const toggleButton = localAddon !== null ?
-            {
+            ({
                 className: styles['uninstall-button'],
-                label: t('ADDON_UNINSTALL'),
+                label: applyForAll ? t('ADDON_UNINSTALL_ALL_PROFILES') : t('ADDON_UNINSTALL'),
                 props: {
                     onClick: (event) => {
-                        core.transport.dispatch({
-                            action: 'Ctx',
-                            args: {
-                                action: 'UninstallAddon',
-                                args: localAddon
-                            }
-                        });
+                        if (applyForAll) {
+                            core.transport.dispatch({
+                                action: 'Ctx',
+                                args: {
+                                    action: 'UninstallAddonAllProfiles',
+                                    args: localAddon
+                                }
+                            });
+                        } else {
+                            core.transport.dispatch({
+                                action: 'Ctx',
+                                args: {
+                                    action: 'UninstallAddon',
+                                    args: localAddon
+                                }
+                            });
+                        }
                         if (typeof onCloseRequest === 'function') {
                             onCloseRequest({
                                 type: 'uninstall',
@@ -148,26 +171,35 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                         }
                     }
                 }
-            }
+            })
             :
             canInstallAddon ?
-                {
-
+                ({
                     className: styles['install-button'],
-                    label: t('ADDON_INSTALL'),
+                    label: applyForAll ? t('ADDON_INSTALL_ALL_PROFILES') : t('ADDON_INSTALL'),
                     props: {
                         disabled: requiresWatchActivityTrust && !watchActivityTrusted,
                         onClick: (event) => {
                             if (requiresWatchActivityTrust && !watchActivityTrusted) {
                                 return;
                             }
-                            core.transport.dispatch({
-                                action: 'Ctx',
-                                args: {
-                                    action: 'InstallAddon',
-                                    args: remoteAddon
-                                }
-                            });
+                            if (applyForAll) {
+                                core.transport.dispatch({
+                                    action: 'Ctx',
+                                    args: {
+                                        action: 'InstallAddonAllProfiles',
+                                        args: remoteAddon
+                                    }
+                                });
+                            } else {
+                                core.transport.dispatch({
+                                    action: 'Ctx',
+                                    args: {
+                                        action: 'InstallAddon',
+                                        args: remoteAddon
+                                    }
+                                });
+                            }
                             if (typeof onCloseRequest === 'function') {
                                 onCloseRequest({
                                     type: 'install',
@@ -177,16 +209,16 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                             }
                         }
                     }
-                }
+                })
                 :
                 null;
         return [cancelButton, configureButton, toggleButton, updateButton].filter(Boolean);
-    }, [canInstallAddon, canUpgradeAddon, core, localAddon, onCloseRequest, platform, remoteAddon, requiresWatchActivityTrust, t, transportUrl, watchActivityTrusted]);
+    }, [applyForAll, canInstallAddon, canUpgradeAddon, core, localAddon, onCloseRequest, platform, remoteAddon, requiresWatchActivityTrust, t, transportUrl, watchActivityTrusted]);
     const modalBackground = React.useMemo(() => {
         return addonDetails.remoteAddon?.content.type === 'Ready' ? addonDetails.remoteAddon.content.content.manifest.background : null;
     }, [addonDetails.remoteAddon]);
     return (
-        <ModalDialog className={styles['addon-details-modal-container']} title={t('STREMIO_COMMUNITY_ADDON')} checkboxes={modalCheckboxes} buttons={modalButtons} background={modalBackground} onCloseRequest={onCloseRequest}>
+        <ModalDialog className={styles['addon-details-modal-container']} title={t('STREMIO_COMMUNITY_ADDON')} checkboxes={[...modalCheckboxes, ...addonCheckboxes]} buttons={modalButtons} background={modalBackground} onCloseRequest={onCloseRequest}>
             {
                 addonDetails.selected === null ?
                     <div className={styles['addon-details-message-container']}>
@@ -195,12 +227,12 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                     :
                     addonDetails.remoteAddon === null || addonDetails.remoteAddon.content.type === 'Loading' ?
                         <div className={styles['addon-details-message-container']}>
-                            {t('ADDON_LOADING_MANIFEST_FROM', { origin: addonDetails.selected.transportUrl})}
+                            {t('ADDON_LOADING_MANIFEST_FROM', { origin: addonDetails.selected.transportUrl })}
                         </div>
                         :
                         addonDetails.remoteAddon.content.type === 'Err' && addonDetails.localAddon === null ?
                             <div className={styles['addon-details-message-container']}>
-                                {t('ADDON_LOADING_MANIFEST_FAILED', {origin: addonDetails.selected.transportUrl})}
+                                {t('ADDON_LOADING_MANIFEST_FAILED', { origin: addonDetails.selected.transportUrl })}
                                 <div>{addonDetails.remoteAddon.content.content.message}</div>
                             </div>
                             :

@@ -41,13 +41,13 @@
         padding: 0.625rem 0.75rem 0.625rem 0.625rem;
         border-radius: 0.75rem;
         box-sizing: border-box;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         scroll-margin-top: 1rem;
         scroll-margin-bottom: 2rem;
         transition: background-color 0.15s @ease;
 
         &:hover, &:focus {
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
         }
 
         &[aria-pressed='true'] {
@@ -65,7 +65,7 @@
         .thumbnail {
             aspect-ratio: 16 / 9;
             border-radius: 0.5rem;
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
             overflow: hidden;
 
             .image {
@@ -143,7 +143,7 @@
             }
 
             &[aria-pressed='true'] {
-                background-color: rgba(255, 255, 255, 0.08);
+                background-color: color-mix(in srgb, var(--foreground-color-primary) 8%, transparent);
             }
         }
     }

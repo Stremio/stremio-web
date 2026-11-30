@@ -14,7 +14,8 @@ const { useSettings, useProfile, useFullscreen, useBinaryState, useToast, useStr
 const { EPG_PLAYER_NOW_REFRESH_INTERVAL, getEpgTimeRange, useLiveRefresh } = require('stremio/common/EPG');
 const { default: toPath } = require('stremio-router/toPath');
 const { useGoBack } = require('stremio-router');
-const { HorizontalNavBar, Transition, ContextMenu } = require('stremio/components');
+const { Transition, ContextMenu } = require('stremio/components');
+const { default: PlayerNavBar } = require('stremio/components/FloatingNavBar/PlayerNavBar');
 const { default: Buffering } = require('./Buffering');
 const VolumeChangeIndicator = require('./VolumeChangeIndicator');
 const Error = require('./Error');
@@ -24,6 +25,7 @@ const StatisticsMenu = require('./StatisticsMenu');
 const OptionsMenu = require('./OptionsMenu');
 const { default: CastDevicesMenu } = require('./CastDevicesMenu');
 const SubtitlesMenu = require('./SubtitlesMenu');
+const { default: LiveSyncSubtitlesModal } = require('./SubtitlesMenu/LiveSync/LiveSync');
 const { default: AudioMenu } = require('./AudioMenu');
 const SpeedMenu = require('./SpeedMenu');
 const { default: SideDrawerButton } = require('./SideDrawerButton');
@@ -41,6 +43,8 @@ const { default: useSubtitles } = require('./useSubtitles');
 const styles = require('./styles');
 const Video = require('./Video');
 const { default: Indicator } = require('./Indicator/Indicator');
+const { IntroOutroPopup } = require('./IntroOutroPopup');
+const { DISMISS_INTRO_TIME, MINIMUM_OUTRO_DURATION } = require('stremio/common/CONSTANTS');
 const { default: useMediaSession } = require('./useMediaSession');
 
 const GAMEPAD_HANDLER_ID = 'player';
@@ -68,7 +72,7 @@ const Player = () => {
         return queryParams.has('forceTranscoding');
     }, [queryParams]);
     const profile = useProfile();
-    const landscapeLockEnabled = usePlayerLandscapeLock(profile.settings.playerLandscapeLock);
+    usePlayerLandscapeLock(profile.settings.playerLandscapeLock);
     const [player, videoParamsChanged, streamStateChanged, timeChanged, seek, pausedChanged, ended, nextVideo] = usePlayer(urlParams);
     const [settings] = useSettings();
     const streamingServer = useStreamingServer();
@@ -95,6 +99,7 @@ const Player = () => {
     const errorRef = React.useRef();
 
     const [immersed, setImmersed] = React.useState(true);
+    const [skipIntroOutroType, setSkipIntroOutroType] = React.useState('intro');
     const setImmersedDebounced = React.useCallback(debounce(setImmersed, 3000), []);
     const barPressed = React.useRef(false);
     const [fullscreen, , , toggleFullscreen, , setVideoElement] = useFullscreen();
@@ -107,6 +112,7 @@ const Player = () => {
 
     const [optionsMenuOpen, , closeOptionsMenu, toggleOptionsMenu] = useBinaryState(false);
     const [subtitlesMenuOpen, , closeSubtitlesMenu, toggleSubtitlesMenu] = useBinaryState(false);
+    const [liveSyncMenuOpen, openLiveSyncMenu, closeLiveSyncMenu] = useBinaryState(false);
     const [audioMenuOpen, , closeAudioMenu, toggleAudioMenu] = useBinaryState(false);
     const [speedMenuOpen, , closeSpeedMenu, toggleSpeedMenu] = useBinaryState(false);
     const [statisticsMenuOpen, openStatisticsMenu, closeStatisticsMenu, toggleStatisticsMenu] = useBinaryState(false);
@@ -121,32 +127,40 @@ const Player = () => {
     const seekStart = livePlayback ? video.state.live?.start : 0;
     const seekEnd = livePlayback ? video.state.live?.end : video.state.duration;
     const canSeek = Number.isFinite(seekStart) && Number.isFinite(seekEnd) && seekEnd > seekStart && Number.isFinite(video.state.time);
+    const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(false);
     const [nextVideoPopupDismissal, setNextVideoPopupDismissal] = React.useState(null);
+    const nextVideoPopupDismissed = nextVideoPopupDismissal !== null && nextVideoPopupDismissal.stream === video.state.stream &&
+        (!isEpg || nextVideoPopupDismissal.programId === currentEpgVideo?.id);
+    const outro = Number.isFinite(player.introOutro?.outro) && Number.isFinite(video.state.duration) &&
+        player.introOutro.outro > 0 && video.state.duration - player.introOutro.outro >= MINIMUM_OUTRO_DURATION ?
+        player.introOutro.outro : null;
     const liveEpgRange = currentEpgVideo === null ? null : getEpgTimeRange(currentEpgVideo);
     const nextVideoRemainingTime = isEpg ?
         liveEpgRange === null ? null : liveEpgRange.endTime - epgNow
         :
         video.state.time === null || video.state.duration === null ? null : video.state.duration - video.state.time;
     const nextVideoPopupOpen = upcomingVideo !== null &&
-        (nextVideoPopupDismissal === null || nextVideoPopupDismissal.stream !== video.state.stream ||
-            (isEpg && nextVideoPopupDismissal.programId !== currentEpgVideo?.id)) &&
-        nextVideoRemainingTime !== null && nextVideoRemainingTime > 0 &&
-        nextVideoRemainingTime <= settings.nextVideoNotificationDuration;
+        !nextVideoPopupDismissed && settings.bingeWatching && settings.nextVideoNotificationDuration > 0 &&
+        ((outro !== null && video.state.time !== null && video.state.time >= outro) ||
+            (nextVideoRemainingTime !== null && nextVideoRemainingTime > 0 &&
+                nextVideoRemainingTime <= settings.nextVideoNotificationDuration));
     const [sideDrawerOpen, , closeSideDrawer, toggleSideDrawer] = useBinaryState(false);
-    const [controlBarMenuOpen, setControlBarMenuOpen] = React.useState(false);
+    const [buttonsMenuOpen, , closeButtonsMenu, toggleButtonsMenu] = useBinaryState(false);
 
     const menusOpen = React.useMemo(() => {
-        return optionsMenuOpen || subtitlesMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || castDevicesMenuOpen || sideDrawerOpen || nextVideoPopupOpen;
-    }, [optionsMenuOpen, subtitlesMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, castDevicesMenuOpen, sideDrawerOpen, nextVideoPopupOpen]);
+        return optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || castDevicesMenuOpen || sideDrawerOpen || buttonsMenuOpen || nextVideoPopupOpen;
+    }, [optionsMenuOpen, subtitlesMenuOpen, liveSyncMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, castDevicesMenuOpen, sideDrawerOpen, buttonsMenuOpen, nextVideoPopupOpen]);
 
     const closeMenus = React.useCallback(() => {
         closeOptionsMenu();
         closeSubtitlesMenu();
+        closeLiveSyncMenu();
         closeAudioMenu();
         closeSpeedMenu();
         closeStatisticsMenu();
         closeCastDevicesMenu();
         closeSideDrawer();
+        closeButtonsMenu();
     }, []);
 
     const castDevices = React.useMemo(() => {
@@ -195,6 +209,7 @@ const Player = () => {
         extraSubtitleTracks,
         selectedExtraSubtitleTrackId,
         subtitlesMenuProps,
+        liveSyncMenuProps,
     } = useSubtitles({
         player,
         video,
@@ -204,9 +219,12 @@ const Player = () => {
         closeMenus,
         closeSubtitlesMenu,
         toggleSubtitlesMenu,
+        closeButtonsMenu,
+        openLiveSyncMenu,
     });
 
     const playingOnExternalDevice = React.useRef(false);
+    const skipIntroPopupDismissed = React.useRef(false);
     const { castToDevice, stopBeforeLocalPlay, isCasting } = useCastDevice(castStreamingUrl, streamingServer.casting, video, playingOnExternalDevice);
     const onCastDeviceSelected = (deviceId) => {
         castToDevice(deviceId);
@@ -338,8 +356,8 @@ const Player = () => {
         seekByKeyboard(offset);
     }, [canSeek, seekByKeyboard]);
     const overlayHidden = React.useMemo(() => {
-        return keyboardSeekTime === null && immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen && !controlBarMenuOpen;
-    }, [keyboardSeekTime, immersed, casting, video.state.paused, menusOpen, controlBarMenuOpen]);
+        return keyboardSeekTime === null && immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen;
+    }, [keyboardSeekTime, immersed, casting, video.state.paused, menusOpen]);
 
     React.useEffect(() => {
         if (!video.state.manifest?.props.includes('subtitlesOffsetMinimum')) {
@@ -389,12 +407,30 @@ const Player = () => {
         setNextVideoPopupDismissal({ stream: video.state.stream, programId: currentEpgVideo?.id });
     }, [video.state.stream, currentEpgVideo?.id]);
 
+    const onIntroOutroButtonClicked = React.useCallback(() => {
+        skipIntroOutroType === 'intro' ?
+            onSeekRequested(player.introOutro.intro.to)
+            : onSeekRequested(video.state.duration);
+        if (skipIntroOutroType === 'outro') onDismissNextVideoPopup();
+        closeIntroOutroPopup();
+    }, [skipIntroOutroType, player.introOutro, video.state.duration, onSeekRequested, onDismissNextVideoPopup, closeIntroOutroPopup]);
+
+    const onDismissIntroOutroPopup = React.useCallback(() => {
+        closeIntroOutroPopup();
+        if (skipIntroOutroType === 'intro') {
+            skipIntroPopupDismissed.current = true;
+        } else {
+            onDismissNextVideoPopup();
+        }
+    }, [skipIntroOutroType, onDismissNextVideoPopup, closeIntroOutroPopup]);
+
     const onNextVideoRequested = React.useCallback(() => {
         if (isEpg) {
             return;
         }
 
         if (player.nextVideo !== null) {
+            closeIntroOutroPopup();
             cancelKeyboardSeek();
             nextVideo();
 
@@ -425,6 +461,9 @@ const Player = () => {
         }
         if (!event.nativeEvent.subtitlesMenuClosePrevented) {
             closeSubtitlesMenu();
+        }
+        if (!event.nativeEvent.liveSyncMenuClosePrevented) {
+            closeLiveSyncMenu();
         }
         if (!event.nativeEvent.audioMenuClosePrevented) {
             closeAudioMenu();
@@ -595,6 +634,33 @@ const Player = () => {
     }, [video.state.videoParams]);
 
     React.useEffect(() => {
+        if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null && player.seriesInfo !== null) {
+            const from = player.introOutro?.intro?.from;
+            const to = player.introOutro?.intro?.to;
+            const time = video.state.time;
+
+            if (!skipIntroPopupDismissed.current && from !== null && (time >= from && time < to && time < (from + DISMISS_INTRO_TIME))) {
+                setSkipIntroOutroType('intro');
+                openIntroOutroPopup();
+            } else if (from !== null && (time > (from + DISMISS_INTRO_TIME) && time < outro)) {
+                closeIntroOutroPopup();
+            } else if (outro !== null && time >= outro) {
+                if (!settings.bingeWatching || player.nextVideo === null) {
+                    if (!nextVideoPopupDismissed) {
+                        setSkipIntroOutroType('outro');
+                        openIntroOutroPopup();
+                    }
+                }
+            } else {
+                closeIntroOutroPopup();
+            }
+        } else {
+            closeIntroOutroPopup();
+        }
+    }, [player.nextVideo, player.seriesInfo, video.state.time, video.state.duration, player.introOutro, outro, settings.bingeWatching, nextVideoPopupDismissed, openIntroOutroPopup, closeIntroOutroPopup]);
+
+    React.useEffect(() => {
+        skipIntroPopupDismissed.current = false;
         if (!isCasting()) playingOnExternalDevice.current = false;
     }, [video.state.stream, isCasting]);
 
@@ -1046,12 +1112,9 @@ const Player = () => {
                     selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}
                 />
             </ContextMenu>
-            <HorizontalNavBar
+            <PlayerNavBar
                 className={classnames(styles['layer'], styles['nav-bar-layer'])}
                 title={player.title !== null ? player.title : ''}
-                backButton={true}
-                fullscreenButton={true}
-                showFullscreenOnMobile={landscapeLockEnabled}
                 hdrInfo={video.state.hdrInfo}
                 onMouseDown={onBarMouseDown}
             />
@@ -1079,6 +1142,7 @@ const Player = () => {
                 metaItem={player.metaItem}
                 nextVideo={isEpg ? null : player.nextVideo}
                 stream={player.selected !== null ? player.selected.stream : null}
+                introOutro={player?.introOutro}
                 statisticsAvailable={statisticsMenuAvailable}
                 onPlayRequested={onPlayRequested}
                 onPauseRequested={onPauseRequested}
@@ -1102,7 +1166,8 @@ const Player = () => {
                 onVideoScaleChanged={onVideoScaleChanged}
                 onToggleStatisticsMenu={toggleStatisticsMenu}
                 onToggleSideDrawer={toggleSideDrawer}
-                onButtonsMenuOpenChanged={setControlBarMenuOpen}
+                buttonsMenuOpen={buttonsMenuOpen}
+                onToggleButtonsMenu={toggleButtonsMenu}
                 onMouseDown={onBarMouseDown}
                 onTouchEnd={onContainerMouseLeave}
             />
@@ -1120,6 +1185,17 @@ const Player = () => {
                         isEpg={isEpg}
                         onDismiss={onDismissNextVideoPopup}
                         onNextVideoRequested={isEpg ? undefined : onNextVideoRequested}
+                    />
+                    :
+                    null
+            }
+            {
+                introOutroPopupOpen ?
+                    <IntroOutroPopup
+                        className={classnames(styles['layer'], styles['intro-outro-layer'])}
+                        onClick={onIntroOutroButtonClicked}
+                        onDismiss={onDismissIntroOutroPopup}
+                        type={skipIntroOutroType}
                     />
                     :
                     null
@@ -1176,6 +1252,12 @@ const Player = () => {
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={extraSubtitleTracks}
                     selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}
+                />
+            </Transition>
+            <Transition when={liveSyncMenuOpen} name={'fade'}>
+                <LiveSyncSubtitlesModal
+                    {...liveSyncMenuProps}
+                    onClose={closeLiveSyncMenu}
                 />
             </Transition>
         </div>

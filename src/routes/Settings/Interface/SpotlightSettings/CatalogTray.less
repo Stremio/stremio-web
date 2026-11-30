@@ -26,10 +26,10 @@
             height: 2.75rem;
             padding: 0 0.35rem 0 0.4rem;
             border-radius: 2.75rem;
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
             font-size: 0.95rem;
             font-weight: 500;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
 
             &.solo {
                 padding-right: 1.1rem;
@@ -43,7 +43,8 @@
                 width: 1.9rem;
                 height: 1.9rem;
                 border-radius: 50%;
-                background-color: var(--primary-accent-color);
+                color: var(--accent-foreground-color);
+                background-color: var(--accent-background-color);
                 font-size: 0.85rem;
                 font-weight: 700;
                 font-variant-numeric: tabular-nums;
@@ -78,7 +79,7 @@
                 }
 
                 &:focus {
-                    outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+                    outline: var(--focus-outline-size) solid var(--foreground-color-primary);
                     outline-offset: calc(-1 * var(--focus-outline-size));
                 }
             }
@@ -98,7 +99,7 @@
         }
 
         &.nudge {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             animation: tray-nudge 0.35s @ease-pop;
         }
     }
