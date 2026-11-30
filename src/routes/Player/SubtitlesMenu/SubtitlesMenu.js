@@ -347,9 +347,9 @@ SubtitlesMenu.propTypes = {
     onExtraSubtitlesSizeChanged: PropTypes.func,
     onOpenLiveSync: PropTypes.func,
     autoSync: PropTypes.shape({
-        ready: PropTypes.bool.isRequired,
-        status: PropTypes.oneOf(['idle', 'loading', 'ready', 'no_evidence', 'error']).isRequired,
-        onSync: PropTypes.func.isRequired,
+        state: PropTypes.oneOf(['not-ready', 'idle', 'syncing', 'synced', 'in-sync', 'other-language', 'no-match', 'error']).isRequired,
+        language: PropTypes.string,
+        onClick: PropTypes.func.isRequired,
     }),
 };
 

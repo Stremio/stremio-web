@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import type { SubtitleTrack, SyncStatus } from './useSubtitles.types';
+import type { AutoSyncState, SubtitleTrack, SyncStatus } from './useSubtitles.types';
 
 type SyncTrack = Pick<SubtitleTrack, 'id' | 'subGroup' | 'subGroupOffset'>;
 
@@ -57,5 +57,37 @@ export const getStatus = (
             return 'error';
         case 'Ready':
             return state.result.content.matchedCount > 0 ? 'ready' : 'no_evidence';
+    }
+};
+
+export const findBestTrack = <T extends SyncTrack>(tracks: T[]): T | undefined => {
+    return tracks.find((track) => track.subGroup === 0) ?? tracks.find(isSynced);
+};
+
+export const getAutoSyncState = (
+    ready: boolean,
+    status: SyncStatus,
+    bestTrack?: SyncTrack,
+    suggestedTrack?: SyncTrack,
+): AutoSyncState => {
+    if (!ready) {
+        return 'not-ready';
+    }
+
+    switch (status) {
+        case 'idle':
+            return 'idle';
+        case 'loading':
+            return 'syncing';
+        case 'error':
+            return 'error';
+        case 'no_evidence':
+            return 'no-match';
+        case 'ready':
+            if (bestTrack) {
+                return getOffset(bestTrack) ? 'synced' : 'in-sync';
+            }
+
+            return suggestedTrack ? 'other-language' : 'no-match';
     }
 };

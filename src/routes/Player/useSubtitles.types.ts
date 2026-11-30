@@ -79,10 +79,12 @@ export type UseSubtitlesArgs = {
 
 export type SyncStatus = 'idle' | 'loading' | 'ready' | 'no_evidence' | 'error';
 
+export type AutoSyncState = 'not-ready' | 'idle' | 'syncing' | 'synced' | 'in-sync' | 'other-language' | 'no-match' | 'error';
+
 export type AutoSyncMenuProps = {
-    ready: boolean,
-    status: SyncStatus,
-    onSync: () => void,
+    state: AutoSyncState,
+    language: string | null,
+    onClick: () => void,
 };
 
 type SubtitlesMenuProps = {

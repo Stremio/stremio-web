@@ -4,33 +4,49 @@ import React from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
+import { languages } from 'stremio/common';
 import { Button } from 'stremio/components';
-import type { AutoSyncMenuProps as Props } from '../../useSubtitles.types';
+import type { AutoSyncMenuProps as Props, AutoSyncState } from '../../useSubtitles.types';
 import styles from './AutoSync.less';
 
-const AutoSync = ({ ready, status, onSync }: Props) => {
+const LABELS: Record<AutoSyncState, string> = {
+    'not-ready': 'PLAYER_SUBTITLES_AUTO_SYNC',
+    'idle': 'PLAYER_SUBTITLES_AUTO_SYNC',
+    'syncing': 'PLAYER_SUBTITLES_AUTO_SYNC_SYNCING',
+    'synced': 'PLAYER_SUBTITLES_AUTO_SYNC_SYNCED',
+    'in-sync': 'PLAYER_SUBTITLES_AUTO_SYNC_IN_SYNC',
+    'other-language': 'PLAYER_SUBTITLES_AUTO_SYNC_USE_LANGUAGE',
+    'no-match': 'PLAYER_SUBTITLES_AUTO_SYNC_NO_MATCH',
+    'error': 'TRY_AGAIN',
+};
+
+const ICONS: Partial<Record<AutoSyncState, string>> = {
+    'not-ready': 'rotate',
+    'idle': 'rotate',
+    'synced': 'checkmark',
+    'in-sync': 'checkmark',
+    'other-language': 'rotate',
+    'error': 'reset',
+};
+
+const ENABLED_STATES: AutoSyncState[] = ['idle', 'other-language', 'error'];
+
+const AutoSync = ({ state, language, onClick }: Props) => {
     const { t } = useTranslation();
-    const loading = status === 'loading';
-    const retry = status === 'no_evidence' || status === 'error';
+    const icon = ICONS[state];
 
     return (
         <Button
-            className={classNames(styles['auto-sync-button'], { [styles['loading']]: loading })}
+            className={classNames(styles['auto-sync-button'], styles[state])}
             title={t('PLAYER_SUBTITLES_AUTO_SYNC')}
-            disabled={!ready || loading}
-            onClick={onSync}
+            disabled={!ENABLED_STATES.includes(state)}
+            aria-busy={state === 'syncing'}
+            onClick={onClick}
         >
-            <Icon className={styles['icon']} name={'cloud-sync'} />
+            {state === 'syncing' ? <div className={styles['spinner']} /> : null}
+            {icon ? <Icon className={styles['icon']} name={icon} /> : null}
             <div className={styles['label']}>
-                {
-                    loading ?
-                        t('PLAYER_SUBTITLES_AUTO_SYNC_WORKING')
-                        :
-                        retry ?
-                            t('TRY_AGAIN')
-                            :
-                            t('PLAYER_SUBTITLES_AUTO_SYNC')
-                }
+                {t(LABELS[state], { language: language && languages.label(language) })}
             </div>
         </Button>
     );
