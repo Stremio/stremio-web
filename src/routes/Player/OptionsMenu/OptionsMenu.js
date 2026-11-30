@@ -67,7 +67,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
     }, [streamingUrl, downloadUrl]);
 
     const onDownloadVideoButtonClick = React.useCallback(() => {
-        if (profile.features.downloads) {
+        if (profile.features.downloads && streamingServer.ipcKey !== null) {
             core.transport.dispatch({
                 action: 'StreamingServer',
                 args: {
@@ -80,7 +80,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
                 platform.openExternal(downloadUrl);
             }
         }
-    }, [downloadUrl, profile.features.downloads]);
+    }, [downloadUrl, profile.features.downloads, streamingServer.ipcKey]);
 
     const onCopyMagnetButtonClick = React.useCallback(() => {
         if (magnetUrl) {
