@@ -28,7 +28,7 @@ const MultiselectMenu = ({ className, title, icon, options, value, disabled, por
     const [level, setLevel] = React.useState<number>(0);
     const routeActive = useRouteActive();
 
-    const selectedOption = options.find((opt) => opt.value === value);
+    const selectedOption = options.find((opt) => Array.isArray(value) ? value.includes(opt.value) : opt.value === value);
     const labelText = typeof title === 'function' ? title() : title ?? selectedOption?.label;
 
     const onOptionSelect = React.useCallback((selectedValue: string | number) => {

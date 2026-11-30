@@ -53,26 +53,28 @@ const mapSelectableInputs = (discover, t, navigate) => {
     };
     const extraSelects = discover.selectable.extra.map(({ name, isRequired, options }) => {
         const selectedExtra = options.find(({ selected }) => selected);
+        // addons with optionsLimit > 1 (e.g. genre) can have several options selected at once
+        const selectedValues = options.filter(({ selected, value }) => selected && typeof value === 'string');
+        const optionValue = ({ value, deepLinks }) => JSON.stringify({
+            href: deepLinks.discover,
+            value
+        });
         return {
             id: `extra:${name}`,
             label: t.stringWithPrefix(name.toUpperCase(), '', name.charAt(0).toUpperCase() + name.slice(1)),
             active: typeof selectedExtra?.value === 'string',
             isRequired: isRequired,
-            options: options.map(({ value, deepLinks }) => ({
-                label: typeof value === 'string' ? t.string(value) : t.string('NONE'),
-                default: value === null,
-                value: JSON.stringify({
-                    href: deepLinks.discover,
-                    value
-                })
+            options: options.map((option) => ({
+                label: typeof option.value === 'string' ? t.string(option.value) : t.string('NONE'),
+                default: option.value === null,
+                value: optionValue(option)
             })),
-            value: selectedExtra ? JSON.stringify({
-                href: selectedExtra.deepLinks.discover,
-                value: selectedExtra.value,
-            }) : undefined,
+            value: selectedValues.length > 1 ?
+                selectedValues.map(optionValue)
+                : selectedExtra ? optionValue(selectedExtra) : undefined,
             title: options.some(({ selected, value }) => selected && value === null) ?
                 () => t.string(name.toUpperCase())
-                : selectedExtra ? t.string(selectedExtra.value) : () => t.string(name.toUpperCase()),
+                : selectedValues.length > 0 ? selectedValues.map(({ value }) => t.string(value)).join(', ') : () => t.string(name.toUpperCase()),
             onSelect: (value) => {
                 const { href } = JSON.parse(value);
                 navigate(toPath(href));

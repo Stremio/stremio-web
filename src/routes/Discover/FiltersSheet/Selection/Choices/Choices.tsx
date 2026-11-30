@@ -26,7 +26,7 @@ const Choices = ({ filter, query, onSelect }: Props) => {
                 <RadioButton
                     key={option.value}
                     className={styles['choice']}
-                    selected={option.value === filter.value}
+                    selected={Array.isArray(filter.value) ? filter.value.includes(option.value) : option.value === filter.value}
                     ariaLabel={[optionLabel(option), option.description].filter(Boolean).join(' ')}
                     onChange={() => onSelect(option.value)}
                     label={

@@ -13,7 +13,9 @@ type Props = {
 };
 
 const Option = forwardRef<HTMLButtonElement, Props>(({ option, selectedValue, onSelect }, ref) => {
-    const selected = useMemo(() => option?.value === selectedValue, [option, selectedValue]);
+    const selected = useMemo(() => {
+        return Array.isArray(selectedValue) ? selectedValue.includes(option?.value) : option?.value === selectedValue;
+    }, [option, selectedValue]);
 
     const handleClick = useCallback(() => {
         onSelect(option.value);

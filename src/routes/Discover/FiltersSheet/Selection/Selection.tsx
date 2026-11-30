@@ -34,7 +34,7 @@ const Selection = ({ inputs, onCloseRequest }: Props) => {
     }, []);
     const onOptionSelect = useCallback((value: string) => {
         openFilter(null);
-        if (activeFilter !== null && value !== activeFilter.value) {
+        if (activeFilter !== null && (Array.isArray(activeFilter.value) || value !== activeFilter.value)) {
             activeFilter.onSelect(value);
         }
     }, [activeFilter, openFilter]);

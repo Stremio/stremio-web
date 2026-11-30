@@ -30,7 +30,10 @@ const Overview = ({ inputs, onFilterClick }: Props) => {
             {groups.map((group) => (
                 <div key={group[0].id} className={styles['group']}>
                     {group.map((input) => {
-                        const selected = input.options.find(({ value }) => value === input.value);
+                        const selectedOptions = input.options.filter(({ value }) => Array.isArray(input.value) ? input.value.includes(value) : value === input.value);
+                        const selected = selectedOptions.length > 1 ?
+                            { ...selectedOptions[0], label: selectedOptions.map(({ label }) => label).join(', ') }
+                            : selectedOptions[0];
                         return (
                             <button
                                 key={input.id}

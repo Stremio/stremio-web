@@ -25,7 +25,7 @@ const Dropdown = ({ level, setLevel, options, onSelect, value, menuOpen }: Props
     const optionsRef = useRef(new Map());
     const containerRef = useRef<HTMLDivElement>(null);
     const searchRef = useRef({ text: '', lastKeyTime: 0 });
-    const selectedOptionValue = options.find((opt) => opt.value === value)?.value;
+    const selectedOptionValue = options.find((opt) => Array.isArray(value) ? value.includes(opt.value) : opt.value === value)?.value;
 
     const handleSetOptionRef = useCallback((optionValue: any) => (node: HTMLButtonElement | null) => {
         if (node) {

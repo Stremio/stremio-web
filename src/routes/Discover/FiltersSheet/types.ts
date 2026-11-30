@@ -11,7 +11,7 @@ export type Input = {
     id: string;
     label: string;
     options: Option[];
-    value?: string;
+    value?: string | string[];
     active?: boolean;
     onSelect: (value: string) => void;
 };
