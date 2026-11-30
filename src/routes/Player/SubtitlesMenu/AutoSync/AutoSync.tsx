@@ -26,17 +26,18 @@ const ICONS: Partial<Record<AutoSyncState, string>> = {
 };
 
 type Props = AutoSyncMenuProps & {
+    className?: string,
     success: boolean,
 };
 
 const ENABLED_STATES: AutoSyncState[] = ['idle', 'error'];
 
-const AutoSync = ({ state, success, onClick }: Props) => {
+const AutoSync = ({ className, state, success, onClick }: Props) => {
     const { t } = useTranslation();
 
     return (
         <SyncButton
-            className={classNames(styles['auto-sync-button'], styles[state], { [styles['success']]: success })}
+            className={classNames(className, styles['auto-sync-button'], styles[state], { [styles['success']]: success })}
             iconClassName={styles['icon']}
             icon={ICONS[state]}
             label={t(LABELS[state])}

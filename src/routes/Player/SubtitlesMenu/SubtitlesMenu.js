@@ -5,7 +5,8 @@ const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { languages } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
-const { Button } = require('stremio/components');
+const { Button, HorizontalScroll } = require('stremio/components');
+const { default: Chip } = require('stremio/components/Chips/Chip');
 const { getSyncRank } = require('../subtitleSync');
 const styles = require('./styles');
 const { t } = require('i18next');
@@ -14,6 +15,8 @@ const { default: Stepper } = require('./Stepper');
 const { default: SyncButton } = require('./SyncButton');
 const { default: SubtitleVariant } = require('./SubtitleVariant');
 const { snapSubtitleDelay, SUBTITLES_DELAY_STEP_MS } = require('../subtitleDelay');
+
+const OFF_LANGUAGE = 'off';
 
 const ORIGIN_PRIORITIES = [
     'LOCAL',
@@ -130,6 +133,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             }
         }
     }, [props.onSubtitlesTrackSelected, props.onExtraSubtitlesTrackSelected]);
+    const compact = props.layout === 'sheet';
     const autoSyncState = props.autoSync ? props.autoSync.state : null;
     const previousAutoSyncState = React.useRef(autoSyncState);
     const [autoSyncSucceeded, setAutoSyncSucceeded] = React.useState(false);
@@ -177,12 +181,24 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             }
         }
     }, [props.selectedSubtitlesTrackId, props.selectedExtraSubtitlesTrackId, props.subtitlesOffset, props.extraSubtitlesOffset, props.onSubtitlesOffsetChanged, props.onExtraSubtitlesOffsetChanged]);
+    const variants = subtitlesTracksForLanguage.map((track) => (
+        <SubtitleVariant
+            key={track.id}
+            track={track}
+            selected={props.selectedSubtitlesTrackId === track.id || props.selectedExtraSubtitlesTrackId === track.id}
+            delay={props.extraSubtitlesDelay}
+            success={autoSyncSucceeded}
+            compact={compact}
+            onSelect={subtitlesTrackOnSelect}
+        />
+    ));
     const autoSync = props.autoSync ?
-        <AutoSync {...props.autoSync} success={autoSyncSucceeded} />
+        <AutoSync {...props.autoSync} className={styles['auto-sync']} success={autoSyncSucceeded} />
         :
         null;
     const liveSyncButton = props.liveSync ?
         <SyncButton
+            className={styles['live-sync-button']}
             icon={'hourglass'}
             label={t('SUBTITLES_LIVE_SYNC_SHORT')}
             title={t('SUBTITLES_LIVE_SYNC_SHORT')}
@@ -231,6 +247,52 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             onChange={onSubtitlesOffsetChanged}
         />
     );
+    if (compact) {
+        return (
+            <div ref={ref} className={classnames(props.className, styles['subtitles-menu-compact'])} onMouseDown={onMouseDown}>
+                <HorizontalScroll className={styles['languages-chips']}>
+                    <Chip
+                        type={'chip'}
+                        label={t('OFF')}
+                        value={OFF_LANGUAGE}
+                        active={selectedSubtitlesLanguage === null}
+                        scrollable={false}
+                        onSelect={subtitlesLanguageOnSelect}
+                    />
+                    {subtitlesLanguages.map((lang) => (
+                        <Chip
+                            key={lang}
+                            type={'chip'}
+                            label={getLanguageLabel(lang)}
+                            value={lang}
+                            active={selectedSubtitlesLanguage === lang}
+                            scrollable={false}
+                            onSelect={subtitlesLanguageOnSelect}
+                        />
+                    ))}
+                </HorizontalScroll>
+                <div className={styles['sync-row']}>
+                    {autoSync}
+                    {liveSyncButton}
+                    {delayStepper}
+                </div>
+                {
+                    variants.length > 0 ?
+                        <div className={styles['variants-list']}>
+                            {variants}
+                        </div>
+                        :
+                        <div className={styles['no-variants-label']}>
+                            {t('PLAYER_SUBTITLES_DISABLED')}
+                        </div>
+                }
+                <div className={styles['steppers']}>
+                    {sizeStepper}
+                    {offsetStepper}
+                </div>
+            </div>
+        );
+    }
     return (
         <div ref={ref} className={classnames(props.className, styles['subtitles-menu-container'])} onMouseDown={onMouseDown}>
             <div className={styles['languages-container']}>
@@ -262,18 +324,9 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             <div className={styles['variants-container']}>
                 <div className={styles['variants-header']}>{t('PLAYER_SUBTITLES_VARIANTS')}</div>
                 {
-                    subtitlesTracksForLanguage.length > 0 ?
+                    variants.length > 0 ?
                         <div className={styles['variants-list']}>
-                            {subtitlesTracksForLanguage.map((track) => (
-                                <SubtitleVariant
-                                    key={track.id}
-                                    track={track}
-                                    selected={props.selectedSubtitlesTrackId === track.id || props.selectedExtraSubtitlesTrackId === track.id}
-                                    delay={props.extraSubtitlesDelay}
-                                    success={autoSyncSucceeded}
-                                    onSelect={subtitlesTrackOnSelect}
-                                />
-                            ))}
+                            {variants}
                         </div>
                         :
                         <div className={styles['no-variants-container']}>
@@ -308,6 +361,7 @@ SubtitlesMenu.displayName = 'SubtitlesMenu';
 
 SubtitlesMenu.propTypes = {
     className: PropTypes.string,
+    layout: PropTypes.oneOf(['sheet']),
     subtitlesLanguage: PropTypes.string,
     secondarySubtitlesLanguage: PropTypes.string,
     subtitlesHideOtherLangs: PropTypes.bool,
