@@ -3,6 +3,7 @@
 const React = require('react');
 const { useTranslation } = require('react-i18next');
 const PropTypes = require('prop-types');
+const { deepEqual } = require('fast-equals');
 const { useCore } = require('stremio/core');
 const ModalDialog = require('stremio/components/ModalDialog');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
@@ -54,11 +55,15 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
     const { userProfiles, currentProfile } = useProfiles();
     const platform = usePlatform();
     const addonDetails = useAddonDetails(transportUrl);
+    const { localAddon } = addonDetails;
+    const remoteAddon = addonDetails.remoteAddon?.content.type === 'Ready' ? addonDetails.remoteAddon.content.content : null;
+    const canInstallAddon = remoteAddon !== null && !remoteAddon.manifest.behaviorHints.configurationRequired;
+    const canUpgradeAddon = canInstallAddon && localAddon !== null &&
+        localAddon.transportUrl === remoteAddon.transportUrl &&
+        !localAddon.flags.protected && !remoteAddon.flags.protected &&
+        !deepEqual(localAddon.manifest, remoteAddon.manifest);
     const [applyForAll, setApplyForAll] = React.useState(false);
-    const canToggleAddon = addonDetails.localAddon !== null || (
-        addonDetails.remoteAddon?.content.type === 'Ready' &&
-        !addonDetails.remoteAddon.content.content.manifest.behaviorHints.configurationRequired
-    );
+    const canToggleAddon = localAddon !== null || canInstallAddon;
     const addonCheckboxes = React.useMemo(() => profile.features.profiles && currentProfile?.isMaster && userProfiles.length > 1 && canToggleAddon ? [
         {
             label: t('ADDON_APPLY_FOR_ALL_PROFILES'),
@@ -67,11 +72,9 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
         }
     ] : [], [profile, userProfiles, currentProfile, canToggleAddon, applyForAll, setApplyForAll]);
     const [watchActivityTrusted, setWatchActivityTrusted] = React.useState(false);
-    const requiresWatchActivityTrust = addonDetails.localAddon === null &&
-        addonDetails.remoteAddon !== null &&
-        addonDetails.remoteAddon.content.type === 'Ready' &&
-        !addonDetails.remoteAddon.content.content.manifest.behaviorHints.configurationRequired &&
-        receivesWatchActivity(addonDetails.remoteAddon.content.content.manifest);
+    const requiresWatchActivityTrust = canInstallAddon &&
+        (localAddon === null || (canUpgradeAddon && !receivesWatchActivity(localAddon.manifest))) &&
+        receivesWatchActivity(remoteAddon.manifest);
     const modalCheckboxes = React.useMemo(() => requiresWatchActivityTrust ? [
         {
             label: t('ADDON_WATCH_ACTIVITY_TRUST'),
@@ -95,9 +98,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                 }
             }
         };
-        const configureButton = addonDetails.remoteAddon !== null &&
-            addonDetails.remoteAddon.content.type === 'Ready' &&
-            addonDetails.remoteAddon.content.content.manifest.behaviorHints.configurable ?
+        const configureButton = remoteAddon?.manifest.behaviorHints.configurable ?
             {
                 className: styles['configure-button'],
                 label: t('ADDON_CONFIGURE'),
@@ -116,7 +117,29 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
             }
             :
             null;
-        const toggleButton = addonDetails.localAddon !== null ?
+        const updateButton = canUpgradeAddon ?
+            {
+                className: styles['update-button'],
+                label: t('ADDON_UPGRADE'),
+                props: {
+                    disabled: requiresWatchActivityTrust && !watchActivityTrusted,
+                    onClick: () => {
+                        if (requiresWatchActivityTrust && !watchActivityTrusted) {
+                            return;
+                        }
+                        core.transport.dispatch({
+                            action: 'Ctx',
+                            args: {
+                                action: 'UpgradeAddon',
+                                args: { ...remoteAddon, flags: localAddon.flags }
+                            }
+                        });
+                    }
+                }
+            }
+            :
+            null;
+        const toggleButton = localAddon !== null ?
             ({
                 className: styles['uninstall-button'],
                 label: applyForAll ? t('ADDON_UNINSTALL_ALL_PROFILES') : t('ADDON_UNINSTALL'),
@@ -127,7 +150,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                                 action: 'Ctx',
                                 args: {
                                     action: 'UninstallAddonAllProfiles',
-                                    args: addonDetails.localAddon
+                                    args: localAddon
                                 }
                             });
                         } else {
@@ -135,7 +158,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                                 action: 'Ctx',
                                 args: {
                                     action: 'UninstallAddon',
-                                    args: addonDetails.localAddon
+                                    args: localAddon
                                 }
                             });
                         }
@@ -150,9 +173,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                 }
             })
             :
-            addonDetails.remoteAddon !== null &&
-                addonDetails.remoteAddon.content.type === 'Ready' &&
-                !addonDetails.remoteAddon.content.content.manifest.behaviorHints.configurationRequired ?
+            canInstallAddon ?
                 ({
                     className: styles['install-button'],
                     label: applyForAll ? t('ADDON_INSTALL_ALL_PROFILES') : t('ADDON_INSTALL'),
@@ -167,7 +188,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                                     action: 'Ctx',
                                     args: {
                                         action: 'InstallAddonAllProfiles',
-                                        args: addonDetails.remoteAddon.content.content
+                                        args: remoteAddon
                                     }
                                 });
                             } else {
@@ -175,7 +196,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                                     action: 'Ctx',
                                     args: {
                                         action: 'InstallAddon',
-                                        args: addonDetails.remoteAddon.content.content
+                                        args: remoteAddon
                                     }
                                 });
                             }
@@ -191,8 +212,8 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
                 })
                 :
                 null;
-        return configureButton && toggleButton ? [cancelButton, configureButton, toggleButton] : configureButton ? [cancelButton, configureButton] : toggleButton ? [cancelButton, toggleButton] : [cancelButton];
-    }, [applyForAll, addonDetails, onCloseRequest, requiresWatchActivityTrust, watchActivityTrusted]);
+        return [cancelButton, configureButton, toggleButton, updateButton].filter(Boolean);
+    }, [applyForAll, canInstallAddon, canUpgradeAddon, core, localAddon, onCloseRequest, platform, remoteAddon, requiresWatchActivityTrust, t, transportUrl, watchActivityTrusted]);
     const modalBackground = React.useMemo(() => {
         return addonDetails.remoteAddon?.content.type === 'Ready' ? addonDetails.remoteAddon.content.content.manifest.background : null;
     }, [addonDetails.remoteAddon]);

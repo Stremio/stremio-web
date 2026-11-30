@@ -11,12 +11,13 @@ import SegmentedControl from 'stremio/components/SegmentedControl';
 import { useProfile } from 'stremio/common';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import useStreamingServer from 'stremio/common/useStreamingServer';
-import { getEpisodeLabel } from '../format';
+import { getEpisodeLabel } from 'stremio/common/format';
 import Panel from '../Panel';
 import useEpisodeNavigation from '../useEpisodeNavigation';
 import Placeholder from '../Placeholder';
-import Message from '../Message';
+import Message from 'stremio/components/Message';
 import EpisodePicker from '../EpisodePicker';
+import OfflineNotice from './OfflineNotice';
 import Stream from './Stream';
 import useStreamsByAddon from './useStreamsByAddon';
 import styles from './Streams.less';
@@ -183,6 +184,7 @@ const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisod
                     :
                     null
             }
+            <OfflineNotice />
             <div className={classNames(styles['loading-line'], { [styles['active']]: loadingCount > 0 })} role={'status'} aria-label={loadingCount > 0 ? loadingLabel : undefined} aria-hidden={loadingCount === 0} />
         </React.Fragment>
     );

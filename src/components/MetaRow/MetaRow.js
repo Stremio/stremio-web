@@ -27,7 +27,7 @@ const MetaRow = ({ className, title, catalog, message, itemComponent, notificati
     }, [catalog]);
 
     return (
-        <div className={classnames(className, styles['meta-row-container'])} data-board-row={catalogTitle ?? ''}>
+        <div className={classnames(className, styles['meta-row-container'])}>
             <div className={styles['header-container']}>
                 <div className={styles['title-container']}>
                     {
@@ -60,7 +60,6 @@ const MetaRow = ({ className, title, catalog, message, itemComponent, notificati
                                         key: index,
                                         className: classnames(styles['meta-item'], styles['poster-shape-poster'], styles[`poster-shape-${item.posterShape}`]),
                                         notifications,
-                                        'data-board-tile': item.id ?? item._id,
                                     });
                                 })
                                 :

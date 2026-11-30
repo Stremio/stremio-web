@@ -38,7 +38,6 @@ import TextInput from './TextInput';
 import Toggle from './Toggle';
 import Transition from './Transition';
 import UpdateBanner from './UpdateBanner';
-import Video from './Video';
 import PinCode from './PinCode';
 import PinCodeModal from './PinCodeModal';
 import Avatar from './Avatar';
@@ -89,7 +88,6 @@ export {
     Toggle,
     Transition,
     UpdateBanner,
-    Video,
     PinCode,
     PinCodeModal,
     ActionsGroup,

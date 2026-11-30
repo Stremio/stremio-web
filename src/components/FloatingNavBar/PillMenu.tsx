@@ -37,7 +37,6 @@ const PillMenu = memo(({ hidden }: Props) => {
             <Button
                 className={classnames(styles['round'], { [styles['open']]: menuOpen })}
                 aria-label={t('ACCOUNT')}
-                tabIndex={-1}
                 onClick={onClick}
             >
                 {profile.hasPremium && avatar ? (
