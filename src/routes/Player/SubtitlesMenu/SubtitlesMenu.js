@@ -7,7 +7,7 @@ const { languages } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
 const { Button } = require('stremio/components');
 const { default: Icon } = require('@stremio/stremio-icons/react');
-const { getSyncRank, isSynced } = require('../subtitleSync');
+const { getSyncRank } = require('../subtitleSync');
 const styles = require('./styles');
 const { t } = require('i18next');
 const { default: AutoSync } = require('./AutoSync');
@@ -47,16 +47,6 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
     const allSubtitles = React.useMemo(() => {
         return subtitlesTracks.concat(extraSubtitlesTracks);
     }, [subtitlesTracks, extraSubtitlesTracks]);
-
-    const syncedLanguages = React.useMemo(() => {
-        return allSubtitles.reduce((languages, track) => {
-            if (isSynced(track)) {
-                languages.add(track.lang);
-            }
-
-            return languages;
-        }, new Set());
-    }, [allSubtitles]);
 
     const selectedSubtitlesLanguage = React.useMemo(() => {
         return typeof props.selectedSubtitlesTrackId === 'string' ?
@@ -134,6 +124,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
         }
     }, [props.onSubtitlesTrackSelected, props.onExtraSubtitlesTrackSelected]);
     const showLiveSync = props.showLiveSync;
+    const suggestedLanguage = props.autoSync && props.autoSync.state === 'other-language' ? props.autoSync.language : null;
     const onSubtitlesDelayChanged = React.useCallback((value) => {
         if (typeof props.selectedExtraSubtitlesTrackId === 'string') {
             if (props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay)) {
@@ -190,7 +181,6 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                     </Button>
                     {subtitlesLanguages.map((lang, index) => {
                         const selected = selectedSubtitlesLanguage === lang;
-                        const synced = syncedLanguages.has(lang);
 
                         return (
                             <Button key={index} title={languages.label(lang)} className={classnames(styles['language-option'], { 'selected': selected })} data-lang={lang} onClick={subtitlesLanguageOnClick}>
@@ -200,10 +190,8 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                                     }
                                 </div>
                                 {
-                                    synced ?
-                                        <div className={styles['sync-indicator']} title={t('PLAYER_SUBTITLES_AUTO_SYNC')}>
-                                            <Icon className={styles['sync-icon']} name={'cloud-sync'} />
-                                        </div>
+                                    lang === suggestedLanguage ?
+                                        <div className={styles['best-badge']}>{t('PLAYER_SUBTITLES_AUTO_SYNC_BEST')}</div>
                                         :
                                         null
                                 }
