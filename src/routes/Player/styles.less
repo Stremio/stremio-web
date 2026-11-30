@@ -42,10 +42,10 @@ html:not(.active-slider-within) {
         z-index: 0;
 
         &.video-layer {
-            transition: transform 0.25s ease-out;
+            transition: bottom 0.25s ease-out;
 
             &.raised {
-                transform: translateY((@subtitles-sheet-height / -2));
+                bottom: @subtitles-sheet-height;
             }
         }
 
