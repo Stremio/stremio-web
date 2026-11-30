@@ -1,0 +1,101 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+.preset-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    gap: 1rem;
+
+    &:hover,
+    &:focus-within {
+        background-color: var(--surface-background-color);
+
+        .action {
+            opacity: 1;
+        }
+    }
+
+    .info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        flex: 1;
+        min-width: 0;
+
+        .name {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--foreground-color-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.15s ease;
+        }
+
+        .keywords {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+
+            .keyword {
+                padding: 0.25rem 0.75rem;
+                background-color: var(--surface-background-color);
+                border-radius: 0.25rem;
+                font-size: 0.875rem;
+                color: var(--foreground-color-primary);
+                border: 1px solid var(--surface-background-color);
+
+                &.include {
+                    background-color: color-mix(in srgb, var(--action-background-color) 20%, transparent);
+                    color: var(--action-background-color);
+                }
+
+                &.exclude {
+                    background-color: color-mix(in srgb, var(--danger-color) 20%, transparent);
+                    color: var(--danger-color);
+                }
+            }
+        }
+    }
+
+    .action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: var(--border-radius);
+        background-color: transparent;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+        opacity: 0;
+        flex-shrink: 0;
+
+        &:hover,
+        &:focus {
+            background-color: color-mix(in srgb, var(--danger-color) 15%, transparent);
+            color: var(--danger-color);
+            opacity: 1;
+        }
+
+        .icon {
+            width: 1rem;
+            height: 1rem;
+            fill: currentColor;
+            color: var(--danger-color);
+        }
+
+        .label {
+            font-size: 0.875rem;
+            color: var(--danger-color);
+            font-weight: 500;
+        }
+    }
+}

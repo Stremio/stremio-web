@@ -34,6 +34,7 @@ const useVideo = () => {
         subtitlesTextColor: null,
         subtitlesBackgroundColor: null,
         subtitlesOutlineColor: null,
+        subtitlesBold: null,
         extraSubtitlesTracks: [],
         selectedExtraSubtitlesTrackId: null,
         extraSubtitlesSize: null,
@@ -42,6 +43,8 @@ const useVideo = () => {
         extraSubtitlesTextColor: null,
         extraSubtitlesBackgroundColor: null,
         extraSubtitlesOutlineColor: null,
+        extraSubtitlesBold: null,
+        extraSubtitlesPreview: [],
         assSubtitlesStylingActive: false,
         fullscreen: null,
     });
@@ -159,6 +162,10 @@ const useVideo = () => {
         setProp('videoScale', scale);
     }, [setProp]);
 
+    const setMediaTitle = React.useCallback((title) => {
+        setProp('mediaTitle', title);
+    }, [setProp]);
+
     const setFullscreen = React.useCallback((state) => {
         setProp('fullscreen', state);
     }, [setProp]);
@@ -176,6 +183,11 @@ const useVideo = () => {
     const setSubtitlesOutlineColor = React.useCallback((color) => {
         setProp('subtitlesOutlineColor', color);
         setProp('extraSubtitlesOutlineColor', color);
+    }, [setProp]);
+
+    const setSubtitlesBold = React.useCallback((bold) => {
+        setProp('subtitlesBold', bold);
+        setProp('extraSubtitlesBold', bold);
     }, [setProp]);
 
     const onError = (error) => {
@@ -260,8 +272,10 @@ const useVideo = () => {
         setSubtitlesTextColor,
         setSubtitlesBackgroundColor,
         setSubtitlesOutlineColor,
+        setSubtitlesBold,
         setExtraSubtitlesTrack,
         setVideoScale,
+        setMediaTitle,
         setFullscreen,
     };
 };

@@ -13,8 +13,8 @@
     border-radius: 2.75rem;
     font-weight: 500;
     white-space: nowrap;
-    color: var(--primary-foreground-color);
-    background-color: var(--overlay-color);
+    color: var(--foreground-color-primary);
+    background-color: var(--surface-background-color);
 
     .icon {
         flex: none;
@@ -32,12 +32,16 @@
     }
 
     &.primary {
-        color: #ffffff;
-        background-color: var(--secondary-accent-color);
+        color: var(--action-foreground-color);
+        background-color: var(--action-background-color);
+
+        &:hover, &:focus {
+            color: var(--foreground-color-primary);
+        }
     }
 
     &.danger {
-        color: var(--danger-accent-color);
+        color: var(--danger-color);
 
         .icon.external {
             opacity: 1;
@@ -45,7 +49,7 @@
     }
 
     &:hover, &:focus {
-        outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
         background-color: transparent;
     }
 }

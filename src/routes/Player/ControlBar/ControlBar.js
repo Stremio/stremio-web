@@ -9,7 +9,7 @@ const { useServices } = require('stremio/services');
 const SeekBar = require('./SeekBar');
 const VolumeSlider = require('./VolumeSlider');
 const styles = require('./styles');
-const { useBinaryState, usePlatform } = require('stremio/common');
+const { usePlatform } = require('stremio/common');
 const { t } = require('i18next');
 
 const VIDEO_SCALE_ICONS = {
@@ -32,6 +32,7 @@ const ControlBar = React.forwardRef(({
     metaItem,
     nextVideo,
     stream,
+    introOutro,
     statisticsAvailable,
     onPlayRequested,
     onPauseRequested,
@@ -55,13 +56,14 @@ const ControlBar = React.forwardRef(({
     buffering,
     onVideoScaleChanged,
     onToggleStatisticsMenu,
+    buttonsMenuOpen,
+    onToggleButtonsMenu,
     onTouchEnd,
     ...props
 }, ref) => {
     const { chromecast } = useServices();
     const platform = usePlatform();
     const [chromecastServiceActive, setChromecastServiceActive] = React.useState(() => chromecast.active);
-    const [buttonsMenuOpen, , , toggleButtonsMenu] = useBinaryState(false);
     const onSubtitlesButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.subtitlesMenuClosePrevented = true;
     }, []);
@@ -82,6 +84,9 @@ const ControlBar = React.forwardRef(({
     }, []);
     const onCastDevicesButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.castDevicesMenuClosePrevented = true;
+    }, []);
+    const onPlayPauseButtonMouseDown = React.useCallback((event) => {
+        event.nativeEvent.liveSyncMenuClosePrevented = true;
     }, []);
     const onPlayPauseButtonClick = React.useCallback(() => {
         if (paused) {
@@ -140,6 +145,7 @@ const ControlBar = React.forwardRef(({
                 duration={duration}
                 buffered={buffered}
                 onSeekRequested={onSeekRequested}
+                introOutro={introOutro}
                 playbackSpeed={playbackSpeed}
                 live={live}
                 liveTiming={liveTiming}
@@ -149,7 +155,7 @@ const ControlBar = React.forwardRef(({
                 buffering={buffering}
             />
             <div className={styles['control-bar-buttons-container']}>
-                <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onClick={onPlayPauseButtonClick}>
+                <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onMouseDown={onPlayPauseButtonMouseDown} onClick={onPlayPauseButtonClick}>
                     <Icon className={styles['icon']} name={typeof paused !== 'boolean' || paused ? 'play' : 'pause'} />
                 </Button>
                 {
@@ -184,7 +190,7 @@ const ControlBar = React.forwardRef(({
                         : null
                 }
                 <div className={styles['spacing']} />
-                <Button className={styles['control-bar-buttons-menu-button']} onClick={toggleButtonsMenu}>
+                <Button className={styles['control-bar-buttons-menu-button']} onClick={onToggleButtonsMenu}>
                     <Icon className={styles['icon']} name={'more-vertical'} />
                 </Button>
                 <div className={classnames(styles['control-bar-buttons-menu-container'], { 'open': buttonsMenuOpen })}>
@@ -247,6 +253,13 @@ ControlBar.propTypes = {
     metaItem: PropTypes.object,
     nextVideo: PropTypes.object,
     stream: PropTypes.object,
+    introOutro: PropTypes.shape({
+        intro: PropTypes.shape({
+            from: PropTypes.number,
+            to: PropTypes.number,
+        }),
+        outro: PropTypes.number,
+    }),
     statisticsAvailable: PropTypes.bool,
     onPlayRequested: PropTypes.func,
     onPauseRequested: PropTypes.func,
@@ -263,6 +276,8 @@ ControlBar.propTypes = {
     shellCastSupported: PropTypes.bool,
     onToggleCastDevicesMenu: PropTypes.func,
     onToggleStatisticsMenu: PropTypes.func,
+    buttonsMenuOpen: PropTypes.bool,
+    onToggleButtonsMenu: PropTypes.func,
     onMouseOver: PropTypes.func,
     onMouseMove: PropTypes.func,
     onTouchEnd: PropTypes.func,

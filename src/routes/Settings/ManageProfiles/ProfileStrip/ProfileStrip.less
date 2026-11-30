@@ -1,0 +1,97 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.strip {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    .card {
+        flex: none;
+        width: 8rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem 0.5rem;
+        border-radius: 1.25rem;
+        color: var(--foreground-color-primary);
+        text-align: center;
+
+        &:hover, &.selected {
+            background-color: var(--surface-background-color);
+        }
+
+        .avatar, .add {
+            flex: none;
+            width: 4.5rem;
+            height: 4.5rem;
+            border-radius: 50%;
+        }
+
+        &.selected .avatar {
+            outline: 2px solid var(--accent-background-color);
+            outline-offset: 2px;
+        }
+
+        .add {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--surface-background-color);
+
+            .icon {
+                width: 1.75rem;
+                height: 1.75rem;
+                color: var(--foreground-color-primary);
+            }
+        }
+
+        .name {
+            max-width: 100%;
+            min-width: 0;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .role {
+            min-height: 1.1rem;
+            font-size: 0.8rem;
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+
+        &.locked {
+            .avatar, .add, .name {
+                opacity: 0.4;
+            }
+
+            .role {
+                opacity: 1;
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        overflow: visible;
+
+        .card {
+            width: auto;
+            padding: 0.75rem 0.25rem;
+        }
+    }
+}

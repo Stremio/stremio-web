@@ -1,8 +1,9 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useCore } from 'stremio/core';
-import { usePlatform, useProfile } from 'stremio/common';
+import { usePlatform } from 'stremio/common';
 import useToast from 'stremio/common/Toast/useToast';
 
 type StreamHref = {
@@ -19,12 +20,13 @@ type Options = {
     onPlay?: (stream: Stream) => void,
 };
 
-const useStreamPlay = (stream: Stream | null, { videoId, videoReleased, canMarkWatched, onPlay }: Options = {}) => {
+const useStreamPlay = (stream: Stream | null, playerType: Settings['playerType'], { videoId, videoReleased, canMarkWatched, onPlay }: Options = {}) => {
     const core = useCore();
-    const profile = useProfile();
     const platform = usePlatform();
     const toast = useToast();
+    const { t } = useTranslation();
     const deepLinks = stream?.deepLinks;
+    const serverOffline = playerType !== null && typeof stream?.infoHash === 'string' && deepLinks?.externalPlayer?.streaming === null;
 
     const streamHref = useMemo((): StreamHref => {
         const externalPlayer = deepLinks?.externalPlayer;
@@ -46,16 +48,21 @@ const useStreamPlay = (stream: Stream | null, { videoId, videoReleased, canMarkW
             };
         }
 
-        return { href: deepLinks.player, target: undefined, download: undefined, external: false };
-    }, [deepLinks, platform.name]);
+        return { href: serverOffline ? null : deepLinks.player, target: undefined, download: undefined, external: false };
+    }, [deepLinks, platform.name, serverOffline]);
 
     const play = useCallback(() => {
         if (stream === null) {
             return;
         }
 
-        if (profile.settings.playerType !== null) {
-            if (profile.settings.playerType !== 'infuse' || !platform.shell.active || !canMarkWatched) {
+        if (serverOffline) {
+            toast.show({ type: 'error', title: t('SETTINGS_SERVER_UNAVAILABLE'), timeout: 4000 });
+            return;
+        }
+
+        if (playerType !== null) {
+            if (playerType !== 'infuse' || !platform.shell.active || !canMarkWatched) {
                 if (typeof videoId === 'string') {
                     core.transport.dispatch({
                         action: 'MetaDetails',
@@ -86,7 +93,7 @@ const useStreamPlay = (stream: Stream | null, { videoId, videoReleased, canMarkW
             args: { stream },
         });
         onPlay?.(stream);
-    }, [core, profile.settings.playerType, platform.shell.active, canMarkWatched, videoId, videoReleased, stream, toast, onPlay]);
+    }, [core, playerType, platform.shell.active, canMarkWatched, videoId, videoReleased, stream, toast, onPlay, serverOffline, t]);
 
     return { ...streamHref, play };
 };

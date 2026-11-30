@@ -16,8 +16,16 @@ type SubtitleTrack = {
 
 type SubtitleSource = 'embedded' | 'external';
 
+type RawSubtitle = {
+    startTime: number,
+    endTime: number,
+    text: string,
+    isCurrent: boolean,
+};
+
 type VideoSubtitleState = {
     stream: unknown | null,
+    time: number | null,
     subtitlesTracks: SubtitleTrack[],
     selectedSubtitlesTrackId: string | null,
     subtitlesOffset: number | null,
@@ -27,6 +35,7 @@ type VideoSubtitleState = {
     extraSubtitlesOffset: number | null,
     extraSubtitlesDelay: number | null,
     extraSubtitlesSize: number | null,
+    extraSubtitlesPreview: RawSubtitle[],
     assSubtitlesStylingActive: boolean,
 };
 
@@ -48,6 +57,7 @@ type VideoController = {
     setSubtitlesTextColor: (color: string) => void,
     setSubtitlesBackgroundColor: (color: string) => void,
     setSubtitlesOutlineColor: (color: string) => void,
+    setSubtitlesBold: (bold: boolean) => void,
 };
 
 type UseSubtitlesArgs = {
@@ -59,6 +69,8 @@ type UseSubtitlesArgs = {
     closeMenus: () => void,
     closeSubtitlesMenu: () => void,
     toggleSubtitlesMenu: () => void,
+    closeButtonsMenu: () => void,
+    openLiveSyncMenu: () => void,
 };
 
 type SubtitlesMenuProps = {
@@ -73,6 +85,7 @@ type SubtitlesMenuProps = {
     extraSubtitlesOffset: number | null,
     extraSubtitlesDelay: number | null,
     extraSubtitlesSize: number | null,
+    hasExtraSubtitlesPreview: boolean,
     assSubtitlesStylingActive: boolean,
     onSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
     onExtraSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
@@ -81,6 +94,14 @@ type SubtitlesMenuProps = {
     onExtraSubtitlesOffsetChanged: (offset: number) => void,
     onExtraSubtitlesDelayChanged: (delay: number) => void,
     onExtraSubtitlesSizeChanged: (size: number) => void,
+    onOpenLiveSync: () => void,
+};
+
+type LiveSyncMenuProps = {
+    subtitles: RawSubtitle[],
+    videoTime: number,
+    delay: number,
+    onDelayChanged: (delay: number) => void,
 };
 
 type UseSubtitlesResult = {
@@ -89,4 +110,5 @@ type UseSubtitlesResult = {
     extraSubtitleTracks: SubtitleTrack[],
     selectedExtraSubtitleTrackId: string | null,
     subtitlesMenuProps: SubtitlesMenuProps,
+    liveSyncMenuProps: LiveSyncMenuProps,
 };

@@ -5,9 +5,10 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { interfaceLanguages, languageNames, usePlatform } from 'stremio/common';
 import { Button } from 'stremio/components';
+import { useProfiles } from 'stremio/common/useProfiles';
 import { SearchField } from '../components';
 import { PAGES } from '../constants';
-import getAvatar from '../getAvatar';
+import AccountRow from '../AccountRow';
 import isTraktAuthenticated from '../isTraktAuthenticated';
 import type { SettingsGroup } from '../useSettingsPages';
 import styles from './Hub.less';
@@ -28,12 +29,7 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
     const { t } = useTranslation();
     const platform = usePlatform();
 
-    const avatar = useMemo(() => getAvatar(profile.auth), [profile.auth]);
-    const hubGroups = useMemo(() => {
-        return groups
-            .map((group) => ({ ...group, pages: group.pages.filter(({ id }) => id !== PAGES.ACCOUNT) }))
-            .filter((group) => group.pages.length > 0);
-    }, [groups]);
+    const { userProfiles, currentProfile } = useProfiles();
 
     const summaries = useMemo<Record<string, string | null>>(() => {
         const { settings } = profile;
@@ -59,38 +55,34 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
             }
         };
 
+        const contentSummary = () => {
+            const groups = [
+                ...(profile.features.catalogWeights && currentProfile?.canManageAddons ? [t('ORGANIZE_CONTENT')] : []),
+                ...(profile.features.streamPresets ? [t('SETTINGS_FILTER_STREAMS')] : []),
+            ];
+
+            return groups.length === 1 ? groups[0] : t('SETTINGS_SUMMARY_CONTENT');
+        };
+
         return {
             [PAGES.INTERFACE]: interfaceLanguage?.name ?? settings.interfaceLanguage,
+            [PAGES.CONTENT]: contentSummary(),
             [PAGES.PLAYER]: t('SETTINGS_SUMMARY_SUBTITLES', { language: subtitlesLanguage }),
             [PAGES.INTEGRATIONS]: isTraktAuthenticated(profile) ? t('SETTINGS_SUMMARY_TRAKT_CONNECTED') : t('SETTINGS_SUMMARY_INTEGRATIONS'),
             [PAGES.DEVICE]: deviceSummary(),
             [PAGES.STREAMING]: streamingSummary(),
+            [PAGES.PROFILES]: t('SETTINGS_SUMMARY_PROFILES', { count: userProfiles?.length ?? 0 }),
             [PAGES.HELP]: t('SETTINGS_SUMMARY_HELP'),
         };
-    }, [t, profile, platform.shell.active, streamingServer.settings]);
+    }, [t, profile, currentProfile?.canManageAddons, userProfiles?.length, platform.shell.active, streamingServer.settings]);
 
     return (
         <div className={styles['hub']}>
-            <Button
-                className={styles['identity']}
-                href={`#/settings/${PAGES.ACCOUNT}`}
-                title={t('ACCOUNT')}
-                data-page={PAGES.ACCOUNT}
-                onClick={onOpenPage}
-            >
-                <div className={styles['avatar']} style={{ backgroundImage: avatar }} />
-                <div className={styles['text']}>
-                    <div className={styles['title']}>
-                        {profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}
-                    </div>
-                    <div className={styles['summary']}>{profile.auth === null ? t('SETTINGS_GUEST_HINT') : t('ACCOUNT')}</div>
-                </div>
-                <Icon className={styles['chevron']} name={'chevron-forward'} />
-            </Button>
+            <AccountRow className={styles['account']} profile={profile} card={true} onClick={onOpenPage} />
             <SearchField className={styles['search']} value={query} onChange={onQueryChange} />
             {results}
             {
-                !results && hubGroups.map((group) => (
+                !results && groups.map((group) => (
                     <React.Fragment key={group.id}>
                         <div className={styles['label']}>{group.label}</div>
                         <div className={styles['card']}>

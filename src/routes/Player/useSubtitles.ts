@@ -178,6 +178,8 @@ const useSubtitles = ({
     closeMenus,
     closeSubtitlesMenu,
     toggleSubtitlesMenu,
+    closeButtonsMenu,
+    openLiveSyncMenu,
 }: UseSubtitlesArgs): UseSubtitlesResult => {
     const { t } = useTranslation();
     const { setSubtitlesTrack, setExtraSubtitlesTrack, setSubtitlesDelay, setSubtitlesSize, setSubtitlesOffset } = video;
@@ -215,6 +217,7 @@ const useSubtitles = ({
         currentVideo.setSubtitlesTextColor(currentSettings.subtitlesTextColor);
         currentVideo.setSubtitlesBackgroundColor(currentSettings.subtitlesBackgroundColor);
         currentVideo.setSubtitlesOutlineColor(currentSettings.subtitlesOutlineColor);
+        currentVideo.setSubtitlesBold(currentSettings.subtitlesBold);
     }, []);
 
     const rememberTrack = useCallback((track: SubtitleTrack, embedded: boolean) => {
@@ -346,6 +349,12 @@ const useSubtitles = ({
         setSubtitlesOffset(offset);
         streamStateChanged({ subtitleOffset: offset });
     }, [streamStateChanged, setSubtitlesOffset]);
+
+    const openLiveSync = useCallback(() => {
+        closeSubtitlesMenu();
+        closeButtonsMenu();
+        openLiveSyncMenu();
+    }, [closeButtonsMenu, closeSubtitlesMenu, openLiveSyncMenu]);
 
     const onSubtitlesDrop = useCallback((file: File, buffer: ArrayBuffer) => {
         videoRef.current.addLocalSubtitles(file.name, buffer);
@@ -507,6 +516,8 @@ const useSubtitles = ({
 
         const onExtraSubtitlesTrackAdded = (track: SubtitleTrack) => {
             if (track.local) {
+                trackSelectionLocked.current = true;
+                appliedTrack.current = { id: track.id, source: 'external' };
                 videoRef.current.setExtraSubtitlesTrack(track.id);
             }
         };
@@ -586,6 +597,7 @@ const useSubtitles = ({
         extraSubtitlesTracks: video.state.extraSubtitlesTracks,
         selectedExtraSubtitlesTrackId: video.state.selectedExtraSubtitlesTrackId,
         extraSubtitlesOffset: video.state.extraSubtitlesOffset,
+        hasExtraSubtitlesPreview: video.state.extraSubtitlesPreview.length > 0,
         extraSubtitlesDelay: video.state.extraSubtitlesDelay,
         extraSubtitlesSize: video.state.extraSubtitlesSize,
         assSubtitlesStylingActive: video.state.assSubtitlesStylingActive,
@@ -596,16 +608,19 @@ const useSubtitles = ({
         onExtraSubtitlesOffsetChanged: changeOffset,
         onExtraSubtitlesDelayChanged: changeDelay,
         onExtraSubtitlesSizeChanged: changeSize,
+        onOpenLiveSync: openLiveSync,
     }), [
         changeDelay,
         changeOffset,
         changeSize,
+        openLiveSync,
         selectEmbeddedTrack,
         selectExtraTrack,
         settings.interfaceLanguage,
         settings.subtitlesLanguage,
         video.state.extraSubtitlesDelay,
         video.state.extraSubtitlesOffset,
+        video.state.extraSubtitlesPreview.length,
         video.state.extraSubtitlesSize,
         video.state.extraSubtitlesTracks,
         video.state.assSubtitlesStylingActive,
@@ -616,12 +631,25 @@ const useSubtitles = ({
         video.state.subtitlesTracks,
     ]);
 
+    const liveSyncMenuProps = useMemo(() => ({
+        subtitles: video.state.extraSubtitlesPreview,
+        videoTime: video.state.time ?? 0,
+        delay: video.state.extraSubtitlesDelay ?? 0,
+        onDelayChanged: changeDelay,
+    }), [
+        changeDelay,
+        video.state.extraSubtitlesDelay,
+        video.state.extraSubtitlesPreview,
+        video.state.time,
+    ]);
+
     return {
         streamSubtitles,
         allSubtitleTracks: allTracks,
         extraSubtitleTracks: video.state.extraSubtitlesTracks,
         selectedExtraSubtitleTrackId: video.state.selectedExtraSubtitlesTrackId,
         subtitlesMenuProps: menuProps,
+        liveSyncMenuProps,
     };
 };
 

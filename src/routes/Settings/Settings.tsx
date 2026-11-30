@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import classnames from 'classnames';
-import { useBinaryState, useMediaQuery, useProfile, useRouteFocused, useStreamingServer, withCoreSuspender } from 'stremio/common';
+import { useBinaryState, useMediaQuery, useModelState, useProfile, useRouteFocused, useStreamingServer, withCoreSuspender } from 'stremio/common';
 import screenSizes from 'stremio/common/screen-sizes.less';
 import { MainNavBars } from 'stremio/components';
 import { Page } from './components';
@@ -13,29 +13,34 @@ import useTraktAuth from './useTraktAuth';
 import useAccountExport from './useAccountExport';
 import useBoardCatalogs from './Interface/SpotlightSettings/useBoardCatalogs';
 import useSettingsSearch from './useSettingsSearch';
+import useIdentity from './useIdentity';
 import SearchHitContext from './SearchHitContext';
 import Menu from './Menu';
 import Hub from './Hub';
 import Results from './Results';
 import Interface from './Interface';
+import Content from './Content';
 import Player from './Player';
 import Integrations from './Integrations';
 import Device from './Device';
 import Streaming from './Streaming';
+import ManageProfiles from './ManageProfiles';
 import Account from './Account';
 import Shortcuts from './Shortcuts';
 import Help from './Help';
 import styles from './Settings.less';
 
 const Settings = () => {
-    const { page: pageId } = useParams();
+    const { page: pageId, profileId, section } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
     const routeFocused = useRouteFocused();
     const profile = useProfile();
+    const ctx = useModelState({ model: 'ctx' });
     const streamingServer = useStreamingServer();
     const hubLayout = useMediaQuery(`(max-width: ${screenSizes.xsmall})`);
-    const { groups, pages } = useSettingsPages();
+    const { groups, pages, menuGroups } = useSettingsPages();
+    const { avatarUrl } = useIdentity(profile);
     const trakt = useTraktAuth(profile);
     const dataExport = useAccountExport();
     const [spotlightPickerOpen, openSpotlightPicker, closeSpotlightPicker] = useBinaryState(false);
@@ -113,7 +118,7 @@ const Settings = () => {
             const element = Array.from(paneRef.current.querySelectorAll<HTMLElement>(selector)).pop();
             element?.focus({ preventScroll: true });
         }
-    }, [page?.id]);
+    }, [page?.id, section]);
 
     useEffect(() => {
         closeSpotlightPicker();
@@ -136,24 +141,44 @@ const Settings = () => {
     }, [routeFocused, searching]);
 
     useEffect(() => {
-        if (hit === null || page?.id !== hitPageRef.current) return;
+        const hitPage = profileId ? `${page?.id}/${profileId}` : page?.id;
+        if (hit === null || hitPage !== hitPageRef.current) return;
 
-        const element = hit.row ? paneRef.current?.querySelector<HTMLElement>(`[data-row="${hit.row}"]`) : null;
-        element?.scrollIntoView({ block: 'center' });
-        if (pendingFocusRef.current === 'hit') {
-            pendingFocusRef.current = null;
-            const target = element ?
-                element.querySelector<HTMLElement>('[tabindex="0"]') ?? element
-                :
-                paneRef.current?.querySelector<HTMLElement>('[tabindex="0"]');
-            target?.focus({ preventScroll: true });
+        const findRow = () => hit.row ? paneRef.current?.querySelector<HTMLElement>(`[data-row="${hit.row}"]`) ?? null : null;
+        const reveal = (element: HTMLElement | null) => {
+            element?.scrollIntoView({ block: 'center' });
+            if (pendingFocusRef.current === 'hit') {
+                pendingFocusRef.current = null;
+                const target = element ?
+                    element.querySelector<HTMLElement>('[tabindex="0"]') ?? element
+                    :
+                    paneRef.current?.querySelector<HTMLElement>('[tabindex="0"]');
+                target?.focus({ preventScroll: true });
+            }
+        };
+
+        const observer = new MutationObserver(() => {
+            const element = findRow();
+            if (element) {
+                observer.disconnect();
+                reveal(element);
+            }
+        });
+        const element = findRow();
+        if (element || !hit.row || !paneRef.current) {
+            reveal(element);
+        } else {
+            observer.observe(paneRef.current, { childList: true, subtree: true });
         }
 
         const timeout = setTimeout(() => {
             setHit(null);
         }, 1900);
-        return () => clearTimeout(timeout);
-    }, [hit, page?.id]);
+        return () => {
+            clearTimeout(timeout);
+            observer.disconnect();
+        };
+    }, [hit, page?.id, profileId]);
 
     const resultsView = (
         <Results query={query} results={results} compact={hubLayout} onSelect={onSelectResult} />
@@ -163,7 +188,7 @@ const Settings = () => {
     if (page === null) {
         content = (
             <Hub
-                groups={groups}
+                groups={menuGroups}
                 profile={profile}
                 streamingServer={streamingServer}
                 query={query}
@@ -174,10 +199,15 @@ const Settings = () => {
         );
     } else if (searching && !hubLayout) {
         content = resultsView;
+    } else if (page.id === PAGES.PROFILES) {
+        content = (
+            <ManageProfiles profileId={profileId} section={section} onBack={hubLayout ? onBack : undefined} />
+        );
     } else {
         content = (
-            <Page title={page.label} scope={page.scope} onBack={hubLayout ? onBack : undefined}>
+            <Page title={page.label} scope={page.scope} scopeAvatar={page.scopeAvatar ? avatarUrl : null} onBack={hubLayout ? onBack : undefined}>
                 {page.id === PAGES.INTERFACE && <Interface profile={profile} spotlight={spotlight} />}
+                {page.id === PAGES.CONTENT && <Content profile={profile} ctx={ctx} />}
                 {page.id === PAGES.PLAYER && <Player profile={profile} />}
                 {page.id === PAGES.INTEGRATIONS && <Integrations profile={profile} trakt={trakt} />}
                 {page.id === PAGES.DEVICE && <Device profile={profile} />}
@@ -195,7 +225,8 @@ const Settings = () => {
                 {
                     !hubLayout && page &&
                         <Menu
-                            groups={groups}
+                            groups={menuGroups}
+                            profile={profile}
                             selected={searching ? null : page.id}
                             query={query}
                             onQueryChange={onQueryChange}

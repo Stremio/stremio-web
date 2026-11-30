@@ -32,7 +32,7 @@
             right: 0;
             bottom: 0;
             left: 0;
-            background: linear-gradient(0deg, fade(@scrim-color, 70%) 0%, fade(@scrim-color, 25%) 34%, fade(@scrim-color, 0%) 56%, fade(@scrim-color, 45%) 100%);
+            background: linear-gradient(0deg, color-mix(in srgb, @scrim-color 70%, transparent) 0%, color-mix(in srgb, @scrim-color 25%, transparent) 34%, color-mix(in srgb, @scrim-color 0%, transparent) 56%, color-mix(in srgb, @scrim-color 45%, transparent) 100%);
         }
 
         .image {
@@ -61,7 +61,7 @@
             right: 0;
             left: 0;
             height: calc(@nav-size + 1.5rem);
-            background: linear-gradient(180deg, fade(@scrim-color, 70%) 0%, fade(@scrim-color, 35%) 45%, fade(@scrim-color, 0%) 100%);
+            background: linear-gradient(180deg, color-mix(in srgb, @scrim-color 70%, transparent) 0%, color-mix(in srgb, @scrim-color 35%, transparent) 45%, color-mix(in srgb, @scrim-color 0%, transparent) 100%);
         }
     }
 }
@@ -90,7 +90,7 @@
         font-weight: 700;
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.7);
+        color: color-mix(in srgb, var(--foreground-color-primary) 70%, transparent);
     }
 
     .title {
@@ -99,7 +99,7 @@
         line-height: 1.2;
         font-weight: 600;
         letter-spacing: -0.015em;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         overflow-wrap: anywhere;
     }
 }
@@ -123,6 +123,7 @@
     }
 
     .bar-title {
+        --logo-small-height: calc(var(--horizontal-nav-bar-size) - 1.25rem);
         position: absolute;
         top: var(--safe-area-inset-top);
         right: 4rem;
@@ -132,7 +133,7 @@
         align-items: center;
         justify-content: center;
         padding: 0.625rem 1.25rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
     }
 
     .bar-text {

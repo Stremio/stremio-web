@@ -12,12 +12,14 @@ const { AddonDetailsModal, Button, Image, MainNavBars, ModalDialog, SearchBar, S
 const useToast = require('stremio/common/Toast/useToast');
 const receivesWatchActivity = require('stremio/components/AddonDetailsModal/receivesWatchActivity');
 const Addon = require('./Addon');
+const { useProfiles } = require('stremio/common/useProfiles');
 const useInstalledAddons = require('./useInstalledAddons');
 const useRemoteAddons = require('./useRemoteAddons');
 const useAddonDetailsTransportUrl = require('./useAddonDetailsTransportUrl');
 const useSelectableInputs = require('./useSelectableInputs');
 const styles = require('./styles');
 const { AddonPlaceholder } = require('./AddonPlaceholder');
+const AccessDeniedPlaceholder = require('./AccessDeniedPlaceholder/AccessDeniedPlaceholder').default;
 
 const Addons = () => {
     const { type, transportUrl, catalogId } = useParams();
@@ -33,6 +35,7 @@ const Addons = () => {
     const toast = useToast();
     const installedAddons = useInstalledAddons(urlParams);
     const remoteAddons = useRemoteAddons(urlParams);
+    const { currentProfile } = useProfiles();
     const [addonDetailsTransportUrl, setAddonDetailsTransportUrl] = useAddonDetailsTransportUrl(urlParams);
     const selectInputs = useSelectableInputs(installedAddons, remoteAddons);
     const [filtersModalOpen, openFiltersModal, closeFiltersModal] = useBinaryState(false);
@@ -127,6 +130,17 @@ const Addons = () => {
         setSearch('');
         clearSharedAddon();
     }, [urlParams, queryParams]);
+
+    if (currentProfile?.canManageAddons === false) {
+        return (
+            <MainNavBars className={styles['addons-container']} route={'addons'}>
+                <div className={styles['access-denied-message']}>
+                    <AccessDeniedPlaceholder />
+                </div>
+            </MainNavBars>
+        );
+    }
+
     return (
         <MainNavBars className={styles['addons-container']} route={'addons'}>
             <div className={styles['addons-content']}>

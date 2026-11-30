@@ -11,6 +11,7 @@ type BoardCatalog = {
     id: string,
     name: string,
     type: string,
+    title?: string,
     addon: AddonPreview,
     request: ResourceRequest,
     selected: number | null,

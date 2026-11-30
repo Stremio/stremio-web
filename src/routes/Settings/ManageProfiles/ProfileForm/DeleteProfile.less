@@ -1,0 +1,31 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+.delete-profile {
+    display: flex;
+    flex-direction: column;
+    margin-top: 1rem;
+
+    .ask {
+        align-self: flex-end;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 1rem 0;
+        color: var(--accent-background-color);
+        opacity: 0.5;
+
+        &:hover, &:focus-visible {
+            opacity: 1;
+        }
+
+        .icon {
+            flex: none;
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        .label {
+            font-size: 1rem;
+        }
+    }
+}

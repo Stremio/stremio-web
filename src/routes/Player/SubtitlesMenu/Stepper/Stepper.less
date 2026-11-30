@@ -1,7 +1,7 @@
 .stepper {
     &:global(.disabled) {
         .header {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         .content {
@@ -11,7 +11,7 @@
 
     .header {
         margin-bottom: 0.5rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.6;
     }
 
@@ -20,7 +20,7 @@
         flex-direction: row;
         align-items: center;
         border-radius: 3.5rem;
-        background: var(--overlay-color);
+        background: var(--surface-background-color);
 
         .button {
             flex: none;
@@ -28,13 +28,13 @@
             height: 3.5rem;
             padding: 1rem;
             border-radius: 100%;
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
 
             .icon {
                 display: block;
                 width: 100%;
                 height: 100%;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
         }
 
@@ -42,7 +42,7 @@
             flex: 1;
             font-weight: 500;
             text-align: center;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
     }
 }

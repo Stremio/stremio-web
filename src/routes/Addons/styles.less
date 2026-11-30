@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 :import('~stremio/components/ModalDialog/styles.less') {
@@ -28,6 +27,7 @@
 
         .addons-list-container {
             padding: 0 1.5rem;
+            padding-bottom: var(--floating-nav-clearance, 0rem);
             z-index: 1;
         }
 
@@ -51,16 +51,16 @@
                 margin-right: 1.5rem;
                 padding: 0 1.5rem;
                 border-radius: 3rem;
-                background-color: var(--secondary-accent-color);
+                background-color: var(--action-background-color);
                 z-index: 3;
 
                 &:hover {
-                    outline: var(--focus-outline-size) solid var(--secondary-accent-color);
+                    outline: var(--focus-outline-size) solid var(--action-background-color);
                     background-color: transparent;
                 }
 
                 &:focus {
-                    outline-color: var(--primary-foreground-color);
+                    outline-color: var(--foreground-color-primary);
                 }
 
                 .icon {
@@ -68,6 +68,7 @@
                     width: 1.2rem;
                     height: 1.2rem;
                     margin-right: 0.5rem;
+                    color: var(--action-foreground-color);
                 }
 
                 .add-button-label {
@@ -76,11 +77,12 @@
                     flex-basis: auto;
                     max-height: 2.4em;
                     font-weight: 700;
+                    color: var(--action-foreground-color);
                 }
             }
 
             .select-input-container {
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
                 flex-grow: 0;
                 flex-shrink: 1;
                 flex-basis: 15rem;
@@ -105,12 +107,13 @@
                 width: 3rem;
                 height: 3rem;
                 border-radius: var(--border-radius);
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
 
                 .filter-icon {
                     flex: none;
                     width: 1.4rem;
                     height: 1.4rem;
+                    color: var(--foreground-color-primary);
                 }
             }
         }
@@ -118,9 +121,16 @@
         .message-container {
             flex: 1;
             align-self: stretch;
-            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
             font-size: 2rem;
-            color: var(--primary-foreground-color);
+            font-weight: 400;
+            line-height: 1.45;
+            text-align: center;
+            color: var(--foreground-color-primary);
         }
 
         .addons-list-container {
@@ -133,6 +143,19 @@
             }
         }
     }
+}
+
+.access-denied-message {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 3rem 2.5rem;
+    margin: 0 auto;
 }
 
 .filters-modal {
@@ -162,24 +185,24 @@
         .notice {
             margin-bottom: 1.5rem;
             font-size: 1rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         .addon-url-input {
             width: 100%;
             padding: 1rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             border-radius: var(--border-radius);
-            background-color: var(--overlay-color);
-            outline: var(--focus-outline-size) solid var(--overlay-color);
+            background-color: var(--surface-background-color);
+            outline: var(--focus-outline-size) solid var(--surface-background-color);
             outline-offset: calc(-1 * var(--focus-outline-size));
 
             &:hover {
-                outline-color: var(--primary-foreground-color);
+                outline-color: var(--foreground-color-primary);
             }
 
             &:focus {
-                outline-color: var(--primary-foreground-color);
+                outline-color: var(--foreground-color-primary);
             }
         }
     }
@@ -189,16 +212,16 @@
         opacity: 0.3;
 
         &:hover {
-            outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+            outline: var(--focus-outline-size) solid var(--foreground-color-primary);
             opacity: 1;
         }
 
         &:focus {
-            outline-color: var(--primary-foreground-color);
+            outline-color: var(--foreground-color-primary);
         }
 
         .cancel-button-label {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
     }
 }
@@ -226,7 +249,7 @@
             }
 
             .icon {
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
             }
 
             .name-container {
@@ -244,7 +267,7 @@
                     flex-basis: auto;
                     margin-right: 0.5rem;
                     font-size: 1.6rem;
-                    color: var(--primary-foreground-color);
+                    color: var(--foreground-color-primary);
                 }
 
                 .version {
@@ -252,7 +275,7 @@
                     flex-shrink: 1;
                     flex-basis: auto;
                     margin-top: 0.5rem;
-                    color: var(--primary-foreground-color);
+                    color: var(--foreground-color-primary);
                 }
             }
         }
@@ -264,6 +287,10 @@
 }
 
 @media only screen and (max-width: @minimum) {
+    .access-denied-message {
+        padding: 2rem 1.5rem;
+    }
+
     .addons-container {
         .addons-content {
             .selectable-inputs-container {
