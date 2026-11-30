@@ -50,6 +50,7 @@
         background-color: var(--overlay-color);
         box-sizing: border-box;
         overflow: hidden;
+        isolation: isolate;
         container-type: size;
         scroll-margin-top: 2rem;
         scroll-margin-bottom: 3rem;
@@ -60,6 +61,7 @@
             left: 0;
             width: 100%;
             height: 100%;
+            z-index: -1;
             object-fit: cover;
             opacity: 0.8;
             transition: opacity 0.15s @ease, transform 0.3s @ease;
@@ -67,6 +69,7 @@
 
         .scrim {
             position: absolute;
+            z-index: -1;
             top: 0;
             right: 0;
             bottom: 0;

@@ -133,22 +133,30 @@
         }
     }
 
+    &:not(.on):focus-visible {
+        .peek();
+    }
+
     @media (hover: hover) {
         &:not(.on):hover {
-            .art {
-                --cutout: var(--hole);
-                transition: --cutout 0.3s @ease-spring 0.1s;
-            }
-
-            .icon {
-                transform: @shrunk;
-            }
-
-            .ring {
-                transform: scale(1);
-                transition: transform 0.3s @ease-spring 0.1s;
-            }
+            .peek();
         }
+    }
+}
+
+.peek() {
+    .art {
+        --cutout: var(--hole);
+        transition: --cutout 0.3s @ease-spring 0.1s;
+    }
+
+    .icon {
+        transform: @shrunk;
+    }
+
+    .ring {
+        transform: scale(1);
+        transition: transform 0.3s @ease-spring 0.1s;
     }
 }
 
