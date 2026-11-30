@@ -57,13 +57,8 @@ const Video = ({ video, releasedLabel, hideSpoilers, openEpisode, selected, seas
 
         const rowBounds = getInterfaceRect(row);
         const listBounds = getInterfaceRect(scrollParent);
-        const offset = rowBounds.top < listBounds.top ?
-            rowBounds.top - listBounds.top
-            :
-            Math.max(0, rowBounds.bottom - listBounds.bottom);
-        if (offset !== 0) {
-            scrollParent.scrollTo({ top: scrollParent.scrollTop + offset, behavior: 'smooth' });
-        }
+        const offset = rowBounds.top + rowBounds.height / 2 - listBounds.top - listBounds.height / 2;
+        scrollParent.scrollTo({ top: scrollParent.scrollTop + offset, behavior: 'smooth' });
     }, [shouldScroll]);
 
     const handleClick = useCallback(() => {
