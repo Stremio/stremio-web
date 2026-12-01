@@ -43,8 +43,22 @@
         animation: auto-sync-spin 0.8s linear infinite;
     }
 
-    &:global(.disabled):not(.not-ready) {
+    &:global(.disabled) {
         opacity: 1;
+    }
+
+    &.preparing {
+        border-color: transparent;
+        background-color: var(--surface-background-color);
+        background-image: linear-gradient(
+            90deg,
+            transparent 25%,
+            color-mix(in srgb, var(--accent-background-color) 30%, transparent) 50%,
+            transparent 75%
+        );
+        background-size: 200% 100%;
+        color: var(--foreground-color-secondary);
+        animation: auto-sync-preparing 1.6s ease-in-out infinite;
     }
 
     &.synced, &.in-sync, &.no-match {
@@ -74,6 +88,16 @@
     }
 }
 
+@keyframes auto-sync-preparing {
+    from {
+        background-position: 150% 0;
+    }
+
+    to {
+        background-position: -50% 0;
+    }
+}
+
 @keyframes auto-sync-check {
     from {
         clip-path: inset(0 100% 0 0);
@@ -87,6 +111,10 @@
 @media (prefers-reduced-motion: reduce) {
     .auto-sync-button .spinner {
         animation-duration: 2.4s;
+    }
+
+    .auto-sync-button.preparing {
+        animation: none;
     }
 }
 

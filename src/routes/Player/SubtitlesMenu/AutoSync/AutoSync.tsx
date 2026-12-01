@@ -10,7 +10,7 @@ import type { AutoSyncMenuProps, AutoSyncState } from '../../useSubtitles.types'
 import styles from './AutoSync.less';
 
 const LABELS: Record<AutoSyncState, string> = {
-    'not-ready': 'PLAYER_SUBTITLES_AUTO_SYNC',
+    'preparing': 'PLAYER_SUBTITLES_AUTO_SYNC',
     'idle': 'PLAYER_SUBTITLES_AUTO_SYNC',
     'syncing': 'PLAYER_SUBTITLES_AUTO_SYNC_SYNCING',
     'synced': 'PLAYER_SUBTITLES_AUTO_SYNC_SYNCED',
@@ -21,7 +21,7 @@ const LABELS: Record<AutoSyncState, string> = {
 };
 
 const ICONS: Partial<Record<AutoSyncState, string>> = {
-    'not-ready': 'rotate',
+    'preparing': 'rotate',
     'idle': 'rotate',
     'synced': 'checkmark',
     'in-sync': 'checkmark',
@@ -42,9 +42,9 @@ const AutoSync = ({ state, language, success, onClick }: Props) => {
     return (
         <Button
             className={classNames(styles['auto-sync-button'], styles[state], { [styles['success']]: success })}
-            title={t('PLAYER_SUBTITLES_AUTO_SYNC')}
+            title={state === 'preparing' ? t('LOADING') : t('PLAYER_SUBTITLES_AUTO_SYNC')}
             disabled={!ENABLED_STATES.includes(state)}
-            aria-busy={state === 'syncing'}
+            aria-busy={state === 'preparing' || state === 'syncing'}
             onClick={onClick}
         >
             {state === 'syncing' ? <div className={styles['spinner']} /> : null}

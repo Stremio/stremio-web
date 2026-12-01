@@ -85,7 +85,7 @@ export const getAutoSyncState = (
     suggestedTrack?: SyncTrack,
 ): AutoSyncState => {
     if (!ready) {
-        return 'not-ready';
+        return 'preparing';
     }
 
     switch (status) {
