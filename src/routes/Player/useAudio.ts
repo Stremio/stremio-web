@@ -167,7 +167,11 @@ const useAudio = ({ player, video, settings, updateSettings, audioOutput, stream
         }
 
         appliedOutput.current = audioOutput;
-        const savedDelay = settingsRef.current.audioDeviceDelays?.[audioOutput] ?? 0;
+        const pending = pendingDelay.current;
+        const savedDelay = pending !== null && pending.output === audioOutput ?
+            pending.delay
+            :
+            settingsRef.current.audioDeviceDelays?.[audioOutput] ?? 0;
         if (savedDelay !== videoRef.current.state.audioDelay) {
             videoRef.current.setAudioDelay(savedDelay);
         }
