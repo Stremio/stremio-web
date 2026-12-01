@@ -41,6 +41,7 @@ const styles = require('./styles');
 const Video = require('./Video');
 const { default: Indicator } = require('./Indicator/Indicator');
 const { default: useMediaSession } = require('./useMediaSession');
+const { default: useAudioOutput } = require('./useAudioOutput');
 
 const GAMEPAD_HANDLER_ID = 'player';
 
@@ -68,7 +69,8 @@ const Player = () => {
     }, [queryParams]);
     const profile = useProfile();
     const [player, videoParamsChanged, streamStateChanged, timeChanged, seek, pausedChanged, ended, nextVideo] = usePlayer(urlParams);
-    const [settings] = useSettings();
+    const [settings, updateSettings] = useSettings();
+    const audioOutput = useAudioOutput();
     const streamingServer = useStreamingServer();
     const isTorrent = typeof player.selected?.stream.infoHash === 'string' ||
         player.selected?.stream.url?.startsWith('magnet:') === true;
@@ -184,6 +186,8 @@ const Player = () => {
         player,
         video,
         settings,
+        updateSettings,
+        audioOutput,
         streamStateChanged,
     });
 

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { languages } from 'stremio/common';
 
+const AUDIO_DELAY_SAVE_TIMEOUT = 500;
+
 type Args = {
     player: Player,
     video: {
@@ -17,6 +19,8 @@ type Args = {
         setAudioDelay: (delay: number) => void,
     },
     settings: Settings,
+    updateSettings: (settings: Partial<Settings>) => void,
+    audioOutput: string | null,
     streamStateChanged: (state: Partial<StreamState>) => void,
 };
 
@@ -61,7 +65,7 @@ const findPreferredTrack = (
     return undefined;
 };
 
-const useAudio = ({ player, video, settings, streamStateChanged }: Args) => {
+const useAudio = ({ player, video, settings, updateSettings, audioOutput, streamStateChanged }: Args) => {
     const videoRef = useRef(video);
     const trackSelectionLocked = useRef(false);
     const appliedTrack = useRef<string | null>(null);
@@ -117,30 +121,57 @@ const useAudio = ({ player, video, settings, streamStateChanged }: Args) => {
         video.state.stream,
     ]);
 
-    const audioDelaySupported = typeof video.state.audioDelay === 'number' && video.state.manifest?.props.includes('audioDelay') === true;
+    const audioDelaySupported = audioOutput !== null && typeof video.state.audioDelay === 'number' && video.state.manifest?.props.includes('audioDelay') === true;
     const tracksLoaded = video.state.audioTracks.length > 0;
-    const savedAudioDelay = player.streamState?.audioDelay;
 
-    const appliedDelay = useRef<number | null>(null);
+    const settingsRef = useRef(settings);
+    settingsRef.current = settings;
+    const updateSettingsRef = useRef(updateSettings);
+    updateSettingsRef.current = updateSettings;
+    const appliedOutput = useRef<string | null>(null);
+    const pendingDelay = useRef<{ output: string, delay: number } | null>(null);
+    const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const saveDelay = useCallback(() => {
+        if (saveTimeout.current !== null) {
+            clearTimeout(saveTimeout.current);
+            saveTimeout.current = null;
+        }
+        const pending = pendingDelay.current;
+        if (pending === null) return;
+
+        pendingDelay.current = null;
+        const { [pending.output]: _previous, ...delays } = settingsRef.current.audioDeviceDelays ?? {};
+        updateSettingsRef.current({ audioDeviceDelays: pending.delay === 0 ? delays : { ...delays, [pending.output]: pending.delay } });
+    }, []);
 
     const changeDelay = useCallback((delay: number) => {
-        appliedDelay.current = delay;
+        if (audioOutput === null) return;
+
         videoRef.current.setAudioDelay(delay);
-        streamStateChanged({ audioDelay: delay });
-    }, [streamStateChanged]);
+        if (pendingDelay.current !== null && pendingDelay.current.output !== audioOutput) saveDelay();
+        pendingDelay.current = { output: audioOutput, delay };
+        if (saveTimeout.current !== null) clearTimeout(saveTimeout.current);
+        saveTimeout.current = setTimeout(saveDelay, AUDIO_DELAY_SAVE_TIMEOUT);
+    }, [audioOutput, saveDelay]);
+
+    useEffect(() => saveDelay, [saveDelay]);
 
     useEffect(() => {
-        appliedDelay.current = null;
+        appliedOutput.current = null;
     }, [video.state.stream]);
 
     useEffect(() => {
-        if (video.state.stream === null || !tracksLoaded || !audioDelaySupported || typeof savedAudioDelay !== 'number' || savedAudioDelay === appliedDelay.current) {
+        if (video.state.stream === null || !tracksLoaded || !audioDelaySupported || audioOutput === null || appliedOutput.current === audioOutput) {
             return;
         }
 
-        appliedDelay.current = savedAudioDelay;
-        videoRef.current.setAudioDelay(savedAudioDelay);
-    }, [audioDelaySupported, tracksLoaded, savedAudioDelay, video.state.stream]);
+        appliedOutput.current = audioOutput;
+        const savedDelay = settingsRef.current.audioDeviceDelays?.[audioOutput] ?? 0;
+        if (savedDelay !== videoRef.current.state.audioDelay) {
+            videoRef.current.setAudioDelay(savedDelay);
+        }
+    }, [audioDelaySupported, tracksLoaded, audioOutput, video.state.stream]);
 
     return {
         selectTrack,

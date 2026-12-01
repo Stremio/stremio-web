@@ -50,6 +50,7 @@ type Settings = {
     surroundSound: boolean,
     pauseOnMinimize: boolean,
     boardSpotlight: BoardSpotlight,
+    audioDeviceDelays?: Record<string, number>,
 };
 
 type BoardSpotlight = {
