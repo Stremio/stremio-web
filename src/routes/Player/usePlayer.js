@@ -99,11 +99,12 @@ const usePlayer = (urlParams) => {
             }
         }, 'player');
     }, []);
-    const syncSubtitles = React.useCallback(() => {
+    const syncSubtitles = React.useCallback((args) => {
         core.transport.dispatch({
             action: 'Player',
             args: {
                 action: 'SupporterSubtitlesAutoSync',
+                args,
             }
         }, 'player');
     }, []);

@@ -20,6 +20,7 @@ type SelectedStream = Stream & {
 
 type Subtitle = {
     id: string,
+    addonSubtitleId?: string,
     lang: string,
     origin?: string,
     url?: string | null,
@@ -35,8 +36,18 @@ type SupporterSubtitles = {
         result: Loadable<{
             matchedCount: number,
             offsetCount: number,
+            matchedOffsetMs?: number,
         }>,
     } | null,
+};
+
+type SupporterSubtitlesAutoSyncArgs = {
+    subtitlesLanguage?: string,
+    subtitlesDisabled?: boolean,
+    addonTransportUrl?: string,
+    subtitleId?: string,
+    subtitleUrl?: string,
+    subtitleBody?: string,
 };
 
 type SeriesInfo = {

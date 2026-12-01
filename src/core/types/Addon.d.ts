@@ -16,6 +16,7 @@ type AddonManifest = {
     background: string,
     types: string[],
     catalogs?: AddonManifestCatalog[],
+    resources?: (string | { name: string })[],
     behaviorHints?: {
         epgProvider?: boolean,
         [key: string]: unknown,

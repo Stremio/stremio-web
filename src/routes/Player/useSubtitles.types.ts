@@ -68,7 +68,7 @@ export type UseSubtitlesArgs = {
     addons: Addon[],
     hasPremium: boolean,
     streamStateChanged: (state: Partial<StreamState>) => void,
-    syncSubtitles: () => void,
+    syncSubtitles: (args: SupporterSubtitlesAutoSyncArgs) => void,
     menusOpen: boolean,
     closeMenus: () => void,
     closeSubtitlesMenu: () => void,

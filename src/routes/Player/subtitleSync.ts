@@ -95,9 +95,8 @@ export const getAutoSyncState = (
             return 'syncing';
         case 'error':
             return 'error';
-        case 'no_evidence':
-            return 'no-match';
         case 'ready':
+        case 'no_evidence':
             if (bestTrack) {
                 return getOffset(bestTrack) ? 'synced' : 'in-sync';
             }
