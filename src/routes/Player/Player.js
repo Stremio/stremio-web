@@ -1130,6 +1130,7 @@ const Player = () => {
                 className={classnames(styles['layer'], styles['nav-bar-layer'])}
                 title={player.title !== null ? player.title : ''}
                 hdrInfo={video.state.hdrInfo}
+                showClock={settings.showClockInPlayer}
                 onMouseDown={onBarMouseDown}
             />
             {
