@@ -34,7 +34,7 @@
         }
 
         .live {
-            color: #ffffff;
+            color: var(--foreground-color-primary);
 
             &::before {
                 content: '';
@@ -72,7 +72,7 @@
         line-height: 1.25;
         font-weight: 600;
         letter-spacing: -0.02em;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         overflow-wrap: anywhere;
     }
 
@@ -85,7 +85,7 @@
         font-size: 1.125rem;
         line-height: 1.5rem;
         font-weight: 600;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         font-variant-numeric: tabular-nums;
     }
 
@@ -157,7 +157,7 @@
 
             .when {
                 font-weight: 600;
-                color: rgba(255, 255, 255, 0.75);
+                color: color-mix(in srgb, var(--foreground-color-primary) 75%, transparent);
             }
         }
 

@@ -1,0 +1,119 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.user-profiles-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100% - var(--safe-area-inset-bottom));
+    background-color: transparent;
+
+    .content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        padding: 1rem;
+        color: var(--foreground-color-primary);
+
+        .title-container {
+            font-size: 2.5rem;
+            margin-bottom: 5rem;
+        }
+
+        .profiles-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 5rem;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .button {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            border-radius: 4rem;
+            padding: 1rem 2.5rem;
+            cursor: pointer;
+            background-color: var(--surface-background-color);
+            backdrop-filter: blur(5px);
+            transition: background-color 0.1s ease-out;
+
+            &:hover, &:focus {
+                outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+                background-color: transparent;
+            }
+
+            .button-icon {
+                width: 1.5rem;
+                height: 1.5rem;
+                margin-right: 0.75rem;
+                color: var(--foreground-color-primary);
+                opacity: 0.9;
+            }
+
+            .label {
+                flex: 0 0 auto;
+                font-size: 1rem;
+                font-weight: 500;
+                max-height: 2.4em;
+                text-align: center;
+                color: var(--foreground-color-primary);
+                opacity: 0.9;
+            }
+        }
+    }
+}
+
+
+@media only screen and (max-width: @medium) {
+    .user-profiles-container {
+        .content {
+            padding: 1rem;
+            margin: 0;
+
+            .title-container {
+                font-size: 2rem;
+                margin-bottom: 3rem;
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .user-profiles-container {
+        .content {
+            .title-container {
+                font-size: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .profiles-wrapper {
+                margin-bottom: 2rem;
+                gap: 0.5rem;
+            }
+        }
+    }
+}
+
+:global(html[data-nav-style="minimalistic"]) {
+    .user-profiles-container {
+        .horizontal-nav-bar {
+            display: none;
+        }
+
+        padding-top: calc(5.25rem + var(--safe-area-inset-top));
+    }
+}

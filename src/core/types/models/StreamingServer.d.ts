@@ -105,6 +105,21 @@ type Statistics = {
     swarmSize: number,
 };
 
+type DownloadInfo = {
+    fileName: string,
+    downloaded: number,
+    error: string | null,
+    id: string,
+    progress: number,
+    speed: number,
+    status: string,
+    total: number,
+    url: string,
+    deepLinks: {
+        player: string,
+    }
+};
+
 type NetworkInfo = {
     availableInterfaces: string[],
 };
@@ -131,6 +146,7 @@ type StreamingServer = {
     baseUrl: string | null,
     remoteUrl: string | null,
     selected: Selected | null,
+    ipcKey: string | null,
     settings: Loadable<StreamingServerSettings> | null,
     settingsOptions: StreamingServerSettingsOption[],
     cacheRootUpdate: { type: 'Loading' } | { type: 'Ready', content: string } | {
@@ -139,6 +155,7 @@ type StreamingServer = {
     torrent: [string, Loadable<Torrent>] | null,
     statistics: Loadable<Statistics> | null,
     playbackDevices: Loadable<PlaybackDevice[]> | null,
+    downloads: Loadable<DownloadInfo[]> | null,
     casting: {
         id: number,
         device: string,

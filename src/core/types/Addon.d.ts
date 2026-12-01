@@ -26,6 +26,7 @@ type Addon = {
     installed: boolean,
     manifest: AddonManifest,
     transportUrl: string,
+    flags: Flags,
 };
 
 type AddonPreview = {
@@ -37,4 +38,9 @@ type AddonPreview = {
 
 type AddonsDeepLinks = {
     addons: string,
+};
+
+type Flags = {
+    protected?: boolean,
+    official?: boolean,
 };

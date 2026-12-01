@@ -16,6 +16,7 @@
         flex: none;
         align-self: stretch;
         font-weight: 700;
+        color: var(--foreground-color-primary);
         padding: 1rem;
         text-align: center;
     }
@@ -38,16 +39,17 @@
                 padding: 0.2rem 0.25rem;
                 border-radius: var(--border-radius);
                 text-align: center;
+                color: var(--foreground-color-primary);
                 font-variant-numeric: tabular-nums;
                 transition: background-color 150ms ease, color 150ms ease;
 
                 &:hover, &:focus {
-                    background-color: var(--overlay-color);
+                    background-color: var(--surface-background-color);
                 }
 
                 &.active {
-                    background-color: var(--overlay-color);
-                    color: @color-secondaryvariant1-light4;
+                    background-color: var(--surface-background-color);
+                    color: var(--accent-background-color);
                 }
             }
         }
@@ -63,6 +65,7 @@
             .speed-title {
                 font-weight: 700;
                 text-align: center;
+                color: var(--foreground-color-primary);
             }
         }
 

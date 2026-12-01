@@ -30,7 +30,7 @@
     width: 3.5rem;
     height: 3.5rem;
     border-radius: 999px;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     overflow: visible;
 
     &:focus {
@@ -103,8 +103,8 @@
     }
 
     .disc {
-        color: var(--secondary-foreground-color);
-        background-color: var(--tertiary-accent-color);
+        color: var(--notice-foreground-color);
+        background-color: var(--notice-color);
     }
 
     .disc-icon {
@@ -133,22 +133,30 @@
         }
     }
 
+    &:not(.on):focus-visible {
+        .peek();
+    }
+
     @media (hover: hover) {
         &:not(.on):hover {
-            .art {
-                --cutout: var(--hole);
-                transition: --cutout 0.3s @ease-spring 0.1s;
-            }
-
-            .icon {
-                transform: @shrunk;
-            }
-
-            .ring {
-                transform: scale(1);
-                transition: transform 0.3s @ease-spring 0.1s;
-            }
+            .peek();
         }
+    }
+}
+
+.peek() {
+    .art {
+        --cutout: var(--hole);
+        transition: --cutout 0.3s @ease-spring 0.1s;
+    }
+
+    .icon {
+        transform: @shrunk;
+    }
+
+    .ring {
+        transform: scale(1);
+        transition: transform 0.3s @ease-spring 0.1s;
     }
 }
 

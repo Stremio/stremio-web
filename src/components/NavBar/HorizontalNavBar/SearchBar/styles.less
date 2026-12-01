@@ -1,14 +1,12 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
-
 .search-bar-container {
     --search-bar-size: 3.25rem;
     display: flex;
     flex-direction: row;
     height: var(--search-bar-size);
     border-radius: var(--search-bar-size);
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
     position: relative;
     overflow: visible;
 
@@ -20,11 +18,19 @@
         align-items: center;
         padding: 0 0.5rem 0 2rem;
         font-weight: 500;
+        color: var(--foreground-color-primary);
         cursor: text;
+
+        &:not(input):focus-visible {
+            outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+            outline-offset: calc(-1 * var(--focus-outline-size));
+            border-radius: var(--search-bar-size);
+        }
 
         &::placeholder, .placeholder-label {
             max-height: 1.2em;
             opacity: 1;
+            color: var(--foreground-color-primary);
             opacity: 0.6;
         }
     }
@@ -42,6 +48,7 @@
             flex: none;
             width: 1.7rem;
             height: 1.7rem;
+            color: var(--foreground-color-primary);
             opacity: 0.6;
         }
     }
@@ -65,7 +72,7 @@
         
         .label {
             font-size: 0.9rem;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         .title {
@@ -77,7 +84,7 @@
 
             .search-history-clear {
                 cursor: pointer;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
                 font-size: 0.9rem;
 
                 &:hover {
@@ -96,7 +103,7 @@
 
             .item {
                 width: 90%;
-                color: var(--primary-foreground-color);
+                color: var(--foreground-color-primary);
                 text-align: left;
                 text-decoration: none;
                 padding: 0.5rem 1rem;
@@ -106,7 +113,7 @@
                 z-index: 10;
 
                 &:hover {
-                    background-color: var(--secondary-background-color);
+                    background-color: var(--background-color-secondary);
                 }
             }
         }

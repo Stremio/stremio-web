@@ -43,7 +43,8 @@
     .settings-container {
         .settings-content {
             .pane {
-                padding: 0.25rem 1.25rem 2rem;
+                padding: 0.25rem 1.25rem max(2rem, var(--floating-nav-clearance, 0rem));
+                scroll-padding-bottom: var(--floating-nav-clearance, 0rem);
 
                 .page-container {
                     max-width: none;

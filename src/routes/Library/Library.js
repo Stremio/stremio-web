@@ -77,7 +77,7 @@ const Library = ({ model }) => {
                     <div className={styles['library-content']}>
                         <div className={styles['selectable-inputs-container']}>
                             <MultiselectMenu {...typeSelect} className={styles['select-input-container']} />
-                            <Chips {...sortChips} className={styles['select-input-container']} />
+                            <Chips type={'chip'} {...sortChips} className={styles['select-input-container']} />
                         </div>
                         {
                             library.selected === null ?
