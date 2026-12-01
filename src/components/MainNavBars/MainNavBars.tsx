@@ -2,7 +2,6 @@
 
 import React, { memo, useMemo } from 'react';
 import classnames from 'classnames';
-import { useLocation } from 'react-router';
 import { useRouteActive } from 'stremio/common/useRouteFocused';
 import { VerticalNavBar, HorizontalNavBar } from 'stremio/components/NavBar';
 import { useProfiles } from 'stremio/common/useProfiles';
@@ -30,12 +29,12 @@ const TABS_WITH_ADDONS = [...ALL_TABS];
 const TABS_WITHOUT_ADDONS = ALL_TABS.filter((tab) => tab.id !== 'addons');
 
 let lastShowAddonsTab = true;
+let sidebarFocused = false;
 
 const MainNavBars = memo(({ className, route, query, children, backButton = false }: Props) => {
     const { currentProfile, profilesAvailable } = useProfiles();
     const canManageAddons = currentProfile?.canManageAddons;
 
-    const location = useLocation();
     const routeActive = useRouteActive();
     const navRef = React.useRef<HTMLElement | null>(null);
     const contentRef = React.useRef(null);
@@ -52,10 +51,15 @@ const MainNavBars = memo(({ className, route, query, children, backButton = fals
     useVerticalNavGamepadNavigation(navRef, navRoute);
 
     React.useLayoutEffect(() => {
-        if (routeActive && location.state?.focusSidebar && document.activeElement === document.body) {
-            navRef.current?.querySelector<HTMLElement>('a.selected')?.focus({ preventScroll: true });
+        const nav = navRef.current;
+        if (!routeActive || !nav) return;
+        if (sidebarFocused) {
+            nav.querySelector<HTMLElement>('a.selected')?.focus({ preventScroll: true });
         }
-    }, [location.key, location.state, routeActive]);
+        return () => {
+            sidebarFocused = nav.querySelector(':focus-visible') !== null;
+        };
+    }, [routeActive]);
 
     return (
         <div className={classnames(className, styles['main-nav-bars-container'])}>
