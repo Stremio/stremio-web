@@ -3,10 +3,9 @@
 import React from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
-import Icon from '@stremio/stremio-icons/react';
 import { languages } from 'stremio/common';
-import { Button } from 'stremio/components';
 import type { AutoSyncMenuProps, AutoSyncState } from '../../useSubtitles.types';
+import SyncButton from '../SyncButton';
 import styles from './AutoSync.less';
 
 const LABELS: Record<AutoSyncState, string> = {
@@ -37,22 +36,21 @@ const ENABLED_STATES: AutoSyncState[] = ['idle', 'other-language', 'error'];
 
 const AutoSync = ({ state, language, success, onClick }: Props) => {
     const { t } = useTranslation();
-    const icon = ICONS[state];
 
     return (
-        <Button
+        <SyncButton
             className={classNames(styles['auto-sync-button'], styles[state], { [styles['success']]: success })}
-            title={state === 'preparing' ? t('LOADING') : t('PLAYER_SUBTITLES_AUTO_SYNC')}
+            iconClassName={styles['icon']}
+            icon={ICONS[state]}
+            label={t(LABELS[state], { language: language && languages.label(language) })}
+            title={t('PLAYER_SUBTITLES_AUTO_SYNC')}
+            preparing={state === 'preparing'}
             disabled={!ENABLED_STATES.includes(state)}
-            aria-busy={state === 'preparing' || state === 'syncing'}
+            busy={state === 'syncing'}
             onClick={onClick}
         >
             {state === 'syncing' ? <div className={styles['spinner']} /> : null}
-            {icon ? <Icon className={styles['icon']} name={icon} /> : null}
-            <div className={styles['label']}>
-                {t(LABELS[state], { language: language && languages.label(language) })}
-            </div>
-        </Button>
+        </SyncButton>
     );
 };
 

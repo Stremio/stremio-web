@@ -81,6 +81,8 @@ export type SyncStatus = 'idle' | 'loading' | 'ready' | 'no_evidence' | 'error';
 
 export type AutoSyncState = 'preparing' | 'idle' | 'syncing' | 'synced' | 'in-sync' | 'other-language' | 'no-match' | 'error';
 
+export type LiveSyncState = 'ready' | 'preparing' | 'disabled';
+
 export type AutoSyncMenuProps = {
     state: AutoSyncState,
     language: string | null,
@@ -102,7 +104,7 @@ type SubtitlesMenuProps = {
     extraSubtitlesDelay: number | null,
     extraSubtitlesSize: number | null,
     assSubtitlesStylingActive: boolean,
-    showLiveSync: boolean,
+    liveSync: LiveSyncState | null,
     onSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
     onExtraSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
     onSubtitlesOffsetChanged: (offset: number) => void,

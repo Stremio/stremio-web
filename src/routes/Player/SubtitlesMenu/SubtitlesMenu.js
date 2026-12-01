@@ -6,12 +6,12 @@ const classnames = require('classnames');
 const { languages } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
 const { Button } = require('stremio/components');
-const { default: Icon } = require('@stremio/stremio-icons/react');
 const { getSyncRank } = require('../subtitleSync');
 const styles = require('./styles');
 const { t } = require('i18next');
 const { default: AutoSync } = require('./AutoSync');
 const { default: Stepper } = require('./Stepper');
+const { default: SyncButton } = require('./SyncButton');
 const { default: SubtitleVariant } = require('./SubtitleVariant');
 const { snapSubtitleDelay, SUBTITLES_DELAY_STEP_MS } = require('../subtitleDelay');
 
@@ -123,7 +123,6 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             }
         }
     }, [props.onSubtitlesTrackSelected, props.onExtraSubtitlesTrackSelected]);
-    const showLiveSync = props.showLiveSync;
     const suggestedLanguage = props.autoSync && props.autoSync.state === 'other-language' ? props.autoSync.language : null;
     const autoSyncState = props.autoSync ? props.autoSync.state : null;
     const previousAutoSyncState = React.useRef(autoSyncState);
@@ -236,7 +235,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                 <div className={styles['settings-header']}>{t('PLAYER_SUBTITLES_SETTINGS')}</div>
                 <div className={styles['settings-list']}>
                     {
-                        props.autoSync || showLiveSync ?
+                        props.autoSync || props.liveSync ?
                             <div className={styles['sync-actions']}>
                                 {
                                     props.autoSync ?
@@ -245,11 +244,15 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                                         null
                                 }
                                 {
-                                    showLiveSync ?
-                                        <Button className={styles['live-sync-button']} title={t('SUBTITLES_LIVE_SYNC_SHORT')} onClick={props.onOpenLiveSync}>
-                                            <Icon className={styles['live-sync-icon']} name={'hourglass'} />
-                                            <div className={styles['live-sync-label']}>{t('SUBTITLES_LIVE_SYNC_SHORT')}</div>
-                                        </Button>
+                                    props.liveSync ?
+                                        <SyncButton
+                                            icon={'hourglass'}
+                                            label={t('SUBTITLES_LIVE_SYNC_SHORT')}
+                                            title={t('SUBTITLES_LIVE_SYNC_SHORT')}
+                                            preparing={props.liveSync === 'preparing'}
+                                            disabled={props.liveSync === 'disabled'}
+                                            onClick={props.onOpenLiveSync}
+                                        />
                                         :
                                         null
                                 }
@@ -258,7 +261,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                             null
                     }
                     {
-                        showLiveSync ?
+                        props.liveSync === 'ready' ?
                             null
                             :
                             <Stepper
@@ -335,7 +338,7 @@ SubtitlesMenu.propTypes = {
     extraSubtitlesDelay: PropTypes.number,
     extraSubtitlesSize: PropTypes.number,
     assSubtitlesStylingActive: PropTypes.bool,
-    showLiveSync: PropTypes.bool,
+    liveSync: PropTypes.oneOf(['ready', 'preparing', 'disabled']),
     onSubtitlesTrackSelected: PropTypes.func,
     onExtraSubtitlesTrackSelected: PropTypes.func,
     onSubtitlesOffsetChanged: PropTypes.func,
