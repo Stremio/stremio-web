@@ -18,6 +18,33 @@
             opacity: 0.2 !important;
         }
     }
+
+    .statistics {
+        position: absolute;
+        top: calc(50% + 9rem);
+        display: flex;
+        gap: 2rem;
+        text-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.8);
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+
+            .label {
+                font-size: 0.9rem;
+                color: var(--primary-foreground-color);
+                opacity: 0.6;
+            }
+
+            .value {
+                font-size: 1.1rem;
+                font-weight: 500;
+                color: var(--primary-foreground-color);
+            }
+        }
+    }
 }
 
 @keyframes pulse {

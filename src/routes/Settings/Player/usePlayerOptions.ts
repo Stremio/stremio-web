@@ -279,6 +279,22 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
+    const playerLoadingStatisticsToggle = useMemo(() => ({
+        checked: profile.settings.playerLoadingStatistics === true,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        playerLoadingStatistics: !profile.settings.playerLoadingStatistics
+                    }
+                }
+            });
+        }
+    }), [core.transport, profile.settings]);
+
     const bingeWatchingToggle = useMemo(() => ({
         checked: profile.settings.bingeWatching,
         onClick: () => {
@@ -310,6 +326,7 @@ const usePlayerOptions = (profile: Profile) => {
         playInExternalPlayerSelect,
         nextVideoPopupDurationSelect,
         bingeWatchingToggle,
+        playerLoadingStatisticsToggle,
     };
 };
 
