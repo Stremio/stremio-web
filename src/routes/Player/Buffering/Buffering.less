@@ -19,9 +19,13 @@
         }
     }
 
+    &.with-statistics .logo {
+        max-height: ~"min(15rem, 45%)";
+    }
+
     .statistics {
         position: absolute;
-        top: calc(50% + 9rem);
+        top: calc(50% + ~"min(9rem, 25% + 0.5rem)");
         display: flex;
         flex-wrap: wrap;
         justify-content: center;

@@ -28,7 +28,7 @@ const Buffering = forwardRef<HTMLDivElement, Props>(({ className, logo, progress
     }, [progress]);
 
     return (
-        <div ref={ref} className={classNames(className, styles['buffering'])}>
+        <div ref={ref} className={classNames(className, styles['buffering'], { [styles['with-statistics']]: !!statistics })}>
             <Image
                 className={styles['logo']}
                 style={style}
