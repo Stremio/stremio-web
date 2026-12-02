@@ -1086,7 +1086,7 @@ const Player = () => {
                         className={classnames(styles['layer'], styles['buffering-layer'])}
                         logo={metaItemContent?.logo}
                         progress={statistics.progress}
-                        statistics={loadingStatisticsEnabled && statistics.infoHash !== null ? statistics : null}
+                        statistics={loadingStatisticsEnabled && statisticsMenuAvailable && statistics.infoHash !== null ? statistics : null}
                     />
                     :
                     null
