@@ -311,11 +311,6 @@ const useSubtitles = ({
 
         return normalizeLanguage(selectedTrack?.lang);
     }, [selectedExtraTrack, video.state.selectedSubtitlesTrackId, video.state.subtitlesTracks]);
-    const otherSyncedCount = useMemo(() => {
-        return extraSubtitleTracks.filter((track) => {
-            return isSynced(track) && normalizeLanguage(track.lang) !== selectedSubtitleLanguage;
-        }).length;
-    }, [extraSubtitleTracks, selectedSubtitleLanguage]);
     // the outcome is announced by a toast, so only report each transition once
     const reportedSyncStatus = useRef(status);
     const canSync = hasPremium
@@ -339,7 +334,6 @@ const useSubtitles = ({
             :
             undefined;
     }, [extraSubtitleTracks, result, selectedExtraTrack, selectedSubtitleLanguage]);
-    const suggestedTrack = result === null || bestTrack ? undefined : findBestTrack(extraSubtitleTracks);
     const selectedTrackUnsynced = selectedExtraTrack !== undefined
         && selectedExtraTrack.id !== syncTargetId
         && !isSynced(selectedExtraTrack);
@@ -347,7 +341,6 @@ const useSubtitles = ({
         autoSyncReady,
         selectedTrackUnsynced && status !== 'loading' ? 'idle' : status,
         bestTrack,
-        suggestedTrack,
     );
     const liveSync = hasPremium ?
         getLiveSyncState(
@@ -706,13 +699,7 @@ const useSubtitles = ({
                     toast.show({
                         type: 'info',
                         title: t('PLAYER_SUBTITLES_AUTO_SYNC'),
-                        message: otherSyncedCount > 0 && selectedSubtitleLanguage !== undefined ?
-                            t('PLAYER_SUBTITLES_AUTO_SYNC_OTHER_LANGUAGES', {
-                                language: languages.label(selectedSubtitleLanguage),
-                                matchedCount: otherSyncedCount,
-                            })
-                            :
-                            t('PLAYER_SUBTITLES_AUTO_SYNC_INSUFFICIENT'),
+                        message: t('PLAYER_SUBTITLES_AUTO_SYNC_INSUFFICIENT'),
                         timeout: 5000,
                     });
                 }
@@ -726,7 +713,7 @@ const useSubtitles = ({
                 });
                 break;
         }
-    }, [bestTrack, otherSyncedCount, selectExtraTrack, selectedExtraTrack, selectedSubtitleLanguage, status, t, toast]);
+    }, [bestTrack, selectExtraTrack, selectedExtraTrack, selectedSubtitleLanguage, status, t, toast]);
 
     useEffect(() => {
         const onSubtitlesTrackLoaded = () => {
@@ -863,8 +850,7 @@ const useSubtitles = ({
         autoSync: canSync ?
             {
                 state: autoSyncState,
-                language: suggestedTrack ? languages.toCode(suggestedTrack.lang) : null,
-                onClick: autoSyncState === 'other-language' && suggestedTrack ? () => selectExtraTrack(suggestedTrack) : startAutoSync,
+                onClick: startAutoSync,
             }
             :
             null,
@@ -885,7 +871,6 @@ const useSubtitles = ({
         settings.subtitlesHideOtherLangs,
         liveSync,
         startAutoSync,
-        suggestedTrack,
         video.state.extraSubtitlesOffset,
         video.state.extraSubtitlesSize,
         video.state.assSubtitlesStylingActive,

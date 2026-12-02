@@ -82,7 +82,6 @@ export const getAutoSyncState = (
     ready: boolean,
     status: SyncStatus,
     bestTrack?: SyncTrack,
-    suggestedTrack?: SyncTrack,
 ): AutoSyncState => {
     if (!ready) {
         return 'preparing';
@@ -101,6 +100,6 @@ export const getAutoSyncState = (
                 return getOffset(bestTrack) ? 'synced' : 'in-sync';
             }
 
-            return suggestedTrack ? 'other-language' : 'no-match';
+            return 'no-match';
     }
 };

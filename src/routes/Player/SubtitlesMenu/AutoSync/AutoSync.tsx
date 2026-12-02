@@ -3,7 +3,6 @@
 import React from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
-import { languages } from 'stremio/common';
 import type { AutoSyncMenuProps, AutoSyncState } from '../../useSubtitles.types';
 import SyncButton from '../SyncButton';
 import styles from './AutoSync.less';
@@ -14,7 +13,6 @@ const LABELS: Record<AutoSyncState, string> = {
     'syncing': 'PLAYER_SUBTITLES_AUTO_SYNC_SYNCING',
     'synced': 'PLAYER_SUBTITLES_AUTO_SYNC_SYNCED',
     'in-sync': 'PLAYER_SUBTITLES_AUTO_SYNC_IN_SYNC',
-    'other-language': 'PLAYER_SUBTITLES_AUTO_SYNC_USE_LANGUAGE',
     'no-match': 'PLAYER_SUBTITLES_AUTO_SYNC_NO_MATCH',
     'error': 'TRY_AGAIN',
 };
@@ -24,7 +22,6 @@ const ICONS: Partial<Record<AutoSyncState, string>> = {
     'idle': 'rotate',
     'synced': 'checkmark',
     'in-sync': 'checkmark',
-    'other-language': 'rotate',
     'error': 'reset',
 };
 
@@ -32,9 +29,9 @@ type Props = AutoSyncMenuProps & {
     success: boolean,
 };
 
-const ENABLED_STATES: AutoSyncState[] = ['idle', 'other-language', 'error'];
+const ENABLED_STATES: AutoSyncState[] = ['idle', 'error'];
 
-const AutoSync = ({ state, language, success, onClick }: Props) => {
+const AutoSync = ({ state, success, onClick }: Props) => {
     const { t } = useTranslation();
 
     return (
@@ -42,7 +39,7 @@ const AutoSync = ({ state, language, success, onClick }: Props) => {
             className={classNames(styles['auto-sync-button'], styles[state], { [styles['success']]: success })}
             iconClassName={styles['icon']}
             icon={ICONS[state]}
-            label={t(LABELS[state], { language: language && languages.label(language) })}
+            label={t(LABELS[state])}
             title={t('PLAYER_SUBTITLES_AUTO_SYNC')}
             preparing={state === 'preparing'}
             disabled={!ENABLED_STATES.includes(state)}

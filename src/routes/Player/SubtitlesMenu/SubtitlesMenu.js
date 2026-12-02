@@ -123,7 +123,6 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             }
         }
     }, [props.onSubtitlesTrackSelected, props.onExtraSubtitlesTrackSelected]);
-    const suggestedLanguage = props.autoSync && props.autoSync.state === 'other-language' ? props.autoSync.language : null;
     const autoSyncState = props.autoSync ? props.autoSync.state : null;
     const previousAutoSyncState = React.useRef(autoSyncState);
     const [autoSyncSucceeded, setAutoSyncSucceeded] = React.useState(false);
@@ -195,12 +194,6 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                                         lang === 'local' ? t('LOCAL') : languages.label(lang)
                                     }
                                 </div>
-                                {
-                                    lang === suggestedLanguage ?
-                                        <div className={styles['best-badge']}>{t('PLAYER_SUBTITLES_AUTO_SYNC_BEST')}</div>
-                                        :
-                                        null
-                                }
                                 {selected ? <div className={styles['icon']} /> : null}
                             </Button>
                         );
@@ -348,8 +341,7 @@ SubtitlesMenu.propTypes = {
     onExtraSubtitlesSizeChanged: PropTypes.func,
     onOpenLiveSync: PropTypes.func,
     autoSync: PropTypes.shape({
-        state: PropTypes.oneOf(['preparing', 'idle', 'syncing', 'synced', 'in-sync', 'other-language', 'no-match', 'error']).isRequired,
-        language: PropTypes.string,
+        state: PropTypes.oneOf(['preparing', 'idle', 'syncing', 'synced', 'in-sync', 'no-match', 'error']).isRequired,
         onClick: PropTypes.func.isRequired,
     }),
 };
