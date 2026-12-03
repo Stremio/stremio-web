@@ -13,7 +13,7 @@ const Player = ({ profile }: Props) => {
     const { t } = useTranslation();
 
     const {
-        subtitlesLanguageFilterToggle,
+        subtitlesHideOtherLangsToggle,
         secondarySubtitlesLanguageSelect,
         subtitlesLanguageSelect,
         subtitlesSizeSelect,
@@ -41,8 +41,8 @@ const Player = ({ profile }: Props) => {
                 <Row rowId={'secondarySubLang'} label={t('SETTINGS_SECONDARY_SUBTITLES_LANGUAGE')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...secondarySubtitlesLanguageSelect} />
                 </Row>
-                <Row rowId={'subLangFilter'} label={t('SETTINGS_SUBTITLES_SHOW_ONLY_PREFERRED_LANGS')}>
-                    <Toggle aria-label={t('SETTINGS_SUBTITLES_SHOW_ONLY_PREFERRED_LANGS')} {...subtitlesLanguageFilterToggle} />
+                <Row rowId={'subHideOtherLangs'} label={t('SETTINGS_SUBTITLES_SHOW_ONLY_PREFERRED_LANGS')}>
+                    <Toggle aria-label={t('SETTINGS_SUBTITLES_SHOW_ONLY_PREFERRED_LANGS')} {...subtitlesHideOtherLangsToggle} />
                 </Row>
                 <Row rowId={'subSize'} label={t('SETTINGS_SUBTITLES_SIZE')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...subtitlesSizeSelect} />

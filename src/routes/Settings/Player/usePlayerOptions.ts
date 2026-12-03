@@ -286,9 +286,9 @@ const usePlayerOptions = (profile: Profile) => {
     }), [profile.settings]);
 
     return {
-        subtitlesLanguageFilterToggle: {
-            checked: profile.settings.subtitlesLanguageFilterEnabled,
-            onClick: () => updateSettings({ subtitlesLanguageFilterEnabled: !profile.settings.subtitlesLanguageFilterEnabled }),
+        subtitlesHideOtherLangsToggle: {
+            checked: profile.settings.subtitlesHideOtherLangs,
+            onClick: () => updateSettings({ subtitlesHideOtherLangs: !profile.settings.subtitlesHideOtherLangs }),
         },
         secondarySubtitlesLanguageSelect: {
             options: [{ value: null, label: t('NONE') }, ...sortedLanguageOptions],
