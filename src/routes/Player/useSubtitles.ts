@@ -285,6 +285,7 @@ const useSubtitles = ({
     const state = player.supporterSubtitles?.autoSync ?? null;
     const result = state?.result.type === 'Ready' ? state.result.content : null;
     const status = getStatus(state);
+    const requestId = state?.requestId ?? null;
     const matchedOffset = result?.matchedOffsetMs;
     const extraSubtitleTracks = useMemo(() => {
         const tracks = mergeTracks(video.state.extraSubtitlesTracks, externalSubtitles);
@@ -311,8 +312,8 @@ const useSubtitles = ({
 
         return normalizeLanguage(selectedTrack?.lang);
     }, [selectedExtraTrack, video.state.selectedSubtitlesTrackId, video.state.subtitlesTracks]);
-    // the outcome is announced by a toast, so only report each transition once
-    const reportedSyncStatus = useRef(status);
+    // the outcome is announced by a toast, so only report each run once
+    const reportedRequestId = useRef(status === 'loading' ? null : requestId);
     const autoSyncSelectedId = useRef<string | null>(null);
     const canSync = hasPremium
         && Boolean(player.selected?.subtitlesPath)
@@ -679,8 +680,8 @@ const useSubtitles = ({
     }, [closeSubtitlesMenu, hasTracks]);
 
     useEffect(() => {
-        if (status === reportedSyncStatus.current) return;
-        reportedSyncStatus.current = status;
+        if (status === 'idle' || status === 'loading' || requestId === reportedRequestId.current) return;
+        reportedRequestId.current = requestId;
 
         switch (status) {
             case 'ready':
@@ -717,7 +718,7 @@ const useSubtitles = ({
                 });
                 break;
         }
-    }, [bestTrack, selectExtraTrack, selectedExtraTrack, selectedSubtitleLanguage, status, t, toast]);
+    }, [bestTrack, requestId, selectExtraTrack, selectedExtraTrack, selectedSubtitleLanguage, status, t, toast]);
 
     useEffect(() => {
         const onSubtitlesTrackLoaded = () => {

@@ -33,6 +33,7 @@ type Subtitle = {
 type SupporterSubtitles = {
     ready: boolean,
     autoSync: {
+        requestId: number,
         result: Loadable<{
             matchedCount: number,
             offsetCount: number,
