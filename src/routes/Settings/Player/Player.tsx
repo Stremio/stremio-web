@@ -27,6 +27,7 @@ const Player = ({ profile }: Props) => {
         playInExternalPlayerSelect,
         nextVideoPopupDurationSelect,
         bingeWatchingToggle,
+        showClockToggle,
     } = usePlayerOptions(profile);
 
     return (
@@ -69,6 +70,9 @@ const Player = ({ profile }: Props) => {
                 </Row>
                 <Row rowId={'seekShift'} label={t('SETTINGS_SEEK_KEY_SHIFT')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...seekShortTimeDurationSelect} />
+                </Row>
+                <Row rowId={'clock'} label={t('SETTINGS_PLAYER_SHOW_CLOCK')}>
+                    <Toggle aria-label={t('SETTINGS_PLAYER_SHOW_CLOCK')} {...showClockToggle} />
                 </Row>
             </Group>
             <Group title={t('SETTINGS_SECTION_AUTO_PLAY')}>

@@ -5,6 +5,7 @@ import { default as Icon } from '@stremio/stremio-icons/react';
 import Button from 'stremio/components/Button';
 import useFullscreen from 'stremio/common/Fullscreen';
 import usePWA from 'stremio/common/usePWA';
+import PlayerClock from './PlayerClock';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import styles from './PlayerNavBar.less';
@@ -17,10 +18,11 @@ type Props = {
     className?: string;
     title?: string;
     hdrInfo?: HdrInfo;
+    showClock?: boolean;
     onMouseDown?: React.MouseEventHandler;
 };
 
-const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseDown }: Props) => {
+const PlayerNavBar = memo(({ className, title, hdrInfo, showClock, onMouseDown }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
@@ -36,17 +38,16 @@ const PlayerNavBar = memo(({ className, title, hdrInfo, onMouseDown }: Props) =>
                 <div className={styles['player-button']} onClick={onBack}>
                     <Icon className={styles['player-icon']} name={'chevron-back'} />
                 </div>
-                {title && (
-                    <div className={styles['player-title-container']}>
-                        <span className={styles['player-title']}>{title}</span>
-                    </div>
-                )}
-                <div className={styles['player-actions']}>
+                <div className={styles['player-title-container']}>
+                    {title && <span className={styles['player-title']}>{title}</span>}
                     {hdrInfo && (hdrInfo.gamma === 'pq' || hdrInfo.gamma === 'hlg') && (
                         <div className={styles['player-hdr']} title={hdrInfo.gamma === 'pq' ? 'HDR10' : 'HLG'}>
                             <Icon className={styles['player-hdr-icon']} name={'hdr'} />
                         </div>
                     )}
+                </div>
+                <div className={styles['player-actions']}>
+                    {showClock && <PlayerClock />}
                     {!isIOSPWA && supported && (
                         <Button
                             className={styles['player-button']}

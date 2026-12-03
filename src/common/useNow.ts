@@ -2,7 +2,6 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import { useRouteActive } from 'stremio/common/useRouteFocused';
-import { EPG_NOW_REFRESH_INTERVAL } from './constants';
 
 const createClock = (intervalMs: number) => {
     let now = Date.now();
@@ -43,10 +42,12 @@ const createClock = (intervalMs: number) => {
 const clocks = new Map<number, ReturnType<typeof createClock>>();
 const unsubscribe = () => undefined;
 
-export const useEpgNow = (enabled: boolean, intervalMs = EPG_NOW_REFRESH_INTERVAL): number => {
+const useNow = (enabled: boolean, intervalMs: number): number => {
     const active = useRouteActive();
     const clock = clocks.get(intervalMs) ?? createClock(intervalMs);
     if (!clocks.has(intervalMs)) clocks.set(intervalMs, clock);
     const subscribe = useCallback((listener: () => void) => enabled && active ? clock.subscribe(listener) : unsubscribe, [enabled, active, clock]);
     return useSyncExternalStore(subscribe, clock.getSnapshot);
 };
+
+export default useNow;

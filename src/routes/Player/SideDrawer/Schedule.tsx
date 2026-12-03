@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
-import { useEpgNow } from 'stremio/common/EPG';
+import useNow from 'stremio/common/useNow';
+import { EPG_NOW_REFRESH_INTERVAL } from 'stremio/common/EPG';
 import Logo from 'stremio/components/Logo';
 import getProgrammeKey from 'stremio/common/EPG/getProgrammeKey';
 import useProgrammes from 'stremio/common/EPG/useProgrammes';
@@ -18,7 +19,7 @@ type Props = {
 
 const Schedule = ({ metaItem }: Props) => {
     const { t } = useTranslation();
-    const now = useEpgNow(true);
+    const now = useNow(true, EPG_NOW_REFRESH_INTERVAL);
     const [selectedKey, setSelectedKey] = useState<string | null>(null);
     const { channel, programmes, selected } = useProgrammes(metaItem, now, selectedKey);
 
