@@ -79,7 +79,7 @@ const Calendar = () => {
 };
 
 const CalendarFallback = () => (
-    <MainNavBars className={styles['calendar']} />
+    <MainNavBars className={styles['calendar']} route={'calendar'} />
 );
 
 export default withCoreSuspender(Calendar, CalendarFallback);

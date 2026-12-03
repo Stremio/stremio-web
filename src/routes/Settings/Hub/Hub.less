@@ -4,14 +4,14 @@
     display: flex;
     flex-direction: column;
 
-    .identity, .row {
+    .row {
         position: relative;
         display: flex;
         align-items: center;
         gap: 0.9rem;
         min-height: 4.25rem;
         padding: 0.6rem 1rem;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
 
         .text {
             flex: 1;
@@ -41,27 +41,12 @@
         }
 
         &:hover {
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
         }
     }
 
-    .identity {
-        flex: none;
+    .account {
         margin-top: 0.5rem;
-        border-radius: 1.25rem;
-        background-color: var(--overlay-color);
-
-        .avatar {
-            flex: none;
-            width: 3.5rem;
-            height: 3.5rem;
-            border: 2px solid var(--primary-accent-color);
-            border-radius: 50%;
-            background-color: var(--primary-foreground-color);
-            background-size: cover;
-            background-repeat: no-repeat;
-            background-position: center;
-        }
     }
 
     .search {
@@ -79,14 +64,14 @@
         font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         opacity: 0.6;
     }
 
     .card {
         flex: none;
         border-radius: 1.25rem;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
 
         .row {
             &:first-child {
@@ -108,7 +93,7 @@
                 right: 1rem;
                 left: 1rem;
                 height: 1px;
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
             }
 
             .icon {

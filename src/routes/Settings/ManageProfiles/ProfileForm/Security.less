@@ -1,0 +1,54 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+:import('~stremio/components/PinCode/PinCode.less') {
+    pin-code-row: pin-code;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1.5rem;
+    padding: 0.25rem 1.25rem 1.25rem;
+
+    .pin {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+
+        .label {
+            font-size: 0.875rem;
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+
+        .code {
+            align-items: flex-start;
+            padding: 0;
+
+            .pin-code-row {
+                margin: 0 -0.5rem;
+            }
+        }
+    }
+
+    .actions {
+        flex: 1 0 auto;
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .fields {
+        padding: 0.25rem 1rem 1rem;
+    }
+}

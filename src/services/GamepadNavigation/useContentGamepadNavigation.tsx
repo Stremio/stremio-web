@@ -3,7 +3,8 @@
 import { useEffect, useRef } from 'react';
 import { useGamepad } from '../GamepadContext';
 
-const FOCUSABLE = '[tabindex]:not([data-focus-guard])';
+const SKIPPED = '[data-gamepad-skip]';
+const FOCUSABLE = `[tabindex]:not([data-focus-guard]):not(${SKIPPED})`;
 const OPEN_DROPDOWN = '[class*="dropdown"][class*="open"]';
 
 const isVisible = (element: HTMLElement) => element.checkVisibility?.({ visibilityProperty: true }) ?? true;
@@ -59,8 +60,8 @@ const useContentGamepadNavigation = (
 
             const activeElement = (scope ?? document)?.querySelector<HTMLDivElement>(':focus');
 
-            if (!activeElement) {
-                elements[0].focus();
+            if (!activeElement || activeElement.matches(SKIPPED)) {
+                elements[0].focus({ focusVisible: true });
                 return;
             }
 
@@ -99,7 +100,7 @@ const useContentGamepadNavigation = (
 
             const target = closestElement as HTMLDivElement | null;
             if (target) {
-                toRovingStop(target, activeElement).focus();
+                toRovingStop(target, activeElement).focus({ focusVisible: true });
             }
         };
 
@@ -118,7 +119,7 @@ const useContentGamepadNavigation = (
             ).filter(isVisible);
             if (elements.length === 0) {
                 if (lastFocused.current) {
-                    lastFocused.current.focus();
+                    lastFocused.current.focus({ focusVisible: true });
                     wasInOverlay.current = false;
                 }
                 return;
@@ -126,8 +127,8 @@ const useContentGamepadNavigation = (
 
             const activeElement = (scope ?? document)?.querySelector<HTMLDivElement>(':focus');
 
-            if (!activeElement) {
-                elements[0].focus();
+            if (!activeElement || activeElement.matches(SKIPPED)) {
+                elements[0].focus({ focusVisible: true });
                 return;
             }
             const isSelect = Array.from(activeElement.classList).some((cls) => cls.startsWith('select-input'));
@@ -137,7 +138,7 @@ const useContentGamepadNavigation = (
                 requestAnimationFrame(() => {
                     const stillInOverlay = getActiveScope(sectionRef.current) !== sectionRef.current;
                     if (!stillInOverlay && wasInOverlay.current && lastFocused.current) {
-                        lastFocused.current.focus();
+                        lastFocused.current.focus({ focusVisible: true });
                         wasInOverlay.current = false;
                     }
                 });

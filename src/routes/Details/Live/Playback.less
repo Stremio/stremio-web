@@ -30,9 +30,9 @@
         height: 3.5rem;
         padding: 0 1.75rem;
         border-radius: 999px;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         backdrop-filter: blur(5px);
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         font-size: 0.9375rem;
         font-weight: 600;
         white-space: nowrap;
@@ -47,7 +47,7 @@
             cursor: default;
 
             &:hover, &:focus {
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
             }
         }
 
@@ -72,19 +72,40 @@
         flex: none;
         width: 1rem;
         height: 1rem;
-        border: 2px solid rgba(255, 255, 255, 0.2);
-        border-top-color: #ffffff;
+        border: 2px solid color-mix(in srgb, var(--foreground-color-primary) 20%, transparent);
+        border-top-color: var(--foreground-color-primary);
         border-radius: 50%;
         animation: playback-spin 0.8s linear infinite;
     }
 
     .library {
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         backdrop-filter: blur(5px);
         transition: background-color 0.15s @ease;
 
         &:hover, &:focus {
             background-color: @overlay-hover;
+        }
+    }
+}
+
+@media @desktop {
+    .playback.idle {
+        align-items: stretch;
+
+        .pill {
+            flex: 0 1 auto;
+            min-width: min-content;
+            height: auto;
+            line-height: 1.2;
+            white-space: normal;
+            word-break: normal;
+        }
+
+        .secondary {
+            flex: 0 1 auto;
+            align-items: stretch;
+            min-width: min-content;
         }
     }
 }

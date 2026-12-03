@@ -21,6 +21,7 @@ const Player = ({ profile }: Props) => {
         subtitlesTextColorInput,
         subtitlesBackgroundColorInput,
         subtitlesOutlineColorInput,
+        subtitlesBoldToggle,
         assSubtitlesStylingToggle,
         audioLanguageSelect,
         secondaryAudioLanguageSelect,
@@ -29,6 +30,7 @@ const Player = ({ profile }: Props) => {
         playInExternalPlayerSelect,
         nextVideoPopupDurationSelect,
         bingeWatchingToggle,
+        showClockToggle,
     } = usePlayerOptions(profile);
 
     return (
@@ -59,6 +61,9 @@ const Player = ({ profile }: Props) => {
                 <Row rowId={'subOutline'} label={t('SETTINGS_SUBTITLES_COLOR_OUTLINE')} control={'wide'}>
                     <ColorInput className={'color-input'} {...subtitlesOutlineColorInput} />
                 </Row>
+                <Row rowId={'subBold'} label={t('BOLD')}>
+                    <Toggle aria-label={t('BOLD')} {...subtitlesBoldToggle} />
+                </Row>
                 <Row rowId={'ass'} label={t('SETTINGS_ASS_SUBTITLES_STYLING')}>
                     <Toggle aria-label={t('SETTINGS_ASS_SUBTITLES_STYLING')} {...assSubtitlesStylingToggle} />
                 </Row>
@@ -77,6 +82,9 @@ const Player = ({ profile }: Props) => {
                 </Row>
                 <Row rowId={'seekShift'} label={t('SETTINGS_SEEK_KEY_SHIFT')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...seekShortTimeDurationSelect} />
+                </Row>
+                <Row rowId={'clock'} label={t('SETTINGS_PLAYER_SHOW_CLOCK')}>
+                    <Toggle aria-label={t('SETTINGS_PLAYER_SHOW_CLOCK')} {...showClockToggle} />
                 </Row>
             </Group>
             <Group title={t('SETTINGS_SECTION_AUTO_PLAY')}>

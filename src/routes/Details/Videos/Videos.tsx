@@ -1,18 +1,18 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import SegmentedControl from 'stremio/components/SegmentedControl';
 import Toggle from 'stremio/components/Toggle';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import screenSizes from 'stremio/common/screen-sizes.less';
 import EpisodePicker from '../EpisodePicker';
-import Message from '../Message';
+import Message from 'stremio/components/Message';
 import Panel from '../Panel';
 import Placeholder from '../Placeholder';
-import { formatDate, getMinutesLeft } from '../format';
+import { DATE_FORMAT, getMinutesLeft, parseDate } from 'stremio/common/format';
 import Search from './Search';
-import VideoRow from './Video';
+import SeasonPicker from 'stremio/components/SeasonPicker';
+import VideoRow from 'stremio/components/Video';
 import useScrollMemory from './useScrollMemory';
 import useSeasons from 'stremio/common/useSeasons';
 import type { ScrollMemory } from './useScrollMemory';
@@ -22,6 +22,8 @@ export type { ScrollMemory };
 
 type Props = {
     hidden: boolean,
+    hideSpoilers: boolean,
+    openEpisode: (href: string) => void,
     metaItem: MetaItemMetaDetails | null,
     error: boolean,
     libraryItem: LibraryItem | null,
@@ -38,6 +40,8 @@ const NO_VIDEOS: Video[] = [];
 
 const Videos = ({
     hidden,
+    hideSpoilers,
+    openEpisode,
     metaItem,
     error,
     libraryItem,
@@ -56,25 +60,29 @@ const Videos = ({
 
     const { seasons, selectedSeason, videos, options } = useSeasons(metaItem?.videos ?? NO_VIDEOS, season, libraryItem);
 
+    const datedVideos = useMemo(() => {
+        const formatter = new Intl.DateTimeFormat(i18n.language, DATE_FORMAT);
+        return videos.map((video) => {
+            const released = parseDate(video.released);
+            return { video, releasedLabel: released && formatter.format(released) };
+        });
+    }, [videos, i18n.language]);
+
     const filteredVideos = useMemo(() => {
         const query = search.toLowerCase();
         return query.length === 0 ?
-            videos
+            datedVideos
             :
-            videos.filter((video) => {
+            datedVideos.filter(({ video, releasedLabel }) => {
                 return video.title?.toLowerCase().includes(query) ||
-                    formatDate(video.released, i18n.language)?.toLowerCase().includes(query);
+                    releasedLabel?.toLowerCase().includes(query);
             });
-    }, [videos, search, i18n.language]);
+    }, [datedVideos, search]);
 
     const seasonWatched = useMemo(() => videos.every((video) => video.watched), [videos]);
 
     const ready = metaItem !== null && !error && videos.length > 0;
     const onSelectVideo = useScrollMemory(listRef, scrollMemoryRef, `${metaItem?.id}:${selectedSeason}`, ready && !hidden);
-
-    const handleSeasonSelect = useCallback((value: string) => {
-        onSeasonSelect(Number(value));
-    }, [onSeasonSelect]);
 
     const showNotifications = metaItem !== null && metaItem.inLibrary && libraryItem !== null && metaItem.videos.length > 0;
 
@@ -99,13 +107,12 @@ const Videos = ({
         <Panel
             ariaLabel={t('VIDEOS')}
             header={
-                seasons.length > 1 ?
-                    <SegmentedControl
+                seasons.length > 1 && !hidden ?
+                    <SeasonPicker
                         options={options}
-                        value={selectedSeason !== null ? String(selectedSeason) : null}
-                        ariaLabel={t('SEASON')}
+                        value={selectedSeason}
                         size={isMobile ? 'large' : 'medium'}
-                        onSelect={handleSeasonSelect}
+                        onSelect={onSeasonSelect}
                     />
                     :
                     options.length === 1 ?
@@ -127,10 +134,13 @@ const Videos = ({
             }
             <div ref={listRef} className={styles['list']}>
                 {
-                    filteredVideos.map((video) => (
+                    filteredVideos.map(({ video, releasedLabel }) => (
                         <VideoRow
                             key={video.id}
                             video={video}
+                            releasedLabel={releasedLabel}
+                            hideSpoilers={hideSpoilers}
+                            openEpisode={openEpisode}
                             selected={video.id === libraryItem?.state.video_id}
                             seasonWatched={seasonWatched}
                             minutesLeft={getMinutesLeft(libraryItem, video.id)}

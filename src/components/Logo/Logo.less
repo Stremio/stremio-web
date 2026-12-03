@@ -9,9 +9,10 @@
     --logo-shift-x: 0;
     --logo-center-y: 0.5;
     position: relative;
+    --logo-height: ~"min(9rem, calc(30rem / var(--logo-ratio)), calc(15.3rem * var(--logo-root)))";
     align-self: flex-start;
-    height: ~"min(9rem, calc(30rem / var(--logo-ratio)), calc(15.3rem * var(--logo-root)))";
-    aspect-ratio: var(--logo-ratio);
+    height: var(--logo-height);
+    width: calc(var(--logo-height) * var(--logo-ratio));
     max-width: 100%;
 
     .image {
@@ -44,7 +45,7 @@
     }
 
     &.small {
-        height: 100%;
+        --logo-height: var(--logo-small-height);
         max-width: ~"min(100%, 10rem, 50vw)";
 
         .image {
@@ -58,7 +59,7 @@
     line-height: 1.12;
     font-weight: 600;
     letter-spacing: -0.02em;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     overflow-wrap: anywhere;
 
     &.small {
@@ -69,9 +70,23 @@
     }
 }
 
+:global(html[data-color-scheme="light"]) {
+    .logo {
+        .image {
+            filter: brightness(0);
+        }
+
+        &.revealed .image {
+            opacity: 0.88;
+        }
+    }
+}
+
 @media @desktop-short {
     .logo, .logo.small {
-        height: ~"min(3.5rem, calc(16rem / var(--logo-ratio)), calc(6rem * var(--logo-root)))";
+        --logo-height: ~"min(3.5rem, calc(16rem / var(--logo-ratio)), calc(6rem * var(--logo-root)))";
+        height: var(--logo-height);
+        width: calc(var(--logo-height) * var(--logo-ratio));
     }
 
     .name, .name.small {
@@ -81,7 +96,7 @@
 
 @media @mobile {
     .logo {
-        height: ~"min(3.875rem, calc(min(15rem, 68vw) / var(--logo-ratio)), calc(6.2rem * var(--logo-root)))";
+        --logo-height: ~"min(3.875rem, calc(min(15rem, 68vw) / var(--logo-ratio)), calc(6.2rem * var(--logo-root)))";
         margin: 0 auto;
 
         .image {

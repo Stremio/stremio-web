@@ -168,6 +168,22 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
+    const subtitlesBoldToggle = useMemo(() => ({
+        checked: profile.settings.subtitlesBold,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        subtitlesBold: !profile.settings.subtitlesBold
+                    }
+                }
+            });
+        }
+    }), [profile.settings]);
+
     const subtitlesOutlineColorInput = useMemo(() => ({
         value: profile.settings.subtitlesOutlineColor,
         onChange: (value: string) => {
@@ -335,6 +351,22 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
+    const showClockToggle = useMemo(() => ({
+        checked: profile.settings.showClockInPlayer,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        showClockInPlayer: !profile.settings.showClockInPlayer
+                    }
+                }
+            });
+        }
+    }), [profile.settings]);
+
     return {
         subtitlesLanguageSelect,
         secondarySubtitlesLanguageSelect,
@@ -344,6 +376,7 @@ const usePlayerOptions = (profile: Profile) => {
         subtitlesTextColorInput,
         subtitlesBackgroundColorInput,
         subtitlesOutlineColorInput,
+        subtitlesBoldToggle,
         assSubtitlesStylingToggle,
         audioLanguageSelect,
         secondaryAudioLanguageSelect,
@@ -352,6 +385,7 @@ const usePlayerOptions = (profile: Profile) => {
         playInExternalPlayerSelect,
         nextVideoPopupDurationSelect,
         bingeWatchingToggle,
+        showClockToggle,
     };
 };
 

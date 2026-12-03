@@ -5,7 +5,7 @@ const { createPortal } = require('react-dom');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const FocusLock = require('react-focus-lock').default;
-const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
+const { useRouteActive } = require('stremio/common/useRouteFocused');
 const { getInterfaceRect } = require('stremio/common/interfaceScale');
 const styles = require('./styles');
 
@@ -23,7 +23,7 @@ const getAnchorElement = (element) => {
 };
 
 const Popup = ({ open, direction, portal = false, autoFocus = false, menuClassName, renderLabel, renderMenu, dataset, onCloseRequest, ...props }) => {
-    const routeFocused = useRouteFocused();
+    const routeActive = useRouteActive();
     const labelRef = React.useRef(null);
     const menuRef = React.useRef(null);
     const layerRef = React.useRef(null);
@@ -37,6 +37,9 @@ const Popup = ({ open, direction, portal = false, autoFocus = false, menuClassNa
         }
     };
     React.useEffect(() => {
+        if (!routeActive || !open) {
+            return;
+        }
         const onCloseEvent = (event) => {
             if (!event.closePopupPrevented && typeof onCloseRequest === 'function') {
                 const closeEvent = {
@@ -63,17 +66,15 @@ const Popup = ({ open, direction, portal = false, autoFocus = false, menuClassNa
                 }
             }
         };
-        if (routeFocused && open) {
-            window.addEventListener('keydown', onCloseEvent, portal);
-            window.addEventListener('mousedown', onCloseEvent);
-            window.addEventListener('pointerdown', onCloseEvent);
-        }
+        window.addEventListener('keydown', onCloseEvent, portal);
+        window.addEventListener('mousedown', onCloseEvent);
+        window.addEventListener('pointerdown', onCloseEvent);
         return () => {
             window.removeEventListener('keydown', onCloseEvent, portal);
             window.removeEventListener('mousedown', onCloseEvent);
             window.removeEventListener('pointerdown', onCloseEvent);
         };
-    }, [routeFocused, open, onCloseRequest, dataset, portal]);
+    }, [routeActive, open, onCloseRequest, dataset, portal]);
     React.useLayoutEffect(() => {
         if (open && !portal) {
             const autoDirection = [];
@@ -176,7 +177,7 @@ const Popup = ({ open, direction, portal = false, autoFocus = false, menuClassNa
     });
     return <>
         {label}
-        {portal && open && createPortal(<div ref={layerRef} className={styles['portal-layer']} onMouseDown={menuOnMouseDown} onPointerDown={menuOnMouseDown} onClick={portalOnClick}>
+        {portal && open && createPortal(<div ref={layerRef} className={styles['portal-layer']} onMouseDown={menuOnMouseDown} onPointerDown={menuOnMouseDown} onClick={portalOnClick} onContextMenu={props.onContextMenu}>
             {menu}
         </div>, labelRef.current?.closest('.modal-container, .route-container') ?? document.body)}
     </>;
@@ -192,6 +193,7 @@ Popup.propTypes = {
     renderLabel: PropTypes.func.isRequired,
     renderMenu: PropTypes.func.isRequired,
     dataset: PropTypes.object,
+    onContextMenu: PropTypes.func,
     onCloseRequest: PropTypes.func
 };
 

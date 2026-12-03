@@ -80,14 +80,25 @@ const ActionMenu = ({ className, title, tabIndex, options, children, onOpen, onC
             top: Math.max(VIEWPORT_PADDING, Math.min(preferredTop, maxTop)),
             left: Math.max(VIEWPORT_PADDING, Math.min(preferredLeft, maxLeft))
         });
-        menuRef.current.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
     }, [open]);
+
+    useLayoutEffect(() => {
+        if (position) {
+            menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+        }
+    }, [position]);
 
     const layerOnClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
         if (event.target === event.currentTarget) {
             closeMenuAndRestoreFocus();
         }
     }, [closeMenuAndRestoreFocus]);
+
+    const layerOnMouseDown = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+        if (event.button === 2 && event.target === event.currentTarget) {
+            closeMenu();
+        }
+    }, [closeMenu]);
 
     const menuOnKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
         if (event.key === 'Escape') {
@@ -152,7 +163,7 @@ const ActionMenu = ({ className, title, tabIndex, options, children, onOpen, onC
             {
                 open ?
                     createPortal(
-                        <div className={styles['layer']} onClick={layerOnClick}>
+                        <div className={styles['layer']} onClick={layerOnClick} onMouseDown={layerOnMouseDown}>
                             <div
                                 ref={menuRef}
                                 className={styles['menu-container']}

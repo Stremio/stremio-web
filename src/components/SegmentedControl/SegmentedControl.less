@@ -10,7 +10,7 @@
     width: fit-content;
     max-width: 100%;
     border-radius: 999px;
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
 
     &.stretch {
         width: 100%;
@@ -39,29 +39,6 @@
         mask-image: linear-gradient(90deg, transparent @fade-clear, #000000 @fade, #000000 calc(100% - @fade), transparent calc(100% - @fade-clear));
     }
 
-    .arrow {
-        position: absolute;
-        top: calc(50% - 0.375rem);
-        width: 0.75rem;
-        height: 0.75rem;
-        color: var(--primary-foreground-color);
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s @ease;
-
-        &.start {
-            left: 0.4rem;
-        }
-
-        &.end {
-            right: 0.4rem;
-        }
-    }
-
-    &.fade-start .arrow.start, &.fade-end .arrow.end {
-        opacity: 0.72;
-    }
-
     .track {
         position: relative;
         display: flex;
@@ -79,7 +56,7 @@
         z-index: 0;
         width: 0;
         border-radius: 999px;
-        background-color: var(--primary-accent-color);
+        background-color: var(--accent-background-color);
         visibility: hidden;
         transition: left 0.32s @ease, width 0.32s @ease;
     }
@@ -95,18 +72,18 @@
         height: 2.25rem;
         padding: 0 1rem;
         border-radius: 999px;
-        color: rgba(255, 255, 255, 0.64);
+        color: color-mix(in srgb, var(--foreground-color-primary) 64%, transparent);
         font-size: 0.875rem;
         font-weight: 600;
         white-space: nowrap;
         transition: color 0.25s @ease;
 
         &:hover, &:focus {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         &.selected {
-            color: #ffffff;
+            color: var(--accent-foreground-color);
         }
 
         .icon {
@@ -123,13 +100,13 @@
         .count {
             flex: none;
             font-size: 0.875rem;
-            color: rgba(255, 255, 255, 0.46);
+            color: color-mix(in srgb, var(--foreground-color-primary) 46%, transparent);
             font-variant-numeric: tabular-nums;
             transition: color 0.25s @ease;
         }
 
         &.selected .count {
-            color: rgba(255, 255, 255, 0.78);
+            color: color-mix(in srgb, var(--accent-foreground-color) 78%, transparent);
         }
     }
 
