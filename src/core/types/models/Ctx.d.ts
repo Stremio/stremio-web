@@ -61,6 +61,7 @@ type Settings = {
     pauseOnMinimize: boolean,
     profileLockTimeout: number | null,
     profileLockLastActivity: string | null,
+    showClockInPlayer: boolean,
     supportersWelcomeDismissed: string | null,
     appearance: AppearanceSettings,
     boardSpotlight: BoardSpotlight,

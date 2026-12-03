@@ -311,6 +311,22 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
+    const showClockToggle = useMemo(() => ({
+        checked: profile.settings.showClockInPlayer,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        showClockInPlayer: !profile.settings.showClockInPlayer
+                    }
+                }
+            });
+        }
+    }), [profile.settings]);
+
     return {
         subtitlesLanguageSelect,
         subtitlesSizeSelect,
@@ -326,6 +342,7 @@ const usePlayerOptions = (profile: Profile) => {
         playInExternalPlayerSelect,
         nextVideoPopupDurationSelect,
         bingeWatchingToggle,
+        showClockToggle,
         playerLoadingStatisticsToggle,
     };
 };

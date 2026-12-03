@@ -48,6 +48,8 @@
 }
 
 .player-title {
+    min-width: 0;
+    overflow: hidden;
     font-size: 1.1rem;
     font-weight: 500;
     color: var(--player-foreground-color);
@@ -65,15 +67,27 @@
 
 .player-hdr {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: @button-size;
-    height: @button-size;
+    flex-shrink: 0;
+    margin-left: 0.45rem;
     opacity: 0.5;
 }
 
 .player-hdr-icon {
-    width: 2.5rem;
-    height: 1.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    transform: translateY(0.04rem);
     color: var(--player-foreground-color);
+}
+
+.player-clock {
+    display: flex;
+    align-items: center;
+    height: @button-size;
+    padding: 0 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--player-foreground-color);
+    opacity: 0.9;
+    white-space: nowrap;
 }

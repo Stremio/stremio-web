@@ -27,6 +27,7 @@ const Player = ({ profile }: Props) => {
         playInExternalPlayerSelect,
         nextVideoPopupDurationSelect,
         bingeWatchingToggle,
+        showClockToggle,
         playerLoadingStatisticsToggle,
     } = usePlayerOptions(profile);
 
@@ -70,6 +71,9 @@ const Player = ({ profile }: Props) => {
                 </Row>
                 <Row rowId={'seekShift'} label={t('SETTINGS_SEEK_KEY_SHIFT')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...seekShortTimeDurationSelect} />
+                </Row>
+                <Row rowId={'clock'} label={t('SETTINGS_PLAYER_SHOW_CLOCK')}>
+                    <Toggle aria-label={t('SETTINGS_PLAYER_SHOW_CLOCK')} {...showClockToggle} />
                 </Row>
                 <Row rowId={'loadingStats'} label={t('SETTINGS_PLAYER_SHOW_LOADING_STATISTICS')}>
                     <Toggle aria-label={t('SETTINGS_PLAYER_SHOW_LOADING_STATISTICS')} {...playerLoadingStatisticsToggle} />
