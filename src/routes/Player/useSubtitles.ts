@@ -330,10 +330,11 @@ const useSubtitles = ({
         }
 
         return selectedSubtitleLanguage !== undefined ?
-            findBestTrack(extraSubtitleTracks.filter((track) => normalizeLanguage(track.lang) === selectedSubtitleLanguage))
+            findBestTrack(extraSubtitleTracks.concat(externalSubtitles)
+                .filter((track) => normalizeLanguage(track.lang) === selectedSubtitleLanguage))
             :
             undefined;
-    }, [extraSubtitleTracks, result, selectedExtraTrack, selectedSubtitleLanguage]);
+    }, [externalSubtitles, extraSubtitleTracks, result, selectedExtraTrack, selectedSubtitleLanguage]);
     const selectedTrackUnsynced = selectedExtraTrack !== undefined
         && selectedExtraTrack.id !== syncTargetId
         && !isSynced(selectedExtraTrack);
