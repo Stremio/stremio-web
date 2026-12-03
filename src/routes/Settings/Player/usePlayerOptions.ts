@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCore } from 'stremio/core';
-import { CONSTANTS, languageNames, useLanguageSorting, usePlatform, useSettings } from 'stremio/common';
+import { CONSTANTS, languageNames, useLanguageSorting, usePlatform } from 'stremio/common';
 
 const LANGUAGES_NAMES: Record<string, string> = languageNames;
 const SUBTITLES_OFFSETS = Array.from({ length: 21 }, (_, i) => i * 5);
@@ -10,7 +10,6 @@ const usePlayerOptions = (profile: Profile) => {
     const { t } = useTranslation();
     const core = useCore();
     const platform = usePlatform();
-    const [, updateSettings] = useSettings();
 
     const languageOptions = useMemo(() => Object.keys(LANGUAGES_NAMES).map((code) => ({
         value: code,
@@ -38,6 +37,42 @@ const usePlayerOptions = (profile: Profile) => {
             });
         }
     }), [profile.settings, sortedLanguageOptions]);
+
+    const secondarySubtitlesLanguageSelect = useMemo(() => ({
+        options: [
+            { value: null, label: t('NONE') },
+            ...sortedLanguageOptions
+        ],
+        value: profile.settings.secondarySubtitlesLanguage,
+        onSelect: (value: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        secondarySubtitlesLanguage: value
+                    }
+                }
+            });
+        }
+    }), [profile.settings, sortedLanguageOptions]);
+
+    const subtitlesHideOtherLangsToggle = useMemo(() => ({
+        checked: profile.settings.subtitlesHideOtherLangs,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        subtitlesHideOtherLangs: !profile.settings.subtitlesHideOtherLangs
+                    }
+                }
+            });
+        }
+    }), [profile.settings]);
 
     const subtitlesSizeSelect = useMemo(() => ({
         options: CONSTANTS.SUBTITLES_SIZES.map((size) => ({
@@ -166,6 +201,26 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings, sortedLanguageOptions]);
 
+    const secondaryAudioLanguageSelect = useMemo(() => ({
+        options: [
+            { value: null, label: t('NONE') },
+            ...sortedLanguageOptions
+        ],
+        value: profile.settings.secondaryAudioLanguage,
+        onSelect: (value: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        secondaryAudioLanguage: value
+                    }
+                }
+            });
+        }
+    }), [profile.settings, sortedLanguageOptions]);
+
     const seekTimeDurationSelect = useMemo(() => ({
         options: CONSTANTS.SEEK_TIME_DURATIONS.map((size) => ({
             value: `${size}`,
@@ -281,16 +336,9 @@ const usePlayerOptions = (profile: Profile) => {
     }), [profile.settings]);
 
     return {
-        subtitlesHideOtherLangsToggle: {
-            checked: profile.settings.subtitlesHideOtherLangs,
-            onClick: () => updateSettings({ subtitlesHideOtherLangs: !profile.settings.subtitlesHideOtherLangs }),
-        },
-        secondarySubtitlesLanguageSelect: {
-            options: [{ value: null, label: t('NONE') }, ...sortedLanguageOptions],
-            value: profile.settings.secondarySubtitlesLanguage,
-            onSelect: (value: string | null) => updateSettings({ secondarySubtitlesLanguage: value }),
-        },
         subtitlesLanguageSelect,
+        secondarySubtitlesLanguageSelect,
+        subtitlesHideOtherLangsToggle,
         subtitlesSizeSelect,
         subtitlesOffsetSelect,
         subtitlesTextColorInput,
@@ -298,11 +346,7 @@ const usePlayerOptions = (profile: Profile) => {
         subtitlesOutlineColorInput,
         assSubtitlesStylingToggle,
         audioLanguageSelect,
-        secondaryAudioLanguageSelect: {
-            options: [{ value: null, label: t('NONE') }, ...sortedLanguageOptions],
-            value: profile.settings.secondaryAudioLanguage,
-            onSelect: (value: string | null) => updateSettings({ secondaryAudioLanguage: value }),
-        },
+        secondaryAudioLanguageSelect,
         seekTimeDurationSelect,
         seekShortTimeDurationSelect,
         playInExternalPlayerSelect,

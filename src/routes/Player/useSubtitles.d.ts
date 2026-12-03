@@ -62,9 +62,9 @@ type UseSubtitlesArgs = {
 };
 
 type SubtitlesMenuProps = {
-    subtitlesHideOtherLangs: boolean,
-    secondarySubtitlesLanguage: string | null,
     subtitlesLanguage: string | null,
+    secondarySubtitlesLanguage: string | null,
+    subtitlesHideOtherLangs: boolean,
     interfaceLanguage: string,
     subtitlesTracks: SubtitleTrack[],
     selectedSubtitlesTrackId: string | null,

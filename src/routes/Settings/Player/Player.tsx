@@ -13,9 +13,9 @@ const Player = ({ profile }: Props) => {
     const { t } = useTranslation();
 
     const {
-        subtitlesHideOtherLangsToggle,
-        secondarySubtitlesLanguageSelect,
         subtitlesLanguageSelect,
+        secondarySubtitlesLanguageSelect,
+        subtitlesHideOtherLangsToggle,
         subtitlesSizeSelect,
         subtitlesOffsetSelect,
         subtitlesTextColorInput,

@@ -41,6 +41,21 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
         return normalizeTracksLang(Array.isArray(props.extraSubtitlesTracks) ? props.extraSubtitlesTracks : []);
     }, [props.extraSubtitlesTracks]);
 
+    const allSubtitles = React.useMemo(() => {
+        return subtitlesTracks.concat(extraSubtitlesTracks);
+    }, [subtitlesTracks, extraSubtitlesTracks]);
+
+    const subtitlesLanguages = React.useMemo(() => {
+        const userLanguage = languages.toCode(props.subtitlesLanguage) ?? DEFAULT_SUBTITLES_LANGUAGE;
+        const interfaceLanguage = languages.toCode(props.interfaceLanguage) ?? DEFAULT_SUBTITLES_LANGUAGE;
+        const priorities = [LOCAL_SUBTITLES_LANGUAGE, userLanguage, interfaceLanguage];
+        const allowedLanguages = [LOCAL_SUBTITLES_LANGUAGE, languages.toCode(props.subtitlesLanguage), languages.toCode(props.secondarySubtitlesLanguage)];
+        const langs = [...new Set(allSubtitles.map(({ lang }) => lang))]
+            .filter((lang) => !props.subtitlesHideOtherLangs || allowedLanguages.includes(lang))
+            .sort((a, b) => a.localeCompare(b));
+        return sortByValues(langs, priorities);
+    }, [allSubtitles, props.subtitlesLanguage, props.secondarySubtitlesLanguage, props.subtitlesHideOtherLangs, props.interfaceLanguage]);
+
     const selectedSubtitlesLanguage = React.useMemo(() => {
         return typeof props.selectedSubtitlesTrackId === 'string' ?
             subtitlesTracks
@@ -64,28 +79,6 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                 :
                 null;
     }, [subtitlesTracks, extraSubtitlesTracks, props.selectedSubtitlesTrackId, props.selectedExtraSubtitlesTrackId]);
-
-    const allSubtitles = React.useMemo(() => {
-        const tracks = subtitlesTracks.concat(extraSubtitlesTracks);
-        const preferredLanguages = [props.subtitlesLanguage, props.secondarySubtitlesLanguage]
-            .filter((lang) => typeof lang === 'string')
-            .map((lang) => languages.toCode(lang));
-        if (!props.subtitlesHideOtherLangs || preferredLanguages.length === 0) {
-            return tracks;
-        }
-
-        const visibleLanguages = [LOCAL_SUBTITLES_LANGUAGE, selectedSubtitlesLanguage, ...preferredLanguages];
-        return tracks.filter(({ lang }) => visibleLanguages.includes(lang));
-    }, [subtitlesTracks, extraSubtitlesTracks, props.subtitlesHideOtherLangs, props.subtitlesLanguage, props.secondarySubtitlesLanguage, selectedSubtitlesLanguage]);
-
-    const subtitlesLanguages = React.useMemo(() => {
-        const userLanguage = languages.toCode(props.subtitlesLanguage) ?? DEFAULT_SUBTITLES_LANGUAGE;
-        const interfaceLanguage = languages.toCode(props.interfaceLanguage) ?? DEFAULT_SUBTITLES_LANGUAGE;
-        const priorities = [LOCAL_SUBTITLES_LANGUAGE, userLanguage, interfaceLanguage];
-        const langs = [...new Set(allSubtitles.map(({ lang }) => lang))].sort((a, b) => a.localeCompare(b));
-        return sortByValues(langs, priorities);
-    }, [allSubtitles, props.subtitlesLanguage, props.interfaceLanguage]);
-
     const subtitlesTracksForLanguage = React.useMemo(() => {
         const tracks = allSubtitles.filter(({ lang }) => lang === selectedSubtitlesLanguage);
         return sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin);
@@ -262,10 +255,10 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
 SubtitlesMenu.displayName = 'MainNavBars';
 
 SubtitlesMenu.propTypes = {
-    subtitlesHideOtherLangs: PropTypes.bool,
-    secondarySubtitlesLanguage: PropTypes.string,
     className: PropTypes.string,
     subtitlesLanguage: PropTypes.string,
+    secondarySubtitlesLanguage: PropTypes.string,
+    subtitlesHideOtherLangs: PropTypes.bool,
     interfaceLanguage: PropTypes.string,
     subtitlesTracks: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,

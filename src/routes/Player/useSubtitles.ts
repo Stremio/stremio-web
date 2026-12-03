@@ -581,9 +581,9 @@ const useSubtitles = ({
     }, [closeMenus, hasTracks, toggleSubtitlesMenu]));
 
     const menuProps = useMemo(() => ({
-        subtitlesHideOtherLangs: settings.subtitlesHideOtherLangs,
-        secondarySubtitlesLanguage: settings.secondarySubtitlesLanguage,
         subtitlesLanguage: settings.subtitlesLanguage,
+        secondarySubtitlesLanguage: settings.secondarySubtitlesLanguage,
+        subtitlesHideOtherLangs: settings.subtitlesHideOtherLangs,
         interfaceLanguage: settings.interfaceLanguage,
         subtitlesTracks: video.state.subtitlesTracks,
         selectedSubtitlesTrackId: video.state.selectedSubtitlesTrackId,
@@ -608,10 +608,10 @@ const useSubtitles = ({
         changeSize,
         selectEmbeddedTrack,
         selectExtraTrack,
-        settings.subtitlesHideOtherLangs,
         settings.interfaceLanguage,
         settings.subtitlesLanguage,
         settings.secondarySubtitlesLanguage,
+        settings.subtitlesHideOtherLangs,
         video.state.extraSubtitlesDelay,
         video.state.extraSubtitlesOffset,
         video.state.extraSubtitlesSize,
