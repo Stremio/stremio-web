@@ -93,7 +93,9 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
     }, []);
     const subtitlesLanguageOnClick = React.useCallback((event) => {
         const tracks = allSubtitles.filter(({ lang }) => lang === event.currentTarget.dataset.lang);
-        const track = sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin).shift();
+        const track = sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin)
+            .sort((a, b) => getSyncRank(a) - getSyncRank(b))
+            .shift();
 
         if (!track) {
             if (typeof props.onSubtitlesTrackSelected === 'function') {
