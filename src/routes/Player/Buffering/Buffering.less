@@ -25,32 +25,20 @@
 
     .statistics {
         position: absolute;
-        top: calc(50% + ~"min(9rem, 25% + 0.5rem)");
+        top: calc(50% + ~"min(8.5rem, 23% + 0.5rem)");
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 1rem 2rem;
+        gap: 0.25rem 1.5rem;
         max-width: 100%;
         padding: 0 1rem;
+        font-size: 0.9rem;
+        color: var(--primary-foreground-color);
+        opacity: 0.8;
         text-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.8);
 
         .stat {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.25rem;
-
-            .label {
-                font-size: 0.9rem;
-                color: var(--primary-foreground-color);
-                opacity: 0.6;
-            }
-
-            .value {
-                font-size: 1.1rem;
-                font-weight: 500;
-                color: var(--primary-foreground-color);
-            }
+            white-space: nowrap;
         }
     }
 }

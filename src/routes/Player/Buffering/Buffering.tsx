@@ -8,7 +8,6 @@ type Statistics = {
     peers: number,
     speed: number,
     downloaded: number | null,
-    completed: number | null,
 };
 
 type Props = {
@@ -45,29 +44,11 @@ const Buffering = forwardRef<HTMLDivElement, Props>(({ className, logo, progress
             {
                 statistics ?
                     <div className={styles['statistics']}>
-                        <div className={styles['stat']}>
-                            <div className={styles['label']}>{t('PLAYER_PEERS')}</div>
-                            <div className={styles['value']}>{statistics.peers}</div>
-                        </div>
-                        <div className={styles['stat']}>
-                            <div className={styles['label']}>{t('PLAYER_SPEED')}</div>
-                            <div className={styles['value']}>{`${statistics.speed} ${t('MB_S')}`}</div>
-                        </div>
+                        <div className={styles['stat']}>{`${statistics.peers} ${t('PLAYER_PEERS')}`}</div>
+                        <div className={styles['stat']}>{`${statistics.speed} ${t('MB_S')}`}</div>
                         {
                             statistics.downloaded !== null ?
-                                <div className={styles['stat']}>
-                                    <div className={styles['label']}>{t('DOWNLOADED')}</div>
-                                    <div className={styles['value']}>{`${statistics.downloaded} MB`}</div>
-                                </div>
-                                :
-                                null
-                        }
-                        {
-                            statistics.completed !== null ?
-                                <div className={styles['stat']}>
-                                    <div className={styles['label']}>{t('PLAYER_COMPLETED')}</div>
-                                    <div className={styles['value']}>{`${statistics.completed}%`}</div>
-                                </div>
+                                <div className={styles['stat']}>{`${statistics.downloaded} MB`}</div>
                                 :
                                 null
                         }
