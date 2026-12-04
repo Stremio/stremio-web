@@ -4,6 +4,7 @@ import { useCore } from 'stremio/core';
 import { interfaceLanguages, useLanguageSorting } from 'stremio/common';
 import { INTERFACE_SCALES } from 'stremio/common/CONSTANTS';
 import { normalizeInterfaceScale } from 'stremio/common/interfaceScale';
+import usePushNotifications from 'stremio/common/usePushNotifications';
 
 const useInterfaceOptions = (profile: Profile) => {
     const core = useCore();
@@ -105,12 +106,39 @@ const useInterfaceOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
+    const { supported: pushSupported, permission: pushPermission, requestPermission } = usePushNotifications();
+
+    const pushNotificationsToggle = useMemo(() => ({
+        checked: profile.settings.pushNotifications && pushPermission === 'granted',
+        disabled: pushPermission === 'denied',
+        onClick: async () => {
+            if (pushPermission === 'default') {
+                const result = await requestPermission();
+                if (result !== 'granted') return;
+            }
+
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        pushNotifications: !profile.settings.pushNotifications,
+                    }
+                }
+            });
+        }
+    }), [profile.settings, pushPermission, requestPermission]);
+
     return {
         interfaceLanguageSelect,
         interfaceThemes,
         interfaceSize,
         hideSpoilersToggle,
         gamepadSupportToggle,
+        pushSupported,
+        pushPermission,
+        pushNotificationsToggle,
     };
 };
 

@@ -125,6 +125,24 @@ importers:
       use-long-press:
         specifier: ^3.3.0
         version: 3.3.0(react@18.3.1)
+      workbox-cacheable-response:
+        specifier: ^7.4.0
+        version: 7.4.1
+      workbox-core:
+        specifier: ^7.4.0
+        version: 7.4.1
+      workbox-expiration:
+        specifier: ^7.4.0
+        version: 7.4.1
+      workbox-precaching:
+        specifier: ^7.4.0
+        version: 7.4.1
+      workbox-routing:
+        specifier: ^7.4.0
+        version: 7.4.1
+      workbox-strategies:
+        specifier: ^7.4.0
+        version: 7.4.1
       workbox-window:
         specifier: 7.4.1
         version: 7.4.1
