@@ -262,7 +262,7 @@ const useSubtitles = ({
             video.state.loaded === true &&
             video.state.buffering === false &&
             video.state.videoParams !== null) {
-            setReadyStream((readyStream) => readyStream === video.state.stream ?
+            setReadyStream((readyStream: unknown) => readyStream === video.state.stream ?
                 readyStream
                 :
                 video.state.stream);
@@ -583,7 +583,7 @@ const useSubtitles = ({
             video.state.subtitlesTracks,
             video.state.extraSubtitlesTracks,
         );
-        const selectedSource = video.state.selectedSubtitlesTrackId !== null ?
+        const selectedSource: SubtitleSource | undefined = video.state.selectedSubtitlesTrackId !== null ?
             'embedded'
             :
             video.state.selectedExtraSubtitlesTrackId !== null ?

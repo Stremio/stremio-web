@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { Avatar, BottomSheet, ModalDialog, PinCodeModal, SupporterBadge } from 'stremio/components';
+import { Avatar, BottomSheet, PinCodeModal, SupporterBadge } from 'stremio/components';
+import ModalDialog from 'stremio/components/ModalDialog';
 import { useAvatar } from 'stremio/common/useAvatar';
 import classNames from 'classnames';
 import styles from './Profile.less';
