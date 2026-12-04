@@ -85,8 +85,10 @@ const Player = () => {
     const isTorrent = typeof player.selected?.stream.infoHash === 'string' ||
         player.selected?.stream.url?.startsWith('magnet:') === true;
     const streamingServerOffline = streamingServer.settings?.type === 'Err';
-    const statistics = useStatistics(player, streamingServer);
     const video = useVideo();
+    const videoLoading = video.state.buffering || !video.state.loaded;
+    const loadingStatisticsEnabled = settings.playerLoadingStatistics === true;
+    const statistics = useStatistics(player, streamingServer, loadingStatisticsEnabled && videoLoading ? 1000 : 5000);
     const platform = usePlatform();
     const toast = useToast();
     const discord = useDiscord();
@@ -1094,12 +1096,13 @@ const Player = () => {
                     null
             }
             {
-                (video.state.buffering || !video.state.loaded) && !error ?
+                videoLoading && !error ?
                     <Buffering
                         ref={bufferingRef}
                         className={classnames(styles['layer'], styles['buffering-layer'])}
                         logo={metaItemContent?.logo}
                         progress={statistics.progress}
+                        statistics={loadingStatisticsEnabled && statisticsMenuAvailable && statistics.infoHash !== null ? statistics : null}
                     />
                     :
                     null

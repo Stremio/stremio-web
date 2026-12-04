@@ -36,7 +36,7 @@ const Settings = () => {
     const location = useLocation();
     const routeFocused = useRouteFocused();
     const profile = useProfile();
-    const ctx = useModelState({ model: 'ctx' });
+    const ctx = useModelState({ model: 'ctx', action: null });
     const streamingServer = useStreamingServer();
     const hubLayout = useMediaQuery(`(max-width: ${screenSizes.xsmall})`);
     const { groups, pages, menuGroups } = useSettingsPages();

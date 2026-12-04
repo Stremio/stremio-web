@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react';
 import { useCore } from 'stremio/core';
-import { useProfile } from 'stremio/common';
+import useProfile from 'stremio/common/useProfile';
 
 const useWelcomeSupporters = () => {
     const core = useCore();
