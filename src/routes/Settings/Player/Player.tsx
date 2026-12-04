@@ -14,6 +14,8 @@ const Player = ({ profile }: Props) => {
 
     const {
         subtitlesLanguageSelect,
+        secondarySubtitlesLanguageSelect,
+        subtitlesHideOtherLangsToggle,
         subtitlesSizeSelect,
         subtitlesOffsetSelect,
         subtitlesTextColorInput,
@@ -22,11 +24,13 @@ const Player = ({ profile }: Props) => {
         subtitlesBoldToggle,
         assSubtitlesStylingToggle,
         audioLanguageSelect,
+        secondaryAudioLanguageSelect,
         seekTimeDurationSelect,
         seekShortTimeDurationSelect,
         playInExternalPlayerSelect,
         nextVideoPopupDurationSelect,
         bingeWatchingToggle,
+        showClockToggle,
     } = usePlayerOptions(profile);
 
     return (
@@ -35,6 +39,12 @@ const Player = ({ profile }: Props) => {
                 <SubtitlesPreview settings={profile.settings} />
                 <Row rowId={'subLang'} label={t('SETTINGS_SUBTITLES_LANGUAGE')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...subtitlesLanguageSelect} />
+                </Row>
+                <Row rowId={'secondarySubLang'} label={t('SETTINGS_SECONDARY_SUBTITLES_LANGUAGE')} control={'wide'}>
+                    <MultiselectMenu className={'multiselect'} portal={true} {...secondarySubtitlesLanguageSelect} />
+                </Row>
+                <Row rowId={'subHideOtherLangs'} label={t('SETTINGS_SUBTITLES_SHOW_ONLY_PREFERRED_LANGS')}>
+                    <Toggle aria-label={t('SETTINGS_SUBTITLES_SHOW_ONLY_PREFERRED_LANGS')} {...subtitlesHideOtherLangsToggle} />
                 </Row>
                 <Row rowId={'subSize'} label={t('SETTINGS_SUBTITLES_SIZE')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...subtitlesSizeSelect} />
@@ -62,6 +72,9 @@ const Player = ({ profile }: Props) => {
                 <Row rowId={'audio'} label={t('SETTINGS_DEFAULT_AUDIO_TRACK')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...audioLanguageSelect} />
                 </Row>
+                <Row rowId={'secondaryAudio'} label={t('SETTINGS_SECONDARY_AUDIO_TRACK')} control={'wide'}>
+                    <MultiselectMenu className={'multiselect'} portal={true} {...secondaryAudioLanguageSelect} />
+                </Row>
             </Group>
             <Group title={t('SETTINGS_SECTION_CONTROLS')}>
                 <Row rowId={'seek'} label={t('SETTINGS_SEEK_KEY')} control={'wide'}>
@@ -69,6 +82,9 @@ const Player = ({ profile }: Props) => {
                 </Row>
                 <Row rowId={'seekShift'} label={t('SETTINGS_SEEK_KEY_SHIFT')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...seekShortTimeDurationSelect} />
+                </Row>
+                <Row rowId={'clock'} label={t('SETTINGS_PLAYER_SHOW_CLOCK')}>
+                    <Toggle aria-label={t('SETTINGS_PLAYER_SHOW_CLOCK')} {...showClockToggle} />
                 </Row>
             </Group>
             <Group title={t('SETTINGS_SECTION_AUTO_PLAY')}>

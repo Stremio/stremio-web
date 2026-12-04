@@ -75,6 +75,8 @@ type UseSubtitlesArgs = {
 
 type SubtitlesMenuProps = {
     subtitlesLanguage: string | null,
+    secondarySubtitlesLanguage: string | null,
+    subtitlesHideOtherLangs: boolean,
     interfaceLanguage: string,
     subtitlesTracks: SubtitleTrack[],
     selectedSubtitlesTrackId: string | null,
