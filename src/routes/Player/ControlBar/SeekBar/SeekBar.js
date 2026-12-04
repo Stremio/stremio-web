@@ -34,7 +34,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
     const showEndTime = timeDisplayMode === 'end' && canShowEndTime;
     const now = useNow(showEndTime, 1000);
     const timeFormatter = React.useMemo(() => new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', minute: '2-digit' }), [i18n.language]);
-    const endTime = showEndTime ? timeFormatter.format(now + Math.max(0, remainingTime)) : null;
+    const endTimeLabel = showEndTime ? t('PLAYER_CLOCK_ENDS_AT').replace('%s', timeFormatter.format(now + Math.max(0, remainingTime))) : null;
     const cycleTimeDisplay = () => {
         setTimeDisplayMode((mode) => {
             if (mode === 'duration') return 'remaining';
@@ -140,9 +140,9 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                 <div className={styles['live-action']}>
                     {seekable && (behindLive || paused) && <Button className={styles['go-live']} role={'button'} onClick={goLive}>{t('PLAYER_GO_LIVE', { defaultValue: 'Go live' })}</Button>}
                 </div>
-                : <Button onClick={cycleTimeDisplay} tabIndex={-1} title={endTime !== null ? t('PLAYER_CLOCK_ENDS_AT').replace('%s', endTime) : undefined}>
-                    <div className={styles['label']}>
-                        {endTime !== null ? <bdi>{endTime}</bdi> :
+                : <Button onClick={cycleTimeDisplay} tabIndex={-1}>
+                    <div className={classnames(styles['label'], { [styles['end-time']]: endTimeLabel !== null })}>
+                        {endTimeLabel !== null ? <bdi>{endTimeLabel}</bdi> :
                             timeDisplayMode === 'remaining' && duration !== null && !isNaN(duration) ? formatTime(remainingTime, '-') : formatTime(duration)}
                     </div>
                 </Button>}
