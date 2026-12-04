@@ -15,13 +15,14 @@ type Props = {
     selected: boolean,
     delay: number | null,
     success: boolean,
+    compact?: boolean,
     onSelect: (track: SubtitleTrack) => void,
 };
 
 const hasValidLabel = (label?: string | null): label is string => typeof label === 'string' && label.length > 0 && !label.startsWith('http');
 const ASS_BADGE = 'ASS';
 
-const SubtitleVariant = ({ track, selected, delay, success, onSelect }: Props) => {
+const SubtitleVariant = ({ track, selected, delay, success, compact = false, onSelect }: Props) => {
     const { t } = useTranslation();
     const toast = useToast();
     const buttonRef = useRef<HTMLElement>(null);
@@ -62,21 +63,32 @@ const SubtitleVariant = ({ track, selected, delay, success, onSelect }: Props) =
             ref={buttonRef}
             title={hoverTitle}
             onClick={onSelectClick}
-            className={classNames(styles['variant-option'], { 'selected': selected, [styles['success']]: success && best })}
+            className={classNames(styles['variant-option'], { 'selected': selected, [styles['success']]: success && best, [styles['compact']]: compact })}
         >
-            <div className={styles['info']}>
-                <div className={styles['variant-title']}>
-                    <div className={styles['variant-label']}>
-                        {variantLabel}
+            {
+                compact ?
+                    <div className={styles['line']}>
+                        <div className={styles['variant-source']}>
+                            {t(track.origin ?? '')}
+                        </div>
+                        {best && offset ? <div className={styles['variant-offset']}>{formatOffset(offset)}</div> : null}
+                        {best ? <div className={styles['best-badge']}>{t('PLAYER_SUBTITLES_AUTO_SYNC_BEST')}</div> : null}
                     </div>
-                    {best ? <div className={styles['best-badge']}>{t('PLAYER_SUBTITLES_AUTO_SYNC_BEST')}</div> : null}
-                    {track.ass ? <div className={styles['ass-badge']}>{ASS_BADGE}</div> : null}
-                </div>
-                <div className={styles['variant-origin']}>
-                    {best && offset ? <span className={styles['variant-offset']}>{formatOffset(offset)} · </span> : null}
-                    {t(track.origin ?? '')}
-                </div>
-            </div>
+                    :
+                    <div className={styles['info']}>
+                        <div className={styles['variant-title']}>
+                            <div className={styles['variant-label']}>
+                                {variantLabel}
+                            </div>
+                            {best ? <div className={styles['best-badge']}>{t('PLAYER_SUBTITLES_AUTO_SYNC_BEST')}</div> : null}
+                            {track.ass ? <div className={styles['ass-badge']}>{ASS_BADGE}</div> : null}
+                        </div>
+                        <div className={styles['variant-origin']}>
+                            {best && offset ? <span className={styles['variant-offset']}>{formatOffset(offset)} · </span> : null}
+                            {t(track.origin ?? '')}
+                        </div>
+                    </div>
+            }
             {selected ? <div className={styles['icon']} /> : null}
             {!track.embedded &&
                 <ContextMenu on={triggers} autoClose={true} lock={'bottom'}>
