@@ -1,0 +1,69 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+.sync-button {
+    display: flex;
+    flex: 1 1 8rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border: var(--focus-outline-size) solid var(--accent-background-color);
+    border-radius: 2rem;
+    background-color: var(--accent-background-color);
+    color: var(--accent-foreground-color);
+    font-weight: 600;
+    transition: filter 0.1s ease-out;
+
+    &:hover {
+        filter: brightness(1.15);
+    }
+
+    .icon {
+        flex: none;
+        width: 1.2rem;
+        height: 1.2rem;
+        fill: currentColor;
+    }
+
+    .label {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &.preparing {
+        border-color: transparent;
+        background-color: var(--surface-background-color);
+        background-image: linear-gradient(
+            90deg,
+            transparent 25%,
+            color-mix(in srgb, var(--accent-background-color) 30%, transparent) 50%,
+            transparent 75%
+        );
+        background-size: 200% 100%;
+        color: var(--foreground-color-secondary);
+        animation: sync-button-preparing 1.6s ease-in-out infinite;
+
+        &:global(.disabled) {
+            opacity: 1;
+        }
+    }
+}
+
+@keyframes sync-button-preparing {
+    from {
+        background-position: 150% 0;
+    }
+
+    to {
+        background-position: -50% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sync-button.preparing {
+        animation: none;
+    }
+}

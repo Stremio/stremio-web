@@ -20,11 +20,35 @@ type SelectedStream = Stream & {
 
 type Subtitle = {
     id: string,
+    addonSubtitleId?: string,
     lang: string,
     origin?: string,
     url?: string | null,
     fallbackUrl?: string | null,
     label?: string | null,
+    subGroup?: number | null,
+    subGroupOffset?: number | null,
+};
+
+type SupporterSubtitles = {
+    ready: boolean,
+    autoSync: {
+        requestId: number,
+        result: Loadable<{
+            matchedCount: number,
+            offsetCount: number,
+            matchedOffsetMs?: number,
+        }>,
+    } | null,
+};
+
+type SupporterSubtitlesAutoSyncArgs = {
+    subtitlesLanguage?: string,
+    subtitlesDisabled?: boolean,
+    addonTransportUrl?: string,
+    subtitleId?: string,
+    subtitleUrl?: string,
+    subtitleBody?: string,
 };
 
 type SeriesInfo = {
@@ -71,11 +95,12 @@ type Player = {
     libraryItem: LibraryItemPlayer | null,
     metaItem: Loadable<MetaItemPlayer> | null,
     nextVideo: VideoPlayer | null,
+    supporterSubtitles: SupporterSubtitles,
     selected: {
         stream: SelectedStream,
         metaRequest: ResourceRequest,
         streamRequest: ResourceRequest,
-        subtitlesPath: ResourceRequestPath,
+        subtitlesPath: ResourceRequestPath | null,
     } | null,
     stream: Loadable<SelectedStream> | null,
     seriesInfo: SeriesInfo | null,

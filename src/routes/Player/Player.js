@@ -72,7 +72,7 @@ const Player = () => {
         return queryParams.has('forceTranscoding');
     }, [queryParams]);
     const profile = useProfile();
-    const [player, videoParamsChanged, streamStateChanged, timeChanged, seek, pausedChanged, ended, nextVideo] = usePlayer(urlParams);
+    const [player, videoParamsChanged, streamStateChanged, timeChanged, seek, pausedChanged, ended, nextVideo, syncSubtitles] = usePlayer(urlParams);
     const [settings] = useSettings();
     const streamingServer = useStreamingServer();
     const isTorrent = typeof player.selected?.stream.infoHash === 'string' ||
@@ -209,11 +209,15 @@ const Player = () => {
         selectedExtraSubtitleTrackId,
         subtitlesMenuProps,
         liveSyncMenuProps,
+        subtitlesLoading,
     } = useSubtitles({
         player,
         video,
         settings,
+        addons: profile.addons,
+        hasPremium: profile.hasPremium,
         streamStateChanged,
+        syncSubtitles,
         menusOpen,
         closeMenus,
         closeSubtitlesMenu,
@@ -1153,6 +1157,7 @@ const Player = () => {
                 muted={video.state.muted}
                 playbackSpeed={video.state.playbackSpeed}
                 subtitlesTracks={allSubtitleTracks}
+                subtitlesLoading={subtitlesLoading}
                 audioTracks={video.state.audioTracks}
                 metaItem={player.metaItem}
                 nextVideo={isEpg ? null : player.nextVideo}

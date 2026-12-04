@@ -3,12 +3,15 @@
 const React = require('react');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
-const { languages, useProfile } = require('stremio/common');
+const { languages } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
 const { Button } = require('stremio/components');
+const { getSyncRank } = require('../subtitleSync');
 const styles = require('./styles');
 const { t } = require('i18next');
+const { default: AutoSync } = require('./AutoSync');
 const { default: Stepper } = require('./Stepper');
+const { default: SyncButton } = require('./SyncButton');
 const { default: SubtitleVariant } = require('./SubtitleVariant');
 const { snapSubtitleDelay, SUBTITLES_DELAY_STEP_MS } = require('../subtitleDelay');
 
@@ -33,8 +36,6 @@ const sortByValues = (items, values, getValue = (item) => item) => items.sort((a
 });
 
 const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
-    const profile = useProfile();
-
     const subtitlesTracks = React.useMemo(() => {
         return normalizeTracksLang(Array.isArray(props.subtitlesTracks) ? props.subtitlesTracks : []);
     }, [props.subtitlesTracks]);
@@ -84,14 +85,17 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
 
     const subtitlesTracksForLanguage = React.useMemo(() => {
         const tracks = allSubtitles.filter(({ lang }) => lang === selectedSubtitlesLanguage);
-        return sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin);
+        return sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin)
+            .sort((a, b) => getSyncRank(a) - getSyncRank(b));
     }, [allSubtitles, selectedSubtitlesLanguage]);
     const onMouseDown = React.useCallback((event) => {
         event.nativeEvent.subtitlesMenuClosePrevented = true;
     }, []);
     const subtitlesLanguageOnClick = React.useCallback((event) => {
         const tracks = allSubtitles.filter(({ lang }) => lang === event.currentTarget.dataset.lang);
-        const track = sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin).shift();
+        const track = sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin)
+            .sort((a, b) => getSyncRank(a) - getSyncRank(b))
+            .shift();
 
         if (!track) {
             if (typeof props.onSubtitlesTrackSelected === 'function') {
@@ -121,6 +125,13 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             }
         }
     }, [props.onSubtitlesTrackSelected, props.onExtraSubtitlesTrackSelected]);
+    const autoSyncState = props.autoSync ? props.autoSync.state : null;
+    const previousAutoSyncState = React.useRef(autoSyncState);
+    const [autoSyncSucceeded, setAutoSyncSucceeded] = React.useState(false);
+    React.useEffect(() => {
+        setAutoSyncSucceeded(previousAutoSyncState.current === 'syncing' && autoSyncState === 'synced');
+        previousAutoSyncState.current = autoSyncState;
+    }, [autoSyncState]);
     const onSubtitlesDelayChanged = React.useCallback((value) => {
         if (typeof props.selectedExtraSubtitlesTrackId === 'string') {
             if (props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay)) {
@@ -175,21 +186,20 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                                 null
                         }
                     </Button>
-                    {subtitlesLanguages.map((lang, index) => (
-                        <Button key={index} title={languages.label(lang)} className={classnames(styles['language-option'], { 'selected': selectedSubtitlesLanguage === lang })} data-lang={lang} onClick={subtitlesLanguageOnClick}>
-                            <div className={styles['language-label']}>
-                                {
-                                    lang === 'local' ? t('LOCAL') : languages.label(lang)
-                                }
-                            </div>
-                            {
-                                selectedSubtitlesLanguage === lang ?
-                                    <div className={styles['icon']} />
-                                    :
-                                    null
-                            }
-                        </Button>
-                    ))}
+                    {subtitlesLanguages.map((lang, index) => {
+                        const selected = selectedSubtitlesLanguage === lang;
+
+                        return (
+                            <Button key={index} title={languages.label(lang)} className={classnames(styles['language-option'], { 'selected': selected })} data-lang={lang} onClick={subtitlesLanguageOnClick}>
+                                <div className={styles['language-label']}>
+                                    {
+                                        lang === 'local' ? t('LOCAL') : languages.label(lang)
+                                    }
+                                </div>
+                                {selected ? <div className={styles['icon']} /> : null}
+                            </Button>
+                        );
+                    })}
                 </div>
             </div>
             <div className={styles['variants-container']}>
@@ -197,11 +207,13 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                 {
                     subtitlesTracksForLanguage.length > 0 ?
                         <div className={styles['variants-list']}>
-                            {subtitlesTracksForLanguage.map((track, index) => (
+                            {subtitlesTracksForLanguage.map((track) => (
                                 <SubtitleVariant
-                                    key={index}
+                                    key={track.id}
                                     track={track}
                                     selected={props.selectedSubtitlesTrackId === track.id || props.selectedExtraSubtitlesTrackId === track.id}
+                                    delay={props.extraSubtitlesDelay}
+                                    success={autoSyncSucceeded}
                                     onSelect={subtitlesTrackOnSelect}
                                 />
                             ))}
@@ -218,10 +230,34 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                 <div className={styles['settings-header']}>{t('PLAYER_SUBTITLES_SETTINGS')}</div>
                 <div className={styles['settings-list']}>
                     {
-                        typeof props.selectedExtraSubtitlesTrackId === 'string'
-                            && props.hasExtraSubtitlesPreview
-                            && profile.hasPremium ?
-                            <Button className={styles['button-container']} onClick={props.onOpenLiveSync}>{t('SUBTITLES_LIVE_SYNC_SHORT')}</Button>
+                        props.autoSync || props.liveSync ?
+                            <div className={styles['sync-actions']}>
+                                {
+                                    props.autoSync ?
+                                        <AutoSync {...props.autoSync} success={autoSyncSucceeded} />
+                                        :
+                                        null
+                                }
+                                {
+                                    props.liveSync ?
+                                        <SyncButton
+                                            icon={'hourglass'}
+                                            label={t('SUBTITLES_LIVE_SYNC_SHORT')}
+                                            title={t('SUBTITLES_LIVE_SYNC_SHORT')}
+                                            preparing={props.liveSync === 'preparing'}
+                                            disabled={props.liveSync === 'disabled'}
+                                            onClick={props.onOpenLiveSync}
+                                        />
+                                        :
+                                        null
+                                }
+                            </div>
+                            :
+                            null
+                    }
+                    {
+                        props.liveSync === 'ready' ?
+                            null
                             :
                             <Stepper
                                 accelerate
@@ -288,14 +324,16 @@ SubtitlesMenu.propTypes = {
         embedded: PropTypes.bool,
         local: PropTypes.bool,
         exclusive: PropTypes.bool,
+        subGroup: PropTypes.number,
+        subGroupOffset: PropTypes.number,
         ass: PropTypes.bool
     })),
     selectedExtraSubtitlesTrackId: PropTypes.string,
     extraSubtitlesOffset: PropTypes.number,
     extraSubtitlesDelay: PropTypes.number,
     extraSubtitlesSize: PropTypes.number,
-    hasExtraSubtitlesPreview: PropTypes.bool,
     assSubtitlesStylingActive: PropTypes.bool,
+    liveSync: PropTypes.oneOf(['ready', 'preparing', 'disabled']),
     onSubtitlesTrackSelected: PropTypes.func,
     onExtraSubtitlesTrackSelected: PropTypes.func,
     onSubtitlesOffsetChanged: PropTypes.func,
@@ -304,6 +342,10 @@ SubtitlesMenu.propTypes = {
     onExtraSubtitlesDelayChanged: PropTypes.func,
     onExtraSubtitlesSizeChanged: PropTypes.func,
     onOpenLiveSync: PropTypes.func,
+    autoSync: PropTypes.shape({
+        state: PropTypes.oneOf(['preparing', 'idle', 'syncing', 'synced', 'in-sync', 'no-match', 'error']).isRequired,
+        onClick: PropTypes.func.isRequired,
+    }),
 };
 
 module.exports = SubtitlesMenu;
