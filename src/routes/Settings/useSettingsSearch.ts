@@ -89,6 +89,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 row(PAGES.PLAYER, 'audio', t('SETTINGS_DEFAULT_AUDIO_TRACK'), 'language dub'),
                 row(PAGES.PLAYER, 'seek', t('SETTINGS_SEEK_KEY'), 'skip'),
                 row(PAGES.PLAYER, 'seekShift', t('SETTINGS_SEEK_KEY_SHIFT'), 'skip'),
+                row(PAGES.PLAYER, 'clock', t('SETTINGS_PLAYER_SHOW_CLOCK'), 'time hour'),
                 row(PAGES.PLAYER, 'auto', t('AUTO_PLAY'), 'binge'),
                 row(PAGES.PLAYER, 'popup', t('SETTINGS_NEXT_VIDEO_POPUP_DURATION'), 'binge'),
                 ...(canConfigurePlayerLandscapeLock(platform, profile.settings) ? [

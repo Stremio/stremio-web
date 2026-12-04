@@ -30,14 +30,14 @@ importers:
         specifier: 5.2.0
         version: 5.2.0
       '@stremio/stremio-core-web':
-        specifier: 0.68.0
-        version: 0.68.0
+        specifier: 0.69.4
+        version: 0.69.4
       '@stremio/stremio-icons':
         specifier: 5.18.0
         version: 5.18.0
       '@stremio/stremio-video':
-        specifier: 0.1.1
-        version: 0.1.1
+        specifier: 0.3.0
+        version: 0.3.0
       '@stremio/themes':
         specifier: 2.0.2
         version: 2.0.2
@@ -1499,14 +1499,14 @@ packages:
   '@stremio/stremio-colors@5.2.0':
     resolution: {integrity: sha512-dYlPgu9W/H7c9s1zmW5tiDnRenaUa4Hg1QCyOg1lhOcgSfM/bVTi5nnqX+IfvGTTUNA0zgzh8hI3o3miwnZxTg==}
 
-  '@stremio/stremio-core-web@0.68.0':
-    resolution: {integrity: sha512-wn9R6vgdVYsjJiAEf2cez5vZq9y1kenDYnHuEGyL3N5ZHcLl1p6pkbdBzXOCeDOMPW0UChzrzAdqU68ZadFYOw==}
+  '@stremio/stremio-core-web@0.69.4':
+    resolution: {integrity: sha512-N58mMEbVYuY5LZvGWUCCH3snX8bVUY3CcGwdbncN/E6PrKOvngyZU9m379Mr4rFA+XWluKnwl3z0DqwR3+yibA==}
 
   '@stremio/stremio-icons@5.18.0':
     resolution: {integrity: sha512-Hll2y0Yb/3dkBdW8DE36QBy2jo65+OcklJ8mrBCSMjpyNOiN4GeAvnHoAazRZZc9nLssChGZdExtYHCUQCZp1g==}
 
-  '@stremio/stremio-video@0.1.1':
-    resolution: {integrity: sha512-G/Bz2TS9aoOkBVVIRJ+vv63Ya+BkxRIQBJj6jJAGpylli2XX3Wc8U7vNgWuVAR2HkIDdahhiUbLXCE1ZqGR00w==}
+  '@stremio/stremio-video@0.3.0':
+    resolution: {integrity: sha512-YlhWOf0Mxl6eNmTRGtRedV4881Fcn9+kS/Qs9sLqm3CACc0ZJnkkCJZMl/KqP+ou26YyP6zUWkseM4l3MZG9Og==}
 
   '@stremio/themes@2.0.2':
     resolution: {integrity: sha512-KViJRkfeglbx+OMBjLs4TpFkC+DFSqsXEUK2YSiY0iDMG/GM/CiAoWsrcqnLdoouz/gLUmUZpoWk2N/I9TbZ8Q==}
@@ -6678,13 +6678,13 @@ snapshots:
 
   '@stremio/stremio-colors@5.2.0': {}
 
-  '@stremio/stremio-core-web@0.68.0':
+  '@stremio/stremio-core-web@0.69.4':
     dependencies:
       '@babel/runtime': 7.24.1
 
   '@stremio/stremio-icons@5.18.0': {}
 
-  '@stremio/stremio-video@0.1.1':
+  '@stremio/stremio-video@0.3.0':
     dependencies:
       '@stremio/libass-wasm': https://github.com/Stremio/JavascriptSubtitlesOctopus/releases/download/v4.2.7/stremio-libass-wasm-4.2.7.tgz
       buffer: 6.0.3
