@@ -20,7 +20,7 @@ const getLoadingProgress = (infoHash: string | null, statistics: Statistics | nu
     return Math.min(99, peerScore + downloadedScore + speedScore);
 };
 
-const useStatistics = (player: Player, streamingServer: StreamingServer) => {
+const useStatistics = (player: Player, streamingServer: StreamingServer, interval = 5000) => {
     const core = useCore();
     const stream = player.stream?.type === 'Ready' ? player.stream.content : null;
     const infoHash = stream?.infoHash ?? null;
@@ -48,15 +48,16 @@ const useStatistics = (player: Player, streamingServer: StreamingServer) => {
         };
 
         requestStatistics();
-        const interval = window.setInterval(requestStatistics, 5000);
+        const timer = window.setInterval(requestStatistics, interval);
 
-        return () => window.clearInterval(interval);
-    }, [core.transport, fileIdx, infoHash]);
+        return () => window.clearInterval(timer);
+    }, [core.transport, fileIdx, infoHash, interval]);
 
     return {
         infoHash,
         peers: statistics?.peers ?? 0,
         speed: statistics ? Number((statistics.downloadSpeed / 1000 / 1000).toFixed(2)) : 0,
+        downloaded: statistics ? Number((statistics.downloaded / 1000 / 1000).toFixed(1)) : null,
         completed: typeof statistics?.streamProgress === 'number' ? Number((statistics.streamProgress * 100).toFixed(2)) : null,
         progress: getLoadingProgress(infoHash, statistics),
     };
