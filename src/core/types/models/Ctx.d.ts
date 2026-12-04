@@ -65,6 +65,7 @@ type Settings = {
     supportersWelcomeDismissed: string | null,
     appearance: AppearanceSettings,
     boardSpotlight: BoardSpotlight,
+    audioDeviceDelays?: Record<string, number>,
 };
 
 type AppearanceSettings = {
