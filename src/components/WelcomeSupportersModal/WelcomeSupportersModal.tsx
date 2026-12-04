@@ -8,7 +8,7 @@ import classnames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Button } from 'stremio/components';
-import { useProfile } from 'stremio/common';
+import useProfile from 'stremio/common/useProfile';
 import { useRouteActive } from 'stremio/common/useRouteFocused';
 import useWelcomeSupporters from './useWelcomeSupporters';
 import { Welcome, Appearance, Profiles, OrganizeContent, Cinemeta, IntroOutro, Downloads, Streams, AllSet } from './steps';
