@@ -6,7 +6,7 @@ import { Button } from 'stremio/components';
 import styles from './Chip.less';
 
 type Props = {
-    label: string,
+    label: React.ReactNode,
     value: string,
     active: boolean,
     type: 'category' | 'chip',
