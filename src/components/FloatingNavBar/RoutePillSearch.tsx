@@ -85,9 +85,9 @@ const RoutePillSearch = ({ query, searching, containerRef }: Props) => {
                         <div className={styles['search-dropdown-section']}>
                             <div className={styles['search-dropdown-header']}>
                                 <span className={styles['search-dropdown-title']}>{t('STREMIO_TV_SEARCH_HISTORY_TITLE')}</span>
-                                <button className={styles['search-dropdown-clear']} onClick={searchHistory.clear}>
+                                <Button className={styles['search-dropdown-clear']} onClick={searchHistory.clear}>
                                     {t('CLEAR_HISTORY')}
-                                </button>
+                                </Button>
                             </div>
                             <div className={styles['search-history']}>
                                 {searchHistory.items.slice(0, 8).map(({ query, deepLinks }, index) => (
