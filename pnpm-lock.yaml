@@ -117,8 +117,8 @@ importers:
         specifier: github:Stremio/spatial-navigation#64871b1422466f5f45d24ebc8bbd315b2ebab6a6
         version: https://codeload.github.com/Stremio/spatial-navigation/tar.gz/64871b1422466f5f45d24ebc8bbd315b2ebab6a6
       stremio-translations:
-        specifier: github:Stremio/stremio-translations#6116ca84e32a38d5ffece5d7ee0982366a5454d0
-        version: https://codeload.github.com/Stremio/stremio-translations/tar.gz/6116ca84e32a38d5ffece5d7ee0982366a5454d0
+        specifier: github:Stremio/stremio-translations#792d3a36efb7f5eaa550d4c18451f139075e8559
+        version: https://codeload.github.com/Stremio/stremio-translations/tar.gz/792d3a36efb7f5eaa550d4c18451f139075e8559
       url:
         specifier: 0.11.4
         version: 0.11.4
@@ -4589,9 +4589,9 @@ packages:
     resolution: {integrity: sha512-eLoXW/DHyl62zxY4SCaIgnRhuMr6ri4juEYARS8E6sCEqzKpOiE521Ucofdx+KnDZl5xmvGYaaKCk5FEOxJCoQ==}
     engines: {node: '>= 0.4'}
 
-  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/6116ca84e32a38d5ffece5d7ee0982366a5454d0:
-    resolution: {gitHosted: true, integrity: sha512-fj7aO3Nn2rrPeWZd4SFTjg6dJl8co3v0/s5mEI1YQ31MIksyDZw6toMsy3xhubEcETTIr2Rcdkt7O4isJJETwQ==, tarball: https://codeload.github.com/Stremio/stremio-translations/tar.gz/6116ca84e32a38d5ffece5d7ee0982366a5454d0}
-    version: 1.58.0
+  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/792d3a36efb7f5eaa550d4c18451f139075e8559:
+    resolution: {gitHosted: true, integrity: sha512-kKTNQ29yvK4/NlWufvec8cVvQtSZGzSyfqASbA2N4O4Y7zNZ0gdmCnzpjvVQpeeRbc6qDXZPt/FltH1adAt4wA==, tarball: https://codeload.github.com/Stremio/stremio-translations/tar.gz/792d3a36efb7f5eaa550d4c18451f139075e8559}
+    version: 1.60.0
 
   string-length@4.0.2:
     resolution: {integrity: sha512-+l6rNN5fYHNhZZy41RXsYptCjA2Igmq4EG7kZAYFQI1E1VTXarr6ZPXBg6eq7Y6eK4FEhY6AJlyuFIb/v/S0VQ==}
@@ -10311,7 +10311,7 @@ snapshots:
       es-errors: 1.3.0
       internal-slot: 1.1.0
 
-  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/6116ca84e32a38d5ffece5d7ee0982366a5454d0: {}
+  stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/792d3a36efb7f5eaa550d4c18451f139075e8559: {}
 
   string-length@4.0.2:
     dependencies:
