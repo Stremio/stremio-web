@@ -10,7 +10,7 @@
     flex: none;
     min-width: 0;
     border-radius: var(--border-radius);
-    background: var(--overlay-color);
+    background: var(--surface-background-color);
 }
 
 .filter-row {
@@ -23,7 +23,7 @@
     text-align: start;
 
     & + & {
-        border-top: 1px solid var(--overlay-color);
+        border-top: 1px solid var(--surface-background-color);
     }
 
     > svg {
@@ -41,20 +41,23 @@
     gap: 0.3rem;
     min-width: 0;
     overflow-wrap: anywhere;
+    color: var(--foreground-color-primary);
 }
 
 .filter-label,
 .description {
     font-size: 0.85rem;
+    color: var(--foreground-color-primary);
     opacity: 0.55;
 }
 
 .value {
     font-size: 1.1rem;
     font-weight: 500;
+    color: var(--foreground-color-primary);
 
     &.active {
-        color: var(--primary-accent-color);
+        color: var(--accent-background-color);
     }
 }
 

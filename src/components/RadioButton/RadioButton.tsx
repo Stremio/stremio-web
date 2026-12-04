@@ -12,9 +12,10 @@ type Props = {
     ariaLabel?: string;
     onChange?: (checked: boolean) => void;
     error?: string;
+    toggleable?: boolean;
 };
 
-const RadioButton = ({ disabled, selected, className, label, ariaLabel, onChange, error }: Props) => {
+const RadioButton = ({ disabled, selected, className, label, ariaLabel, onChange, error, toggleable }: Props) => {
 
     const handleSelect = useCallback(({ target }: ChangeEvent<HTMLInputElement>) => {
         if (!disabled && onChange) {
@@ -22,12 +23,18 @@ const RadioButton = ({ disabled, selected, className, label, ariaLabel, onChange
         }
     }, [disabled, onChange]);
 
+    const handleClick = useCallback(() => {
+        if (!disabled && onChange && selected) {
+            onChange(!toggleable);
+        }
+    }, [disabled, onChange, toggleable, selected]);
+
     const onKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
         if ((event.key === 'Enter' || event.key === ' ') && !disabled) {
             event.preventDefault();
-            onChange && onChange(!selected);
+            onChange && onChange(toggleable ? !selected : true);
         }
-    }, [disabled, selected, onChange]);
+    }, [disabled, selected, onChange, toggleable]);
 
     return (
         <div className={classNames(styles['radio-button'], className)}>
@@ -51,7 +58,7 @@ const RadioButton = ({ disabled, selected, className, label, ariaLabel, onChange
                         checked={selected}
                         disabled={disabled}
                         onChange={handleSelect}
-                        onClick={selected ? () => onChange?.(true) : undefined}
+                        onClick={selected ? handleClick : undefined}
                         tabIndex={-1}
                         aria-hidden={true}
                         className={styles['input']}

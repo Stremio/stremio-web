@@ -3,6 +3,7 @@
 import React, { useCallback, useContext, useState } from 'react';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
+import { SupporterBadge } from 'stremio/components';
 import SearchHitContext from '../../SearchHitContext';
 import styles from './Row.less';
 
@@ -15,10 +16,11 @@ type Props = {
     control?: 'wide' | 'scale',
     variant?: 'thin' | 'end' | 'keys',
     stackOnPhone?: boolean,
+    supporters?: boolean,
     children?: React.ReactNode,
 };
 
-const Row = ({ className, rowId, label, description, icon, control, variant, stackOnPhone, children }: Props) => {
+const Row = ({ className, rowId, label, description, icon, control, variant, stackOnPhone, supporters, children }: Props) => {
     const hit = useContext(SearchHitContext) === rowId && rowId !== undefined;
     const [focused, setFocused] = useState(false);
 
@@ -46,7 +48,10 @@ const Row = ({ className, rowId, label, description, icon, control, variant, sta
                                 <Icon className={styles['icon']} name={icon} />
                         }
                         <div className={styles['text']}>
-                            <div className={styles['label']}>{label}</div>
+                            <div className={styles['label']}>
+                                {label}
+                                {supporters ? <SupporterBadge size={'icon-only'} className={styles['supporters-badge']} /> : null}
+                            </div>
                             {
                                 description &&
                                     <p className={styles['description']}>{description}</p>

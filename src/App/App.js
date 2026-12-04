@@ -3,18 +3,19 @@
 require('spatial-navigation-polyfill');
 const React = require('react');
 const { useTranslation } = require('react-i18next');
-const { createPath, useLocation, useNavigate } = require('react-router');
+const { useNavigate, useLocation, createPath } = require('react-router');
+const { default: themes } = require('stremio/themes');
 const { useCore } = require('stremio/core');
 const { Routes, useGoBack } = require('stremio-router');
 const { Chromecast, ServicesProvider, GamepadProvider } = require('stremio/services');
 const { FullscreenProvider, ToastProvider, TooltipProvider, ShortcutsProvider, DiscordProvider, CONSTANTS, useBinaryState, useProfile, withCoreSuspender, usePlatform } = require('stremio/common');
-const ServicesToaster = require('./ServicesToaster');
 const SearchParamsHandler = require('./SearchParamsHandler');
 const DeepLinkHandler = require('./DeepLinkHandler');
 const { default: ShellOpenHandler } = require('./ShellOpenHandler');
 const { default: UpdaterBanner } = require('./UpdaterBanner');
 const { default: ShortcutsModal } = require('./ShortcutsModal');
 const { default: GamepadModal } = require('./GamepadModal');
+const { default: ProfileSessionGate } = require('./ProfileSessionGate');
 const { default: useInterfaceScale } = require('./useInterfaceScale');
 const styles = require('./styles');
 
@@ -109,6 +110,12 @@ const App = () => {
             i18n.changeLanguage(profile.settings.interfaceLanguage);
         }
 
+        if (typeof profile.settings?.interfaceTheme === 'string') {
+            themes.set(profile.settings.interfaceTheme);
+            const theme = themes.list().find(({ manifest }) => manifest.id === profile.settings.interfaceTheme);
+            document.documentElement.setAttribute('data-color-scheme', theme?.manifest.scheme ?? 'dark');
+        }
+
         if (typeof profile.settings?.gamepadSupport === 'boolean') {
             setGamepadSupportEnabled(profile.settings.gamepadSupport);
         }
@@ -156,6 +163,16 @@ const App = () => {
             });
         };
 
+        if (window.stremio_server_ipc_key) {
+            core.transport.dispatch({
+                action: 'StreamingServer',
+                args: {
+                    action: 'SetIpcKey',
+                    args: window.stremio_server_ipc_key,
+                },
+            });
+        }
+
         onWindowFocus();
         window.addEventListener('focus', onWindowFocus);
 
@@ -178,12 +195,13 @@ const App = () => {
                                     {
                                         gamepadModalOpen && <GamepadModal onClose={closeGamepadModal}/>
                                     }
-                                    <ServicesToaster />
                                     <SearchParamsHandler />
                                     <DeepLinkHandler />
                                     <ShellOpenHandler />
                                     <UpdaterBanner className={styles['updater-banner-container']} />
-                                    <ProtectedRoutes />
+                                    <ProfileSessionGate>
+                                        <ProtectedRoutes />
+                                    </ProfileSessionGate>
                                 </DiscordProvider>
                             </FullscreenProvider>
                         </ShortcutsProvider>

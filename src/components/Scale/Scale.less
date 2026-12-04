@@ -1,5 +1,3 @@
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
-
 @track-height: 1.7rem;
 @thumb-size: 1.2rem;
 @thumb-inset: calc((@track-height - @thumb-size) / 2);
@@ -33,7 +31,7 @@
                 height: @thumb-size;
                 margin-left: calc(@thumb-size / -2);
                 border-radius: 50%;
-                outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+                outline: var(--focus-outline-size) solid var(--foreground-color-primary);
                 outline-offset: 2px;
             }
         }
@@ -41,6 +39,7 @@
         .label {
             font-size: 0.8rem;
             font-weight: 500;
+            color: var(--foreground-color-primary);
             opacity: 0.5;
         }
 
@@ -57,7 +56,7 @@
         right: calc(50% / var(--count) - @track-height / 2);
         height: @track-height;
         border-radius: @track-height;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         overflow: hidden;
         pointer-events: none;
 
@@ -68,7 +67,7 @@
             left: 0;
             width: calc(@step + @track-height);
             border-radius: @track-height;
-            background-color: var(--primary-accent-color);
+            background-color: var(--accent-background-color);
             transition: width 0.1s ease-in-out;
         }
 
@@ -86,7 +85,8 @@
                 width: @dot-size;
                 height: @dot-size;
                 border-radius: 50%;
-                background-color: @color-surface-light5-20;
+                background-color: var(--foreground-color-primary);
+                opacity: 0.2;
             }
         }
 
@@ -97,7 +97,7 @@
             width: @thumb-size;
             height: @thumb-size;
             border-radius: 50%;
-            background-color: var(--primary-foreground-color);
+            background-color: var(--accent-foreground-color);
             transition: left 0.1s ease-in-out;
         }
     }

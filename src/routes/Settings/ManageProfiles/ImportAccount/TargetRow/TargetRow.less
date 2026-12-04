@@ -1,0 +1,32 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.target-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: 4.25rem;
+    padding: 0.75rem 1.25rem;
+
+    .avatar {
+        flex: none;
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .name {
+        flex: 1;
+        min-width: 0;
+        color: var(--foreground-color-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .target-row {
+        padding: 0.75rem 1rem;
+    }
+}

@@ -23,7 +23,7 @@
             content: '';
             flex: 1;
             height: 1px;
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
         }
 
         .hour-label {
@@ -47,9 +47,10 @@
         gap: 0.25rem;
         padding: 0.875rem 1rem;
         border-radius: 0.875rem;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         box-sizing: border-box;
         overflow: hidden;
+        isolation: isolate;
         container-type: size;
         scroll-margin-top: 2rem;
         scroll-margin-bottom: 3rem;
@@ -60,6 +61,7 @@
             left: 0;
             width: 100%;
             height: 100%;
+            z-index: -1;
             object-fit: cover;
             opacity: 0.8;
             transition: opacity 0.15s @ease, transform 0.3s @ease;
@@ -67,11 +69,12 @@
 
         .scrim {
             position: absolute;
+            z-index: -1;
             top: 0;
             right: 0;
             bottom: 0;
             left: 0;
-            background: linear-gradient(0deg, fade(@scrim-color, 92%) 0%, fade(@scrim-color, 55%) 38%, fade(@scrim-color, 8%) 72%, fade(@scrim-color, 0%) 100%);
+            background: linear-gradient(0deg, color-mix(in srgb, @scrim-color 92%, transparent) 0%, color-mix(in srgb, @scrim-color 55%, transparent) 38%, color-mix(in srgb, @scrim-color 8%, transparent) 72%, color-mix(in srgb, @scrim-color 0%, transparent) 100%);
         }
 
         .title, .meta {
@@ -82,7 +85,7 @@
             font-size: 1rem;
             line-height: 1.375rem;
             font-weight: 600;
-            color: #ffffff;
+            color: var(--foreground-color-primary);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -95,7 +98,7 @@
             font-size: 0.78125rem;
             line-height: 1.125rem;
             font-weight: 500;
-            color: rgba(255, 255, 255, 0.75);
+            color: color-mix(in srgb, var(--foreground-color-primary) 75%, transparent);
             font-variant-numeric: tabular-nums;
 
             .range {
@@ -111,7 +114,7 @@
         }
 
         &[aria-pressed='true'] {
-            outline: 3px solid rgba(255, 255, 255, 0.9);
+            outline: 3px solid var(--foreground-color-primary);
             outline-offset: -3px;
         }
 
@@ -121,7 +124,7 @@
             }
 
             .title {
-                color: rgba(255, 255, 255, 0.6);
+                color: color-mix(in srgb, var(--foreground-color-primary) 60%, transparent);
             }
         }
 

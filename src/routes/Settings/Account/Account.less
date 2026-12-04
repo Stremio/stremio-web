@@ -16,9 +16,9 @@
         flex: none;
         width: 5rem;
         height: 5rem;
-        border: 2px solid var(--primary-accent-color);
+        border: 2px solid var(--accent-background-color);
         border-radius: 50%;
-        background-color: var(--primary-foreground-color);
+        background-color: var(--foreground-color-primary);
         background-size: cover;
         background-repeat: no-repeat;
         background-position: center;
@@ -39,15 +39,21 @@
             line-height: 1.3;
             white-space: nowrap;
             text-overflow: ellipsis;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
         }
 
         .hint {
             font-size: 0.9rem;
             line-height: 1.45;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             opacity: 0.6;
         }
+    }
+
+    .actions {
+        flex: none;
+        display: flex;
+        gap: 0.5rem;
     }
 }
 
@@ -81,6 +87,10 @@ section.danger {
 
         > :last-child {
             flex: 1 1 100%;
+        }
+
+        .actions > * {
+            flex: 1;
         }
     }
 

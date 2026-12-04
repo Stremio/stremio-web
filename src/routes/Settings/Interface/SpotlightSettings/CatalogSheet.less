@@ -40,7 +40,7 @@
             width: 3.25rem;
             height: 3.25rem;
             padding: 0.85rem;
-            color: var(--primary-accent-color);
+            color: var(--accent-background-color);
         }
 
         .heading {
@@ -60,10 +60,10 @@
             background: transparent;
             font-size: 0.85rem;
             font-weight: 600;
-            color: var(--primary-accent-color);
+            color: var(--accent-background-color);
 
             &:active {
-                background: var(--overlay-color);
+                background: var(--surface-background-color);
             }
         }
     }
@@ -86,7 +86,7 @@
         margin: 0.25rem 1.25rem 0.5rem;
         padding: 0 1rem;
         border-radius: var(--border-radius);
-        background: var(--overlay-color);
+        background: var(--surface-background-color);
 
         svg {
             flex: none;
@@ -115,7 +115,7 @@
     .footer {
         flex: none;
         padding: 1rem 1.25rem calc(1rem + var(--safe-area-inset-bottom));
-        border-top: 1px solid var(--overlay-color);
+        border-top: 1px solid var(--surface-background-color);
 
         .done {
             display: flex;
@@ -125,7 +125,8 @@
             min-height: 3.25rem;
             padding: 0.75rem 1rem;
             border-radius: var(--border-radius);
-            background: var(--primary-accent-color);
+            color: var(--accent-foreground-color);
+            background: var(--accent-background-color);
             font-weight: 600;
         }
     }

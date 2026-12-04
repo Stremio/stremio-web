@@ -1,0 +1,104 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@gap: 4rem;
+
+.item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--border-radius);
+    opacity: 1;
+    flex: 0 0 auto;
+
+
+    .handle {
+        height: 1.5rem;
+        width: 1.5rem;
+        color: var(--foreground-color-primary);
+        opacity: 0.6;
+        cursor: grab;
+        touch-action: none;
+
+        &-container {
+            min-width: 1.5rem;
+        }
+    }
+
+    .info {
+        flex: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+
+        .icon {
+            flex: none;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.25rem;
+            color: var(--foreground-color-primary);
+            object-fit: contain;
+        }
+
+        .label, .text-input {
+            flex: auto;
+            position: relative;
+            height: 2rem;
+            line-height: 2rem;
+            font-size: 1rem;
+            color: var(--foreground-color-primary);
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .text-input {
+            padding: 0 0.5rem;
+            border-radius: 0.25rem;
+            background-color: var(--surface-background-color);
+        }
+    }
+
+    .toggle {
+        flex: none;
+        overflow: visible;
+    }
+
+    .actions {
+        position: relative;
+        display: flex;
+        gap: 0.5rem;
+
+        .button {
+            position: relative;
+            height: 2rem;
+            width: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+
+            .icon {
+                height: 1.25rem;
+                width: 1.25rem;
+                color: var(--foreground-color-primary);
+            }
+
+            &:hover {
+                background-color: var(--surface-background-color);
+            }
+        }
+    }
+
+    &.dragging {
+        background-color: var(--surface-background-color);
+        box-shadow: 0 0 0 0.1rem var(--foreground-color-primary) inset;
+    }
+
+    &:hover {
+        background-color: var(--surface-background-color);
+    }
+}

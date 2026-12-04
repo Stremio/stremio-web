@@ -37,6 +37,14 @@ const routesRegexp = {
         regexp: /^\/addons(?:\/([^/]*)(?:\/([^/]*)\/([^/]*))?)?$/,
         urlParamsNames: ['type', 'transportUrl', 'catalogId']
     },
+    manage: {
+        regexp: /^\/manage-profiles(?:\/([^/]*))?$/,
+        urlParamsNames: ['id']
+    },
+    downloads: {
+        regexp: /^\/downloads$/,
+        urlParamsNames: []
+    },
     settings: {
         regexp: /^\/settings$/,
         urlParamsNames: []
@@ -44,6 +52,10 @@ const routesRegexp = {
     player: {
         regexp: /^\/player\/([^/]*)(?:\/([^/]*)\/([^/]*)\/([^/]*)\/([^/]*)\/([^/]*))?$/,
         urlParamsNames: ['stream', 'streamTransportUrl', 'metaTransportUrl', 'type', 'id', 'videoId']
+    },
+    profiles: {
+        regexp: /^\/user-profiles$/,
+        urlParamsNames: []
     }
 };
 

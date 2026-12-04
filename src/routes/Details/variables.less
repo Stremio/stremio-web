@@ -3,7 +3,7 @@
 @import (reference) '~stremio/common/screen-sizes.less';
 @import (reference) '~stremio/common/content-variables.less';
 
-@panel-background: rgba(12, 11, 17, 0.62);
+@panel-background: var(--overlay-background-color);
 @hero-base-fallback: ~"min(calc(var(--dynamic-viewport-width) * 4 / 3), calc(var(--dynamic-viewport-height) * 0.7))";
 @hero-base: ~"var(--hero-base, @{hero-base-fallback})";
 @hero-limit: ~"var(--hero-limit, calc(@{hero-base-fallback} * 0.493))";
@@ -24,7 +24,7 @@
 @desktop-narrow: ~"only screen and (min-width: @{desktop-min}) and (max-width: @{xsmall})";
 
 .page-background(@position) {
-    background-image: linear-gradient(41deg, var(--primary-background-color) 0%, var(--secondary-background-color) 100%);
+    background-image: linear-gradient(41deg, var(--background-color-primary) 0%, var(--background-color-secondary) 100%);
     background-position: @position;
     background-size: calc(max(var(--small-viewport-width), var(--dynamic-viewport-width))) calc(max(var(--small-viewport-height), var(--dynamic-viewport-height)));
     background-repeat: no-repeat;
@@ -50,11 +50,6 @@
     @media @non-mobile {
         max-height: 100%;
         overflow-y: auto;
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
     }
 
     @media @desktop-narrow {

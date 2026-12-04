@@ -1,25 +1,25 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 :import('~stremio/components/Slider/styles.less') {
     active-slider-within: active-slider-within;
 }
 
-:import('~stremio/components/NavBar/HorizontalNavBar/styles.less') {
-    nav-bar-button-container: button-container;
-    nav-bar-title: title;
-    nav-bar-icon: icon;
+:import('~stremio/components/BottomSheet/BottomSheet.less') {
+    sheet-open: open;
+    sheet-backdrop: backdrop;
+    sheet-container: container;
 }
 
 @background-color: rgba(0, 0, 0, 1);
+@subtitles-sheet-height: 64%;
 
 html:not(.active-slider-within) {
     .player-container.overlayHidden {
         cursor: none;
 
-        .nav-bar-layer, .control-bar-layer, .menu-layer, .side-drawer-button-layer {
+        .nav-bar-layer:not(:focus-within), .control-bar-layer, .menu-layer, .side-drawer-button-layer {
             opacity: 0;
             transition: opacity 200ms;
         }
@@ -40,6 +40,14 @@ html:not(.active-slider-within) {
         right: 0;
         bottom: 0;
         z-index: 0;
+
+        &.video-layer {
+            transition: bottom 0.25s ease-out;
+
+            &.raised {
+                bottom: @subtitles-sheet-height;
+            }
+        }
 
         &.buffering-layer, &.error-layer {
             background: transparent;
@@ -70,16 +78,6 @@ html:not(.active-slider-within) {
                 content: "";
                 background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, transparent 100%);
                 pointer-events: none;
-            }
-
-            .nav-bar-button-container {
-                &:hover {
-                    background: transparent;
-                }
-            }
-
-            .nav-bar-title {
-                color: var(--primary-foreground-color);
             }
         }
 
@@ -123,17 +121,19 @@ html:not(.active-slider-within) {
             bottom: 10rem;
         }
 
-        &.menu-layer {
+        &.menu-layer, &.intro-outro-layer {
             top: initial;
             left: initial;
             right: calc(4rem + var(--safe-area-inset-right));
             bottom: calc(7.5rem + var(--safe-area-inset-bottom));
+        }
+
+        &.menu-layer {
             max-height: calc(100% - 13rem - var(--safe-area-inset-bottom));
             max-width: calc(100% - 4rem - var(--safe-area-inset-left) - var(--safe-area-inset-right));
             border-radius: var(--border-radius);
             background-color: var(--modal-background-color);
-            box-shadow: 0 1.35rem 2.7rem @color-background-dark5-40,
-                0 1.1rem 0.85rem @color-background-dark5-20;
+            box-shadow: 0 0 2.7rem var(--drop-shadow-color);
             backdrop-filter: blur(15px);
             overflow: auto;
         }
@@ -144,6 +144,16 @@ html:not(.active-slider-within) {
             left: initial;
             bottom: initial;
         }
+    }
+}
+
+.subtitles-sheet {
+    &.sheet-open .sheet-backdrop {
+        opacity: 0;
+    }
+
+    .sheet-container {
+        height: @subtitles-sheet-height;
     }
 }
 
@@ -160,7 +170,7 @@ html:not(.active-slider-within) {
 @media (orientation: portrait) and (max-width: @minimum) {
     .player-container {
         .layer {
-            &.menu-layer {
+            &.menu-layer, &.intro-outro-layer {
                 right: 2.5rem;
                 bottom: calc(11rem + var(--safe-area-inset-bottom));
             }

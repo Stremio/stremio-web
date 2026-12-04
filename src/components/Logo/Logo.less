@@ -59,7 +59,7 @@
     line-height: 1.12;
     font-weight: 600;
     letter-spacing: -0.02em;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     overflow-wrap: anywhere;
 
     &.small {
@@ -67,6 +67,18 @@
         line-height: 1.25;
         white-space: nowrap;
         text-overflow: ellipsis;
+    }
+}
+
+:global(html[data-color-scheme="light"]) {
+    .logo {
+        .image {
+            filter: brightness(0);
+        }
+
+        &.revealed .image {
+            opacity: 0.88;
+        }
     }
 }
 

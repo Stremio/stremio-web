@@ -13,7 +13,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
     border-radius: 2rem;
     height: @height;
     width: fit-content;
@@ -33,6 +33,7 @@
         .icon {
             width: calc(@width / 2);
             height: calc(@height / 2);
+            color: var(--foreground-color-primary);
             opacity: 0.7;
         }
 
@@ -43,7 +44,7 @@
         }
 
         &:focus-visible {
-            outline: 2px solid var(--primary-foreground-color);
+            outline: 2px solid var(--foreground-color-primary);
             outline-offset: -2px;
         }
 

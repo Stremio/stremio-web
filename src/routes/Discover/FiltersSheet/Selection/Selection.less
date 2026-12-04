@@ -8,12 +8,13 @@
     min-width: 0;
 
     button {
+        color: var(--foreground-color-primary);
         font-size: inherit;
         color: inherit;
         cursor: pointer;
 
         &:focus-visible {
-            outline: var(--focus-outline-size) solid var(--primary-foreground-color);
+            outline: var(--focus-outline-size) solid var(--foreground-color-primary);
             outline-offset: calc(-1 * var(--focus-outline-size));
         }
 
@@ -37,6 +38,7 @@
     min-width: 0;
     font-size: 1.4rem;
     font-weight: 600;
+    color: var(--foreground-color-primary);
     outline: none;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -53,12 +55,12 @@
     background: transparent;
 
     &:active {
-        background: var(--overlay-color);
+        background: var(--surface-background-color);
     }
 
     @media (hover: hover) {
         &:hover {
-            background: var(--overlay-color);
+            background: var(--surface-background-color);
         }
     }
 }
@@ -67,6 +69,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    color: var(--foreground-color-primary);
 }
 
 .back-icon,
@@ -89,7 +92,7 @@
 
 .heading-icon {
     padding: 0.85rem;
-    color: var(--primary-accent-color);
+    color: var(--foreground-color-primary);
 }
 
 .search {
@@ -101,7 +104,8 @@
     margin: 0 1.25rem 1rem;
     padding: 0 1rem;
     border-radius: var(--border-radius);
-    background: var(--overlay-color);
+    color: var(--foreground-color-primary);
+    background: var(--surface-background-color);
 
     svg {
         flex: none;
@@ -130,7 +134,8 @@
 .footer {
     flex: none;
     padding: 1rem 1.25rem calc(1rem + var(--safe-area-inset-bottom));
-    border-top: 1px solid var(--overlay-color);
+    border-top: 1px solid var(--surface-background-color);
+    color: var(--foreground-color-primary);
 }
 
 .done {
@@ -139,7 +144,8 @@
     padding: 0.75rem 1rem;
     border-radius: var(--border-radius);
     font-weight: 600;
-    background: var(--primary-accent-color);
+    color: var(--accent-foreground-color);
+    background: var(--accent-background-color);
 }
 
 @media (orientation: landscape) {
