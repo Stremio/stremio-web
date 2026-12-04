@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import { languages } from 'stremio/common';
 import { Button } from 'stremio/components';
 import Stepper from '../Stepper';
-import { DELAY_STEP_MS } from '../subtitleDelay';
+import { DELAY_STEP_MS } from '../delay';
 import styles from './AudioMenu.less';
 
 type Props = {

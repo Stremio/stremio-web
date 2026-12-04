@@ -5,10 +5,10 @@ import Icon from '@stremio/stremio-icons/react';
 import { Button } from 'stremio/components';
 import { useInterval, useTimeout } from 'stremio/common';
 import {
-    getSubtitleDelayStepMultiplier,
-    SUBTITLES_DELAY_REPEAT_DELAY_MS,
-    SUBTITLES_DELAY_REPEAT_INTERVAL_MS,
-} from '../subtitleDelay';
+    getDelayStepMultiplier,
+    DELAY_REPEAT_DELAY_MS,
+    DELAY_REPEAT_INTERVAL_MS,
+} from '../delay';
 import styles from './Stepper.less';
 
 const clamp = (value: number, min?: number, max?: number) => {
@@ -37,8 +37,8 @@ const Stepper = ({ className, label, value, unit, step, min, max, disabled, acce
     const holdStartedAt = useRef(0);
     const hasRepeated = useRef(false);
 
-    const interval = useInterval(SUBTITLES_DELAY_REPEAT_INTERVAL_MS);
-    const timeout = useTimeout(SUBTITLES_DELAY_REPEAT_DELAY_MS);
+    const interval = useInterval(DELAY_REPEAT_INTERVAL_MS);
+    const timeout = useTimeout(DELAY_REPEAT_DELAY_MS);
 
     const cancel = () => {
         interval.cancel();
@@ -75,7 +75,7 @@ const Stepper = ({ className, label, value, unit, step, min, max, disabled, acce
 
             hasRepeated.current = true;
             const heldFor = performance.now() - holdStartedAt.current;
-            const multiplier = getSubtitleDelayStepMultiplier(heldFor);
+            const multiplier = getDelayStepMultiplier(heldFor);
             repeatValue = clamp(repeatValue + direction * step * multiplier, min, max);
             onChange(repeatValue);
         }));
