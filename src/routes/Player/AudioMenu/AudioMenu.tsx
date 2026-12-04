@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import { languages } from 'stremio/common';
 import { Button } from 'stremio/components';
-import Stepper from '../SubtitlesMenu/Stepper';
-import { SUBTITLES_DELAY_STEP_MS } from '../subtitleDelay';
+import Stepper from '../Stepper';
+import { DELAY_STEP_MS } from '../subtitleDelay';
 import styles from './AudioMenu.less';
 
 type Props = {
@@ -75,7 +75,7 @@ const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedA
                             label={'DELAY'}
                             value={audioDelay / 1000}
                             unit={'s'}
-                            step={SUBTITLES_DELAY_STEP_MS / 1000}
+                            step={DELAY_STEP_MS / 1000}
                             onChange={onDelayChanged}
                         />
                 }

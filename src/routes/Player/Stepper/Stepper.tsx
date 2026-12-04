@@ -8,7 +8,7 @@ import {
     getSubtitleDelayStepMultiplier,
     SUBTITLES_DELAY_REPEAT_DELAY_MS,
     SUBTITLES_DELAY_REPEAT_INTERVAL_MS,
-} from '../../subtitleDelay';
+} from '../subtitleDelay';
 import styles from './Stepper.less';
 
 const clamp = (value: number, min?: number, max?: number) => {

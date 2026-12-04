@@ -8,7 +8,7 @@ import {
     snapSubtitleDelay,
     SUBTITLES_DELAY_REPEAT_DELAY_MS,
     SUBTITLES_DELAY_REPEAT_INTERVAL_MS,
-    SUBTITLES_DELAY_STEP_MS,
+    DELAY_STEP_MS,
 } from './subtitleDelay';
 import {
     findBestTrack,
@@ -440,7 +440,7 @@ const useSubtitles = ({
         subtitleDelayHold.current = null;
 
         if (applyStep && hold && !hold.repeated) {
-            const delay = hold.value + hold.direction * SUBTITLES_DELAY_STEP_MS;
+            const delay = hold.value + hold.direction * DELAY_STEP_MS;
             changeEffectiveDelay(snapSubtitleDelay(delay, hold.direction));
         }
     }, [changeEffectiveDelay]);
@@ -467,7 +467,7 @@ const useSubtitles = ({
 
             hold.repeated = true;
             const multiplier = getSubtitleDelayStepMultiplier(performance.now() - hold.startedAt);
-            const delay = hold.value + hold.direction * SUBTITLES_DELAY_STEP_MS * multiplier;
+            const delay = hold.value + hold.direction * DELAY_STEP_MS * multiplier;
             hold.value = snapSubtitleDelay(delay, hold.direction);
             changeEffectiveDelay(hold.value);
         }));
