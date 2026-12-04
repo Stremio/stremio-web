@@ -19,6 +19,7 @@
         gap: 0.25rem;
 
         .control-bar-button {
+            position: relative;
             flex: none;
             width: 4rem;
             height: 4rem;
@@ -44,6 +45,19 @@
                 height: 2.2rem;
                 color: var(--player-foreground-color);
                 transition: transform 100ms ease;
+            }
+
+            .sync-ring {
+                position: absolute;
+                inset: 0.4rem;
+                width: calc(100% - 0.8rem);
+                height: calc(100% - 0.8rem);
+                fill: none;
+                stroke: var(--accent-background-color);
+                stroke-width: 2.5;
+                stroke-linecap: round;
+                stroke-dasharray: 42 140;
+                animation: sync-ring-spin 1.4s linear infinite;
             }
         }
 
@@ -88,6 +102,18 @@
             flex-direction: row;
             gap: 0.25rem;
         }
+    }
+}
+
+@keyframes sync-ring-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .control-bar-container .control-bar-buttons-container .control-bar-button .sync-ring {
+        animation-duration: 4s;
     }
 }
 

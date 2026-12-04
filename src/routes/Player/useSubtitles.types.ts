@@ -1,7 +1,10 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-type SubtitleTrack = {
+import type { RawSubtitle } from './SubtitlesMenu/LiveSync/types';
+
+export type SubtitleTrack = {
     id: string,
+    addonSubtitleId?: string | null,
     lang: string,
     label?: string | null,
     origin?: string,
@@ -12,19 +15,17 @@ type SubtitleTrack = {
     exclusive?: boolean,
     ass?: boolean,
     buffer?: ArrayBuffer,
+    subGroup?: number | null,
+    subGroupOffset?: number | null,
 };
 
-type SubtitleSource = 'embedded' | 'external';
-
-type RawSubtitle = {
-    startTime: number,
-    endTime: number,
-    text: string,
-    isCurrent: boolean,
-};
+export type SubtitleSource = 'embedded' | 'external';
 
 type VideoSubtitleState = {
     stream: unknown | null,
+    loaded: boolean | null,
+    buffering: boolean | null,
+    videoParams: unknown | null,
     time: number | null,
     subtitlesTracks: SubtitleTrack[],
     selectedSubtitlesTrackId: string | null,
@@ -60,17 +61,31 @@ type VideoController = {
     setSubtitlesBold: (bold: boolean) => void,
 };
 
-type UseSubtitlesArgs = {
+export type UseSubtitlesArgs = {
     player: Player,
     video: VideoController,
     settings: Settings,
+    addons: Addon[],
+    hasPremium: boolean,
     streamStateChanged: (state: Partial<StreamState>) => void,
+    syncSubtitles: (args: SupporterSubtitlesAutoSyncArgs) => void,
     menusOpen: boolean,
     closeMenus: () => void,
     closeSubtitlesMenu: () => void,
     toggleSubtitlesMenu: () => void,
     closeButtonsMenu: () => void,
     openLiveSyncMenu: () => void,
+};
+
+export type SyncStatus = 'idle' | 'loading' | 'ready' | 'no_evidence' | 'error';
+
+export type AutoSyncState = 'preparing' | 'idle' | 'syncing' | 'synced' | 'in-sync' | 'no-match' | 'error';
+
+export type LiveSyncState = 'ready' | 'preparing' | 'disabled';
+
+export type AutoSyncMenuProps = {
+    state: AutoSyncState,
+    onClick: () => void,
 };
 
 type SubtitlesMenuProps = {
@@ -87,8 +102,8 @@ type SubtitlesMenuProps = {
     extraSubtitlesOffset: number | null,
     extraSubtitlesDelay: number | null,
     extraSubtitlesSize: number | null,
-    hasExtraSubtitlesPreview: boolean,
     assSubtitlesStylingActive: boolean,
+    liveSync: LiveSyncState | null,
     onSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
     onExtraSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
     onSubtitlesOffsetChanged: (offset: number) => void,
@@ -97,6 +112,7 @@ type SubtitlesMenuProps = {
     onExtraSubtitlesDelayChanged: (delay: number) => void,
     onExtraSubtitlesSizeChanged: (size: number) => void,
     onOpenLiveSync: () => void,
+    autoSync: AutoSyncMenuProps | null,
 };
 
 type LiveSyncMenuProps = {
@@ -106,11 +122,12 @@ type LiveSyncMenuProps = {
     onDelayChanged: (delay: number) => void,
 };
 
-type UseSubtitlesResult = {
+export type UseSubtitlesResult = {
     streamSubtitles: SubtitleTrack[],
     allSubtitleTracks: SubtitleTrack[],
     extraSubtitleTracks: SubtitleTrack[],
     selectedExtraSubtitleTrackId: string | null,
     subtitlesMenuProps: SubtitlesMenuProps,
     liveSyncMenuProps: LiveSyncMenuProps,
+    subtitlesLoading: boolean,
 };

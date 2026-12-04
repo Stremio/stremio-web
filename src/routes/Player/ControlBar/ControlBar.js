@@ -28,6 +28,7 @@ const ControlBar = React.forwardRef(({
     muted,
     playbackSpeed,
     subtitlesTracks,
+    subtitlesLoading,
     audioTracks,
     metaItem,
     nextVideo,
@@ -206,8 +207,16 @@ const ControlBar = React.forwardRef(({
                     <Button className={classnames(styles['control-bar-button'], { 'disabled': castButtonDisabled })} tabIndex={-1} onMouseDown={onCastDevicesButtonMouseDown} onClick={onChromecastButtonClick}>
                         <Icon className={styles['icon']} name={'cast'} />
                     </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(subtitlesTracks) || subtitlesTracks.length === 0 })} tabIndex={-1} onMouseDown={onSubtitlesButtonMouseDown} onClick={onToggleSubtitlesMenu}>
+                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(subtitlesTracks) || subtitlesTracks.length === 0 })} tabIndex={-1} aria-busy={subtitlesLoading} onMouseDown={onSubtitlesButtonMouseDown} onClick={onToggleSubtitlesMenu}>
                         <Icon className={styles['icon']} name={'subtitles'} />
+                        {
+                            subtitlesLoading ?
+                                <svg className={styles['sync-ring']} viewBox={'0 0 48 48'} aria-hidden={'true'}>
+                                    <circle cx={'24'} cy={'24'} r={'22'} />
+                                </svg>
+                                :
+                                null
+                        }
                     </Button>
                     <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(audioTracks) || audioTracks.length === 0 })} tabIndex={-1} onMouseDown={onAudioButtonMouseDown} onClick={onToggleAudioMenu}>
                         <Icon className={styles['icon']} name={'audio-tracks'} />
@@ -249,6 +258,7 @@ ControlBar.propTypes = {
     buffering: PropTypes.bool,
     onVideoScaleChanged: PropTypes.func,
     subtitlesTracks: PropTypes.array,
+    subtitlesLoading: PropTypes.bool,
     audioTracks: PropTypes.array,
     metaItem: PropTypes.object,
     nextVideo: PropTypes.object,

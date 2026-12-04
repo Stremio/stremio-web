@@ -13,11 +13,66 @@
         background-color: var(--surface-background-color);
     }
 
+    &.compact {
+        height: 3.5rem;
+        padding: 0 1rem 0 0.5rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .best-badge {
+        flex: none;
+        display: flex;
+        align-items: center;
+        height: 1.3rem;
+        padding: 0 0.4rem;
+        border-radius: 0.4rem;
+        background-color: color-mix(in srgb, var(--foreground-color-primary) 10%, transparent);
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--foreground-color-primary);
+    }
+
+    .line {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+
+        .variant-source {
+            flex: 0 1 auto;
+            min-width: 0;
+            font-size: 1.1rem;
+            color: var(--foreground-color-primary);
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .variant-offset {
+            flex: none;
+            font-size: 1rem;
+            font-variant-numeric: tabular-nums;
+            color: var(--foreground-color-secondary);
+
+            &::before {
+                content: "·";
+                margin-right: 0.5rem;
+            }
+        }
+
+        .best-badge {
+            margin-left: 0.25rem;
+        }
+    }
+
     .info {
         flex: 1;
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
+        min-width: 0;
 
         .variant-title {
             display: flex;
@@ -27,7 +82,7 @@
         }
 
         .variant-label {
-            flex: 1;
+            flex: 0 1 auto;
             min-width: 0;
             font-size: 1.1rem;
             line-height: 1.5rem;
@@ -53,6 +108,10 @@
             text-wrap: nowrap;
             text-overflow: ellipsis;
             overflow: hidden;
+
+            .variant-offset {
+                font-variant-numeric: tabular-nums;
+            }
         }
     }
 
@@ -63,6 +122,22 @@
         border-radius: 100%;
         margin-left: 1rem;
         background-color: var(--action-background-color);
+    }
+}
+
+@keyframes variant-success {
+    from, 27%, 55%, to {
+        box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0);
+    }
+
+    41% {
+        box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0.05);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .variant-option.success {
+        animation: variant-success 1.75s ease-out;
     }
 }
 
