@@ -38,6 +38,42 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings, sortedLanguageOptions]);
 
+    const secondarySubtitlesLanguageSelect = useMemo(() => ({
+        options: [
+            { value: null, label: t('NONE') },
+            ...sortedLanguageOptions
+        ],
+        value: profile.settings.secondarySubtitlesLanguage,
+        onSelect: (value: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        secondarySubtitlesLanguage: value
+                    }
+                }
+            });
+        }
+    }), [profile.settings, sortedLanguageOptions]);
+
+    const subtitlesHideOtherLangsToggle = useMemo(() => ({
+        checked: profile.settings.subtitlesHideOtherLangs,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        subtitlesHideOtherLangs: !profile.settings.subtitlesHideOtherLangs
+                    }
+                }
+            });
+        }
+    }), [profile.settings]);
+
     const subtitlesSizeSelect = useMemo(() => ({
         options: CONSTANTS.SUBTITLES_SIZES.map((size) => ({
             value: `${size}`,
@@ -181,6 +217,26 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings, sortedLanguageOptions]);
 
+    const secondaryAudioLanguageSelect = useMemo(() => ({
+        options: [
+            { value: null, label: t('NONE') },
+            ...sortedLanguageOptions
+        ],
+        value: profile.settings.secondaryAudioLanguage,
+        onSelect: (value: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        secondaryAudioLanguage: value
+                    }
+                }
+            });
+        }
+    }), [profile.settings, sortedLanguageOptions]);
+
     const seekTimeDurationSelect = useMemo(() => ({
         options: CONSTANTS.SEEK_TIME_DURATIONS.map((size) => ({
             value: `${size}`,
@@ -313,6 +369,8 @@ const usePlayerOptions = (profile: Profile) => {
 
     return {
         subtitlesLanguageSelect,
+        secondarySubtitlesLanguageSelect,
+        subtitlesHideOtherLangsToggle,
         subtitlesSizeSelect,
         subtitlesOffsetSelect,
         subtitlesTextColorInput,
@@ -321,6 +379,7 @@ const usePlayerOptions = (profile: Profile) => {
         subtitlesBoldToggle,
         assSubtitlesStylingToggle,
         audioLanguageSelect,
+        secondaryAudioLanguageSelect,
         seekTimeDurationSelect,
         seekShortTimeDurationSelect,
         playInExternalPlayerSelect,
