@@ -6,17 +6,17 @@ const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const debounce = require('lodash.debounce');
 const { useTranslation } = require('react-i18next');
-const { default: useNow } = require('stremio/common/useNow');
 const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
 const { getInterfaceScale } = require('stremio/common/interfaceScale');
 const { Button, Slider } = require('stremio/components');
 const formatTime = require('./formatTime');
+const { default: TimeLabel } = require('./TimeLabel');
 const styles = require('./styles');
 
 const formatLiveDelay = (delay) => `−${formatTime(Math.max(0, delay)).replace(/^00:/, '').replace(/^0(?=\d:)/, '')}`;
 
 const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayRequested, introOutro, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const minimum = live && seekable ? liveTiming.start : 0;
     const maximum = live ? seekable ? liveTiming.end : 100 : duration;
     const disabled = !seekable || !Number.isFinite(time) || !Number.isFinite(maximum) || maximum <= minimum;
@@ -28,19 +28,6 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
     const behindLive = live && seekable && Number.isFinite(displayedTime) && maximum - displayedTime > liveTiming.tolerance;
     const currentTime = live && !behindLive ? maximum : displayedTime;
 
-    const [timeDisplayMode, setTimeDisplayMode] = React.useState('duration');
-    const remainingTime = (duration - currentTime) / playbackSpeed;
-    const canShowEndTime = !live && duration > 0 && Number.isFinite(currentTime) && Number.isFinite(remainingTime) && Number.isFinite(playbackSpeed) && playbackSpeed > 0;
-    const showEndTime = timeDisplayMode === 'end' && canShowEndTime;
-    const now = useNow(showEndTime, 1000);
-    const timeFormatter = React.useMemo(() => new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', minute: '2-digit' }), [i18n.language]);
-    const endTimeLabel = showEndTime ? t('PLAYER_CLOCK_ENDS_AT').replace('%s', timeFormatter.format(now + Math.max(0, remainingTime))) : null;
-    const cycleTimeDisplay = () => {
-        setTimeDisplayMode((mode) => {
-            if (mode === 'duration') return 'remaining';
-            return mode === 'remaining' && canShowEndTime ? 'end' : 'duration';
-        });
-    };
     const resetTimeDebounced = React.useCallback(debounce(() => {
         setSeekTime(null);
     }, 1500), []);
@@ -140,12 +127,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                 <div className={styles['live-action']}>
                     {seekable && (behindLive || paused) && <Button className={styles['go-live']} role={'button'} onClick={goLive}>{t('PLAYER_GO_LIVE', { defaultValue: 'Go live' })}</Button>}
                 </div>
-                : <Button onClick={cycleTimeDisplay} tabIndex={-1}>
-                    <div className={classnames(styles['label'], { [styles['end-time']]: endTimeLabel !== null })}>
-                        {endTimeLabel !== null ? <bdi>{endTimeLabel}</bdi> :
-                            timeDisplayMode === 'remaining' && duration !== null && !isNaN(duration) ? formatTime(remainingTime, '-') : formatTime(duration)}
-                    </div>
-                </Button>}
+                : <TimeLabel duration={duration} currentTime={currentTime} playbackSpeed={playbackSpeed} />}
         </div>
     );
 };
