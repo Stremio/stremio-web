@@ -32,9 +32,12 @@ const usePlayerLandscapeLock = (enabled: boolean) => {
         };
 
         const syncOrientation = () => {
-            const nextMode = document.fullscreenElement === document.documentElement
-                ? 'fullscreen'
-                : standalone.matches ? 'standalone' : null;
+            let nextMode: 'fullscreen' | 'standalone' | null = null;
+            if (document.fullscreenElement === document.documentElement) {
+                nextMode = 'fullscreen';
+            } else if (standalone.matches) {
+                nextMode = 'standalone';
+            }
 
             if (nextMode === mode) {
                 return;
@@ -58,11 +61,10 @@ const usePlayerLandscapeLock = (enabled: boolean) => {
                     return;
                 }
 
-                // Chrome can rotate the screen while the lock promise is still pending.
                 try {
                     orientation.unlock();
                 } catch {
-                    // The document may have lost access to orientation control.
+                    return;
                 }
             };
 
@@ -101,8 +103,6 @@ const usePlayerLandscapeLock = (enabled: boolean) => {
             releaseFullscreen();
         };
     }, [exitFullscreen, landscapeLockEnabled, orientation, requestFullscreen, routeActive]);
-
-    return landscapeLockEnabled;
 };
 
 export default usePlayerLandscapeLock;
