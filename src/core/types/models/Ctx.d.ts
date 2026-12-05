@@ -39,6 +39,7 @@ type Settings = {
     gamepadSupport: boolean,
     nextVideoNotificationDuration: number,
     playInBackground: boolean,
+    playerLoadingStatistics: boolean,
     playerType: string | null,
     playerLandscapeLock: boolean,
     secondaryAudioLanguage: string | null,

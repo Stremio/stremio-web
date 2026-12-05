@@ -33,6 +33,7 @@ const Player = ({ profile }: Props) => {
         nextVideoPopupDurationSelect,
         bingeWatchingToggle,
         showClockToggle,
+        playerLoadingStatisticsToggle,
     } = usePlayerOptions(profile);
 
     return (
@@ -87,6 +88,9 @@ const Player = ({ profile }: Props) => {
                 </Row>
                 <Row rowId={'clock'} label={t('SETTINGS_PLAYER_SHOW_CLOCK')}>
                     <Toggle aria-label={t('SETTINGS_PLAYER_SHOW_CLOCK')} {...showClockToggle} />
+                </Row>
+                <Row rowId={'loadingStats'} label={t('SETTINGS_PLAYER_SHOW_LOADING_STATISTICS')}>
+                    <Toggle aria-label={t('SETTINGS_PLAYER_SHOW_LOADING_STATISTICS')} {...playerLoadingStatisticsToggle} />
                 </Row>
             </Group>
             <Group title={t('SETTINGS_SECTION_AUTO_PLAY')}>

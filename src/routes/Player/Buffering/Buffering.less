@@ -18,6 +18,29 @@
             opacity: 0.2 !important;
         }
     }
+
+    &.with-statistics .logo {
+        max-height: ~"min(15rem, 45%)";
+    }
+
+    .statistics {
+        position: absolute;
+        top: calc(50% + ~"min(8.5rem, 23% + 0.5rem)");
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem 1.5rem;
+        max-width: 100%;
+        padding: 0 1rem;
+        font-size: 0.9rem;
+        color: var(--player-foreground-color);
+        opacity: 0.8;
+        text-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.8);
+
+        .stat {
+            white-space: nowrap;
+        }
+    }
 }
 
 @keyframes pulse {
