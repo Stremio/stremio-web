@@ -9,9 +9,15 @@ const useGoBack = (originPath?: string) => {
     const navigate = useNavigate();
 
     return useCallback(() => {
+        const index = window.history.state?.idx;
         if (originPath) {
-            navigate(originPath, { replace: true });
-        } else if (window.history.state?.idx > 0) {
+            const originHistory = location.state?.originHistory;
+            if (originHistory?.documentTimeOrigin === performance.timeOrigin && originHistory.index === index - 1) {
+                navigate(-1);
+            } else {
+                navigate(originPath, { replace: true });
+            }
+        } else if (index > 0) {
             navigate(-1);
         } else {
             // Browser history can lead outside Stremio when a route was opened directly.
