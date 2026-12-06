@@ -193,13 +193,10 @@ const Details = () => {
 
     const onEpisodeSearch = useCallback((season: number, episode: number) => {
         const nextVideoId = encodeURIComponent(`${id}:${season}:${episode}`);
-        const pathname = location.pathname;
-        const nextPathname = typeof videoId !== 'string' || videoId.length === 0 ?
-            `${pathname}${pathname.endsWith('/') ? '' : '/'}${nextVideoId}`
-            :
-            pathname.replace(encodeURIComponent(videoId), nextVideoId);
-        navigate(nextPathname, { replace: true, state: location.state });
-    }, [id, videoId, location.pathname, location.state, navigate]);
+        const pathname = location.pathname.replace(/\/+$/, '');
+        const detailsPath = videoId ? pathname.slice(0, pathname.lastIndexOf('/')) : pathname;
+        navigate(`${detailsPath}/${nextVideoId}${location.search}`, { replace: true, state: location.state });
+    }, [id, videoId, location.pathname, location.search, location.state, navigate]);
 
     const navBar = (
         <HorizontalNavBar
