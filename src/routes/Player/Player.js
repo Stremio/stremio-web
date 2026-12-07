@@ -256,6 +256,10 @@ const Player = () => {
     } = usePlaybackSpeedHold(routeFocused && !menusOpen, video.state.stream, video.state.playbackSpeed, video.setPlaybackSpeed);
     const detailsHold = React.useRef(null);
     const controlBarRef = React.useRef(null);
+    const playPauseButtonRef = React.useRef(null);
+    // Focus on the controls (the control bar, the nav bar): arrows then move
+    // between them, else they seek and change the volume.
+    const [controlsFocused, setControlsFocused] = React.useState(false);
 
     const HOLD_DELAY = 400;
 
@@ -826,12 +830,12 @@ const Player = () => {
     useShortcut('seekForward', React.useCallback((combo) => {
         const seekDuration = combo === 1 ? settings.seekShortTimeDuration : settings.seekTimeDuration;
         onKeyboardSeekRequested(seekDuration);
-    }, [settings.seekShortTimeDuration, settings.seekTimeDuration, onKeyboardSeekRequested]), !menusOpen && canSeek);
+    }, [settings.seekShortTimeDuration, settings.seekTimeDuration, onKeyboardSeekRequested]), !menusOpen && !controlsFocused && canSeek);
 
     useShortcut('seekBackward', React.useCallback((combo) => {
         const seekDuration = combo === 1 ? settings.seekShortTimeDuration : settings.seekTimeDuration;
         onKeyboardSeekRequested(-seekDuration);
-    }, [settings.seekShortTimeDuration, settings.seekTimeDuration, onKeyboardSeekRequested]), !menusOpen && canSeek);
+    }, [settings.seekShortTimeDuration, settings.seekTimeDuration, onKeyboardSeekRequested]), !menusOpen && !controlsFocused && canSeek);
 
     useShortcut('mute', React.useCallback(() => {
         video.state.muted === true ? onUnmuteRequested() : onMuteRequested();
@@ -842,7 +846,7 @@ const Player = () => {
             const volume = combo === 0 ? Math.min(video.state.volume + 5, 200) : Math.max(video.state.volume - 5, 0);
             onVolumeChangeRequested(volume);
         }
-    }, [onVolumeChangeRequested, video.state.volume]), !menusOpen);
+    }, [onVolumeChangeRequested, video.state.volume]), !menusOpen && !controlsFocused);
 
     useShortcut('audioMenu', React.useCallback(() => {
         closeMenus();
@@ -923,6 +927,55 @@ const Player = () => {
             handleNextVideoNavigation(deepLinks, false, false);
         }
     }, [isEpg, closeMenus, player.nextVideo, nextVideo, handleNextVideoNavigation]));
+
+    const onPlayerFocusChange = React.useCallback(() => {
+        const active = document.activeElement;
+        const controls = active !== null && playerRef.current !== null && playerRef.current.contains(active) &&
+            active.closest(`.${styles['control-bar-layer']}, .${styles['nav-bar-layer']}`) !== null;
+        setControlsFocused(controls);
+    }, []);
+
+    // Hidden again (3 s without input): arrows go back to seeking.
+    React.useEffect(() => {
+        if (overlayHidden && controlsFocused && document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+    }, [overlayHidden, controlsFocused]);
+
+    // TV remote: Enter shows the controls with Play/Pause focused, Back
+    // (Escape, Backspace) hides them again or closes the open menu.
+    React.useEffect(() => {
+        if (!routeFocused) return;
+        const onKeyDown = (event) => {
+            if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const key = event.key;
+            if (key === 'Enter' && !event.repeat && !menusOpen && !(controlsFocused && !overlayHidden) && playPauseButtonRef.current !== null) {
+                event.preventDefault();
+                setImmersed(false);
+                setImmersedDebounced(true);
+                playPauseButtonRef.current.focus({ focusVisible: true });
+            } else if ((key === 'Escape' || key === 'Backspace') && menusOpen) {
+                if (key === 'Escape') return; // the exit shortcut closes them and leaves
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                closeMenus();
+                setImmersed(false); // the controls stay up, focus back on the menu's button
+                setImmersedDebounced(true);
+            } else if ((key === 'Escape' || key === 'Backspace') && controlsFocused) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+                setImmersedDebounced.cancel();
+                setImmersed(true);
+            } else if (controlsFocused || menusOpen) {
+                // A key used in the controls or a menu keeps them up for another 3 s.
+                setImmersed(false);
+                setImmersedDebounced(true);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown, true);
+        return () => window.removeEventListener('keydown', onKeyDown, true);
+    }, [routeFocused, menusOpen, controlsFocused, overlayHidden, closeMenus, setImmersedDebounced]);
 
     useShortcut('exit', React.useCallback(() => {
         closeMenus();
@@ -1072,6 +1125,9 @@ const Player = () => {
 
     return (
         <div ref={playerRef} className={classnames(styles['player-container'], { [styles['overlayHidden']]: overlayHidden })}
+            data-spatial-navigation-off={!menusOpen && !(controlsFocused && !overlayHidden) ? true : undefined}
+            onFocus={onPlayerFocusChange}
+            onBlur={onPlayerFocusChange}
             onMouseDown={onContainerMouseDown}
             onMouseMove={onContainerMouseMove}
             onMouseOver={onContainerMouseMove}
@@ -1158,6 +1214,7 @@ const Player = () => {
             }
             <ControlBar
                 ref={controlBarRef}
+                playPauseButtonRef={playPauseButtonRef}
                 className={classnames(styles['layer'], styles['control-bar-layer'])}
                 paused={video.state.paused}
                 time={keyboardSeekTime ?? video.state.time}

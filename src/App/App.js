@@ -8,6 +8,7 @@ const { default: themes } = require('stremio/themes');
 const { useCore } = require('stremio/core');
 const { Routes, useGoBack } = require('stremio-router');
 const { Chromecast, ServicesProvider, GamepadProvider } = require('stremio/services');
+const { default: SpatialNavigation } = require('stremio/common/SpatialNavigation');
 const { FullscreenProvider, ToastProvider, TooltipProvider, ShortcutsProvider, DiscordProvider, CONSTANTS, useBinaryState, useProfile, withCoreSuspender, usePlatform } = require('stremio/common');
 const SearchParamsHandler = require('./SearchParamsHandler');
 const DeepLinkHandler = require('./DeepLinkHandler');
@@ -71,6 +72,8 @@ const App = () => {
                 break;
         }
     }, [toggleShortcutModal, toggleGamepadModal, changeInterfaceScale, navigate, goBack]);
+
+    React.useEffect(() => SpatialNavigation(), []);
 
     React.useEffect(() => {
         const prevPath = previousPathRef.current;

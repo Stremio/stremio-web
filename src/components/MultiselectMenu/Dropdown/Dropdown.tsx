@@ -68,7 +68,8 @@ const Dropdown = ({ level, setLevel, options, onSelect, value, menuOpen }: Props
             if (!backspace && Array.from(event.key).length !== 1) return;
             const { text, lastKeyTime } = searchRef.current;
             const previous = event.timeStamp - lastKeyTime <= TYPEAHEAD_TIMEOUT_MS ? text : '';
-            if (event.key === ' ' && previous.length === 0) return;
+            // With nothing typed, Space and Backspace keep their meaning (Backspace: back, which closes the dropdown).
+            if ((event.key === ' ' || backspace) && previous.length === 0) return;
 
             event.preventDefault();
             event.stopPropagation();

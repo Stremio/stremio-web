@@ -20,6 +20,7 @@ const VIDEO_SCALE_ICONS = {
 
 const ControlBar = React.forwardRef(({
     className,
+    playPauseButtonRef,
     paused,
     time,
     duration,
@@ -156,7 +157,7 @@ const ControlBar = React.forwardRef(({
                 buffering={buffering}
             />
             <div className={styles['control-bar-buttons-container']}>
-                <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onMouseDown={onPlayPauseButtonMouseDown} onClick={onPlayPauseButtonClick}>
+                <Button ref={playPauseButtonRef} className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onMouseDown={onPlayPauseButtonMouseDown} onClick={onPlayPauseButtonClick}>
                     <Icon className={styles['icon']} name={typeof paused !== 'boolean' || paused ? 'play' : 'pause'} />
                 </Button>
                 {
@@ -243,6 +244,7 @@ const ControlBar = React.forwardRef(({
 
 ControlBar.propTypes = {
     className: PropTypes.string,
+    playPauseButtonRef: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     paused: PropTypes.bool,
     time: PropTypes.number,
     duration: PropTypes.number,
