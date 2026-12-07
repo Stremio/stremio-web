@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { useProfiles, useProfileLock, withCoreSuspender } from 'stremio/common';
+import { useProfile, useProfiles, useProfileLock, withCoreSuspender } from 'stremio/common';
 import FloatingNavBarContainer from 'stremio/components/FloatingNavBar/FloatingNavBarContainer';
 import ServicesToaster from './ServicesToaster';
 import ProfilePinGate from './ProfilePinGate';
@@ -13,8 +13,10 @@ const isPlayerRoute = (pathname: string) => pathname.startsWith('/player/');
 const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
     const location = useLocation();
     const navigate = useNavigate();
+    const profile = useProfile();
     const { userProfiles, currentProfile, profilesAvailable } = useProfiles();
     const profileSwitchKeepsRouteRef = React.useRef(false);
+    const sessionProfileIdRef = React.useRef<string | null>(profile.auth?.user?._id ?? null);
     const downloadsBypassRef = React.useRef(false);
 
     const profileLockApplies =
@@ -32,11 +34,19 @@ const ProfileSessionGate = ({ children }: { children: React.ReactNode }) => {
         profileSessionRequired &&
         !downloadsBypassRef.current;
     profileSwitchKeepsRouteRef.current = profileSessionActive;
+    if (!profileSessionRequired) {
+        sessionProfileIdRef.current = profile.auth?.user?._id ?? null;
+    }
 
-    const onProfileSwitched = React.useCallback(() => {
+    const onProfileSwitched = React.useCallback((nextUid?: string | null) => {
+        const sameProfile = Boolean(nextUid) && nextUid === sessionProfileIdRef.current;
+        const keepRoute = profileSwitchKeepsRouteRef.current && sameProfile;
+        sessionProfileIdRef.current = nextUid ?? null;
+        if (!keepRoute) {
+            navigate('/', { replace: true });
+        }
         unlock();
-        return profileSwitchKeepsRouteRef.current;
-    }, [unlock]);
+    }, [navigate, unlock]);
 
     const onRequestDownloads = React.useCallback(() => {
         navigate('/downloads');
