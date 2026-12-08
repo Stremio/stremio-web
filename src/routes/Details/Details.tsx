@@ -195,8 +195,8 @@ const Details = () => {
         const nextVideoId = encodeURIComponent(`${id}:${season}:${episode}`);
         const pathname = location.pathname.replace(/\/+$/, '');
         const detailsPath = videoId ? pathname.slice(0, pathname.lastIndexOf('/')) : pathname;
-        navigate(`${detailsPath}/${nextVideoId}${location.search}`, { replace: true, state: location.state });
-    }, [id, videoId, location.pathname, location.search, location.state, navigate]);
+        navigate(`${detailsPath}/${nextVideoId}`, { replace: true, state: location.state });
+    }, [id, videoId, location.pathname, location.state, navigate]);
 
     const navBar = (
         <HorizontalNavBar
