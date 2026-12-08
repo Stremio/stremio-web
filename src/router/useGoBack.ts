@@ -12,8 +12,8 @@ const useGoBack = (originPath?: string) => {
         const index = window.history.state?.idx;
         if (originPath) {
             const originHistory = location.state?.originHistory;
-            if (originHistory?.documentTimeOrigin === performance.timeOrigin && originHistory.index === index - 1) {
-                navigate(-1);
+            if (typeof index === 'number' && originHistory?.documentTimeOrigin === performance.timeOrigin && originHistory.index < index) {
+                navigate(originHistory.index - index);
             } else {
                 navigate(originPath, { replace: true });
             }
