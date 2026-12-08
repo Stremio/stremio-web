@@ -173,7 +173,7 @@ const Details = () => {
     const canMarkWatched = video !== null && details.libraryItem?.state.video_id === video.id && details.libraryItem.state.duration > 0;
     const [season, setSeason] = useSeason();
     const actions = useDetailsActions(metaItem, details.libraryItem);
-    const primary = usePrimaryAction(metaItem, video, details.libraryItem, details.streams, canMarkWatched);
+    const primary = usePrimaryAction(metaItem, video, details.libraryItem, details.streams, canMarkWatched, season);
     const originPath = useMemo(() => getStoredOrigin(), [getStoredOrigin]);
     const leave = useGoBack(originPath);
     const { fromVideos, openEpisode } = useEpisodeNavigation();
