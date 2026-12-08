@@ -61,7 +61,7 @@ const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | n
         }
 
         const episode = getEpisodeLabel(current);
-        const fromSeason = selectedSeason ?? (current.season || undefined);
+        const fromSeason = selectedSeason ?? (current.season || null);
         return {
             label: episode !== null ? `${t('LIBRARY_RESUME')} ${episode}` : t('LIBRARY_RESUME'),
             sublabel: t('CONTINUE_WATCHING_TIME_LEFT', { minutes }),
