@@ -7,6 +7,7 @@ import { toPath } from 'stremio-router';
 type HistoryState = {
     from?: unknown,
     fromVideos?: true | { documentTimeOrigin: number, season?: number | null },
+    originHistory?: { documentTimeOrigin: number, index: number },
 } | null;
 
 const getVideosPath = (video: Video) => {
@@ -30,12 +31,12 @@ const useEpisodeNavigation = () => {
         if (videosOrigin && videosOrigin !== true && videosOrigin.documentTimeOrigin === performance.timeOrigin && videosOrigin.season === (video.season ?? null)) {
             navigate(-1);
         } else {
-            navigate(getVideosPath(video), { replace: true, state: { from: state?.from } });
+            navigate(getVideosPath(video), { replace: true, state: { from: state?.from, originHistory: state?.originHistory } });
         }
     }, [navigate, videosOrigin, state]);
 
     const insertVideos = useCallback((video: Video) => {
-        navigate(getVideosPath(video), { replace: true, state: { from: state?.from } });
+        navigate(getVideosPath(video), { replace: true, state: { from: state?.from, originHistory: state?.originHistory } });
         openEpisode(`${location.pathname}${location.search}`, video.season ?? null);
     }, [navigate, openEpisode, location.pathname, location.search, state]);
 
