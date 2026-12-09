@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Avatar, BottomSheet, PinCodeModal, SupporterBadge } from 'stremio/components';
 import ModalDialog from 'stremio/components/ModalDialog';
-import useToast from 'stremio/common/Toast/useToast';
+import useOfflineToast from 'stremio/common/useOfflineToast';
 import { useAvatar } from 'stremio/common/useAvatar';
 import classNames from 'classnames';
 import styles from './Profile.less';
@@ -19,7 +19,7 @@ type Props = UserProfile & {
 
 const Profile = (props: Props) => {
     const { t } = useTranslation();
-    const toast = useToast();
+    const showOfflineToast = useOfflineToast();
     const [pinModal, setPinModal] = useState(false);
     const [isMobileViewport, setIsMobileViewport] = useState(window.innerWidth < MOBILE_BREAKPOINT);
 
@@ -42,7 +42,7 @@ const Profile = (props: Props) => {
             return;
         }
         if (props.unavailable) {
-            toast.show({ type: 'info', title: t('NOTIFICATION_OFFLINE'), timeout: 4000 });
+            showOfflineToast();
             return;
         }
         if (props.selected && !props.hasPin) {

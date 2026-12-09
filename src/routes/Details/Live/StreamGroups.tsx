@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useProfile } from 'stremio/common';
 import useStreamingServer from 'stremio/common/useStreamingServer';
 import { Stream } from '../Streams';
-import OfflineNotice from '../Streams/OfflineNotice';
 import LiveFlag from 'stremio/components/LiveFlag';
 import styles from './StreamGroups.less';
 
@@ -75,7 +74,6 @@ const StreamGroups = ({ streams, live, programmeTitle, channelName, onClose }: P
                 <div className={styles['subtitle-text']}>{subtitle}</div>
             </div>
             <div className={styles['groups']} aria-label={t('STREAMS')}>
-                <OfflineNotice />
                 {
                     hasReadyStreams ?
                         <ReadyGroups
