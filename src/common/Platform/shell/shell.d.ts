@@ -24,6 +24,7 @@ interface Shell {
 type ShellCapabilities = {
     gpuVideoProcessing: boolean;
     nativeAssSubtitles: boolean;
+    embeddedChapters: boolean;
     cacheDirectoryPicker: boolean;
     nativeInterfaceScale: boolean;
     mpvConfig: boolean;
