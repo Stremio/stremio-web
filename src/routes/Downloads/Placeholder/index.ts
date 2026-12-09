@@ -2,4 +2,6 @@
 
 import Placeholder from './Placeholder';
 
+export type { Variant } from './Placeholder';
+
 export default Placeholder;
