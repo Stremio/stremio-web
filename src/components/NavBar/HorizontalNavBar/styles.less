@@ -156,6 +156,18 @@
             }
         }
     }
+
+    .button-container.offline-button-container {
+        &, .icon {
+            opacity: 1;
+        }
+    }
+}
+
+@media @desktop {
+    .horizontal-nav-bar-container .search-bar + .buttons-container:has(.offline-button-container) {
+        margin-left: -4rem;
+    }
 }
 
 @media only screen and (max-width: @minimum) {
@@ -177,8 +189,20 @@
         .button-container {
             margin: 0 1rem;
 
-            &:not(.back-button-container):not(.menu-button-container) {
+            &:not(.back-button-container):not(.menu-button-container):not(.offline-button-container) {
                 display: none;
+            }
+        }
+
+        .offline-button-container {
+            width: 2.75rem;
+            height: 2.75rem;
+            margin: 0 -1.5rem 0 0;
+            border-radius: 50%;
+
+            .icon {
+                width: 1.5rem;
+                height: 1.5rem;
             }
         }
     }

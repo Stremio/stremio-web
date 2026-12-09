@@ -17,7 +17,6 @@ import useEpisodeNavigation from '../useEpisodeNavigation';
 import Placeholder from '../Placeholder';
 import Message from 'stremio/components/Message';
 import EpisodePicker from '../EpisodePicker';
-import OfflineNotice from './OfflineNotice';
 import Stream from './Stream';
 import DownloadStream from './DownloadStream';
 import useStreamsByAddon from './useStreamsByAddon';
@@ -191,7 +190,6 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
                     :
                     null
             }
-            <OfflineNotice />
             <div className={classNames(styles['loading-line'], { [styles['active']]: loadingCount > 0 })} role={'status'} aria-label={loadingCount > 0 ? loadingLabel : undefined} aria-hidden={loadingCount === 0} />
         </React.Fragment>
     );

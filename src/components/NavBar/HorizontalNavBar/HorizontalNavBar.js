@@ -7,6 +7,7 @@ const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { Button } = require('stremio/components');
 const { default: Avatar } = require('stremio/components/Avatar');
+const { default: OfflineIndicator } = require('stremio/components/OfflineIndicator');
 const { useFullscreen } = require('stremio/common/Fullscreen');
 const { useHorizontalNavGamepadNavigation } = require('stremio/services/GamepadNavigation');
 const SearchBar = require('./SearchBar');
@@ -72,7 +73,10 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
                 }
                 {
                     navMenu ?
-                        <NavMenu renderLabel={renderNavMenuLabel} hidden={hidden} />
+                        <React.Fragment>
+                            <OfflineIndicator className={classnames(styles['button-container'], styles['offline-button-container'])} iconClassName={styles['icon']} />
+                            <NavMenu renderLabel={renderNavMenuLabel} hidden={hidden} />
+                        </React.Fragment>
                         :
                         null
                 }
