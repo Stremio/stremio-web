@@ -21,7 +21,7 @@ type Props = {
 };
 
 const ROUTE_TAB_IDS = new Set(['board', 'discover', 'library', 'calendar']);
-const DETAIL_ROUTES = new Set(['metadetails']);
+const DETAIL_ROUTES = new Set(['metadetails', 'downloaded']);
 
 const FloatingNavBar = memo(({ tabs, selected, query, simplified }: Props) => {
     const routeTabs = tabs.filter((tab) => ROUTE_TAB_IDS.has(tab.id));

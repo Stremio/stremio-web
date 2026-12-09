@@ -48,6 +48,12 @@ export default [
         element: <routes.Downloads />,
     },
     {
+        id: 'downloaded',
+        path: '/downloads/:id',
+        view: 2,
+        element: <routes.Downloaded />,
+    },
+    {
         id: 'metadetails',
         path: META_DETAILS_PATH,
         view: 2,
