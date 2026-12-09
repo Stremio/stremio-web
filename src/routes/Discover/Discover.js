@@ -2,20 +2,22 @@
 
 const React = require('react');
 const { useTranslation } = require('react-i18next');
-const { useParams } = require('react-router');
+const { parsePath, useNavigate, useParams } = require('react-router');
 const { useSearchParams } = require('react-router-dom');
 const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useCore } = require('stremio/core');
-const { CONSTANTS, useBinaryState, useMediaQuery, useOnScrollToBottom, withCoreSuspender } = require('stremio/common');
+const { CONSTANTS, useBinaryState, useMediaQuery, useOnScrollToBottom, useProfile, withCoreSuspender } = require('stremio/common');
 const { epgDateKey, parseEpgDate } = require('stremio/common/EPG');
 const screenSizes = require('stremio/common/screen-sizes.less');
 const { default: getMetaDetailsHref } = require('stremio/common/getMetaDetailsHref');
 const { useRouteActive } = require('stremio/common/useRouteFocused');
 const { useNavigateWithOrigin } = require('stremio-router');
+const { default: toPath } = require('stremio-router/toPath');
 const { AddonDetailsModal, Button, DelayedRenderer, Image, MainNavBars, MetaItem, MetaPreview, ModalDialog, MultiselectMenu } = require('stremio/components');
 const { default: MetaPreviewSheet } = require('stremio/components/MetaPreviewSheet');
 const useDiscover = require('./useDiscover');
+const { default: CatalogSearch } = require('./CatalogSearch');
 const useSelectableInputs = require('./useSelectableInputs');
 const { default: FiltersSheet } = require('./FiltersSheet');
 const { default: Guide } = require('./Guide');
@@ -25,6 +27,14 @@ const { default: useLiveTvGuide } = require('./useLiveTvGuide');
 const styles = require('./styles');
 
 const SCROLL_TO_BOTTOM_THRESHOLD = 400;
+
+const normalizeTransportUrl = (value) => {
+    try {
+        return new URL(value).href;
+    } catch {
+        return value;
+    }
+};
 
 const Discover = () => {
     const { type, transportUrl, catalogId } = useParams();
@@ -47,6 +57,8 @@ const Discover = () => {
     }, [queryParams]);
     const { t } = useTranslation();
     const core = useCore();
+    const { addons } = useProfile();
+    const navigate = useNavigate();
     const { navigateWithOrigin } = useNavigateWithOrigin();
     const routeActive = useRouteActive();
     const [discover, loadNextPage] = useDiscover(urlParams, catalogQueryParams);
@@ -71,7 +83,31 @@ const Discover = () => {
     const previousCatalogSizeRef = React.useRef(0);
 
     const [epgSelection, setEpgSelection] = React.useState(null);
-    const isEpgLayout = discover.selectable.catalogs.find(({ selected }) => selected)?.isEpgGuide === true;
+    const selectedCatalog = discover.selectable.catalogs.find(({ selected }) => selected);
+    const isEpgLayout = selectedCatalog?.isEpgGuide === true;
+    const selectedRequest = discover.selected?.request;
+    const hasCatalogRoute = Boolean(transportUrl && type && catalogId);
+    const matchesCatalogRoute = selectedRequest && (!hasCatalogRoute || (
+        normalizeTransportUrl(transportUrl) === selectedRequest.base && type === selectedRequest.path.type && catalogId === selectedRequest.path.id
+    ));
+    const catalogManifest = matchesCatalogRoute ?
+        addons.find((addon) => addon.transportUrl === selectedRequest.base)?.manifest.catalogs?.find(
+            ({ id, type }) => id === selectedRequest.path.id && type === selectedRequest.path.type
+        ) : undefined;
+    const supportsCatalogSearch = catalogManifest?.extra?.some(({ name, isRequired }) => name === 'search' && !isRequired) ??
+        (catalogManifest?.extraSupported?.includes('search') && !catalogManifest.extraRequired?.includes('search'));
+    const catalogSearch = catalogQueryParams.get('search') ?? '';
+    const onCatalogSearch = (query) => {
+        const { pathname } = parsePath(toPath(selectedCatalog.deepLinks.discover));
+        const params = new URLSearchParams(hasCatalogRoute ? catalogQueryParams : selectedRequest.path.extra);
+        params.delete('skip');
+        if (query) {
+            params.set('search', query);
+        } else {
+            params.delete('search');
+        }
+        navigate({ pathname, search: params.toString() });
+    };
     const guide = useLiveTvGuide(discover, epgDate, isEpgLayout);
     const selectedEpg = React.useMemo(() => {
         if (!isEpgLayout) {
@@ -249,7 +285,10 @@ const Discover = () => {
         }
 
         if (discover.catalog === null) return renderEmptyState();
-        if (discover.catalog.content.type === 'Err') return renderErrorState(discover.catalog.content.content);
+        if (discover.catalog.content.type === 'Err') {
+            const error = discover.catalog.content.content;
+            return renderErrorState(catalogSearch && error === 'EmptyContent' ? t('SEARCH_NO_RESULTS') : error);
+        }
 
         if (discover.catalog.content.type === 'Loading') {
             return (
@@ -454,6 +493,14 @@ const Discover = () => {
                             :
                             null
                     }
+                    {!isEpgLayout && supportsCatalogSearch && selectedCatalog && (
+                        <CatalogSearch
+                            key={selectedCatalog.deepLinks.discover}
+                            name={selectedCatalogOption?.label ?? selectedCatalog.name}
+                            query={catalogSearch}
+                            onSearch={onCatalogSearch}
+                        />
+                    )}
                     {renderCatalogContent()}
                 </div>
                 {renderMetaPreview()}
