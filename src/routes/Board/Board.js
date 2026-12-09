@@ -5,6 +5,8 @@ const classnames = require('classnames');
 const useTranslate = require('stremio/common/useTranslate');
 const { default: useVisibleCatalogs } = require('stremio/common/useVisibleCatalogs');
 const { useStreamingServer, useNotifications, withCoreSuspender, useProfile } = require('stremio/common');
+const { default: useDownloads } = require('stremio/common/useDownloads');
+const { default: useOnline } = require('stremio/common/useOnline');
 const { ContinueWatchingItem, EventModal, LiveTvContinueWatchingItem, MainNavBars, MetaItem, MetaRow } = require('stremio/components');
 const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
@@ -26,6 +28,31 @@ const Board = () => {
     const [board, loadBoardRows] = useBoard();
     const notifications = useNotifications();
     const profile = useProfile();
+    const online = useOnline();
+    const downloads = useDownloads(false);
+    const downloadedTitles = React.useMemo(() => {
+        return downloads.titles.filter(({ meta, items }) => meta !== null && items.some(({ status }) => status === 'Finished'));
+    }, [downloads.titles]);
+    const continueWatching = React.useMemo(() => ({
+        ...continueWatchingPreview,
+        items: continueWatchingPreview.items.map((item) => {
+            const downloaded = item.state.videoId !== null ?
+                downloads.itemsByVideoId.get(item.state.videoId)?.status === 'Finished'
+                :
+                downloadedTitles.some(({ meta }) => meta.id === item._id);
+            return { ...item, downloaded, dimmed: !online && downloads.canAdd && !downloaded };
+        }),
+    }), [continueWatchingPreview, downloadedTitles, downloads.itemsByVideoId, online, downloads.canAdd]);
+    const downloadsCatalog = React.useMemo(() => ({
+        items: downloadedTitles.map(({ meta, images }) => ({
+            type: meta.type,
+            name: meta.name,
+            poster: images.poster,
+            posterShape: 'poster',
+            href: `#/downloads/${encodeURIComponent(meta.id)}`,
+        })),
+        deepLinks: { library: '#/downloads' },
+    }), [downloadedTitles]);
     const liveTvCatalog = React.useMemo(() => ({
         items: (Array.isArray(liveTvContinueWatching.items) ? liveTvContinueWatching.items : [])
             .map((item) => ({ ...item, posterShape: 'landscape' })),
@@ -35,7 +62,8 @@ const Board = () => {
     const boardCatalogsOffset =
         (spotlightVisible ? 1 : 0) +
         (continueWatchingPreview.items.length > 0 ? 1 : 0) +
-        (liveTvCatalog.items.length > 0 ? 1 : 0);
+        (liveTvCatalog.items.length > 0 ? 1 : 0) +
+        (!online && downloadsCatalog.items.length > 0 ? 1 : 0);
     const showStreamingServerWarning = React.useMemo(() => {
         return streamingServer.settings !== null && streamingServer.settings.type === 'Err' && (
             isNaN(profile.settings.streamingServerWarningDismissed.getTime()) ||
@@ -74,9 +102,20 @@ const Board = () => {
                             <MetaRow
                                 className={classnames(styles['board-row'], styles['continue-watching-row'], 'animation-fade-in')}
                                 title={t.string('BOARD_CONTINUE_WATCHING')}
-                                catalog={continueWatchingPreview}
+                                catalog={continueWatching}
                                 itemComponent={ContinueWatchingItem}
                                 notifications={notifications}
+                            />
+                            :
+                            null
+                    }
+                    {
+                        !online && downloadsCatalog.items.length > 0 ?
+                            <MetaRow
+                                className={classnames(styles['board-row'], styles['board-row-poster'], 'animation-fade-in')}
+                                title={t.string('DOWNLOADS')}
+                                catalog={downloadsCatalog}
+                                itemComponent={MetaItem}
                             />
                             :
                             null
