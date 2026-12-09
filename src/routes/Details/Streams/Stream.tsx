@@ -10,7 +10,6 @@ import Popup from 'stremio/components/Popup';
 import ProgressBar from 'stremio/components/ProgressBar';
 import useToast from 'stremio/common/Toast/useToast';
 import ensureVideoDownloadUrl from 'stremio/common/ensureVideoDownloadUrl';
-import { useCore } from 'stremio/core';
 import useRowMenu from 'stremio/common/useRowMenu';
 import useStreamPlay from './useStreamPlay';
 import styles from './Stream.less';
@@ -19,7 +18,6 @@ type Props = {
     className?: string,
     stream: Stream,
     playerType: Settings['playerType'],
-    downloadsEnabled: boolean,
     streamingServer: StreamingServer,
     addonName: string,
     videoId?: string | null,
@@ -27,6 +25,7 @@ type Props = {
     canMarkWatched?: boolean,
     card?: boolean,
     onPlay?: (stream: Stream) => void,
+    onDownload?: (stream: Stream) => void,
 };
 
 type LabelProps = React.ComponentProps<typeof Button> & {
@@ -43,10 +42,9 @@ const COPY_MESSAGES: Record<CopyKind, { success: string, error: string }> = {
 
 const renderThumbnailFallback = () => <Icon className={styles['thumbnail-fallback']} name={'ic_broken_link'} />;
 
-const Stream = ({ className, stream, playerType, downloadsEnabled, streamingServer, addonName, videoId, videoReleased, canMarkWatched, card, onPlay }: Props) => {
+const Stream = ({ className, stream, playerType, streamingServer, addonName, videoId, videoReleased, canMarkWatched, card, onPlay, onDownload }: Props) => {
     const { t } = useTranslation();
     const toast = useToast();
-    const core = useCore();
     const { open, closeMenu, labelProps, menuProps } = useRowMenu();
     const { href, target, download, external, play } = useStreamPlay(stream, playerType, { videoId, videoReleased, canMarkWatched, onPlay });
     const externalPlayer = stream.deepLinks?.externalPlayer;
@@ -91,17 +89,11 @@ const Stream = ({ className, stream, playerType, downloadsEnabled, streamingServ
             });
     }, [externalPlayer, downloadLink, closeMenu, toast, t]);
 
-    const onDownload = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+    const onDownloadClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
         event.preventDefault();
         closeMenu();
-        core.transport.dispatch({
-            action: 'StreamingServer',
-            args: {
-                action: 'AddDownload',
-                args: downloadLink,
-            }
-        });
-    }, [downloadLink, closeMenu, core.transport]);
+        onDownload?.(stream);
+    }, [closeMenu, onDownload, stream]);
 
     const renderLabel = useCallback(({ className: labelClassName, children, ref, ...props }: LabelProps) => (
         <Button
@@ -195,8 +187,8 @@ const Stream = ({ className, stream, playerType, downloadsEnabled, streamingServ
                     null
             }
             {
-                !card && downloadsEnabled && downloadLink && streamingServer.ipcKey !== null ?
-                    <Button className={styles['menu-option']} title={t('CTX_DOWNLOAD_VIDEO')} onClick={onDownload}>
+                !card && typeof onDownload === 'function' && downloadLink ?
+                    <Button className={styles['menu-option']} title={t('CTX_DOWNLOAD_VIDEO')} onClick={onDownloadClick}>
                         <Icon className={styles['menu-icon']} name={'download'} />
                         <div className={styles['menu-label']}>{t('CTX_DOWNLOAD_VIDEO')}</div>
                     </Button>
@@ -213,7 +205,7 @@ const Stream = ({ className, stream, playerType, downloadsEnabled, streamingServ
                     null
             }
         </div>
-    ), [menuProps, stream.description, href, target, download, onMenuPlay, externalPlayer, onCopy, card, downloadsEnabled, downloadLink, streamingServer.ipcKey, onDownload, t]);
+    ), [menuProps, stream.description, href, target, download, onMenuPlay, externalPlayer, onCopy, card, onDownload, downloadLink, onDownloadClick, t]);
 
     return (
         <Popup
