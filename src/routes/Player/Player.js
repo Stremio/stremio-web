@@ -141,6 +141,9 @@ const Player = () => {
     const seekStart = livePlayback ? video.state.live?.start : 0;
     const seekEnd = livePlayback ? video.state.live?.end : video.state.duration;
     const canSeek = Number.isFinite(seekStart) && Number.isFinite(seekEnd) && seekEnd > seekStart && Number.isFinite(video.state.time);
+    const chapters = video.state.loaded && !livePlayback && canSeek ?
+        video.state.chapters.filter(({ time }) => Number.isFinite(time) && time >= seekStart && time < seekEnd)
+        : undefined;
     const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(false);
     const [nextVideoPopupDismissal, setNextVideoPopupDismissal] = React.useState(null);
     const nextVideoPopupDismissed = nextVideoPopupDismissal !== null && nextVideoPopupDismissal.stream === video.state.stream &&
@@ -382,6 +385,10 @@ const Player = () => {
         onSeek: commitSeek,
         setSeeking,
     });
+    const onChapterSelected = React.useCallback((time) => {
+        onSeekRequested(time);
+        closeOptionsMenu();
+    }, [onSeekRequested, closeOptionsMenu]);
     const onKeyboardSeekRequested = React.useCallback((offset) => {
         if (!canSeek) {
             return;
@@ -624,7 +631,10 @@ const Player = () => {
         return () => clearTimeout(timeout);
     }, [player.selected, waitingForTorrentEpisode]);
 
+    const shellReady = !platform.shell.active || platform.shell.state.initialized;
     React.useEffect(() => {
+        if (!shellReady) return;
+
         setError(null);
         cancelKeyboardSeek();
         video.unload();
@@ -665,7 +675,7 @@ const Player = () => {
                 shellTransport: platform.shell.active ? platform.shell : null,
             });
         }
-    }, [streamingServer.baseUrl, player.selected, player.stream, streamSubtitles, forceTranscoding, casting, cancelKeyboardSeek, waitingForTorrentEpisode]);
+    }, [shellReady, streamingServer.baseUrl, player.selected, player.stream, streamSubtitles, forceTranscoding, casting, cancelKeyboardSeek, waitingForTorrentEpisode]);
 
     React.useEffect(() => {
         !seeking && timeChanged(video.state.time, video.state.duration, video.state.manifest?.name);
@@ -1346,6 +1356,9 @@ const Player = () => {
                     downloadItem={downloadItem}
                     onDownload={canAddDownload && player.selected?.streamRequest && player.selected?.metaRequest ? onDownload : null}
                     onToggleDownload={toggleDownload}
+                    chapters={chapters}
+                    playbackTime={video.state.time}
+                    onChapterSelected={onChapterSelected}
                 />
             </Transition>
             <Transition when={liveSyncMenuOpen} name={'fade'}>

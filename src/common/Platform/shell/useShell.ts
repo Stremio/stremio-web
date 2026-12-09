@@ -60,6 +60,7 @@ const useShell = (): Shell => {
     const [capabilities, setCapabilities] = useState<ShellCapabilities>({
         gpuVideoProcessing: false,
         nativeAssSubtitles: false,
+        embeddedChapters: false,
         cacheDirectoryPicker: false,
         nativeInterfaceScale: false,
         mpvConfig: false,
@@ -112,6 +113,16 @@ const useShell = (): Shell => {
                         .filter((property) => property.length >= 4 && property[1])
                         .map(([, name,, value]) => [name, value]));
 
+                    setCapabilities({
+                        gpuVideoProcessing: shellProperties.gpuVideoProcessing === 'true',
+                        nativeAssSubtitles: shellProperties.nativeAssSubtitles === 'true',
+                        embeddedChapters: shellProperties.embeddedChapters === 'true',
+                        cacheDirectoryPicker: shellProperties.cacheDirectoryPicker === 'true',
+                        nativeInterfaceScale: shellProperties.nativeInterfaceScale === 'true',
+                        mpvConfig: shellProperties.mpvConfig !== undefined,
+                        audioPassthrough: shellProperties.audioPassthrough === 'true',
+                        pictureInPicture: shellProperties.pictureInPicture === 'true',
+                    });
                     setState((state) => ({
                         ...state,
                         initialized: true,
@@ -119,15 +130,6 @@ const useShell = (): Shell => {
                         streamingServerUrl: shellProperties.streamingServerUrl || null,
                         mpvConfig: shellProperties.mpvConfig || null,
                     }));
-                    setCapabilities({
-                        gpuVideoProcessing: shellProperties.gpuVideoProcessing === 'true',
-                        nativeAssSubtitles: shellProperties.nativeAssSubtitles === 'true',
-                        cacheDirectoryPicker: shellProperties.cacheDirectoryPicker === 'true',
-                        nativeInterfaceScale: shellProperties.nativeInterfaceScale === 'true',
-                        mpvConfig: shellProperties.mpvConfig !== undefined,
-                        audioPassthrough: shellProperties.audioPassthrough === 'true',
-                        pictureInPicture: shellProperties.pictureInPicture === 'true',
-                    });
                 }
 
                 if (event.type === ShellEventType.SIGNAL) {
