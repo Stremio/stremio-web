@@ -1,0 +1,100 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/content-variables.less';
+
+.selection-bar {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+
+    .cancel {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 50%;
+        background-color: var(--surface-background-color);
+        transition: background-color 0.15s @ease;
+
+        &:hover {
+            background-color: @overlay-hover;
+        }
+
+        .icon {
+            width: 1.1rem;
+            height: 1.1rem;
+            color: var(--foreground-color-primary);
+        }
+    }
+
+    .count {
+        flex: 1;
+        min-width: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--foreground-color-primary);
+
+        .size {
+            font-weight: 500;
+            color: @text-tertiary;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .remove {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.625rem;
+        height: 2.75rem;
+        padding: 0 1.5rem;
+        border-radius: 2.75rem;
+        background-color: var(--surface-background-color);
+        font-size: 1rem;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--foreground-color-primary);
+        transition: background-color 0.15s @ease;
+
+        &:hover {
+            background-color: @overlay-hover;
+        }
+
+        &:global(.disabled) {
+            opacity: 0.5;
+        }
+
+        .icon {
+            width: 1.2rem;
+            height: 1.2rem;
+            color: var(--danger-color);
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .selection-bar {
+        position: absolute;
+        right: 0;
+        bottom: var(--floating-nav-clearance, 0rem);
+        left: 0;
+        z-index: 2;
+        gap: 0.75rem;
+        height: 6rem;
+        padding: 0 1rem;
+        background-color: var(--modal-background-color);
+        box-shadow: var(--outer-glow);
+
+        .count {
+            font-size: 1rem;
+        }
+    }
+}
