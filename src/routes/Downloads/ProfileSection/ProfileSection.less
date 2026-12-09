@@ -1,0 +1,86 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/content-variables.less';
+
+.profile-section {
+    margin-top: 1.75rem;
+
+    .heading {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        margin-bottom: 0.25rem;
+        padding: 0 2.5rem;
+    }
+
+    .avatar {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .labels {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        min-width: 0;
+    }
+
+    .name {
+        font-size: 1.6rem;
+        line-height: 2.25rem;
+        font-weight: 500;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--foreground-color-primary);
+
+        &.deleted {
+            color: @text-secondary;
+        }
+    }
+
+    .summary {
+        flex: none;
+        font-size: 1rem;
+        font-weight: 500;
+        white-space: nowrap;
+        color: @text-tertiary;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@media @phone-landscape {
+    .profile-section {
+        margin-top: 1.25rem;
+    }
+}
+
+@media @phone {
+    .profile-section {
+        margin-top: 1.25rem;
+
+        .heading {
+            gap: 0.625rem;
+            margin-bottom: 0;
+            padding: 0 1rem;
+        }
+
+        .avatar {
+            width: 2rem;
+            height: 2rem;
+        }
+
+        .labels {
+            gap: 0.625rem;
+        }
+
+        .name {
+            font-size: 1.3rem;
+            line-height: 1.75rem;
+        }
+
+        .summary {
+            font-size: 0.875rem;
+        }
+    }
+}

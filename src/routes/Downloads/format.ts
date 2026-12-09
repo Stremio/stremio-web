@@ -6,6 +6,8 @@ const ACTIVE_STATUSES: Exclude<DownloadStatus, 'Finished'>[] = ['Running', 'Erro
 
 const formatSize = (value: number) => bytes(value, { unitSeparator: ' ', decimalPlaces: 1 }) ?? '';
 
+const getTotalSize = (titles: DownloadsTitle[]) => titles.reduce((sum, { size }) => sum + size, 0);
+
 const getTransferState = (items: DownloadsItem[]) => {
     const pending = items.filter(({ status }) => status !== 'Finished');
     const status = ACTIVE_STATUSES.find((status) => pending.some((item) => item.status === status));
@@ -35,4 +37,4 @@ const decodeName = (name: string) => {
     }
 };
 
-export { formatSize, getTransferState, getResumeItem, hasEpisodes, getEpisodeCode, decodeName };
+export { formatSize, getTotalSize, getTransferState, getResumeItem, hasEpisodes, getEpisodeCode, decodeName };

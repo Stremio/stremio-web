@@ -49,7 +49,7 @@ export default [
     },
     {
         id: 'downloaded',
-        path: '/downloads/:id',
+        path: '/downloads/:id/:profileId?',
         view: 2,
         element: <routes.Downloaded />,
     },

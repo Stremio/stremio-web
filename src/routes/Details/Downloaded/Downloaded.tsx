@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
-import { useToast, withCoreSuspender } from 'stremio/common';
+import { useProfiles, useToast, withCoreSuspender } from 'stremio/common';
 import useDownloads, { TOGGLE_LABELS } from 'stremio/common/useDownloads';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import screenSizes from 'stremio/common/screen-sizes.less';
@@ -17,6 +17,7 @@ import DownloadState from 'stremio/components/DownloadState';
 import Logo from 'stremio/components/Logo';
 import Facts from 'stremio/components/MetaPreview/Facts';
 import { HorizontalNavBar } from 'stremio/components/NavBar';
+import ProfileAvatar from 'stremio/routes/Downloads/ProfileAvatar';
 import Placeholder from 'stremio/routes/Downloads/Placeholder';
 import { formatSize, getEpisodeCode, getResumeItem, hasEpisodes } from 'stremio/routes/Downloads/format';
 import Background from '../Background';
@@ -28,21 +29,27 @@ import Episodes from './Episodes';
 import detailsStyles from '../Details.less';
 import heroStyles from '../Hero/Hero.less';
 import actionsStyles from '../Actions/Actions.less';
+import styles from './Downloaded.less';
 
 const GAMEPAD_HANDLER_ID = 'downloaded';
 
 type Title = DownloadsTitle & { meta: MetaItemPreview };
 
 const Downloaded = () => {
-    const { id } = useParams();
+    const { id, profileId } = useParams();
     const { t } = useTranslation();
     const navigate = useNavigate();
     const toast = useToast();
+    const { userProfiles } = useProfiles();
     const isMobile = useMediaQuery(`(max-width: ${screenSizes.xxsmall})`);
     const rootRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
-    const { titles, loaded, enabled, unreachable, refresh, retry, remove, toggle } = useDownloads(true);
-    const title = titles.find((title): title is Title => title.meta?.id === id);
+    const { titles, otherTitles, loaded, enabled, unreachable, refresh, retry, remove, toggle } = useDownloads(true, true);
+    const title = (profileId !== undefined ? otherTitles : titles).find((title): title is Title => (
+        title.meta?.id === id && (profileId === undefined || title.ownerProfileId === profileId)
+    ));
+    const owner = userProfiles.find(({ _id }) => _id === profileId);
+    const ownerName = owner?.name ?? t('DOWNLOADS_DELETED_PROFILE');
     const episodes = title !== undefined && hasEpisodes(title);
     const resume = useMemo(() => title !== undefined ? getResumeItem(title.items) : null, [title]);
 
@@ -129,7 +136,17 @@ const Downloaded = () => {
                 <div className={detailsStyles['hero']}>
                     <div className={classNames(heroStyles['hero'], { [heroStyles['compact']]: isMobile })}>
                         {!isMobile ? <Logo className={heroStyles['logo']} logo={images.logo} name={meta.name} /> : null}
-                        <Facts className={heroStyles['facts']} items={facts} imdb={null} />
+                        <Facts className={heroStyles['facts']} items={facts} imdb={null}>
+                            {
+                                profileId !== undefined ?
+                                    <div className={classNames(styles['owner'], { [styles['deleted']]: owner === undefined })}>
+                                        <ProfileAvatar className={styles['avatar']} profile={owner} />
+                                        <div className={styles['name']}>{ownerName}</div>
+                                    </div>
+                                    :
+                                    null
+                            }
+                        </Facts>
                         <Description className={heroStyles['description']} text={meta.description} />
                         <div className={heroStyles['spacer']} />
                         <div className={classNames(actionsStyles['actions'], actionsStyles['row'])}>
