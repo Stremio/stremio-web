@@ -1,5 +1,7 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
+@import (reference) '~stremio/common/content-variables.less';
+
 .toast-item-container {
     display: flex;
     flex-direction: row;
@@ -67,6 +69,23 @@
             font-size: 1.1rem;
             color: var(--foreground-color-primary);
             opacity: 0.8;
+        }
+    }
+
+    .action-button-container {
+        flex: none;
+        height: 2rem;
+        margin-right: 0.5rem;
+        padding: 0 1rem;
+        border-radius: 2rem;
+        background-color: var(--surface-background-color);
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 2rem;
+        color: var(--foreground-color-primary);
+
+        &:hover {
+            background-color: @overlay-hover;
         }
     }
 

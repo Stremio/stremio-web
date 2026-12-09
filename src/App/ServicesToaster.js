@@ -48,6 +48,31 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
                     });
                     break;
                 }
+                case 'DownloadSeasonAdded': {
+                    const { download_ids: ids, skipped } = data;
+                    if (ids.length > 0) {
+                        toast.show({
+                            type: 'success',
+                            title: t('DOWNLOADS_SEASON_ADDED', { count: ids.length }),
+                            message: skipped > 0 ? t('DOWNLOADS_SEASON_SKIPPED', { count: skipped }) : undefined,
+                            timeout: 10000,
+                            action: {
+                                label: t('UNDO'),
+                                onClick: () => ids.forEach((id) => core.transport.dispatch({
+                                    action: 'Ctx',
+                                    args: { action: 'Downloads', args: { action: 'Remove', args: id } },
+                                })),
+                            },
+                        });
+                    } else {
+                        toast.show({
+                            type: 'info',
+                            title: t(skipped > 0 ? 'DOWNLOADS_SEASON_NO_SOURCE' : 'DOWNLOADS_SEASON_NOTHING'),
+                            timeout: 4000
+                        });
+                    }
+                    break;
+                }
                 case 'DownloadOpened': {
                     toast.show({
                         type: 'success',
@@ -91,7 +116,7 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
 
             toast.show({
                 type: 'error',
-                title: source.event === 'DownloadAdded' ? t('DOWNLOADER_DOWNLOAD_FAILED') : source.event,
+                title: ['DownloadAdded', 'DownloadSeasonAdded'].includes(source.event) ? t('DOWNLOADER_DOWNLOAD_FAILED') : source.event,
                 message: error.message,
                 timeout: 4000,
                 dataset: {
