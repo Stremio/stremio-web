@@ -9,11 +9,10 @@ import styles from './styles.less';
 type Props = {
     children: React.ReactNode,
     active: boolean,
-    onRequestDownloads: () => void,
     onProfileSessionAuthed: () => void,
 };
 
-const ProfilePinGate = ({ children, active, onRequestDownloads, onProfileSessionAuthed }: Props) => {
+const ProfilePinGate = ({ children, active, onProfileSessionAuthed }: Props) => {
     if (!active) {
         return <>{children}</>;
     }
@@ -21,7 +20,7 @@ const ProfilePinGate = ({ children, active, onRequestDownloads, onProfileSession
     return (
         <div className={styles['router']}>
             <ModalsContainerProvider>
-                <UserProfiles onRequestDownloads={onRequestDownloads} onCurrentProfileSelected={onProfileSessionAuthed} />
+                <UserProfiles onCurrentProfileSelected={onProfileSessionAuthed} />
             </ModalsContainerProvider>
         </div>
     );
