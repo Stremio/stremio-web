@@ -3,17 +3,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
-import { withCoreSuspender, useProfile, useStreamingServer, useToast } from 'stremio/common';
+import { withCoreSuspender, useProfile, useProfiles, useStreamingServer, useToast } from 'stremio/common';
 import useDownloads from 'stremio/common/useDownloads';
 import { Button, MainNavBars } from 'stremio/components';
 import TitleItem from './TitleItem';
 import FileItem from './FileItem';
+import ProfileSection from './ProfileSection';
 import SelectionBar from './SelectionBar';
 import Placeholder from './Placeholder';
 import type { Variant as PlaceholderVariant } from './Placeholder';
 import Showcase from './Showcase';
 import type { Variant as ShowcaseVariant } from './Showcase';
-import { formatSize, hasEpisodes } from './format';
+import { formatSize, getTotalSize, hasEpisodes } from './format';
 import styles from './Downloads.less';
 
 type Title = DownloadsTitle & { meta: MetaItemPreview };
@@ -22,12 +23,15 @@ type Variant = PlaceholderVariant | ShowcaseVariant;
 
 const isTitle = (title: DownloadsTitle): title is Title => title.meta !== null;
 
+const getKey = ({ meta, ownerProfileId }: Title) => `${ownerProfileId}/${meta.id}`;
+
 const Downloads = () => {
     const { t } = useTranslation();
     const toast = useToast();
     const profile = useProfile();
+    const { userProfiles } = useProfiles();
     const streamingServer = useStreamingServer();
-    const { titles: allTitles, loaded, enabled, unreachable, refresh, retry, remove, toggle } = useDownloads(true);
+    const { titles: allTitles, otherTitles, loaded, enabled, unreachable, refresh, retry, remove, toggle } = useDownloads(true, true);
     const [selection, setSelection] = useState<Set<string> | null>(null);
     const selectRef = useRef<HTMLDivElement>(null);
     const cancelRef = useRef<HTMLDivElement>(null);
@@ -36,6 +40,16 @@ const Downloads = () => {
 
     const titles = useMemo(() => allTitles.filter(isTitle), [allTitles]);
     const files = useMemo(() => allTitles.find((title) => title.meta === null)?.items ?? [], [allTitles]);
+    const sections = useMemo(() => {
+        const isOwnedBy = (title: Title, profile: UserProfile) => title.ownerProfileId === profile._id;
+        const others = otherTitles.filter(isTitle);
+        return [
+            ...userProfiles.map((profile) => ({ profile, titles: others.filter((title) => isOwnedBy(title, profile)) })),
+            { profile: undefined, titles: others.filter((title) => !userProfiles.some((profile) => isOwnedBy(title, profile))) },
+        ].filter(({ titles }) => titles.length > 0);
+    }, [otherTitles, userProfiles]);
+    const ownEmpty = allTitles.length === 0;
+    const empty = ownEmpty && sections.length === 0;
 
     useEffect(() => {
         if (enabled) {
@@ -55,29 +69,28 @@ const Downloads = () => {
         if (streamingServer.ipcKey === null) return 'web';
         if (unreachable) return profile.features.downloads ? 'server' : 'supporter';
         if (!enabled || !loaded) return 'loading';
-        if (allTitles.length === 0) return profile.features.downloads ? 'empty' : 'supporter';
+        if (empty) return profile.features.downloads ? 'empty' : 'supporter';
         return null;
-    }, [profile.auth, profile.features.downloads, streamingServer.ipcKey, unreachable, enabled, loaded, allTitles.length]);
+    }, [profile.auth, profile.features.downloads, streamingServer.ipcKey, unreachable, enabled, loaded, empty]);
 
     const summary = useMemo(() => {
-        const size = allTitles.reduce((sum, title) => sum + title.size, 0);
         return [
             ...(titles.length > 0 ? [t('DOWNLOADS_TITLES', { count: titles.length })] : []),
-            formatSize(size),
+            ...(allTitles.length > 0 ? [formatSize(getTotalSize(allTitles))] : []),
         ].join(' · ');
     }, [allTitles, titles.length, t]);
 
     const selected = useMemo(() => {
-        const selectedTitles = titles.filter(({ meta }) => selection?.has(meta.id));
+        const selectedTitles = [...titles, ...sections.flatMap(({ titles }) => titles)].filter((title) => selection?.has(getKey(title)));
         const selectedFiles = files.filter(({ id }) => selection?.has(id));
         return {
             titles: selectedTitles,
             files: selectedFiles,
             count: selectedTitles.length + selectedFiles.length,
             items: selectedTitles.reduce((sum, title) => sum + title.items.length, 0) + selectedFiles.length,
-            size: selectedTitles.reduce((sum, title) => sum + title.size, 0) + selectedFiles.reduce((sum, item) => sum + item.total, 0),
+            size: getTotalSize(selectedTitles) + selectedFiles.reduce((sum, item) => sum + item.total, 0),
         };
-    }, [titles, files, selection]);
+    }, [titles, sections, files, selection]);
 
     const startSelection = useCallback(() => setSelection(new Set()), []);
     const endSelection = useCallback(() => setSelection(null), []);
@@ -120,6 +133,30 @@ const Downloads = () => {
         setSelection(null);
     }, [selected, remove, toast, t]);
 
+    const renderTitles = (titles: Title[], withOwner = false) => (
+        <div className={styles['titles']}>
+            {
+                titles.map((title) => {
+                    const key = getKey(title);
+                    return (
+                        <TitleItem
+                            key={key}
+                            id={key}
+                            title={title}
+                            href={`#/downloads/${encodeURIComponent(title.meta.id)}${withOwner ? `/${title.ownerProfileId}` : ''}`}
+                            selecting={selecting}
+                            selected={selection?.has(key) ?? false}
+                            onToggle={toggle}
+                            onToggleSelected={toggleSelected}
+                            onPlay={onPlay}
+                            onRemove={onRemoveTitle}
+                        />
+                    );
+                })
+            }
+        </div>
+    );
+
     const showcase = variant === 'web' || variant === 'supporter' || variant === 'empty' ? variant : null;
 
     return (
@@ -144,25 +181,18 @@ const Downloads = () => {
                                     </>
                             }
                         </div>
+                        {ownEmpty && profile.features.downloads ? <Showcase variant={'empty'} band={true} /> : null}
                         {
                             titles.length > 0 ?
-                                <div className={styles['titles']}>
-                                    {
-                                        titles.map((title) => (
-                                            <TitleItem
-                                                key={title.meta.id}
-                                                title={title}
-                                                selecting={selecting}
-                                                selected={selection?.has(title.meta.id) ?? false}
-                                                onToggle={toggle}
-                                                onToggleSelected={toggleSelected}
-                                                onPlay={onPlay}
-                                                onRemove={onRemoveTitle}
-                                            />
-                                        ))
-                                    }
-                                </div>
+                                renderTitles(titles)
                                 : null
+                        }
+                        {
+                            sections.map(({ profile, titles }) => (
+                                <ProfileSection key={profile?._id ?? ''} profile={profile} titles={titles}>
+                                    {renderTitles(titles, true)}
+                                </ProfileSection>
+                            ))
                         }
                         {
                             files.length > 0 ?

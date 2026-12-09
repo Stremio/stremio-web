@@ -15,7 +15,7 @@ const TOGGLE_LABELS: Record<Exclude<DownloadStatus, 'Finished'>, string> = {
     Error: 'DOWNLOADS_RETRY',
 };
 
-const useDownloads = (poll: boolean) => {
+const useDownloads = (poll: boolean, allProfiles = false) => {
     const { transport } = useCore();
     const profile = useProfile();
     const streamingServer = useStreamingServer();
@@ -27,9 +27,13 @@ const useDownloads = (poll: boolean) => {
     const loaded = streamingServer.ipcKey === null || downloads.loaded && !downloads.failed;
     const userId = profile.auth?.user._id ?? null;
 
-    const titles = useMemo(() => {
-        return downloads.titles.filter(({ ownerProfileId }) => ownerProfileId === null || ownerProfileId === userId);
-    }, [downloads.titles, userId]);
+    const [titles, otherTitles] = useMemo(() => {
+        const isOwn = ({ ownerProfileId }: DownloadsTitle) => ownerProfileId === null || ownerProfileId === userId;
+        return [
+            downloads.titles.filter(isOwn),
+            allProfiles ? downloads.titles.filter((title) => !isOwn(title)) : [],
+        ];
+    }, [downloads.titles, userId, allProfiles]);
 
     const dispatch = useCallback((args: object) => {
         transport.dispatch({
@@ -72,8 +76,8 @@ const useDownloads = (poll: boolean) => {
     }, [pause, resume]);
 
     const running = useMemo(() => {
-        return titles.some(({ items }) => items.some(({ status }) => status === 'Running'));
-    }, [titles]);
+        return [...titles, ...otherTitles].some(({ items }) => items.some(({ status }) => status === 'Running'));
+    }, [titles, otherTitles]);
 
     const itemsByVideoId = useMemo(() => {
         const items = new Map<string, DownloadsItem>();
@@ -101,7 +105,7 @@ const useDownloads = (poll: boolean) => {
         }
     }, [polling, now, refresh]);
 
-    return { titles, loaded, enabled, unreachable, canAdd, itemsByVideoId, titlesByMetaId, refresh, retry, add, remove, toggle };
+    return { titles, otherTitles, loaded, enabled, unreachable, canAdd, itemsByVideoId, titlesByMetaId, refresh, retry, add, remove, toggle };
 };
 
 export { TOGGLE_LABELS };

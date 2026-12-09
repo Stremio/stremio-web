@@ -1,0 +1,33 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '../variables.less';
+
+.owner {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+
+    &.deleted {
+        color: @text-secondary;
+    }
+
+    .avatar {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .name {
+        min-width: 0;
+        font-size: inherit;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}
+
+@media @mobile {
+    .owner .avatar {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+}

@@ -12,7 +12,9 @@ import { formatSize, getResumeItem, getTransferState, hasEpisodes } from '../for
 import styles from './TitleItem.less';
 
 type Props = {
+    id: string,
     title: DownloadsTitle & { meta: MetaItemPreview },
+    href: string,
     selecting: boolean,
     selected: boolean,
     onToggle: (item: DownloadsItem) => void,
@@ -21,7 +23,7 @@ type Props = {
     onRemove: (title: DownloadsTitle & { meta: MetaItemPreview }) => void,
 };
 
-const TitleItem = ({ title, selecting, selected, onToggle, onToggleSelected, onPlay, onRemove }: Props) => {
+const TitleItem = ({ id, title, href, selecting, selected, onToggle, onToggleSelected, onPlay, onRemove }: Props) => {
     const { t } = useTranslation();
     const { meta, items, images, size } = title;
     const state = useMemo(() => getTransferState(items), [items]);
@@ -56,9 +58,9 @@ const TitleItem = ({ title, selecting, selected, onToggle, onToggleSelected, onP
     const onClick = useCallback((event: React.MouseEvent) => {
         if (selecting) {
             event.preventDefault();
-            onToggleSelected(meta.id);
+            onToggleSelected(id);
         }
-    }, [selecting, onToggleSelected, meta.id]);
+    }, [selecting, onToggleSelected, id]);
 
     const onStateClick = useCallback(() => {
         items.filter((item) => item.status === state?.status).forEach(onToggle);
@@ -97,7 +99,7 @@ const TitleItem = ({ title, selecting, selected, onToggle, onToggleSelected, onP
             poster={{ src: images.poster, shape: 'poster', overlay }}
             progress={selecting ? 0 : resume?.playbackProgress ?? 0}
             watched={!selecting && watched}
-            href={`#/downloads/${encodeURIComponent(meta.id)}`}
+            href={href}
             aria-pressed={selecting ? selected : undefined}
             options={selecting ? [] : options}
             actionMenu={true}
