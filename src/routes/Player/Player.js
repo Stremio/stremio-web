@@ -7,6 +7,8 @@ const classnames = require('classnames');
 const debounce = require('lodash.debounce');
 const { useTranslation } = require('react-i18next');
 const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
+const { default: useDownloads } = require('stremio/common/useDownloads');
+const { default: useOnline } = require('stremio/common/useOnline');
 const { useCore } = require('stremio/core');
 const { useServices, useGamepad } = require('stremio/services');
 const { useContentGamepadNavigation } = require('stremio/services/GamepadNavigation');
@@ -182,6 +184,14 @@ const Player = () => {
     const [castDevicesSearching, setCastDevicesSearching] = React.useState(false);
     const castDevicesLoading = platform.shell.active && (castDevicesSearching || (streamingServer.playbackDevices !== null && streamingServer.playbackDevices.type === 'Loading'));
     const { streamingUrl: castStreamingUrl } = usePlayOnDevice(player.selected?.stream ?? null);
+    const online = useOnline();
+    const { add: addDownload, canAdd: canAddDownload, itemsByVideoId, titlesByMetaId, toggle: toggleDownload } = useDownloads(true);
+    const downloadItem = player.selected?.streamRequest?.path ? itemsByVideoId.get(player.selected.streamRequest.path.id) ?? null : null;
+    const onDownload = React.useCallback(() => {
+        if (player.selected?.streamRequest && player.selected?.metaRequest) {
+            addDownload(player.selected.stream, player.selected.streamRequest, player.selected.metaRequest);
+        }
+    }, [player.selected, addDownload]);
     const shellCastSupported = platform.shell.active && castStreamingUrl !== null;
     const refreshCastDevices = React.useCallback(() => {
         if (platform.shell.active) {
@@ -297,12 +307,16 @@ const Player = () => {
         if (player.nextVideo !== null) {
             nextVideo();
 
-            const deepLinks = player.nextVideo.deepLinks;
-            handleNextVideoNavigation(deepLinks, profile.settings.bingeWatching, true);
+            if (!online && profile.settings.bingeWatching && titlesByMetaId.has(id) && itemsByVideoId.get(player.nextVideo.id)?.status !== 'Finished') {
+                navigate(`/downloads/${encodeURIComponent(id)}`, { replace: true });
+            } else {
+                const deepLinks = player.nextVideo.deepLinks;
+                handleNextVideoNavigation(deepLinks, profile.settings.bingeWatching, true);
+            }
         } else {
             goBack();
         }
-    }, [isEpg, player.nextVideo, profile.settings.bingeWatching, handleNextVideoNavigation, ended, nextVideo, goBack]);
+    }, [isEpg, player.nextVideo, profile.settings.bingeWatching, online, id, titlesByMetaId, itemsByVideoId, navigate, handleNextVideoNavigation, ended, nextVideo, goBack]);
 
     const onError = React.useCallback((error) => {
         console.error('Player', error);
@@ -785,7 +799,7 @@ const Player = () => {
 
         const { activity, timestamps } = getPlaybackDiscordActivity({
             title: player.title,
-            image: metaItemContent?.poster || metaItemContent?.background || null,
+            image: [metaItemContent?.poster, metaItemContent?.background].find((url) => typeof url === 'string' && url.length > 0 && !url.startsWith(streamingServer.selected?.transportUrl)) ?? null,
             paused: video.state.paused,
             time: video.state.time,
             duration: video.state.duration,
@@ -794,7 +808,7 @@ const Player = () => {
 
         discordTimestamps.current = timestamps;
         discord.setActivity(activity);
-    }, [discord.setActivity, player?.title, metaItemContent, video.state.duration, video.state.paused, video.state.stream, video.state.time]);
+    }, [discord.setActivity, player?.title, metaItemContent, streamingServer.selected?.transportUrl, video.state.duration, video.state.paused, video.state.stream, video.state.time]);
 
     React.useEffect(() => {
         return () => {
@@ -1147,6 +1161,9 @@ const Player = () => {
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={extraSubtitleTracks}
                     selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}
+                    downloadItem={downloadItem}
+                    onDownload={canAddDownload && player.selected?.streamRequest && player.selected?.metaRequest ? onDownload : null}
+                    onToggleDownload={toggleDownload}
                 />
             </ContextMenu>
             <PlayerNavBar
@@ -1321,6 +1338,9 @@ const Player = () => {
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={extraSubtitleTracks}
                     selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}
+                    downloadItem={downloadItem}
+                    onDownload={canAddDownload && player.selected?.streamRequest && player.selected?.metaRequest ? onDownload : null}
+                    onToggleDownload={toggleDownload}
                 />
             </Transition>
             <Transition when={liveSyncMenuOpen} name={'fade'}>

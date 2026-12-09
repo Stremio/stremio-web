@@ -13,6 +13,8 @@ import Image from 'stremio/components/Image';
 import Popup from 'stremio/components/Popup';
 import ProgressBar from 'stremio/components/ProgressBar';
 import WatchedBadge from 'stremio/components/WatchedBadge';
+import DownloadedBadge from 'stremio/components/DownloadedBadge';
+import DownloadState from 'stremio/components/DownloadState';
 import styles from './Video.less';
 
 type Props = {
@@ -23,7 +25,10 @@ type Props = {
     selected: boolean,
     seasonWatched: boolean,
     minutesLeft?: number | null,
+    download?: DownloadsItem,
+    dimmed?: boolean,
     onSelect?: () => void,
+    onToggleDownload?: (item: DownloadsItem) => void,
     onMarkVideoWatched: (video: Pick<Video, 'id' | 'released'>, watched: boolean) => void,
     onMarkSeasonWatched: (season: number, watched: boolean) => void,
 };
@@ -38,7 +43,7 @@ const renderThumbnailFallback = () => (
     </div>
 );
 
-const Video = ({ video, releasedLabel, hideSpoilers, openEpisode, selected, seasonWatched, minutesLeft = null, onSelect, onMarkVideoWatched, onMarkSeasonWatched }: Props) => {
+const Video = ({ video, releasedLabel, hideSpoilers, openEpisode, selected, seasonWatched, minutesLeft = null, download, dimmed = false, onSelect, onToggleDownload, onMarkVideoWatched, onMarkSeasonWatched }: Props) => {
     const { t } = useTranslation();
     const { open, closeMenu, labelProps, menuProps } = useRowMenu();
     const rowRef = useRef<HTMLDivElement>(null);
@@ -88,11 +93,13 @@ const Video = ({ video, releasedLabel, hideSpoilers, openEpisode, selected, seas
         onMarkSeasonWatched(season!, !seasonWatched);
     }, [closeMenu, onMarkSeasonWatched, season, seasonWatched]);
 
+    const handleDownloadClick = useCallback(() => download !== undefined && onToggleDownload?.(download), [download, onToggleDownload]);
+
     const renderLabel = useCallback(({ className, children, ref, ...props }: LabelProps) => (
         <Button
             {...props}
             ref={ref}
-            className={classNames(className, styles['video'], { [styles['selected']]: selected, [styles['watched']]: watched })}
+            className={classNames(className, styles['video'], { [styles['selected']]: selected, [styles['watched']]: watched, [styles['dimmed']]: dimmed })}
             title={title}
         >
             <div className={styles['thumbnail']}>
@@ -102,6 +109,12 @@ const Video = ({ video, releasedLabel, hideSpoilers, openEpisode, selected, seas
                     alt={''}
                     renderFallback={renderThumbnailFallback}
                 />
+                {
+                    download?.status === 'Finished' ?
+                        <DownloadedBadge className={styles['downloaded-badge']} />
+                        :
+                        null
+                }
                 {
                     watched ?
                         <WatchedBadge className={styles['watched-badge']} />
@@ -131,10 +144,13 @@ const Video = ({ video, releasedLabel, hideSpoilers, openEpisode, selected, seas
                                 null
                     }
                     {
-                        hasProgress && minutesLeft !== null ?
-                            <span className={styles['time-left']}>{t('CONTINUE_WATCHING_TIME_LEFT', { minutes: minutesLeft })}</span>
+                        download?.status === 'Error' ?
+                            <span className={styles['error']}>{download.error ?? t('ERROR')}</span>
                             :
-                            null
+                            hasProgress && minutesLeft !== null ?
+                                <span className={styles['time-left']}>{t('CONTINUE_WATCHING_TIME_LEFT', { minutes: minutesLeft })}</span>
+                                :
+                                null
                     }
                     {
                         upcoming && !watched ?
@@ -144,9 +160,15 @@ const Video = ({ video, releasedLabel, hideSpoilers, openEpisode, selected, seas
                     }
                 </div>
             </div>
+            {
+                download !== undefined && download.status !== 'Finished' ?
+                    <DownloadState status={download.status} progress={download.progress} onClick={handleDownloadClick} />
+                    :
+                    null
+            }
             {children}
         </Button>
-    ), [selected, watched, title, thumbnail, blurThumbnail, hasProgress, progress, episode, id, releasedLabel, scheduled, minutesLeft, upcoming, t]);
+    ), [selected, watched, dimmed, download, handleDownloadClick, title, thumbnail, blurThumbnail, hasProgress, progress, episode, id, releasedLabel, scheduled, minutesLeft, upcoming, t]);
 
     const renderMenu = useCallback(() => (
         <div className={styles['menu']} {...menuProps}>

@@ -19,6 +19,7 @@ import Message from 'stremio/components/Message';
 import EpisodePicker from '../EpisodePicker';
 import OfflineNotice from './OfflineNotice';
 import Stream from './Stream';
+import DownloadStream from './DownloadStream';
 import useStreamsByAddon from './useStreamsByAddon';
 import styles from './Streams.less';
 
@@ -28,20 +29,23 @@ type Props = {
     type: string,
     canMarkWatched: boolean,
     title?: string,
+    downloadItem?: DownloadsItem | null,
     onBack?: () => void,
     onEpisodeSearch?: (season: number, episode: number) => void,
+    onDownload?: (stream: Stream, addon: Addon) => void,
+    onToggleDownload?: (item: DownloadsItem) => void,
 };
 
 type ReadyStreamsProps = {
     groups: ReturnType<typeof useStreamsByAddon>['groups'],
     showAddonName: boolean,
     playerType: Settings['playerType'],
-    downloadsEnabled: boolean,
     video: Video | null,
     canMarkWatched: boolean,
+    onDownload?: (stream: Stream, addon: Addon) => void,
 };
 
-const ReadyStreams = ({ groups, showAddonName, playerType, downloadsEnabled, video, canMarkWatched }: ReadyStreamsProps) => {
+const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched, onDownload }: ReadyStreamsProps) => {
     const streamingServer = useStreamingServer();
     return (
         <React.Fragment>
@@ -60,12 +64,12 @@ const ReadyStreams = ({ groups, showAddonName, playerType, downloadsEnabled, vid
                                     key={index}
                                     stream={stream}
                                     playerType={playerType}
-                                    downloadsEnabled={downloadsEnabled}
                                     streamingServer={streamingServer}
                                     addonName={name}
                                     videoId={video?.id}
                                     videoReleased={video?.released}
                                     canMarkWatched={canMarkWatched}
+                                    onDownload={typeof onDownload === 'function' ? (stream) => onDownload(stream, addon) : undefined}
                                 />
                             ))
                         }
@@ -78,7 +82,7 @@ const ReadyStreams = ({ groups, showAddonName, playerType, downloadsEnabled, vid
 
 const ALL_ADDONS_KEY = 'ALL';
 
-const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisodeSearch }: Props) => {
+const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = null, onBack, onEpisodeSearch, onDownload, onToggleDownload }: Props) => {
     const { t } = useTranslation();
     const profile = useProfile();
     const isTouch = useMediaQuery('(hover: none) and (pointer: coarse)');
@@ -192,6 +196,15 @@ const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisod
     return (
         <Panel className={styles['streams']} ariaLabel={t('STREAMS')} header={header} resetKey={effectiveSelectedAddon}>
             {
+                downloadItem !== null && typeof onToggleDownload === 'function' ?
+                    <section className={classNames(styles['group'], styles['downloads'])} aria-label={t('DOWNLOADS')}>
+                        <p className={styles['group-label']}>{t('DOWNLOADS')}</p>
+                        <DownloadStream item={downloadItem} onToggle={onToggleDownload} />
+                    </section>
+                    :
+                    null
+            }
+            {
                 streams.length === 0 ?
                     <div className={styles['message']}>
                         {episodePicker}
@@ -220,9 +233,9 @@ const Streams = ({ streams, video, type, canMarkWatched, title, onBack, onEpisod
                                     groups={visibleGroups}
                                     showAddonName={effectiveSelectedAddon === ALL_ADDONS_KEY}
                                     playerType={profile.settings.playerType}
-                                    downloadsEnabled={profile.features.downloads}
                                     video={video}
                                     canMarkWatched={canMarkWatched}
+                                    onDownload={downloadItem === null ? onDownload : undefined}
                                 />
                                 {installAddons}
                             </div>

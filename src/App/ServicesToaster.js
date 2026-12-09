@@ -43,7 +43,7 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
                 case 'DownloadAdded': {
                     toast.show({
                         type: 'success',
-                        title: 'Download added',
+                        title: t('DOWNLOADER_DOWNLOAD_STARTED'),
                         timeout: 4000
                     });
                     break;
@@ -91,7 +91,7 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
 
             toast.show({
                 type: 'error',
-                title: source.event,
+                title: source.event === 'DownloadAdded' ? t('DOWNLOADER_DOWNLOAD_FAILED') : source.event,
                 message: error.message,
                 timeout: 4000,
                 dataset: {

@@ -11,6 +11,7 @@ import Panel from '../Panel';
 import Placeholder from '../Placeholder';
 import { DATE_FORMAT, getMinutesLeft, parseDate } from 'stremio/common/format';
 import Search from './Search';
+import useOnline from 'stremio/common/useOnline';
 import SeasonPicker from 'stremio/components/SeasonPicker';
 import VideoRow from 'stremio/components/Video';
 import useScrollMemory from './useScrollMemory';
@@ -34,6 +35,9 @@ type Props = {
     onMarkSeasonWatched: (season: number, watched: boolean) => void,
     onEpisodeSearch: (season: number, episode: number) => void,
     scrollMemoryRef: React.MutableRefObject<ScrollMemory | null>,
+    downloadItems: Map<string, DownloadsItem>,
+    canDownload: boolean,
+    onToggleDownload: (item: DownloadsItem) => void,
 };
 
 const NO_VIDEOS: Video[] = [];
@@ -52,8 +56,12 @@ const Videos = ({
     onMarkSeasonWatched,
     onEpisodeSearch,
     scrollMemoryRef,
+    downloadItems,
+    canDownload,
+    onToggleDownload,
 }: Props) => {
     const { t, i18n } = useTranslation();
+    const online = useOnline();
     const isMobile = useMediaQuery(`(max-width: ${screenSizes.xxsmall})`);
     const [search, setSearch] = useState('');
     const listRef = useRef<HTMLDivElement>(null);
@@ -145,7 +153,10 @@ const Videos = ({
                             selected={video.id === libraryItem?.state.video_id}
                             seasonWatched={seasonWatched}
                             minutesLeft={getMinutesLeft(libraryItem, video.id)}
+                            download={downloadItems.get(video.id)}
+                            dimmed={!online && canDownload && downloadItems.get(video.id)?.status !== 'Finished'}
                             onSelect={onSelectVideo}
+                            onToggleDownload={onToggleDownload}
                             onMarkVideoWatched={onMarkVideoWatched}
                             onMarkSeasonWatched={onMarkSeasonWatched}
                         />

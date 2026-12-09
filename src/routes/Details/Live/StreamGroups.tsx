@@ -20,11 +20,10 @@ type Props = {
 type ReadyGroupsProps = {
     streams: MetaDetails['streams'],
     playerType: Settings['playerType'],
-    downloadsEnabled: boolean,
     onClose: () => void,
 };
 
-const ReadyGroups = ({ streams, playerType, downloadsEnabled, onClose }: ReadyGroupsProps) => {
+const ReadyGroups = ({ streams, playerType, onClose }: ReadyGroupsProps) => {
     const streamingServer = useStreamingServer();
     return (
         <React.Fragment>
@@ -43,7 +42,6 @@ const ReadyGroups = ({ streams, playerType, downloadsEnabled, onClose }: ReadyGr
                                         card={true}
                                         stream={stream}
                                         playerType={playerType}
-                                        downloadsEnabled={downloadsEnabled}
                                         streamingServer={streamingServer}
                                         addonName={resource.addon.manifest.name}
                                         onPlay={onClose}
@@ -83,7 +81,6 @@ const StreamGroups = ({ streams, live, programmeTitle, channelName, onClose }: P
                         <ReadyGroups
                             streams={streams}
                             playerType={profile.settings.playerType}
-                            downloadsEnabled={profile.features.downloads}
                             onClose={onClose}
                         />
                         :
