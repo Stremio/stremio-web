@@ -13,12 +13,13 @@ const { default: Button } = require('stremio/components/Button');
 const { default: Image } = require('stremio/components/Image');
 const Multiselect = require('stremio/components/Multiselect');
 const { default: WatchedBadge } = require('stremio/components/WatchedBadge');
+const { default: DownloadedBadge } = require('stremio/components/DownloadedBadge');
 const useBinaryState = require('stremio/common/useBinaryState');
 const { default: getMetaDetailsHref } = require('stremio/common/getMetaDetailsHref');
 const { ICON_FOR_TYPE } = require('stremio/common/CONSTANTS');
 const styles = require('./styles');
 
-const MetaItem = React.memo(({ className, type, name, poster, posterShape, posterChangeCursor, progress, newVideos, options, actionMenu, deepLinks, href: customHref, dataset, optionOnSelect, onDismissClick, onPlayClick, watched, live, ...props }) => {
+const MetaItem = React.memo(({ className, type, name, caption, poster, posterShape, posterChangeCursor, progress, newVideos, options, actionMenu, deepLinks, href: customHref, dataset, optionOnSelect, onDismissClick, onPlayClick, watched, downloaded, dimmed, live, ...props }) => {
     const { t } = useTranslation();
     const artwork = poster && typeof poster === 'object' ? poster : { src: poster, shape: posterShape, changeCursor: posterChangeCursor };
     const { navigateWithOrigin } = useNavigateWithOrigin();
@@ -87,7 +88,7 @@ const MetaItem = React.memo(({ className, type, name, poster, posterShape, poste
         menuLabel.click();
     }, [hasOptions]);
     return (
-        <div {...hoverProps} className={classnames(className, styles['meta-item-container'], styles['poster-shape-poster'], styles[`poster-shape-${artwork.shape}`], { 'active': menuOpen, 'hovered': isHovered })}>
+        <div {...hoverProps} className={classnames(className, styles['meta-item-container'], styles['poster-shape-poster'], styles[`poster-shape-${artwork.shape}`], { 'active': menuOpen, 'hovered': isHovered, [styles['dimmed']]: dimmed })}>
             <Button title={name} href={href} {...filterInvalidDOMProps(props)} className={styles['meta-item-link']} onClick={metaItemOnClick} onContextMenu={onContextMenu}>
                 <div className={classnames(styles['poster-container'], { 'poster-change-cursor': artwork.changeCursor })}>
                     {
@@ -102,6 +103,12 @@ const MetaItem = React.memo(({ className, type, name, poster, posterShape, poste
                     {
                         watched ?
                             <WatchedBadge className={styles['watched-icon-layer']} />
+                            :
+                            null
+                    }
+                    {
+                        downloaded ?
+                            <DownloadedBadge className={classnames(styles['downloaded-icon-layer'], { [styles['below-new-videos']]: newVideos > 0 })} />
                             :
                             null
                     }
@@ -159,10 +166,16 @@ const MetaItem = React.memo(({ className, type, name, poster, posterShape, poste
                 </div>
                 {
                     (typeof name === 'string' && name.length > 0) || hasOptions ?
-                        <div className={classnames(styles['title-bar-container'], { [styles['has-menu']]: hasOptions })}>
+                        <div className={classnames(styles['title-bar-container'], { [styles['has-menu']]: hasOptions, [styles['has-caption']]: typeof caption === 'string' && caption.length > 0 })}>
                             <div className={styles['title-label']}>
                                 {typeof name === 'string' && name.length > 0 ? name : ''}
                             </div>
+                            {
+                                typeof caption === 'string' && caption.length > 0 ?
+                                    <div className={styles['caption-label']}>{caption}</div>
+                                    :
+                                    null
+                            }
                         </div>
                         :
                         null
@@ -205,6 +218,7 @@ MetaItem.propTypes = {
     className: PropTypes.string,
     type: PropTypes.string,
     name: PropTypes.string,
+    caption: PropTypes.string,
     poster: PropTypes.oneOfType([
         PropTypes.string,
         PropTypes.shape({
@@ -230,6 +244,8 @@ MetaItem.propTypes = {
     optionOnSelect: PropTypes.func,
     onDismissClick: PropTypes.func,
     onPlayClick: PropTypes.func,
+    downloaded: PropTypes.bool,
+    dimmed: PropTypes.bool,
     onClick: PropTypes.func,
     watched: PropTypes.bool,
     live: PropTypes.bool
