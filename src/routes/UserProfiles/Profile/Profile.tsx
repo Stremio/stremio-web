@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Avatar, BottomSheet, PinCodeModal, SupporterBadge } from 'stremio/components';
 import ModalDialog from 'stremio/components/ModalDialog';
+import useToast from 'stremio/common/Toast/useToast';
 import { useAvatar } from 'stremio/common/useAvatar';
 import classNames from 'classnames';
 import styles from './Profile.less';
@@ -12,11 +13,13 @@ import styles from './Profile.less';
 const MOBILE_BREAKPOINT = 768;
 
 type Props = UserProfile & {
+    unavailable: boolean;
     onClick: (profileId?: string, pin?: string) => void;
 };
 
 const Profile = (props: Props) => {
     const { t } = useTranslation();
+    const toast = useToast();
     const [pinModal, setPinModal] = useState(false);
     const [isMobileViewport, setIsMobileViewport] = useState(window.innerWidth < MOBILE_BREAKPOINT);
 
@@ -36,6 +39,10 @@ const Profile = (props: Props) => {
 
     const onClick = () => {
         if (props.locked) {
+            return;
+        }
+        if (props.unavailable) {
+            toast.show({ type: 'info', title: t('NOTIFICATION_OFFLINE'), timeout: 4000 });
             return;
         }
         if (props.selected && !props.hasPin) {
@@ -63,7 +70,7 @@ const Profile = (props: Props) => {
 
     return (
         <div
-            className={classNames(styles['profile'], { [styles['selected']]: props.selected, [styles['locked']]: props.locked })}
+            className={classNames(styles['profile'], { [styles['selected']]: props.selected, [styles['locked']]: props.locked || props.unavailable })}
             onClick={onClick}
         >
             <div className={styles['avatar-wrapper']}>
