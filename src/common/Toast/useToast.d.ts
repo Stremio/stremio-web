@@ -3,6 +3,7 @@ type ToastOptions = {
     title: string,
     message?: string,
     timeout: number,
+    action?: { label: string, onClick: () => void },
 };
 
 declare const useToast: () => {

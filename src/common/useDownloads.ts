@@ -64,6 +64,10 @@ const useDownloads = (poll: boolean, allProfiles = false) => {
         dispatch({ action: 'Add', args: { stream, streamRequest, metaRequest } });
     }, [dispatch]);
 
+    const addSeason = useCallback((stream: Stream, streamRequest: ResourceRequest, metaRequest: ResourceRequest) => {
+        dispatch({ action: 'AddSeason', args: { stream, streamRequest, metaRequest } });
+    }, [dispatch]);
+
     const pause = useCallback((id: string) => dispatch({ action: 'Pause', args: id }), [dispatch]);
     const resume = useCallback((id: string) => dispatch({ action: 'Resume', args: id }), [dispatch]);
     const remove = useCallback((id: string) => dispatch({ action: 'Remove', args: id }), [dispatch]);
@@ -105,7 +109,7 @@ const useDownloads = (poll: boolean, allProfiles = false) => {
         }
     }, [polling, now, refresh]);
 
-    return { titles, otherTitles, loaded, enabled, unreachable, canAdd, itemsByVideoId, titlesByMetaId, refresh, retry, add, remove, toggle };
+    return { titles, otherTitles, loaded, enabled, unreachable, canAdd, itemsByVideoId, titlesByMetaId, refresh, retry, add, addSeason, remove, toggle };
 };
 
 export { TOGGLE_LABELS };

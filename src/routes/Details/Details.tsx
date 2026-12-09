@@ -180,7 +180,7 @@ const Details = () => {
     const leave = useGoBack(originPath);
     const { fromVideos, openEpisode } = useEpisodeNavigation();
     const online = useOnline();
-    const { add: addDownload, canAdd, itemsByVideoId, toggle: toggleDownload } = useDownloads(true);
+    const { add: addDownload, addSeason: addSeasonDownload, canAdd, itemsByVideoId, toggle: toggleDownload } = useDownloads(true);
 
     const streamsLoading = streamPath === null && metaPath !== null && type === 'movie' && metaLoading;
     const videosVisible = streamPath === null && metaPath !== null && !(type === 'movie' && metaLoading);
@@ -196,11 +196,12 @@ const Details = () => {
     const streams = useDirectEpisode(video, videoId, metaItem, details.streams);
 
     const metaTransportUrl = details.metaItem?.addon.transportUrl ?? null;
-    const onDownload = useCallback((stream: Stream, addon: Addon) => {
+    const onDownload = useCallback((stream: Stream, addon: Addon, season: boolean) => {
         if (metaTransportUrl !== null && metaPath !== null && streamPath !== null) {
-            addDownload(stream, { base: addon.transportUrl, path: streamPath }, { base: metaTransportUrl, path: metaPath });
+            const add = season ? addSeasonDownload : addDownload;
+            add(stream, { base: addon.transportUrl, path: streamPath }, { base: metaTransportUrl, path: metaPath });
         }
-    }, [addDownload, metaTransportUrl, metaPath, streamPath]);
+    }, [addDownload, addSeasonDownload, metaTransportUrl, metaPath, streamPath]);
 
     const onEpisodeSearch = useCallback((season: number, episode: number) => {
         const nextVideoId = encodeURIComponent(`${id}:${season}:${episode}`);

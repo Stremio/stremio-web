@@ -32,7 +32,7 @@ type Props = {
     downloadItem?: DownloadsItem | null,
     onBack?: () => void,
     onEpisodeSearch?: (season: number, episode: number) => void,
-    onDownload?: (stream: Stream, addon: Addon) => void,
+    onDownload?: (stream: Stream, addon: Addon, season: boolean) => void,
     onToggleDownload?: (item: DownloadsItem) => void,
 };
 
@@ -42,10 +42,11 @@ type ReadyStreamsProps = {
     playerType: Settings['playerType'],
     video: Video | null,
     canMarkWatched: boolean,
-    onDownload?: (stream: Stream, addon: Addon) => void,
+    downloaded: boolean,
+    onDownload?: (stream: Stream, addon: Addon, season: boolean) => void,
 };
 
-const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched, onDownload }: ReadyStreamsProps) => {
+const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched, downloaded, onDownload }: ReadyStreamsProps) => {
     const streamingServer = useStreamingServer();
     return (
         <React.Fragment>
@@ -61,7 +62,7 @@ const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched
                         {
                             streams.map((stream, index) => (
                                 <Stream
-                                    key={index}
+                                    key={`${video?.id}/${index}`}
                                     stream={stream}
                                     playerType={playerType}
                                     streamingServer={streamingServer}
@@ -69,7 +70,9 @@ const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched
                                     videoId={video?.id}
                                     videoReleased={video?.released}
                                     canMarkWatched={canMarkWatched}
-                                    onDownload={typeof onDownload === 'function' ? (stream) => onDownload(stream, addon) : undefined}
+                                    season={video?.season}
+                                    downloaded={downloaded}
+                                    onDownload={typeof onDownload === 'function' ? (stream, season) => onDownload(stream, addon, season) : undefined}
                                 />
                             ))
                         }
@@ -235,7 +238,8 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
                                     playerType={profile.settings.playerType}
                                     video={video}
                                     canMarkWatched={canMarkWatched}
-                                    onDownload={downloadItem === null ? onDownload : undefined}
+                                    downloaded={downloadItem !== null}
+                                    onDownload={onDownload}
                                 />
                                 {installAddons}
                             </div>

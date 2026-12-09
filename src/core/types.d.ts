@@ -31,7 +31,7 @@ type NewStateEvent = {
 type CoreEvent = {
     event: 'UserPulledFromAPI' | 'UserLibraryMissing' | 'UserAuthenticated' | 'UserAddonsLocked' |
         'LibraryItemsPulledFromAPI' | 'LibraryItemsPushedToStorage' | 'LibrarySyncWithAPIPlanned' |
-        'PlayingOnDevice' | 'StoppedCasting' | 'CastingSubtitlesChanged' | 'AccountImported' | 'AccountImportFailed',
+        'PlayingOnDevice' | 'StoppedCasting' | 'CastingSubtitlesChanged' | 'AccountImported' | 'AccountImportFailed' | 'DownloadSeasonAdded',
     args: object,
 };
 
