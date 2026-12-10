@@ -1,8 +1,46 @@
 
+@import (reference) '~stremio/common/screen-sizes.less';
+
 .buffering {
     display: flex;
     align-items: center;
     justify-content: center;
+    pointer-events: none;
+
+    &.compact {
+        align-items: flex-start;
+        justify-content: flex-start;
+        padding: calc(5.5rem + var(--safe-area-inset-top)) 2rem 0;
+    }
+
+    .playback-status {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        max-width: calc(100% - 2rem);
+        padding: 0.65rem 1rem;
+        border-radius: var(--border-radius);
+        background: rgba(0, 0, 0, 0.78);
+        color: var(--player-foreground-color);
+        font-size: 0.9rem;
+    }
+
+    .spinner {
+        flex: none;
+        width: 1em;
+        height: 1em;
+        border: 0.13em solid rgba(255, 255, 255, 0.35);
+        border-top-color: currentColor;
+        border-radius: 50%;
+        animation: spin 0.65s linear infinite;
+    }
+
+    .message {
+        min-width: 0;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
 
     .logo {
         position: absolute;
@@ -40,6 +78,28 @@
         .stat {
             white-space: nowrap;
         }
+
+        .status-label {
+            flex-basis: 100%;
+            text-align: center;
+        }
+    }
+}
+
+@media screen and (max-width: @minimum) {
+    .buffering.compact {
+        padding-right: 1rem;
+        padding-left: 1rem;
+    }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .buffering .logo, .buffering .spinner {
+        animation: none;
     }
 }
 

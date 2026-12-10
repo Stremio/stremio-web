@@ -116,6 +116,14 @@ const useKeyboardSeek = ({ time, duration, minimum = 0, onSeek, setSeeking }: Pr
     }, []);
 
     useLayoutEffect(() => {
+        if (!pendingRef.current && target !== null && time !== null && Math.abs(time - target) < 250) {
+            reset.cancel();
+            targetRef.current = null;
+            setTarget(null);
+        }
+    }, [time, target, reset]);
+
+    useLayoutEffect(() => {
         return () => {
             stopHold();
             commit.cancel();

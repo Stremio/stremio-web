@@ -24,7 +24,7 @@
     .main-container {
         display: flex;
         flex-direction: column;
-        flex: 1;
+        flex: none;
         padding-bottom: 1rem;
 
         .options-container {
@@ -42,6 +42,13 @@
                 color: var(--foreground-color-primary);
                 font-variant-numeric: tabular-nums;
                 transition: background-color 150ms ease, color 150ms ease;
+
+                @media (pointer: coarse) {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    min-height: 44px;
+                }
 
                 &:hover, &:focus {
                     background-color: var(--surface-background-color);

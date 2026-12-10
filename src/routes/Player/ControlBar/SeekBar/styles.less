@@ -1,14 +1,17 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 :import('~stremio/components/Slider/styles.less') {
+    slider-track: track;
     slider-track-after: track-after;
     slider-thumb: thumb;
 }
 
 .seek-bar-container {
+    position: relative;
     display: flex;
     flex-direction: row;
     align-items: center;
+    overflow: visible;
 
     .label {
         flex: none;
@@ -97,6 +100,12 @@
             .slider-thumb {
                 display: none;
             }
+        }
+
+        .slider-track {
+            background-color: #45434d;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+            opacity: 1;
         }
 
         .slider-track-after {

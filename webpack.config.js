@@ -12,6 +12,10 @@ const CopyWebpackPlugin = require('copy-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 const packageJson = require('./package.json');
 
+const hlsWorkerPath = require.resolve('hls.js/dist/hls.worker.js', {
+    paths: [path.dirname(require.resolve('@stremio/stremio-video/package.json'))]
+});
+
 const COMMIT_HASH = execSync('git rev-parse HEAD').toString().trim();
 
 const THREAD_LOADER = {
@@ -173,6 +177,13 @@ module.exports = (env, argv) => ({
                 }
             },
             {
+                test: /[\\/]hls\.worker\.js$/,
+                type: 'asset/resource',
+                generator: {
+                    filename: `${COMMIT_HASH}/scripts/hls.worker.js`
+                }
+            },
+            {
                 test: /\.wasm$/,
                 type: 'asset/resource',
                 generator: {
@@ -185,7 +196,8 @@ module.exports = (env, argv) => ({
         extensions: ['.tsx', '.ts', '.js', '.json', '.less', '.wasm'],
         alias: {
             'stremio': path.resolve(__dirname, 'src'),
-            'stremio-router': path.resolve(__dirname, 'src', 'router')
+            'stremio-router': path.resolve(__dirname, 'src', 'router'),
+            'stremio-hls-worker$': hlsWorkerPath
         }
     },
     devServer: {
@@ -200,6 +212,7 @@ module.exports = (env, argv) => ({
         minimizer: [
             new TerserPlugin({
                 test: /\.js$/,
+                exclude: /hls\.worker\.js$/,
                 extractComments: false,
                 terserOptions: {
                     ecma: 5,

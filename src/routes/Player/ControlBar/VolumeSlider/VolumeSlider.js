@@ -15,34 +15,35 @@ const VolumeSlider = ({ className, volume, onVolumeChangeRequested, muted }) => 
     const routeFocused = useRouteFocused();
     const [slidingVolume, setSlidingVolume] = React.useState(null);
     const maxVolume = shell.active ? 200: 100;
-    const resetVolumeDebounced = React.useCallback(debounce(() => {
+    const resetVolumeDebounced = React.useMemo(() => debounce(() => {
         setSlidingVolume(null);
     }, 100), []);
+    const onCancel = React.useCallback(() => {
+        resetVolumeDebounced.cancel();
+        setSlidingVolume(null);
+    }, [resetVolumeDebounced]);
     const onSlide = React.useCallback((volume) => {
         resetVolumeDebounced.cancel();
         setSlidingVolume(volume);
         if (typeof onVolumeChangeRequested === 'function') {
             onVolumeChangeRequested(volume);
         }
-    }, [onVolumeChangeRequested]);
+    }, [onVolumeChangeRequested, resetVolumeDebounced]);
     const onComplete = React.useCallback((volume) => {
         resetVolumeDebounced();
         setSlidingVolume(volume);
         if (typeof onVolumeChangeRequested === 'function') {
             onVolumeChangeRequested(volume);
         }
-    }, [onVolumeChangeRequested]);
+    }, [onVolumeChangeRequested, resetVolumeDebounced]);
     React.useLayoutEffect(() => {
-        if (!routeFocused || disabled) {
-            resetVolumeDebounced.cancel();
-            setSlidingVolume(null);
-        }
-    }, [routeFocused, disabled]);
+        if (!routeFocused || disabled) onCancel();
+    }, [routeFocused, disabled, onCancel]);
     React.useEffect(() => {
         return () => {
             resetVolumeDebounced.cancel();
         };
-    }, []);
+    }, [resetVolumeDebounced]);
     return (
         <Slider
             className={classnames(className, styles['volume-slider'], { 'active': slidingVolume !== null })}
@@ -59,6 +60,7 @@ const VolumeSlider = ({ className, volume, onVolumeChangeRequested, muted }) => 
             disabled={disabled}
             onSlide={onSlide}
             onComplete={onComplete}
+            onCancel={onCancel}
             audioBoost={!!shell.active}
         />
     );
