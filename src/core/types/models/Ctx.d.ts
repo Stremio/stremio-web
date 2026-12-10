@@ -61,6 +61,7 @@ type Settings = {
     assSubtitlesStyling: boolean,
     surroundSound: boolean,
     pauseOnMinimize: boolean,
+    pushNotifications: boolean,
     profileLockTimeout: number | null,
     profileLockLastActivity: string | null,
     showClockInPlayer: boolean,

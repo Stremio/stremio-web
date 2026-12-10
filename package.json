@@ -58,6 +58,12 @@
         "stremio-translations": "github:Stremio/stremio-translations#792d3a36efb7f5eaa550d4c18451f139075e8559",
         "url": "0.11.4",
         "use-long-press": "^3.3.0",
+        "workbox-cacheable-response": "^7.4.0",
+        "workbox-core": "^7.4.0",
+        "workbox-expiration": "^7.4.0",
+        "workbox-precaching": "^7.4.0",
+        "workbox-routing": "^7.4.0",
+        "workbox-strategies": "^7.4.0",
         "workbox-window": "7.4.1"
     },
     "devDependencies": {

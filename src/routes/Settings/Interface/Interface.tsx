@@ -20,6 +20,9 @@ const Interface = ({ profile, spotlight }: Props) => {
         interfaceSize,
         hideSpoilersToggle,
         gamepadSupportToggle,
+        pushSupported,
+        pushPermission,
+        pushNotificationsToggle,
     } = useInterfaceOptions(profile);
 
     return (
@@ -52,6 +55,12 @@ const Interface = ({ profile, spotlight }: Props) => {
                 <Row rowId={'gamepad'} label={t('SETTINGS_GAMEPAD')}>
                     <Toggle aria-label={t('SETTINGS_GAMEPAD')} {...gamepadSupportToggle} />
                 </Row>
+                {
+                    pushSupported &&
+                        <Row rowId={'pushNotifications'} label={pushPermission === 'denied' ? 'Episode notifications (blocked in browser)' : 'Episode notifications'}>
+                            <Toggle aria-label={'Episode notifications'} {...pushNotificationsToggle} />
+                        </Row>
+                }
             </Group>
         </React.Fragment>
     );

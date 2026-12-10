@@ -228,25 +228,10 @@ module.exports = (env, argv) => ({
             Buffer: ['buffer', 'Buffer']
         }),
         argv.mode === 'production' &&
-            new WorkboxPlugin.GenerateSW({
+            new WorkboxPlugin.InjectManifest({
+                swSrc: './src/service-worker.js',
+                swDest: 'service-worker.js',
                 maximumFileSizeToCacheInBytes: 20000000,
-                clientsClaim: true,
-                skipWaiting: false,
-                runtimeCaching: [{
-                    urlPattern: /^https:\/\/(?:www\.)?gravatar\.com\/avatar\//,
-                    handler: 'StaleWhileRevalidate',
-                    options: {
-                        cacheName: 'gravatar-images',
-                        cacheableResponse: {
-                            statuses: [0, 200],
-                        },
-                        expiration: {
-                            maxEntries: 20,
-                            maxAgeSeconds: 30 * 24 * 60 * 60,
-                            purgeOnQuotaError: true,
-                        },
-                    },
-                }],
             }),
         new CopyWebpackPlugin({
             patterns: [
