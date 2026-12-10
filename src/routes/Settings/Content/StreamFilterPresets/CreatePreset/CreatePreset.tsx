@@ -61,6 +61,10 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
         }
     }, [newPreset.exclude]);
 
+    const submitTagForm = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+        event.currentTarget.closest('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    }, []);
+
     const handleToggleInclude = useCallback((tag: string) => {
         return () => {
             setNewPreset((prev) => {
@@ -134,9 +138,9 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                         name={'includeTag'}
                         placeholder={t('SETTINGS_STREAM_PRESETS_INCLUDE_PLACEHOLDER')}
                     />
-                    <button className={styles['add']} type={'submit'}>
+                    <Button className={styles['add']} onClick={submitTagForm}>
                         <Icon className={styles['icon']} name={'checkmark'} />
-                    </button>
+                    </Button>
                 </form>
                 <div className={styles['tags']}>
                     {COMMON_INCLUDE_TAGS.map((tag) => (
@@ -168,9 +172,9 @@ const CreatePreset = ({ ctx, onClose }: Props) => {
                         name={'excludeTag'}
                         placeholder={t('SETTINGS_STREAM_PRESETS_EXCLUDE_PLACEHOLDER')}
                     />
-                    <button className={styles['add']} type={'submit'}>
+                    <Button className={styles['add']} onClick={submitTagForm}>
                         <Icon className={styles['icon']} name={'checkmark'} />
-                    </button>
+                    </Button>
                 </form>
                 <div className={styles['tags']}>
                     {COMMON_EXCLUDE_TAGS.map((tag) => (

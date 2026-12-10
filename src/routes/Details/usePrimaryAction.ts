@@ -12,7 +12,7 @@ type ContinueWatchingPreview = {
     items: { _id: string, state: { videoId: string | null }, deepLinks: LibraryItemDeepLinks }[],
 };
 
-const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | null, libraryItem: LibraryItem | null, streams: MetaDetails['streams'], canMarkWatched: boolean): PrimaryAction | null => {
+const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | null, libraryItem: LibraryItem | null, streams: MetaDetails['streams'], canMarkWatched: boolean, selectedSeason: number | null): PrimaryAction | null => {
     const { t } = useTranslation();
     const profile = useProfile();
     const continueWatching = useModelState({ model: 'continue_watching_preview', action: null }) as ContinueWatchingPreview;
@@ -61,13 +61,14 @@ const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | n
         }
 
         const episode = getEpisodeLabel(current);
+        const fromSeason = selectedSeason ?? (current.season || null);
         return {
             label: episode !== null ? `${t('LIBRARY_RESUME')} ${episode}` : t('LIBRARY_RESUME'),
             sublabel: t('CONTINUE_WATCHING_TIME_LEFT', { minutes }),
             href: resumeHref,
-            onClick: resumeHref === null ? () => openEpisode(current.deepLinks.metaDetailsStreams) : undefined,
+            onClick: resumeHref === null ? () => openEpisode(current.deepLinks.metaDetailsStreams, fromSeason) : undefined,
         };
-    }, [metaItem, video, libraryItem, lastUsed, href, target, download, play, resumeHref, openEpisode, t]);
+    }, [metaItem, video, libraryItem, lastUsed, href, target, download, play, resumeHref, openEpisode, selectedSeason, t]);
 };
 
 export default usePrimaryAction;

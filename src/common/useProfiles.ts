@@ -14,7 +14,7 @@ export type ImportTarget =
 
 export const useProfiles = () => {
     const { transport } = useCore();
-    const ctx = useModelState({ model: 'ctx' }) as Ctx;
+    const ctx = useModelState({ model: 'ctx', action: null }) as Ctx;
 
     const userProfiles = useMemo(() => {
         return ctx.userProfiles;

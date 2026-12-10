@@ -2,12 +2,12 @@
 
 import { useEffect } from 'react';
 import { useCore } from 'stremio/core';
+import useNow from 'stremio/common/useNow';
 import { EPG_NOW_REFRESH_INTERVAL } from './constants';
-import { useEpgNow } from './useEpgNow';
 
 export const useLiveRefresh = (model: string, field: string, enabled: boolean, intervalMs = EPG_NOW_REFRESH_INTERVAL): number => {
     const core = useCore();
-    const now = useEpgNow(enabled, intervalMs);
+    const now = useNow(enabled, intervalMs);
 
     useEffect(() => {
         if (enabled) {

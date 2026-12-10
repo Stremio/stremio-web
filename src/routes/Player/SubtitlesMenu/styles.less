@@ -1,5 +1,11 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
+@import (reference) '~stremio/routes/Details/variables.less';
+
+:import('~stremio/components/Chips/Chip/Chip.less') {
+    chip-button: button;
+}
+
 .subtitles-menu-container {
     height: 25rem;
     display: flex;
@@ -40,6 +46,8 @@
 
                 .language-label {
                     flex: 1;
+                    min-width: 0;
+                    overflow: hidden;
                     font-size: 1.1rem;
                     color: var(--foreground-color-primary);
                     text-wrap: nowrap;
@@ -79,20 +87,15 @@
     }
 
     .subtitles-settings-container {
-        width: 17rem;
+        width: 24rem;
 
-        .button-container {
+        .sync-actions {
             display: flex;
             flex-direction: row;
-            justify-content: center;
-            align-items: center;
-            border-radius: 2rem;
-            border: var(--focus-outline-size) solid var(--accent-background-color);
-            background-color: var(--accent-background-color);
-            color: var(--accent-foreground-color);
+            flex-wrap: wrap;
+            align-items: stretch;
+            gap: 0.75rem;
             margin: 0 1.5rem 1rem;
-            padding: 0.5rem 1rem;
-            justify-self: start;
         }
 
         .settings-list {
@@ -101,6 +104,133 @@
 
         .stepper {
             padding: 0 1.5rem 1rem;
+        }
+    }
+}
+
+.subtitles-menu-compact {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+
+    .languages-row {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .languages-chips {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        gap: 1rem;
+        padding: 0 1.5rem;
+    }
+
+    .sync-row {
+        flex: none;
+        display: flex;
+        align-items: flex-end;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        padding: 0 1.5rem;
+
+        .auto-sync, .live-sync-button {
+            flex: 1 1 0;
+            min-height: 3.5rem;
+        }
+
+        .stepper {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+
+    .variants-list {
+        flex: 1;
+        min-height: 0;
+        margin-top: 0.75rem;
+        padding: 0 1rem;
+        overflow-y: auto;
+        mask-image: linear-gradient(180deg, #000 calc(100% - 2.5rem), transparent);
+    }
+
+    .no-variants-label {
+        flex: 1;
+        margin-top: 0.75rem;
+        padding: 1rem 1.5rem;
+        font-weight: 500;
+        color: var(--foreground-color-primary);
+    }
+
+    .steppers {
+        flex: none;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        padding: 0.75rem 1.5rem 0;
+    }
+
+    .close-button {
+        flex: none;
+        width: 3rem;
+        height: 3rem;
+        padding: 0.5rem;
+        border-radius: var(--border-radius);
+
+        .close-icon {
+            display: block;
+            width: 2rem;
+            height: 2rem;
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+
+        &:hover {
+            background-color: var(--surface-background-color);
+
+            .close-icon {
+                opacity: 1;
+            }
+        }
+    }
+
+    &.panel {
+        width: 25.75rem;
+        max-width: 100%;
+        padding: 1rem;
+        padding-top: calc(1rem + var(--safe-area-inset-top));
+        padding-right: max(1rem, var(--safe-area-inset-right));
+        padding-bottom: max(1rem, var(--safe-area-inset-bottom));
+        border-top-left-radius: @panel-radius;
+        border-bottom-left-radius: @panel-radius;
+        background-color: var(--modal-background-color);
+
+        .languages-chips {
+            gap: 0.5rem;
+            padding: 0;
+
+            .chip-button {
+                padding: 0 1.25rem;
+            }
+        }
+
+        .sync-row {
+            margin-top: 0.75rem;
+            padding: 0 0.25rem;
+        }
+
+        .variants-list {
+            padding: 0 0.25rem;
+        }
+
+        .no-variants-label {
+            padding: 1rem 0.75rem;
+        }
+
+        .steppers {
+            padding: 0.75rem 0.25rem 0;
         }
     }
 }
