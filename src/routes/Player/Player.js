@@ -60,7 +60,7 @@ const TORRENT_METADATA_TIMEOUT_MS = 5000;
 const SUBTITLES_SHEET_QUERY = `(orientation: portrait) and (max-width: ${screenSizes.minimum})`;
 const SUBTITLES_PANEL_QUERY = `(orientation: landscape) and (max-width: ${screenSizes.xsmall}) and (max-height: ${screenSizes['phone-landscape-size']})`;
 
-const COMPACT_CONTROLS_QUERY = `(max-width: ${screenSizes.minimum})`;
+const STATISTICS_SHEET_QUERY = `(max-width: ${screenSizes.minimum}), (pointer: coarse) and ${SUBTITLES_PANEL_QUERY}`;
 
 const Player = () => {
     const { stream, streamTransportUrl, metaTransportUrl, type, id, videoId } = useParams();
@@ -168,7 +168,7 @@ const Player = () => {
         return optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || audioMenuOpen || speedMenuOpen || castDevicesMenuOpen || sideDrawerOpen || buttonsMenuOpen || nextVideoPopupOpen;
     }, [optionsMenuOpen, subtitlesMenuOpen, liveSyncMenuOpen, audioMenuOpen, speedMenuOpen, castDevicesMenuOpen, sideDrawerOpen, buttonsMenuOpen, nextVideoPopupOpen]);
 
-    const compactControls = useMediaQuery(COMPACT_CONTROLS_QUERY);
+    const statisticsSheet = useMediaQuery(STATISTICS_SHEET_QUERY);
     const menusOpenRef = useLiveRef(menusOpen);
     const statisticsMenuOpenRef = useLiveRef(statisticsMenuOpen);
 
@@ -1096,6 +1096,17 @@ const Player = () => {
         };
     }, []);
 
+    const statisticsMenu = (
+        <StatisticsMenu
+            className={statisticsSheet ? undefined : classnames(styles['layer'], styles['statistics-layer'])}
+            videoContainerRef={video.containerRef}
+            videoState={video.state}
+            failed={error !== null}
+            torrent={statistics}
+            onClose={closeStatisticsMenu}
+        />
+    );
+
     return (
         <div ref={playerRef} className={classnames(styles['player-container'], { [styles['overlayHidden']]: overlayHidden })}
             onMouseDown={onContainerMouseDown}
@@ -1221,7 +1232,7 @@ const Player = () => {
                 nextVideo={isEpg ? null : player.nextVideo}
                 stream={player.selected !== null ? player.selected.stream : null}
                 introOutro={player?.introOutro}
-                statisticsAvailable={statisticsMenuAvailable && (compactControls || typeof selectedStream?.infoHash === 'string')}
+                statisticsAvailable={statisticsMenuAvailable && (statisticsSheet || typeof selectedStream?.infoHash === 'string')}
                 statisticsOpen={statisticsMenuOpen}
                 onPlayRequested={onPlayRequested}
                 onPauseRequested={onPauseRequested}
@@ -1281,15 +1292,19 @@ const Player = () => {
                     :
                     null
             }
-            {statisticsMenuOpen &&
-                <StatisticsMenu
-                    className={classnames(styles['layer'], styles['statistics-layer'])}
-                    videoContainerRef={video.containerRef}
-                    videoState={video.state}
-                    failed={error !== null}
-                    torrent={statistics}
-                    onClose={closeStatisticsMenu}
-                />
+            {statisticsSheet ?
+                <BottomSheet
+                    className={styles['statistics-sheet']}
+                    ariaLabel={t('PLAYER_ADVANCED_STATS')}
+                    show={statisticsMenuOpen}
+                    onCloseRequest={closeStatisticsMenu}
+                    closeOnContentClick={false}
+                    closeOnOrientationChange={false}
+                >
+                    {statisticsMenu}
+                </BottomSheet>
+                :
+                statisticsMenuOpen && statisticsMenu
             }
             <Transition when={castDevicesMenuOpen} name={'fade'}>
                 <CastDevicesMenu

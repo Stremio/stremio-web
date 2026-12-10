@@ -10,10 +10,48 @@
     sheet-open: open;
     sheet-backdrop: backdrop;
     sheet-container: container;
+    sheet-content: content;
+    sheet-handle: handle;
+}
+
+:import('./StatisticsMenu/styles.less') {
+    statistics-content: statistics-menu-container;
 }
 
 @background-color: rgba(0, 0, 0, 1);
 @subtitles-sheet-height: 64%;
+
+.statistics-sheet {
+    &.sheet-open .sheet-backdrop {
+        opacity: 0.24;
+    }
+
+    .sheet-container {
+        max-width: min(36rem, calc(100% - var(--safe-area-inset-left) - var(--safe-area-inset-right)));
+        max-height: min(60%, 30rem);
+    }
+
+    .sheet-container .sheet-handle::after {
+        background-color: var(--foreground-color-primary);
+        opacity: 0.32;
+    }
+
+    .sheet-content {
+        display: flex;
+        overflow: hidden;
+    }
+
+    .statistics-content {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        padding-top: 1rem;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+}
 
 html:not(.active-slider-within) {
     .player-container.overlayHidden {
