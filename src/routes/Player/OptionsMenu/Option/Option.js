@@ -14,7 +14,7 @@ const Option = ({ icon, label, deviceId, disabled, onClick }) => {
         }
     }, [onClick, deviceId]);
     return (
-        <Button className={classnames(styles['option-container'], { 'disabled': disabled })} disabled={disabled} onClick={onButtonClick}>
+        <Button className={classnames(styles['option-container'], { 'disabled': disabled })} role={'button'} activateOnSpace disabled={disabled} onClick={onButtonClick}>
             <Icon className={styles['icon']} name={icon} />
             <div className={styles['label']}>{ label }</div>
         </Button>
