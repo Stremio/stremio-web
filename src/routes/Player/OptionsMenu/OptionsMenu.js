@@ -20,7 +20,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
     const profile = useProfile();
     const streamingServer = useStreamingServer();
     const { streamingUrl, playOnDevice } = usePlayOnDevice(stream);
-    const ownerWindowRef = React.useRef(window);
+    const ownerWindow = container?.ownerDocument.defaultView ?? window;
     const [downloadUrl, magnetUrl] = React.useMemo(() => {
         return stream !== null ?
             stream.deepLinks &&
@@ -47,7 +47,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
 
     const onCopyStreamButtonClick = React.useCallback(() => {
         if (streamingUrl || downloadUrl) {
-            ownerWindowRef.current.navigator.clipboard.writeText(streamingUrl || downloadUrl)
+            ownerWindow.navigator.clipboard.writeText(streamingUrl || downloadUrl)
                 .then(() => {
                     toast.show({
                         type: 'success',
@@ -66,7 +66,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
                     });
                 });
         }
-    }, [streamingUrl, downloadUrl]);
+    }, [streamingUrl, downloadUrl, ownerWindow]);
 
     const onDownloadVideoButtonClick = React.useCallback(() => {
         if (profile.features.downloads && streamingServer.ipcKey !== null) {
@@ -86,7 +86,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
 
     const onCopyMagnetButtonClick = React.useCallback(() => {
         if (magnetUrl) {
-            ownerWindowRef.current.navigator.clipboard.writeText(magnetUrl)
+            ownerWindow.navigator.clipboard.writeText(magnetUrl)
                 .then(() => {
                     toast.show({
                         type: 'success',
@@ -105,7 +105,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
                     });
                 });
         }
-    }, [magnetUrl]);
+    }, [magnetUrl, ownerWindow]);
 
     const onDownloadSubtitlesClick = React.useCallback(() => {
         subtitlesTrackUrl && platform.openExternal(subtitlesTrackUrl);
@@ -113,7 +113,6 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
 
     const onMouseDown = React.useCallback((event) => {
         event.nativeEvent.optionsMenuClosePrevented = true;
-        ownerWindowRef.current = event.currentTarget.ownerDocument.defaultView;
     }, []);
 
     const optionsMenu = (
