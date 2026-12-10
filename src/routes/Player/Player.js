@@ -119,6 +119,9 @@ const Player = () => {
     const playerRef = React.useRef(null);
     const bufferingRef = React.useRef();
     const errorRef = React.useRef();
+    const menuBackdropRef = React.useRef(null);
+    const playerContextMenuOpen = React.useRef(false);
+    const setPlayerContextMenuOpen = React.useCallback((open) => { playerContextMenuOpen.current = open; }, []);
 
     const [immersed, setImmersed] = React.useState(true);
     const [skipIntroOutroType, setSkipIntroOutroType] = React.useState('intro');
@@ -139,7 +142,7 @@ const Player = () => {
     const [liveSyncMenuOpen, openLiveSyncMenu, closeLiveSyncMenu] = useBinaryState(false);
     const [audioMenuOpen, openAudioMenu, closeAudioMenu] = useBinaryState(false);
     const [speedMenuOpen, openSpeedMenu, closeSpeedMenu] = useBinaryState(false);
-    const [statisticsMenuOpen, openStatisticsMenu, closeStatisticsMenu] = useBinaryState(false);
+    const [statisticsMenuOpen, openStatisticsMenu, closeStatisticsMenu, toggleStatisticsMenu] = useBinaryState(false);
     const [castDevicesMenuOpen, openCastDevicesMenu, closeCastDevicesMenu] = useBinaryState(false);
     const metaItemContent = player.metaItem !== null && player.metaItem.type === 'Ready' ? player.metaItem.content : null;
 
@@ -170,11 +173,9 @@ const Player = () => {
                 nextVideoRemainingTime <= settings.nextVideoNotificationDuration));
     const [sideDrawerOpen, openSideDrawer, closeSideDrawer] = useBinaryState(false);
     const [buttonsMenuOpen, openButtonsMenu, closeButtonsMenu] = useBinaryState(false);
-    const compactControls = useMediaQuery(COMPACT_CONTROLS_QUERY);
-    const toolsOpen = compactControls && buttonsMenuOpen;
 
-    const blockingPanelOpen = optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || speedMenuOpen || statisticsMenuOpen ||
-        castDevicesMenuOpen || sideDrawerOpen || toolsOpen;
+    const blockingPanelOpen = optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || speedMenuOpen ||
+        castDevicesMenuOpen || sideDrawerOpen || buttonsMenuOpen;
     const controlMenuOpen = blockingPanelOpen || audioMenuOpen;
     const blockingMenuOpen = blockingPanelOpen || nextVideoPopupOpen;
     const menusOpen = controlMenuOpen || nextVideoPopupOpen;
@@ -199,11 +200,6 @@ const Player = () => {
     const toggleSpeedMenu = React.useCallback(() => togglePlayerMenu(speedMenuOpen, openSpeedMenu), [togglePlayerMenu, speedMenuOpen, openSpeedMenu]);
     const toggleSubtitlesMenu = React.useCallback(() => togglePlayerMenu(subtitlesMenuOpen, openSubtitlesMenu), [togglePlayerMenu, subtitlesMenuOpen, openSubtitlesMenu]);
     const toggleSideDrawer = React.useCallback(() => togglePlayerMenu(sideDrawerOpen, openSideDrawer), [togglePlayerMenu, sideDrawerOpen, openSideDrawer]);
-    const toggleStatisticsMenu = React.useCallback(() => togglePlayerMenu(statisticsMenuOpen, openStatisticsMenu), [togglePlayerMenu, statisticsMenuOpen, openStatisticsMenu]);
-
-    React.useEffect(() => {
-        if (!compactControls) closeButtonsMenu();
-    }, [compactControls, closeButtonsMenu]);
 
     const castDevices = React.useMemo(() => {
         return playbackDevices
@@ -214,6 +210,7 @@ const Player = () => {
     const castDevicesLoading = platform.shell.active && (castDevicesSearching || (streamingServer.playbackDevices !== null && streamingServer.playbackDevices.type === 'Loading'));
     const { streamingUrl: castStreamingUrl } = usePlayOnDevice(player.selected?.stream ?? null);
     const shellCastSupported = platform.shell.active && castStreamingUrl !== null;
+
     const refreshCastDevices = React.useCallback(() => {
         if (platform.shell.active) {
             core.transport.dispatch({
@@ -448,7 +445,8 @@ const Player = () => {
         const nextScale = VIDEO_SCALES[(currentIndex + 1) % VIDEO_SCALES.length];
         video.setVideoScale(nextScale);
         streamStateChanged({ videoScale: nextScale });
-    }, [video.state.videoScale, video.setVideoScale, streamStateChanged]);
+        closeButtonsMenu();
+    }, [video.state.videoScale, video.setVideoScale, streamStateChanged, closeButtonsMenu]);
 
     const onDismissNextVideoPopup = React.useCallback(() => {
         setNextVideoPopupDismissal({ stream: video.state.stream, programId: currentEpgVideo?.id });
@@ -507,6 +505,13 @@ const Player = () => {
         }
         toggleFullscreen();
     }, [toggleFullscreen, video.setPaused]);
+
+    const compactControls = useMediaQuery(COMPACT_CONTROLS_QUERY);
+    const toolsOpen = compactControls && buttonsMenuOpen;
+
+    React.useEffect(() => {
+        if (!compactControls) closeButtonsMenu();
+    }, [compactControls, closeButtonsMenu]);
 
     const onContainerMouseDown = React.useCallback((event) => {
         if (!event.nativeEvent.buttonsMenuClosePrevented) {
@@ -934,14 +939,19 @@ const Player = () => {
         return hold.phase;
     }, [closeStatisticsMenu]);
 
+    const toggleStatisticsPanel = React.useCallback(() => {
+        closeMenus();
+        if (statisticsMenuOpen) closeStatisticsMenu();
+        else toggleStatisticsMenu();
+    }, [closeMenus, statisticsMenuOpen, closeStatisticsMenu, toggleStatisticsMenu]);
+
     const releaseDetailsHold = React.useCallback(() => {
         if (finishDetailsHold() !== 'pending') return;
 
-        closeMenus();
         if (statisticsMenuAvailable) {
-            toggleStatisticsMenu();
+            toggleStatisticsPanel();
         }
-    }, [finishDetailsHold, closeMenus, statisticsMenuAvailable, toggleStatisticsMenu]);
+    }, [finishDetailsHold, statisticsMenuAvailable, toggleStatisticsPanel]);
 
     useShortcut('statisticsMenu', React.useCallback(() => {
         if (detailsHold.current !== null || isPlaybackSpeedHoldActive()) return;
@@ -968,8 +978,13 @@ const Player = () => {
     }, [isEpg, closeMenus, player.nextVideo, nextVideo, handleNextVideoNavigation]));
 
     useShortcut('exit', React.useCallback(() => {
+        if (playerContextMenuOpen.current) return;
         closeMenus();
         if (controlMenuOpen) return;
+        if (statisticsMenuOpen) {
+            closeStatisticsMenu();
+            return;
+        }
         // When escExitFullscreen is enabled, FullscreenProvider handles the first
         // Escape press by leaving fullscreen. Only skip navigating back in that case,
         // otherwise Escape would never exit the player in windowed mode.
@@ -977,7 +992,7 @@ const Player = () => {
             return;
         }
         goBack();
-    }, [controlMenuOpen, closeMenus, settings.escExitFullscreen, fullscreen, goBack]));
+    }, [controlMenuOpen, statisticsMenuOpen, closeMenus, closeStatisticsMenu, settings.escExitFullscreen, fullscreen, goBack]));
 
     React.useLayoutEffect(() => {
         if (!routeFocused) {
@@ -1167,7 +1182,7 @@ const Player = () => {
             }
             {
                 blockingMenuOpen ?
-                    <div className={styles['layer']} />
+                    <div ref={menuBackdropRef} className={styles['layer']} />
                     :
                     null
             }
@@ -1180,7 +1195,11 @@ const Player = () => {
                     :
                     null
             }
-            <ContextMenu on={pip.window === null ? [video.containerRef, bufferingRef, errorRef] : [bufferingRef, errorRef]} autoClose>
+            <ContextMenu
+                on={pip.window === null ? [video.containerRef, bufferingRef, errorRef, menuBackdropRef] : [bufferingRef, errorRef, menuBackdropRef]}
+                onOpenChange={setPlayerContextMenuOpen}
+                autoClose
+            >
                 <OptionsMenu
                     className={classnames(styles['layer'], styles['menu-layer'])}
                     stream={player?.selected?.stream}
@@ -1261,13 +1280,11 @@ const Player = () => {
                 liveTiming={video.state.live}
                 seekable={canSeek}
                 buffering={videoLoading}
-                onVideoScaleChanged={() => {
-                    closeButtonsMenu();
-                    onVideoScaleChanged();
-                }}
-                onToggleStatisticsMenu={toggleStatisticsMenu}
+                onVideoScaleChanged={onVideoScaleChanged}
                 onTogglePictureInPicture={pip.toggle}
                 menusHidden={pip.window !== null}
+                statisticsOpen={statisticsMenuOpen}
+                onToggleStatisticsMenu={toggleStatisticsPanel}
                 onToggleSideDrawer={toggleSideDrawer}
                 buttonsMenuOpen={toolsOpen}
                 onToggleButtonsMenu={() => togglePlayerMenu(toolsOpen, openButtonsMenu)}

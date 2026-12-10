@@ -77,6 +77,8 @@ const ControlBar = React.forwardRef(({
     stream,
     introOutro,
     statisticsAvailable,
+    statisticsOpen,
+    statisticsLabel,
     onPlayRequested,
     onPauseRequested,
     onNextVideoRequested,
@@ -116,6 +118,7 @@ const ControlBar = React.forwardRef(({
     const onAudioButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.audioMenuClosePrevented = true;
     }, []);
+    const statisticsTitle = statisticsLabel ?? t('PLAYER_STATISTICS');
     const onSpeedButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.speedMenuClosePrevented = true;
     }, []);
@@ -261,7 +264,22 @@ const ControlBar = React.forwardRef(({
                                 onClick={onTogglePictureInPicture}
                             />
                     }
-                    {statisticsAvailable && <ToolButton icon={'network'} label={t('PLAYER_STATISTICS')} onMouseDown={onStatisticsButtonMouseDown} onClick={onToggleStatisticsMenu} />}
+                    {
+                        statisticsAvailable &&
+                            <Button
+                                className={styles['control-bar-button']}
+                                role={'button'}
+                                title={statisticsTitle}
+                                aria-label={statisticsTitle}
+                                aria-expanded={statisticsOpen}
+                                activateOnSpace
+                                onMouseDown={onStatisticsButtonMouseDown}
+                                onClick={onToggleStatisticsMenu}
+                            >
+                                <Icon className={styles['icon']} name={'network'} />
+                                <span className={styles['tool-label']}>{statisticsTitle}</span>
+                            </Button>
+                    }
                     <ToolButton icon={'speed'} label={t('PLAYER_PLAYBACK_SPEED')} disabled={playbackSpeed === null} onMouseDown={onSpeedButtonMouseDown} onClick={onToggleSpeedMenu} />
                     <ToolButton icon={'cast'} label={t('CAST')} disabled={castButtonDisabled} onMouseDown={onCastDevicesButtonMouseDown} onClick={onChromecastButtonClick} />
                     <ToolButton
@@ -341,6 +359,8 @@ ControlBar.propTypes = {
         outro: PropTypes.number,
     }),
     statisticsAvailable: PropTypes.bool,
+    statisticsOpen: PropTypes.bool,
+    statisticsLabel: PropTypes.string,
     onPlayRequested: PropTypes.func,
     onPauseRequested: PropTypes.func,
     onNextVideoRequested: PropTypes.func,
