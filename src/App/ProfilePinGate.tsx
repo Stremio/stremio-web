@@ -4,7 +4,7 @@ import React from 'react';
 import { UserProfiles } from 'stremio/routes';
 import { withCoreSuspender } from 'stremio/common';
 import { ModalsContainerProvider } from 'stremio/router/ModalsContainerContext';
-import styles from './styles';
+import styles from './styles.less';
 
 type Props = {
     children: React.ReactNode,

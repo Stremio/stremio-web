@@ -13,6 +13,8 @@ const Player = ({ profile }: Props) => {
     const { t } = useTranslation();
 
     const {
+        canLockLandscape,
+        landscapeLockToggle,
         subtitlesLanguageSelect,
         secondarySubtitlesLanguageSelect,
         subtitlesHideOtherLangsToggle,
@@ -31,6 +33,7 @@ const Player = ({ profile }: Props) => {
         nextVideoPopupDurationSelect,
         bingeWatchingToggle,
         showClockToggle,
+        playerLoadingStatisticsToggle,
     } = usePlayerOptions(profile);
 
     return (
@@ -86,6 +89,9 @@ const Player = ({ profile }: Props) => {
                 <Row rowId={'clock'} label={t('SETTINGS_PLAYER_SHOW_CLOCK')}>
                     <Toggle aria-label={t('SETTINGS_PLAYER_SHOW_CLOCK')} {...showClockToggle} />
                 </Row>
+                <Row rowId={'loadingStats'} label={t('SETTINGS_PLAYER_SHOW_LOADING_STATISTICS')}>
+                    <Toggle aria-label={t('SETTINGS_PLAYER_SHOW_LOADING_STATISTICS')} {...playerLoadingStatisticsToggle} />
+                </Row>
             </Group>
             <Group title={t('SETTINGS_SECTION_AUTO_PLAY')}>
                 <Row rowId={'auto'} label={t('AUTO_PLAY')}>
@@ -96,6 +102,11 @@ const Player = ({ profile }: Props) => {
                 </Row>
             </Group>
             <Group title={t('SETTINGS_SECTION_ADVANCED')}>
+                {canLockLandscape &&
+                    <Row rowId={'landscape'} label={t('SETTINGS_PLAYER_LANDSCAPE_LOCK')}>
+                        <Toggle aria-label={t('SETTINGS_PLAYER_LANDSCAPE_LOCK')} {...landscapeLockToggle} />
+                    </Row>
+                }
                 <Row rowId={'external'} label={t('SETTINGS_PLAY_IN_EXTERNAL_PLAYER')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...playInExternalPlayerSelect} />
                 </Row>

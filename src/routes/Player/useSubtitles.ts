@@ -229,6 +229,7 @@ const useSubtitles = ({
     streamStateChanged,
     syncSubtitles,
     menusOpen,
+    routeFocused,
     closeMenus,
     closeSubtitlesMenu,
     toggleSubtitlesMenu,
@@ -262,7 +263,7 @@ const useSubtitles = ({
             video.state.loaded === true &&
             video.state.buffering === false &&
             video.state.videoParams !== null) {
-            setReadyStream((readyStream) => readyStream === video.state.stream ?
+            setReadyStream((readyStream: unknown) => readyStream === video.state.stream ?
                 readyStream
                 :
                 video.state.stream);
@@ -483,19 +484,14 @@ const useSubtitles = ({
                 finishSubtitleDelayHold(true);
             }
         };
-        const onBlur = () => finishSubtitleDelayHold(false);
 
         document.addEventListener('keyup', onKeyUp);
-        window.addEventListener('blur', onBlur);
-        return () => {
-            document.removeEventListener('keyup', onKeyUp);
-            window.removeEventListener('blur', onBlur);
-        };
+        return () => document.removeEventListener('keyup', onKeyUp);
     }, [finishSubtitleDelayHold]);
 
     useEffect(() => {
-        if (menusOpen) finishSubtitleDelayHold(false);
-    }, [finishSubtitleDelayHold, menusOpen]);
+        if (menusOpen || !routeFocused) finishSubtitleDelayHold(false);
+    }, [finishSubtitleDelayHold, menusOpen, routeFocused]);
 
     const changeSize = useCallback((size: number) => {
         setSubtitlesSize(size);
@@ -583,7 +579,7 @@ const useSubtitles = ({
             video.state.subtitlesTracks,
             video.state.extraSubtitlesTracks,
         );
-        const selectedSource = video.state.selectedSubtitlesTrackId !== null ?
+        const selectedSource: SubtitleSource | undefined = video.state.selectedSubtitlesTrackId !== null ?
             'embedded'
             :
             video.state.selectedExtraSubtitlesTrackId !== null ?

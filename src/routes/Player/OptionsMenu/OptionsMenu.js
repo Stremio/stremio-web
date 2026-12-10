@@ -1,6 +1,7 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
+const ReactDOM = require('react-dom');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
@@ -11,7 +12,7 @@ const { default: usePlayOnDevice } = require('../usePlayOnDevice');
 const Option = require('./Option');
 const styles = require('./styles');
 
-const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }, ref) => {
+const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }, ref) => {
     const { t } = useTranslation();
     const core = useCore();
     const platform = usePlatform();
@@ -19,6 +20,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
     const profile = useProfile();
     const streamingServer = useStreamingServer();
     const { streamingUrl, playOnDevice } = usePlayOnDevice(stream);
+    const ownerWindow = container?.ownerDocument.defaultView ?? window;
     const [downloadUrl, magnetUrl] = React.useMemo(() => {
         return stream !== null ?
             stream.deepLinks &&
@@ -45,7 +47,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
 
     const onCopyStreamButtonClick = React.useCallback(() => {
         if (streamingUrl || downloadUrl) {
-            navigator.clipboard.writeText(streamingUrl || downloadUrl)
+            ownerWindow.navigator.clipboard.writeText(streamingUrl || downloadUrl)
                 .then(() => {
                     toast.show({
                         type: 'success',
@@ -64,7 +66,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
                     });
                 });
         }
-    }, [streamingUrl, downloadUrl]);
+    }, [streamingUrl, downloadUrl, ownerWindow]);
 
     const onDownloadVideoButtonClick = React.useCallback(() => {
         if (profile.features.downloads && streamingServer.ipcKey !== null) {
@@ -84,7 +86,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
 
     const onCopyMagnetButtonClick = React.useCallback(() => {
         if (magnetUrl) {
-            navigator.clipboard.writeText(magnetUrl)
+            ownerWindow.navigator.clipboard.writeText(magnetUrl)
                 .then(() => {
                     toast.show({
                         type: 'success',
@@ -103,7 +105,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
                     });
                 });
         }
-    }, [magnetUrl]);
+    }, [magnetUrl, ownerWindow]);
 
     const onDownloadSubtitlesClick = React.useCallback(() => {
         subtitlesTrackUrl && platform.openExternal(subtitlesTrackUrl);
@@ -113,7 +115,7 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
         event.nativeEvent.optionsMenuClosePrevented = true;
     }, []);
 
-    return (
+    const optionsMenu = (
         <div ref={ref} className={classnames(className, styles['options-menu-container'])} onMouseDown={onMouseDown}>
             {
                 streamingUrl || downloadUrl ?
@@ -173,10 +175,12 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
             }
         </div>
     );
+    return container ? ReactDOM.createPortal(optionsMenu, container) : optionsMenu;
 }));
 
 OptionsMenu.propTypes = {
     className: PropTypes.string,
+    container: PropTypes.object,
     stream: PropTypes.object,
     playbackDevices: PropTypes.array,
     extraSubtitlesTracks: PropTypes.array,
