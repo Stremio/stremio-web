@@ -229,6 +229,7 @@ const useSubtitles = ({
     streamStateChanged,
     syncSubtitles,
     menusOpen,
+    routeFocused,
     closeMenus,
     closeSubtitlesMenu,
     toggleSubtitlesMenu,
@@ -483,19 +484,14 @@ const useSubtitles = ({
                 finishSubtitleDelayHold(true);
             }
         };
-        const onBlur = () => finishSubtitleDelayHold(false);
 
         document.addEventListener('keyup', onKeyUp);
-        window.addEventListener('blur', onBlur);
-        return () => {
-            document.removeEventListener('keyup', onKeyUp);
-            window.removeEventListener('blur', onBlur);
-        };
+        return () => document.removeEventListener('keyup', onKeyUp);
     }, [finishSubtitleDelayHold]);
 
     useEffect(() => {
-        if (menusOpen) finishSubtitleDelayHold(false);
-    }, [finishSubtitleDelayHold, menusOpen]);
+        if (menusOpen || !routeFocused) finishSubtitleDelayHold(false);
+    }, [finishSubtitleDelayHold, menusOpen, routeFocused]);
 
     const changeSize = useCallback((size: number) => {
         setSubtitlesSize(size);
