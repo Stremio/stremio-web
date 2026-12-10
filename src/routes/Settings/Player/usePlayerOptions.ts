@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCore } from 'stremio/core';
 import { CONSTANTS, languageNames, useLanguageSorting, usePlatform } from 'stremio/common';
+import { canConfigurePlayerLandscapeLock } from 'stremio/common/playerLandscapeOrientation';
 
 const LANGUAGES_NAMES: Record<string, string> = languageNames;
 const SUBTITLES_OFFSETS = Array.from({ length: 21 }, (_, i) => i * 5);
@@ -37,6 +38,42 @@ const usePlayerOptions = (profile: Profile) => {
             });
         }
     }), [profile.settings, sortedLanguageOptions]);
+
+    const secondarySubtitlesLanguageSelect = useMemo(() => ({
+        options: [
+            { value: null, label: t('NONE') },
+            ...sortedLanguageOptions
+        ],
+        value: profile.settings.secondarySubtitlesLanguage,
+        onSelect: (value: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        secondarySubtitlesLanguage: value
+                    }
+                }
+            });
+        }
+    }), [profile.settings, sortedLanguageOptions]);
+
+    const subtitlesHideOtherLangsToggle = useMemo(() => ({
+        checked: profile.settings.subtitlesHideOtherLangs,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        subtitlesHideOtherLangs: !profile.settings.subtitlesHideOtherLangs
+                    }
+                }
+            });
+        }
+    }), [profile.settings]);
 
     const subtitlesSizeSelect = useMemo(() => ({
         options: CONSTANTS.SUBTITLES_SIZES.map((size) => ({
@@ -181,6 +218,26 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings, sortedLanguageOptions]);
 
+    const secondaryAudioLanguageSelect = useMemo(() => ({
+        options: [
+            { value: null, label: t('NONE') },
+            ...sortedLanguageOptions
+        ],
+        value: profile.settings.secondaryAudioLanguage,
+        onSelect: (value: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        secondaryAudioLanguage: value
+                    }
+                }
+            });
+        }
+    }), [profile.settings, sortedLanguageOptions]);
+
     const seekTimeDurationSelect = useMemo(() => ({
         options: CONSTANTS.SEEK_TIME_DURATIONS.map((size) => ({
             value: `${size}`,
@@ -279,6 +336,22 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
+    const playerLoadingStatisticsToggle = useMemo(() => ({
+        checked: profile.settings.playerLoadingStatistics === true,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        playerLoadingStatistics: !profile.settings.playerLoadingStatistics
+                    }
+                }
+            });
+        }
+    }), [core.transport, profile.settings]);
+
     const bingeWatchingToggle = useMemo(() => ({
         checked: profile.settings.bingeWatching,
         onClick: () => {
@@ -295,8 +368,44 @@ const usePlayerOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
+    const landscapeLockToggle = useMemo(() => ({
+        checked: profile.settings.playerLandscapeLock,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        playerLandscapeLock: !profile.settings.playerLandscapeLock
+                    }
+                }
+            });
+        }
+    }), [core, profile.settings]);
+
+    const showClockToggle = useMemo(() => ({
+        checked: profile.settings.showClockInPlayer,
+        onClick: () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        showClockInPlayer: !profile.settings.showClockInPlayer
+                    }
+                }
+            });
+        }
+    }), [profile.settings]);
+
     return {
+        canLockLandscape: canConfigurePlayerLandscapeLock(platform, profile.settings),
+        landscapeLockToggle,
         subtitlesLanguageSelect,
+        secondarySubtitlesLanguageSelect,
+        subtitlesHideOtherLangsToggle,
         subtitlesSizeSelect,
         subtitlesOffsetSelect,
         subtitlesTextColorInput,
@@ -305,11 +414,14 @@ const usePlayerOptions = (profile: Profile) => {
         subtitlesBoldToggle,
         assSubtitlesStylingToggle,
         audioLanguageSelect,
+        secondaryAudioLanguageSelect,
         seekTimeDurationSelect,
         seekShortTimeDurationSelect,
         playInExternalPlayerSelect,
         nextVideoPopupDurationSelect,
         bingeWatchingToggle,
+        showClockToggle,
+        playerLoadingStatisticsToggle,
     };
 };
 

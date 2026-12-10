@@ -5,7 +5,8 @@ import classNames from 'classnames';
 import { useCore } from 'stremio/core';
 import Image from 'stremio/components/Image';
 import LibItem from 'stremio/components/LibItem';
-import { useEpgNow, getEpgProgress, getNonEmptyString } from 'stremio/common/EPG';
+import useNow from 'stremio/common/useNow';
+import { EPG_NOW_REFRESH_INTERVAL, getEpgProgress, getNonEmptyString } from 'stremio/common/EPG';
 import styles from './LiveTvContinueWatchingItem.less';
 
 type Show = {
@@ -30,7 +31,7 @@ const getCurrentShow = (shows: Show[] | undefined, now: number): Show | null => 
 
 const LiveTvContinueWatchingItem = ({ className, channel, deepLinks, shows, notifications }: Props) => {
     const core = useCore();
-    const now = useEpgNow(true);
+    const now = useNow(true, EPG_NOW_REFRESH_INTERVAL);
     const currentShow = React.useMemo(() => getCurrentShow(shows, now), [shows, now]);
     const programPoster = getNonEmptyString(currentShow?.thumbnail);
     const programName = getNonEmptyString(currentShow?.title);

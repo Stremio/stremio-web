@@ -1,11 +1,10 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 @ease: cubic-bezier(0.22, 1, 0.36, 1);
-@ink: @color-surface-light5;
-@scrim-color: rgb(12, 11, 17);
+@ink: var(--foreground-color-primary);
+@scrim-color: var(--background-color-primary);
 @beat: 0.45s;
 @rows: 0.55s;
 @bloom: 0.6s;
@@ -19,7 +18,7 @@
     position: relative;
     padding-top: 56.25%;
     container-type: inline-size;
-    background: linear-gradient(41deg, var(--primary-background-color) 0%, var(--secondary-background-color) 100%);
+    background: linear-gradient(41deg, var(--background-color-primary) 0%, var(--background-color-secondary) 100%);
     color: @ink;
     --unit: 0.56rem;
 
@@ -64,7 +63,7 @@
             right: 0;
             bottom: 0;
             left: 0;
-            background: linear-gradient(90deg, fade(@scrim-color, 88%) 0%, fade(@scrim-color, 70%) 22%, fade(@scrim-color, 38%) 42%, fade(@scrim-color, 10%) 60%, fade(@scrim-color, 0%) 74%);
+            background: linear-gradient(90deg, color-mix(in srgb, @scrim-color 88%, transparent) 0%, color-mix(in srgb, @scrim-color 70%, transparent) 22%, color-mix(in srgb, @scrim-color 38%, transparent) 42%, color-mix(in srgb, @scrim-color 10%, transparent) 60%, color-mix(in srgb, @scrim-color 0%, transparent) 74%);
         }
     }
 
@@ -92,7 +91,6 @@
             height: ~"calc(var(--unit) * 3.6)";
             object-fit: contain;
             object-position: left bottom;
-            filter: brightness(0) invert(1);
             animation-delay: @copy;
         }
 
@@ -140,7 +138,7 @@
                 width: ~"calc(var(--unit) * 2.3)";
                 height: ~"calc(var(--unit) * 2.3)";
                 border-radius: 50%;
-                background-color: fade(@ink, 14%);
+                background-color: color-mix(in srgb, @ink 14%, transparent);
 
                 .glyph {
                     flex: none;
@@ -169,12 +167,12 @@
             width: ~"calc(var(--unit) * 0.5)";
             height: ~"calc(var(--unit) * 0.5)";
             border-radius: 50%;
-            background-color: fade(@ink, 38%);
+            background-color: color-mix(in srgb, @ink 38%, transparent);
 
             &:first-child {
                 width: ~"calc(var(--unit) * 1.5)";
                 border-radius: ~"calc(var(--unit) * 1)";
-                background-color: fade(@ink, 92%);
+                background-color: color-mix(in srgb, @ink 92%, transparent);
             }
         }
     }
@@ -223,7 +221,7 @@
                     width: 12.4%;
                     aspect-ratio: 2 / 3;
                     border-radius: 0.35rem;
-                    background-color: var(--overlay-color);
+                    background-color: var(--surface-background-color);
                     object-fit: cover;
                 }
             }
@@ -250,7 +248,7 @@
             width: 32%;
             height: 6.4%;
             border-radius: ~"calc(var(--unit) * 2)";
-            background-color: fade(@ink, 12%);
+            background-color: color-mix(in srgb, @ink 12%, transparent);
         }
     }
 }

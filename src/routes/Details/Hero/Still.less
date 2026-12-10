@@ -8,7 +8,7 @@
     max-width: 100%;
     aspect-ratio: 16 / 9;
     border-radius: 0.75rem;
-    background-color: var(--overlay-color);
+    background-color: var(--surface-background-color);
     overflow: hidden;
 
     .image {
@@ -30,7 +30,7 @@
         justify-content: center;
         width: 100%;
         height: 100%;
-        color: rgba(255, 255, 255, 0.28);
+        color: color-mix(in srgb, var(--foreground-color-primary) 28%, transparent);
 
         .icon {
             width: 2rem;

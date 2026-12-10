@@ -13,9 +13,9 @@ const getVisibleChildrenRange = require('./getVisibleChildrenRange');
 const interfaceLanguages = require('./interfaceLanguages.json');
 const languageNames = require('./languageNames.json');
 const languages = require('./languages');
-const routesRegexp = require('./routesRegexp');
 const useAnimationFrame = require('./useAnimationFrame');
 const useBinaryState = require('./useBinaryState');
+const { default: useContentSettings } = require('./useContentSettings');
 const { default: useInterval } = require('./useInterval');
 const useLiveRef = require('./useLiveRef');
 const useModelState = require('./useModelState');
@@ -32,6 +32,9 @@ const useTranslate = require('./useTranslate');
 const { default: useOrientation } = require('./useOrientation');
 const { default: useMediaQuery } = require('./useMediaQuery');
 const { default: useLanguageSorting } = require('./useLanguageSorting');
+const { useAvatar, getAvatarUrl, useCurrentProfileAvatar } = require('./useAvatar');
+const { useProfiles } = require('./useProfiles');
+const { default: useProfileLock } = require('./useProfileLock');
 
 module.exports = {
     FileDropProvider,
@@ -60,9 +63,9 @@ module.exports = {
     interfaceLanguages,
     languageNames,
     languages,
-    routesRegexp,
     useAnimationFrame,
     useBinaryState,
+    useContentSettings,
     useFullscreen,
     useInterval,
     useLiveRef,
@@ -80,4 +83,9 @@ module.exports = {
     useOrientation,
     useMediaQuery,
     useLanguageSorting,
+    useProfiles,
+    useProfileLock,
+    useAvatar,
+    getAvatarUrl,
+    useCurrentProfileAvatar,
 };

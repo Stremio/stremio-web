@@ -1,0 +1,175 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@field-height: 3rem;
+@tag-height: 2.75rem;
+
+.create-preset {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+
+    .divider {
+        height: 1px;
+        background-color: var(--surface-background-color);
+    }
+
+    .title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--foreground-color-primary);
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+
+        > .label {
+            font-size: 0.875rem;
+            line-height: 1.45;
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+
+        .field {
+            width: 100%;
+            height: @field-height;
+            padding: 0 1.5rem;
+            border-radius: @field-height;
+            border: var(--focus-outline-size) solid transparent;
+            background-color: var(--surface-background-color);
+            color: var(--foreground-color-primary);
+            cursor: text;
+
+            &::placeholder, .tag-input::placeholder {
+                color: var(--color-placeholder-text);
+            }
+
+            &:focus, &:focus-within {
+                border-color: var(--foreground-color-primary);
+            }
+        }
+
+        .tag-form {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-right: 0.3rem;
+
+            .tag-input {
+                flex: 1;
+                min-width: 0;
+                height: 100%;
+                color: var(--foreground-color-primary);
+            }
+
+            .add {
+                flex: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 2.25rem;
+                height: 2.25rem;
+                border-radius: 50%;
+                color: var(--foreground-color-primary);
+
+                .icon {
+                    width: 1.15rem;
+                    height: 1.15rem;
+                    opacity: 0.6;
+                }
+
+                &:hover, &:focus-visible {
+                    background-color: var(--surface-background-color);
+
+                    .icon {
+                        opacity: 1;
+                    }
+                }
+            }
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+
+            .tag {
+                flex: none;
+                display: flex;
+                align-items: center;
+                max-width: 100%;
+                height: @tag-height;
+                padding: 0 1.25rem;
+                border-radius: @tag-height;
+                font-weight: 500;
+                white-space: nowrap;
+                color: var(--foreground-color-primary);
+                background-color: var(--surface-background-color);
+
+                &:hover {
+                    outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+                }
+
+                &.include.selected {
+                    color: color-mix(in srgb, var(--action-background-color) 60%, var(--foreground-color-primary));
+                    background-color: color-mix(in srgb, var(--action-background-color) 20%, transparent);
+                }
+
+                &.exclude.selected {
+                    color: color-mix(in srgb, var(--danger-color) 60%, var(--foreground-color-primary));
+                    background-color: color-mix(in srgb, var(--danger-color) 20%, transparent);
+                }
+
+                &.custom {
+                    flex: 0 1 auto;
+                    min-width: 0;
+                    gap: 0.25rem;
+                    padding-right: 0.4rem;
+
+                    &:hover {
+                        outline: none;
+                    }
+
+                    .tag-label {
+                        min-width: 0;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                    }
+
+                    .remove-tag {
+                        flex: none;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 2rem;
+                        height: 2rem;
+                        border-radius: 50%;
+
+                        .icon {
+                            width: 0.85rem;
+                            height: 0.85rem;
+                            opacity: 0.7;
+                        }
+
+                        &:hover, &:focus-visible {
+                            background-color: var(--surface-background-color);
+
+                            .icon {
+                                opacity: 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+}

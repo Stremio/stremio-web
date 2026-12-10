@@ -1,0 +1,93 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+@button-size: 4rem;
+@button-radius: 0.75rem;
+@nav-top: 1rem;
+
+.player-nav {
+    display: flex;
+    align-items: center;
+    padding: calc(var(--safe-area-inset-top) + @nav-top) 1.5rem 0;
+}
+
+.player-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: @button-size;
+    height: @button-size;
+    border-radius: @button-radius;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0.7;
+
+    @media (pointer: fine) {
+        &:hover {
+            opacity: 1;
+            background: var(--surface-background-color);
+        }
+    }
+}
+
+.player-icon {
+    width: 2.2rem;
+    height: 2.2rem;
+    color: var(--player-foreground-color);
+    pointer-events: none;
+}
+
+.player-title-container {
+    display: flex;
+    align-items: center;
+    height: @button-size;
+    padding: 0 0.5rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.player-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--player-foreground-color);
+    opacity: 0.9;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.player-actions {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.player-hdr {
+    display: flex;
+    flex-shrink: 0;
+    margin-left: 0.45rem;
+    opacity: 0.5;
+}
+
+.player-hdr-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    transform: translateY(0.04rem);
+    color: var(--player-foreground-color);
+}
+
+.player-clock {
+    display: flex;
+    align-items: center;
+    height: @button-size;
+    padding: 0 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--player-foreground-color);
+    opacity: 0.9;
+    white-space: nowrap;
+}

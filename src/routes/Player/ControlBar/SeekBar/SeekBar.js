@@ -7,15 +7,15 @@ const classnames = require('classnames');
 const debounce = require('lodash.debounce');
 const { useTranslation } = require('react-i18next');
 const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
-const { useBinaryState } = require('stremio/common');
 const { getInterfaceScale } = require('stremio/common/interfaceScale');
 const { Button, Slider } = require('stremio/components');
 const formatTime = require('./formatTime');
+const { default: TimeLabel } = require('./TimeLabel');
 const styles = require('./styles');
 
 const formatLiveDelay = (delay) => `−${formatTime(Math.max(0, delay)).replace(/^00:/, '').replace(/^0(?=\d:)/, '')}`;
 
-const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayRequested, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
+const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayRequested, introOutro, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
     const { t } = useTranslation();
     const minimum = live && seekable ? liveTiming.start : 0;
     const maximum = live ? seekable ? liveTiming.end : 100 : duration;
@@ -28,7 +28,6 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
     const behindLive = live && seekable && Number.isFinite(displayedTime) && maximum - displayedTime > liveTiming.tolerance;
     const currentTime = live && !behindLive ? maximum : displayedTime;
 
-    const [remainingTimeMode,,, toggleRemainingTimeMode] = useBinaryState(false);
     const resetTimeDebounced = React.useCallback(debounce(() => {
         setSeekTime(null);
     }, 1500), []);
@@ -110,6 +109,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                     disabled={disabled}
                     onSlide={onSlide}
                     onComplete={onComplete}
+                    introOutro={introOutro}
                 />
                 {
                     hover !== null && seekTime === null && !disabled ?
@@ -117,7 +117,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                             <div className={styles['seek-tooltip']} style={{ left: `${hover.x}px`, top: `${hover.y}px` }}>
                                 {live ? maximum - hover.time <= liveTiming.tolerance ? t('PLAYER_LIVE') : formatLiveDelay(maximum - hover.time) : formatTime(hover.time)}
                             </div>,
-                            document.body
+                            sliderRef.current?.ownerDocument.body ?? document.body
                         )
                         :
                         null
@@ -127,13 +127,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                 <div className={styles['live-action']}>
                     {seekable && (behindLive || paused) && <Button className={styles['go-live']} role={'button'} onClick={goLive}>{t('PLAYER_GO_LIVE', { defaultValue: 'Go live' })}</Button>}
                 </div>
-                : <Button onClick={toggleRemainingTimeMode} tabIndex={-1}>
-                    <div className={styles['label']}>
-                        {remainingTimeMode && duration !== null && !isNaN(duration)
-                            ? formatTime((duration - currentTime)/playbackSpeed, '-')
-                            : formatTime(duration) }
-                    </div>
-                </Button>}
+                : <TimeLabel duration={duration} currentTime={currentTime} playbackSpeed={playbackSpeed} />}
         </div>
     );
 };
@@ -145,6 +139,13 @@ SeekBar.propTypes = {
     buffered: PropTypes.number,
     onSeekRequested: PropTypes.func,
     onPlayRequested: PropTypes.func,
+    introOutro: PropTypes.shape({
+        intro: PropTypes.shape({
+            from: PropTypes.number,
+            to: PropTypes.number,
+        }),
+        outro: PropTypes.number,
+    }),
     playbackSpeed: PropTypes.number,
     live: PropTypes.bool,
     liveTiming: PropTypes.shape({ start: PropTypes.number, end: PropTypes.number, tolerance: PropTypes.number }),

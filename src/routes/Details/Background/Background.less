@@ -28,9 +28,9 @@
         bottom: 0;
         left: 0;
         background:
-            linear-gradient(90deg, fade(@scrim-color, 94%) 0%, fade(@scrim-color, 86%) 22%, fade(@scrim-color, 60%) 40%, fade(@scrim-color, 20%) 58%, fade(@scrim-color, 0%) 70%),
-            linear-gradient(0deg, fade(@scrim-color, 90%) 0%, fade(@scrim-color, 40%) 26%, fade(@scrim-color, 0%) 46%),
-            linear-gradient(180deg, fade(@scrim-color, 55%) 0%, fade(@scrim-color, 0%) 18%);
+            linear-gradient(90deg, color-mix(in srgb, @scrim-color 94%, transparent) 0%, color-mix(in srgb, @scrim-color 86%, transparent) 22%, color-mix(in srgb, @scrim-color 60%, transparent) 40%, color-mix(in srgb, @scrim-color 20%, transparent) 58%, color-mix(in srgb, @scrim-color 0%, transparent) 70%),
+            linear-gradient(0deg, color-mix(in srgb, @scrim-color 90%, transparent) 0%, color-mix(in srgb, @scrim-color 40%, transparent) 26%, color-mix(in srgb, @scrim-color 0%, transparent) 46%),
+            linear-gradient(180deg, color-mix(in srgb, @scrim-color 55%, transparent) 0%, color-mix(in srgb, @scrim-color 0%, transparent) 18%);
     }
 }
 
@@ -49,7 +49,7 @@
 
         .tint {
             background:
-                linear-gradient(0deg, fade(@scrim-color, 96%) 0%, fade(@scrim-color, 70%) 40%, fade(@scrim-color, 30%) 70%, fade(@scrim-color, 45%) 100%);
+                linear-gradient(0deg, color-mix(in srgb, @scrim-color 96%, transparent) 0%, color-mix(in srgb, @scrim-color 70%, transparent) 40%, color-mix(in srgb, @scrim-color 30%, transparent) 70%, color-mix(in srgb, @scrim-color 45%, transparent) 100%);
         }
     }
 }

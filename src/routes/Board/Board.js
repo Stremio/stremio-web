@@ -13,6 +13,7 @@ const { default: Spotlight, Placeholder: SpotlightPlaceholder } = require('./Spo
 const { default: useScrolledPast } = require('./Spotlight/useScrolledPast');
 const styles = require('./styles');
 const { default: StreamingServerWarning } = require('./StreamingServerWarning');
+const { default: WelcomeSupportersModal } = require('stremio/components/WelcomeSupportersModal');
 const { default: RemoteNotification } = require('stremio/components/RemoteNotification');
 
 const THRESHOLD = 5;
@@ -137,6 +138,7 @@ const Board = () => {
                     :
                     null
             }
+            <WelcomeSupportersModal />
         </div>
     );
 };
