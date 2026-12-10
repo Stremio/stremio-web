@@ -35,6 +35,7 @@ const ControlBar = React.forwardRef(({
     stream,
     introOutro,
     statisticsAvailable,
+    statisticsOpen,
     onPlayRequested,
     onPauseRequested,
     onNextVideoRequested,
@@ -79,9 +80,6 @@ const ControlBar = React.forwardRef(({
     }, []);
     const onOptionsButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.optionsMenuClosePrevented = true;
-    }, []);
-    const onStatisticsButtonMouseDown = React.useCallback((event) => {
-        event.nativeEvent.statisticsMenuClosePrevented = true;
     }, []);
     const onCastDevicesButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.castDevicesMenuClosePrevented = true;
@@ -197,7 +195,7 @@ const ControlBar = React.forwardRef(({
                 <div className={classnames(styles['control-bar-buttons-menu-container'], { 'open': buttonsMenuOpen })}>
                     {
                         statisticsAvailable &&
-                            <Button className={styles['control-bar-button']} tabIndex={-1} onMouseDown={onStatisticsButtonMouseDown} onClick={onToggleStatisticsMenu}>
+                            <Button className={styles['control-bar-button']} role={'button'} title={t('PLAYER_ADVANCED_STATS')} aria-label={t('PLAYER_ADVANCED_STATS')} aria-expanded={statisticsOpen} activateOnSpace onClick={onToggleStatisticsMenu}>
                                 <Icon className={styles['icon']} name={'network'} />
                             </Button>
                     }
@@ -271,6 +269,7 @@ ControlBar.propTypes = {
         outro: PropTypes.number,
     }),
     statisticsAvailable: PropTypes.bool,
+    statisticsOpen: PropTypes.bool,
     onPlayRequested: PropTypes.func,
     onPauseRequested: PropTypes.func,
     onNextVideoRequested: PropTypes.func,

@@ -19,6 +19,7 @@ const useVideo = () => {
         live: null,
         buffering: null,
         buffered: null,
+        playbackDetails: null,
         volume: null,
         muted: null,
         playbackSpeed: null,
@@ -221,6 +222,7 @@ const useVideo = () => {
         setState((state) => ({
             ...state,
             manifest,
+            playbackDetails: null,
             live: null,
         }));
         manifest.props.forEach((propName) => dispatch(({ type: 'observeProp', propName })));

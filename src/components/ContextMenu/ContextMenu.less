@@ -10,5 +10,14 @@
         border-radius: var(--border-radius);
         background-color: var(--modal-background-color);
         box-shadow: 0 0 2.7rem var(--drop-shadow-color);
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation: appear 120ms ease-out;
+        }
     }
+}
+
+@keyframes appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

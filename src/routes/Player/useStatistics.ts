@@ -55,6 +55,7 @@ const useStatistics = (player: Player, streamingServer: StreamingServer, interva
 
     return {
         infoHash,
+        available: statistics !== null,
         peers: statistics?.peers ?? 0,
         speed: statistics ? Number((statistics.downloadSpeed / 1000 / 1000).toFixed(2)) : 0,
         downloaded: statistics ? Number((statistics.downloaded / 1000 / 1000).toFixed(1)) : null,

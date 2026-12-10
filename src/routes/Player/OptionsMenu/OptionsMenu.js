@@ -11,7 +11,7 @@ const { default: usePlayOnDevice } = require('../usePlayOnDevice');
 const Option = require('./Option');
 const styles = require('./styles');
 
-const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId }, ref) => {
+const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId, onToggleStatisticsMenu, statisticsOpen }, ref) => {
     const { t } = useTranslation();
     const core = useCore();
     const platform = usePlatform();
@@ -115,6 +115,9 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, stream, playbackDe
 
     return (
         <div ref={ref} className={classnames(className, styles['options-menu-container'])} onMouseDown={onMouseDown}>
+            {onToggleStatisticsMenu &&
+                <Option icon={'network'} label={t(statisticsOpen ? 'PLAYER_HIDE_ADVANCED_STATS' : 'PLAYER_ADVANCED_STATS')} onClick={onToggleStatisticsMenu} />
+            }
             {
                 streamingUrl || downloadUrl ?
                     <Option
@@ -181,6 +184,8 @@ OptionsMenu.propTypes = {
     playbackDevices: PropTypes.array,
     extraSubtitlesTracks: PropTypes.array,
     selectedExtraSubtitlesTrackId: PropTypes.string,
+    onToggleStatisticsMenu: PropTypes.func,
+    statisticsOpen: PropTypes.bool,
 };
 
 module.exports = OptionsMenu;
