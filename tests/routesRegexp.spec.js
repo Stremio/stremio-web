@@ -335,6 +335,11 @@ describe('routesRegexp', () => {
                 .toBe(null);
         });
 
+        it('not match /player/ with an empty stream', async () => {
+            expect('/player/'.match(routesRegexp.player.regexp))
+                .toBe(null);
+        });
+
         it('match /player/stream', async () => {
             expect(Array.from('/player/stream'.match(routesRegexp.player.regexp)))
                 .toEqual(['/player/stream', 'stream', undefined, undefined, undefined, undefined, undefined]);
