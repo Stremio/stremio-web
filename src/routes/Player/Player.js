@@ -135,6 +135,7 @@ const Player = () => {
     const seekStart = livePlayback ? video.state.live?.start : 0;
     const seekEnd = livePlayback ? video.state.live?.end : video.state.duration;
     const canSeek = Number.isFinite(seekStart) && Number.isFinite(seekEnd) && seekEnd > seekStart && Number.isFinite(video.state.time);
+    const chapters = video.state.loaded && !livePlayback && canSeek && video.state.chapters.length > 0 ? video.state.chapters : undefined;
     const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(false);
     const [nextVideoPopupDismissal, setNextVideoPopupDismissal] = React.useState(null);
     const nextVideoPopupDismissed = nextVideoPopupDismissal !== null && nextVideoPopupDismissal.stream === video.state.stream &&
@@ -359,6 +360,10 @@ const Player = () => {
         onSeek: commitSeek,
         setSeeking,
     });
+    const onChapterSelected = React.useCallback((time) => {
+        onSeekRequested(time);
+        closeOptionsMenu();
+    }, [onSeekRequested, closeOptionsMenu]);
     const onKeyboardSeekRequested = React.useCallback((offset) => {
         if (!canSeek) {
             return;
@@ -1293,6 +1298,9 @@ const Player = () => {
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={extraSubtitleTracks}
                     selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}
+                    chapters={chapters}
+                    playbackTime={chapters ? video.state.time : null}
+                    onChapterSelected={onChapterSelected}
                 />
             </Transition>
             <Transition when={liveSyncMenuOpen} name={'fade'}>
