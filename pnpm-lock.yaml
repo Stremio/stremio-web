@@ -30,11 +30,11 @@ importers:
         specifier: 5.2.0
         version: 5.2.0
       '@stremio/stremio-core-web':
-        specifier: 0.69.5
-        version: 0.69.5
+        specifier: 0.69.6
+        version: 0.69.6
       '@stremio/stremio-icons':
-        specifier: 5.18.0
-        version: 5.18.0
+        specifier: 5.19.0
+        version: 5.19.0
       '@stremio/stremio-video':
         specifier: 0.3.0
         version: 0.3.0
@@ -1499,11 +1499,11 @@ packages:
   '@stremio/stremio-colors@5.2.0':
     resolution: {integrity: sha512-dYlPgu9W/H7c9s1zmW5tiDnRenaUa4Hg1QCyOg1lhOcgSfM/bVTi5nnqX+IfvGTTUNA0zgzh8hI3o3miwnZxTg==}
 
-  '@stremio/stremio-core-web@0.69.5':
-    resolution: {integrity: sha512-u/McFO/SF8agrzHM8XYXRaspT4wtDMnilxmfBKsgLxm0IZ1lnUPxWDo319S35xrds7UBE6ry4Jy043PFDns12w==}
+  '@stremio/stremio-core-web@0.69.6':
+    resolution: {integrity: sha512-MU+4hK6btEvwikbr5nzZXxGpXVXjydn31F5QqESX8Z0tV8DlR1PlfoJbOIsGSBznhOp5C+MGI5XKuYiFkah48A==}
 
-  '@stremio/stremio-icons@5.18.0':
-    resolution: {integrity: sha512-Hll2y0Yb/3dkBdW8DE36QBy2jo65+OcklJ8mrBCSMjpyNOiN4GeAvnHoAazRZZc9nLssChGZdExtYHCUQCZp1g==}
+  '@stremio/stremio-icons@5.19.0':
+    resolution: {integrity: sha512-ZTatEkRXuzHofl/l+49aKlDtvj/2DgPKqXLTszvWJvh2p0KTmqCh+124GJ4TJzGaKMGrRmAfNVOAVhu5Ck1Ykg==}
 
   '@stremio/stremio-video@0.3.0':
     resolution: {integrity: sha512-YlhWOf0Mxl6eNmTRGtRedV4881Fcn9+kS/Qs9sLqm3CACc0ZJnkkCJZMl/KqP+ou26YyP6zUWkseM4l3MZG9Og==}
@@ -3021,6 +3021,7 @@ packages:
   image-size@0.5.5:
     resolution: {integrity: sha512-6TDAlDPZxUFCv+fuOkIoXT/V/f3Qbq8e37p+YOiYrUv3v9cc3/6x78VdfPgFVaB9dZYeLUfKgHRebpkm/oP2VQ==}
     engines: {node: '>=0.10.0'}
+    deprecated: Please migrate to image-size@2.x
     hasBin: true
 
   import-fresh@3.3.1:
@@ -6678,11 +6679,11 @@ snapshots:
 
   '@stremio/stremio-colors@5.2.0': {}
 
-  '@stremio/stremio-core-web@0.69.5':
+  '@stremio/stremio-core-web@0.69.6':
     dependencies:
       '@babel/runtime': 7.24.1
 
-  '@stremio/stremio-icons@5.18.0': {}
+  '@stremio/stremio-icons@5.19.0': {}
 
   '@stremio/stremio-video@0.3.0':
     dependencies:

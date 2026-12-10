@@ -1,6 +1,7 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
+const ReactDOM = require('react-dom');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
@@ -18,9 +19,9 @@ const VIDEO_SCALE_ICONS = {
     fill: 'video-scale-stretch'
 };
 
-const ToolButton = ({ icon, label, disabled, busy, expanded, onMouseDown, onClick }) => (
+const ToolButton = ({ className, icon, label, disabled, busy, expanded, onMouseDown, onClick }) => (
     <Button
-        className={styles['control-bar-button']}
+        className={classnames(styles['control-bar-button'], className)}
         role={'button'}
         disabled={disabled}
         tabIndex={disabled ? -1 : 0}
@@ -44,6 +45,7 @@ const ToolButton = ({ icon, label, disabled, busy, expanded, onMouseDown, onClic
 );
 
 ToolButton.propTypes = {
+    className: PropTypes.string,
     icon: PropTypes.string.isRequired,
     label: PropTypes.string.isRequired,
     disabled: PropTypes.bool,
@@ -63,6 +65,8 @@ const ControlBar = React.forwardRef(({
     volume,
     muted,
     playbackSpeed,
+    pictureInPicture,
+    pictureInPictureSupported,
     subtitlesTracks,
     subtitlesLoading,
     audioTracks,
@@ -95,6 +99,9 @@ const ControlBar = React.forwardRef(({
     buffering,
     onVideoScaleChanged,
     onToggleStatisticsMenu,
+    onTogglePictureInPicture,
+    menusHidden,
+    container,
     buttonsMenuOpen,
     onToggleButtonsMenu,
     onTouchEnd,
@@ -179,7 +186,7 @@ const ControlBar = React.forwardRef(({
             chromecast.off('stateChanged', onStateChanged);
         };
     }, []);
-    return (
+    const controlBar = (
         <div ref={ref} {...props} onTouchStart={props.onMouseOver} onTouchMove={props.onMouseMove} onTouchEnd={onTouchEnd} className={classnames(className, styles['control-bar-container'])}>
             <SeekBar
                 className={styles['seek-bar']}
@@ -197,7 +204,7 @@ const ControlBar = React.forwardRef(({
                 seekable={seekable}
                 buffering={buffering}
             />
-            <div className={styles['control-bar-buttons-container']}>
+            <div className={classnames(styles['control-bar-buttons-container'], { [styles['menus-hidden']]: menusHidden })}>
                 <Button className={styles['control-bar-button']} role={'button'} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} disabled={typeof paused !== 'boolean'} tabIndex={typeof paused === 'boolean' ? 0 : -1} activateOnSpace onMouseDown={onPlayPauseButtonMouseDown} onClick={onPlayPauseButtonClick}>
                     <Icon className={styles['icon']} name={typeof paused !== 'boolean' || paused ? 'play' : 'pause'} />
                 </Button>
@@ -245,6 +252,15 @@ const ControlBar = React.forwardRef(({
                     <Icon className={styles['icon']} name={'more-vertical'} />
                 </Button>
                 <div className={classnames(styles['control-bar-buttons-menu-container'], { 'open': buttonsMenuOpen })} onMouseDown={onToolsMouseDown}>
+                    {
+                        pictureInPictureSupported &&
+                            <ToolButton
+                                className={styles['inline-button']}
+                                icon={pictureInPicture ? 'pip-exit' : 'pip-enter'}
+                                label={t(pictureInPicture ? 'PLAYER_EXIT_PICTURE_IN_PICTURE' : 'PLAYER_PICTURE_IN_PICTURE')}
+                                onClick={onTogglePictureInPicture}
+                            />
+                    }
                     {statisticsAvailable && <ToolButton icon={'network'} label={t('PLAYER_STATISTICS')} onMouseDown={onStatisticsButtonMouseDown} onClick={onToggleStatisticsMenu} />}
                     <ToolButton icon={'speed'} label={t('PLAYER_PLAYBACK_SPEED')} disabled={playbackSpeed === null} onMouseDown={onSpeedButtonMouseDown} onClick={onToggleSpeedMenu} />
                     <ToolButton icon={'cast'} label={t('CAST')} disabled={castButtonDisabled} onMouseDown={onCastDevicesButtonMouseDown} onClick={onChromecastButtonClick} />
@@ -285,6 +301,7 @@ const ControlBar = React.forwardRef(({
             </div>
         </div>
     );
+    return container ? ReactDOM.createPortal(controlBar, container) : controlBar;
 });
 
 ControlBar.propTypes = {
@@ -297,6 +314,10 @@ ControlBar.propTypes = {
     volume: PropTypes.number,
     muted: PropTypes.bool,
     playbackSpeed: PropTypes.number,
+    pictureInPicture: PropTypes.bool,
+    pictureInPictureSupported: PropTypes.bool,
+    menusHidden: PropTypes.bool,
+    container: PropTypes.object,
     videoScale: PropTypes.string,
     videoScaleLabel: PropTypes.string,
     live: PropTypes.bool,
@@ -335,6 +356,7 @@ ControlBar.propTypes = {
     shellCastSupported: PropTypes.bool,
     onToggleCastDevicesMenu: PropTypes.func,
     onToggleStatisticsMenu: PropTypes.func,
+    onTogglePictureInPicture: PropTypes.func,
     buttonsMenuOpen: PropTypes.bool,
     onToggleButtonsMenu: PropTypes.func,
     onMouseOver: PropTypes.func,

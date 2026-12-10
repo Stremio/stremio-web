@@ -42,9 +42,9 @@ const Slider = ({ className, value, bufferedRanges, minimumValue, maximumValue, 
         dragRef.current = null;
         cancelThumbAnimation();
         drag.stopListening();
-        activeSliders.delete(drag.element);
-        if (activeSliders.size === 0) {
-            document.documentElement.classList.remove(styles['active-slider-within']);
+        activeSliders.delete(drag);
+        if (![...activeSliders].some(({ root }) => root === drag.root)) {
+            drag.root.classList.remove(styles['active-slider-within']);
         }
         if (drag.element.hasPointerCapture(drag.id)) {
             drag.element.releasePointerCapture(drag.id);
@@ -81,35 +81,35 @@ const Slider = ({ className, value, bufferedRanges, minimumValue, maximumValue, 
         if (disabled || !event.isPrimary || event.button !== 0 || dragRef.current !== null) return;
 
         const element = event.currentTarget;
+        const pointerWindow = element.ownerDocument.defaultView ?? window;
+        const root = element.ownerDocument.documentElement;
         element.setPointerCapture(event.pointerId);
-        window.addEventListener('pointermove', onPointerMove, true);
-        window.addEventListener('pointerup', onPointerUp, true);
-        window.addEventListener('pointercancel', onPointerCancel, true);
-        dragRef.current = {
+        pointerWindow.addEventListener('pointermove', onPointerMove, true);
+        pointerWindow.addEventListener('pointerup', onPointerUp, true);
+        pointerWindow.addEventListener('pointercancel', onPointerCancel, true);
+        pointerWindow.addEventListener('blur', cancelDrag);
+        const drag = {
             id: event.pointerId,
             element,
+            root,
             stopListening: () => {
-                window.removeEventListener('pointermove', onPointerMove, true);
-                window.removeEventListener('pointerup', onPointerUp, true);
-                window.removeEventListener('pointercancel', onPointerCancel, true);
+                pointerWindow.removeEventListener('pointermove', onPointerMove, true);
+                pointerWindow.removeEventListener('pointerup', onPointerUp, true);
+                pointerWindow.removeEventListener('pointercancel', onPointerCancel, true);
+                pointerWindow.removeEventListener('blur', cancelDrag);
             }
         };
-        activeSliders.add(element);
-        document.documentElement.classList.add(styles['active-slider-within']);
+        dragRef.current = drag;
+        activeSliders.add(drag);
+        root.classList.add(styles['active-slider-within']);
         onSlideRef.current?.(valueForPointer(element, event.clientX));
-    }, [disabled, valueForPointer, onPointerMove, onPointerUp, onPointerCancel, onSlideRef]);
+    }, [disabled, valueForPointer, onPointerMove, onPointerUp, onPointerCancel, cancelDrag, onSlideRef]);
 
     React.useLayoutEffect(() => {
         if (!routeFocused || disabled) cancelDrag();
     }, [routeFocused, disabled, cancelDrag]);
 
-    React.useLayoutEffect(() => {
-        window.addEventListener('blur', cancelDrag);
-        return () => {
-            window.removeEventListener('blur', cancelDrag);
-            finishDrag();
-        };
-    }, [cancelDrag, finishDrag]);
+    React.useLayoutEffect(() => finishDrag, [finishDrag]);
 
     const clampToUnitInterval = (value) => Math.max(0, Math.min(1, value));
     const range = (maximum - minimum) || 1;
