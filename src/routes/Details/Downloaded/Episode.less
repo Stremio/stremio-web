@@ -1,0 +1,26 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+:import('~stremio/components/Video/Video.less') {
+    video-row: row;
+    video-label: video;
+    video-image: image;
+}
+
+.episode {
+    &.pending .video-image {
+        opacity: 0.45;
+    }
+
+    .state {
+        flex: none;
+    }
+}
+
+@media @phone-landscape {
+    .video-row .video-label.episode {
+        grid-template-columns: 6rem minmax(0, 1fr);
+        gap: 0.625rem;
+    }
+}

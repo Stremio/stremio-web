@@ -1,0 +1,124 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/content-variables.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.file-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.125rem;
+    padding: 1rem 0.875rem 1rem 1.125rem;
+    border-radius: var(--border-radius);
+    background-color: var(--surface-background-color);
+    transition: background-color 0.15s @ease;
+
+    &:hover, &:focus-visible {
+        background-color: @overlay-hover;
+
+        .play {
+            background-color: var(--action-background-color);
+            color: var(--action-foreground-color);
+        }
+    }
+
+    &.selected {
+        box-shadow: inset 0 0 0 0.2rem var(--foreground-color-primary);
+    }
+
+    .heading {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        min-width: 0;
+    }
+
+    .thumbnail {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 8rem;
+        height: 5rem;
+        border-radius: 0.5rem;
+        background-color: var(--color-placeholder-background);
+
+        .thumbnail-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            color: @text-tertiary;
+        }
+    }
+
+    .text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+    }
+
+    .name {
+        font-size: 0.9375rem;
+        line-height: 1.3125rem;
+        font-weight: 600;
+        color: var(--foreground-color-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .description {
+        font-size: 0.8125rem;
+        line-height: 1.25rem;
+        color: @text-secondary;
+        font-variant-numeric: tabular-nums;
+
+        &.error {
+            color: var(--danger-color);
+        }
+    }
+
+    .play {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 2.625rem;
+        height: 2.625rem;
+        border-radius: 50%;
+        background-color: var(--surface-background-color);
+        color: var(--foreground-color-primary);
+        transition: background-color 0.15s @ease;
+
+        .play-icon {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+    }
+
+    .check {
+        display: grid;
+        place-items: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        margin: 0 0.5625rem;
+        border-radius: 0.3rem;
+        box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--foreground-color-primary) 60%, transparent);
+
+        &.checked {
+            background-color: var(--accent-background-color);
+            box-shadow: none;
+        }
+
+        .check-icon {
+            width: 0.9rem;
+            height: 0.9rem;
+            color: var(--foreground-color-primary);
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .file-item .thumbnail {
+        width: 6.5rem;
+        height: 4rem;
+    }
+}

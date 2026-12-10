@@ -1,0 +1,25 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+:import('~stremio/components/DownloadState/DownloadState.less') {
+    state-icon: icon;
+}
+
+:import('./Option/styles.less') {
+    option-container: option-container;
+    option-icon: icon;
+}
+
+.option-container .option-icon.available {
+    color: var(--action-background-color);
+}
+
+.state {
+    width: 1.9rem;
+    height: 1.9rem;
+    margin: 0 0.75rem 0 -0.25rem;
+
+    .state-icon {
+        width: 0.7rem;
+        height: 0.7rem;
+    }
+}

@@ -10,6 +10,8 @@ import { useContentGamepadNavigation } from 'stremio/services/GamepadNavigation'
 import { useProfile, withCoreSuspender } from 'stremio/common';
 import { hidesSpoiler } from 'stremio/common/format';
 import useMediaQuery from 'stremio/common/useMediaQuery';
+import useDownloads from 'stremio/common/useDownloads';
+import useOnline from 'stremio/common/useOnline';
 import screenSizes from 'stremio/common/screen-sizes.less';
 import useDetails from './useDetails';
 import useSeason from './useSeason';
@@ -177,6 +179,8 @@ const Details = () => {
     const originPath = useMemo(() => getStoredOrigin(), [getStoredOrigin]);
     const leave = useGoBack(originPath);
     const { fromVideos, openEpisode } = useEpisodeNavigation();
+    const online = useOnline();
+    const { add: addDownload, addSeason: addSeasonDownload, canAdd, itemsByVideoId, toggle: toggleDownload } = useDownloads(true);
 
     const streamsLoading = streamPath === null && metaPath !== null && type === 'movie' && metaLoading;
     const videosVisible = streamPath === null && metaPath !== null && !(type === 'movie' && metaLoading);
@@ -190,6 +194,14 @@ const Details = () => {
     useContentGamepadNavigation(contentRef, GAMEPAD_HANDLER_ID);
     useHeroCollapse(rootRef, contentRef, isMobile && live.channel === null);
     const streams = useDirectEpisode(video, videoId, metaItem, details.streams);
+
+    const metaTransportUrl = details.metaItem?.addon.transportUrl ?? null;
+    const onDownload = useCallback((stream: Stream, addon: Addon, season: boolean) => {
+        if (metaTransportUrl !== null && metaPath !== null && streamPath !== null) {
+            const add = season ? addSeasonDownload : addDownload;
+            add(stream, { base: addon.transportUrl, path: streamPath }, { base: metaTransportUrl, path: metaPath });
+        }
+    }, [addDownload, addSeasonDownload, metaTransportUrl, metaPath, streamPath]);
 
     const onEpisodeSearch = useCallback((season: number, episode: number) => {
         const nextVideoId = encodeURIComponent(`${id}:${season}:${episode}`);
@@ -271,7 +283,10 @@ const Details = () => {
                             video={video}
                             type={streamPath.type}
                             canMarkWatched={canMarkWatched}
+                            downloadItem={streamPath !== null ? itemsByVideoId.get(streamPath.id) ?? null : null}
                             onEpisodeSearch={onEpisodeSearch}
+                            onDownload={canAdd && online ? onDownload : undefined}
+                            onToggleDownload={toggleDownload}
                         />
                         :
                         null
@@ -301,6 +316,9 @@ const Details = () => {
                             onMarkSeasonWatched={actions.markSeasonWatched}
                             onEpisodeSearch={onEpisodeSearch}
                             scrollMemoryRef={scrollMemoryRef}
+                            downloadItems={itemsByVideoId}
+                            canDownload={canAdd}
+                            onToggleDownload={toggleDownload}
                         />
                         :
                         null

@@ -108,6 +108,35 @@
     }
 }
 
+@media only screen and (max-height: @phone-landscape-size) {
+    .user-profiles-container {
+        .content {
+            justify-content: safe center;
+            min-height: 0;
+            padding: 0.5rem 1rem;
+            overflow-y: auto;
+
+            > * {
+                flex: none;
+            }
+
+            .title-container {
+                font-size: 1.5rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .profiles-wrapper {
+                margin-bottom: 1rem;
+                gap: 0.5rem;
+            }
+
+            .button {
+                padding: 0.75rem 2rem;
+            }
+        }
+    }
+}
+
 :global(html[data-nav-style="minimalistic"]) {
     .user-profiles-container {
         .horizontal-nav-bar {

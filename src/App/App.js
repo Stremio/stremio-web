@@ -163,6 +163,15 @@ const App = () => {
             });
         };
 
+        const onOnline = () => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'SyncLibraryWithAPI'
+                }
+            });
+        };
+
         if (window.stremio_server_ipc_key) {
             core.transport.dispatch({
                 action: 'StreamingServer',
@@ -175,9 +184,11 @@ const App = () => {
 
         onWindowFocus();
         window.addEventListener('focus', onWindowFocus);
+        window.addEventListener('online', onOnline);
 
         return () => {
             window.removeEventListener('focus', onWindowFocus);
+            window.removeEventListener('online', onOnline);
         };
     }, [core.transport]);
 

@@ -1,0 +1,25 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+:import('./Stream.less') {
+    stream: stream;
+    description: description;
+    play: play;
+}
+
+.stream .description {
+    &.file-name {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &.error {
+        color: var(--danger-color);
+    }
+}
+
+.stream .play.finished {
+    background-color: var(--action-background-color);
+    color: var(--action-foreground-color);
+}

@@ -27,7 +27,7 @@
         "@sentry/browser": "8.42.0",
         "@stremio/stremio-colors": "5.2.0",
         "@stremio/stremio-core-web": "0.69.6",
-        "@stremio/stremio-icons": "5.19.0",
+        "@stremio/stremio-icons": "5.21.0",
         "@stremio/stremio-video": "0.3.0",
         "@stremio/themes": "2.0.2",
         "bowser": "2.14.1",
@@ -55,7 +55,7 @@
         "react-router": "6.30.0",
         "react-router-dom": "6.30.0",
         "spatial-navigation-polyfill": "github:Stremio/spatial-navigation#64871b1422466f5f45d24ebc8bbd315b2ebab6a6",
-        "stremio-translations": "github:Stremio/stremio-translations#792d3a36efb7f5eaa550d4c18451f139075e8559",
+        "stremio-translations": "github:Stremio/stremio-translations#bfdad04223a3edb9c0b429241ae4537c5a65463e",
         "url": "0.11.4",
         "use-long-press": "^3.3.0",
         "workbox-window": "7.4.1"

@@ -18,7 +18,7 @@ const TABS = [
 const VISIBLE_ROUTES = new Set([
     'board', 'discover', 'library', 'calendar',
     'continue_watching', 'search', 'addons', 'settings',
-    'metadetails', 'downloads', 'profiles', 'manage_profiles',
+    'metadetails', 'downloads', 'downloaded', 'profiles', 'manage_profiles',
 ]);
 
 const SIMPLIFIED_ROUTES = new Set(['profiles']);

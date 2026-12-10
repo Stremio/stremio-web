@@ -23,6 +23,7 @@ type Props = {
     onKeyDown?: (event: React.KeyboardEvent) => void,
     onMouseDown?: (event: React.MouseEvent) => void,
     onMouseUp?: (event: React.MouseEvent) => void,
+    onMouseEnter?: (event: React.MouseEvent) => void,
     onMouseLeave?: (event: React.MouseEvent) => void,
     onLongPress?: () => void,
     onClick?: (event: React.MouseEvent<HTMLDivElement>) => void,
