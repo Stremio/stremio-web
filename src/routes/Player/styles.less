@@ -54,6 +54,8 @@ html:not(.active-slider-within) {
         }
 
         &.background-layer {
+            pointer-events: none;
+
             .image {
                 width: var(--dynamic-viewport-width);
                 height: var(--dynamic-viewport-height);
@@ -129,7 +131,7 @@ html:not(.active-slider-within) {
         }
 
         &.menu-layer {
-            max-height: calc(100% - 13rem - var(--safe-area-inset-bottom));
+            max-height: max(3.5rem, calc(100% - 13rem - var(--safe-area-inset-top) - var(--safe-area-inset-bottom)));
             max-width: calc(100% - 4rem - var(--safe-area-inset-left) - var(--safe-area-inset-right));
             border-radius: var(--border-radius);
             background-color: var(--modal-background-color);
@@ -172,7 +174,6 @@ html:not(.active-slider-within) {
         .layer {
             &.menu-layer, &.intro-outro-layer {
                 right: 2.5rem;
-                bottom: calc(11rem + var(--safe-area-inset-bottom));
             }
         }
     }

@@ -101,6 +101,10 @@
             display: flex;
             flex-direction: row;
             gap: 0.25rem;
+
+            .tool-label {
+                display: none;
+            }
         }
     }
 }
@@ -141,16 +145,49 @@
 
             .control-bar-buttons-menu-container {
                 position: absolute;
-                right: 0rem;
-                bottom: 4.5rem;
-                padding: 0.5rem;
-                margin: 0.5rem;
-                gap: 0.15rem;
-                max-width: calc(var(--dynamic-viewport-width) - 1rem);
+                right: 0.75rem;
+                bottom: calc(100% + 3rem);
+                width: min(16rem, calc(100% - 1.5rem));
+                max-height: min(22rem, max(3.5rem, calc(var(--dynamic-viewport-height) - 13rem)));
+                flex-direction: column;
+                padding: 0.4rem;
+                gap: 0;
                 border-radius: var(--border-radius);
                 background-color: var(--modal-background-color);
                 box-shadow: 0 0 2.7rem var(--drop-shadow-color);
-                overflow-x: auto;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+
+                .control-bar-button {
+                    justify-content: flex-start;
+                    gap: 0.65rem;
+                    width: 100%;
+                    height: auto;
+                    min-height: 44px;
+                    padding: 0.45rem 0.8rem;
+
+                    .icon {
+                        width: 1.8rem;
+                        height: 1.8rem;
+                    }
+
+                    .sync-ring {
+                        inset: auto;
+                        top: calc(50% - 1.05rem);
+                        left: 0.65rem;
+                        width: 2.1rem;
+                        height: 2.1rem;
+                    }
+
+                    &:global(.disabled) {
+                        display: none;
+                    }
+                }
+
+                .tool-label {
+                    display: block;
+                    color: var(--player-foreground-color);
+                }
 
                 &:not(:global(.open)) {
                     display: none;
@@ -161,7 +198,7 @@
 }
 
 .control-bar-container .control-bar-buttons-container.menus-hidden {
-    .control-bar-buttons-menu-button, .control-bar-buttons-menu-container > :not(.inline-button) {
+    .control-bar-buttons-menu-button, .control-bar-buttons-menu-container > :not(.inline-button), .tool-label {
         display: none;
     }
 

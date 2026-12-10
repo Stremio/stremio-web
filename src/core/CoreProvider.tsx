@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import configureDefaultStreamingServer from './configureDefaultStreamingServer';
 import CoreContext from './CoreContext';
 import createTransport from './createTransport';
 import Error from './Error';
@@ -68,9 +69,10 @@ const Core = (props: Props) => {
 
         transport
             .init(props.appInfo)
-            .then(() => {
-                window.core = transport;
+            .then(async () => {
                 window.onCoreEvent = onCoreEvent;
+                await configureDefaultStreamingServer(transport, process.env.DEFAULT_STREAMING_SERVER_URL);
+                window.core = transport;
                 setReady(true);
                 setError(null);
             })

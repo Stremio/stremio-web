@@ -50,7 +50,7 @@ const SpeedMenu = React.memo(React.forwardRef(({ className, playbackSpeed, onPla
                 <div className={styles['options-container']}>
                     {
                         RATES.map((rate) => (
-                            <Button className={classnames(styles['speed-button'], {[styles['active']]: rate === playbackSpeed})} data-rate={rate} key={rate} onClick={onSpeedButtonClick}>
+                            <Button className={classnames(styles['speed-button'], {[styles['active']]: rate === playbackSpeed})} role={'button'} aria-pressed={rate === playbackSpeed} activateOnSpace data-rate={rate} key={rate} onClick={onSpeedButtonClick}>
                                 {rate}x
                             </Button>
                         ))

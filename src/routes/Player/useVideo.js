@@ -3,6 +3,7 @@
 const React = require('react');
 const Video = require('@stremio/stremio-video');
 const EventEmitter = require('eventemitter3');
+const hlsWorkerPath = require('stremio-hls-worker');
 
 const events = new EventEmitter();
 
@@ -14,11 +15,13 @@ const useVideo = () => {
         manifest: null,
         stream: null,
         paused: null,
+        seeking: false,
         time: null,
         duration: null,
         live: null,
         buffering: null,
         buffered: null,
+        bufferedRanges: null,
         volume: null,
         muted: null,
         playbackSpeed: null,
@@ -27,6 +30,8 @@ const useVideo = () => {
         hdrInfo: null,
         audioTracks: [],
         selectedAudioTrackId: null,
+        pendingAudioTrackId: null,
+        confirmedAudioTrackId: null,
         subtitlesTracks: [],
         selectedSubtitlesTrackId: null,
         subtitlesOffset: null,
@@ -57,6 +62,7 @@ const useVideo = () => {
                 video.current.dispatch(action, {
                     ...options,
                     containerElement: containerRef.current,
+                    hlsWorkerPath,
                 });
             } catch (error) {
                 console.error('Video:', error);
@@ -228,6 +234,7 @@ const useVideo = () => {
             ...state,
             manifest,
             live: null,
+            bufferedRanges: null,
         }));
         manifest.props.forEach((propName) => dispatch(({ type: 'observeProp', propName })));
 

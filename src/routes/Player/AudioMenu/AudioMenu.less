@@ -73,7 +73,27 @@
                     border-radius: 100%;
                     background-color: var(--action-background-color);
                 }
+
+                .spinner {
+                    flex: none;
+                    width: 1rem;
+                    height: 1rem;
+                    border: 2px solid var(--color-placeholder-text);
+                    border-top-color: var(--foreground-color-primary);
+                    border-radius: 100%;
+                    animation: audio-track-spin 650ms linear infinite;
+                }
             }
         }
+    }
+}
+
+@keyframes audio-track-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .audio-menu .container .list .option .spinner {
+        animation: none;
     }
 }

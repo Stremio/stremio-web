@@ -1,4 +1,4 @@
-import React, { memo, RefObject, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getInterfaceRect, getInterfaceScale } from 'stremio/common/interfaceScale';
 import Transition from '../Transition';
@@ -15,9 +15,10 @@ type Props = {
     on: RefObject<HTMLElement>[],
     autoClose: boolean,
     lock?: Lock,
+    onOpenChange?: (open: boolean) => void,
 };
 
-const ContextMenu = ({ children, on, autoClose, lock }: Props) => {
+const ContextMenu = ({ children, on, autoClose, lock, onOpenChange }: Props) => {
     const [active, setActive] = useState(false);
     const [position, setPosition] = useState<Coordinates>([0, 0]);
     const [containerSize, setContainerSize] = useState<Size>([0, 0]);
@@ -80,6 +81,10 @@ const ContextMenu = ({ children, on, autoClose, lock }: Props) => {
     const close = useCallback(() => {
         setActive(false);
     }, []);
+
+    useLayoutEffect(() => {
+        onOpenChange?.(active);
+    }, [active, onOpenChange]);
 
     const stopPropagation = useCallback((event: React.MouseEvent | React.TouchEvent) => {
         event.stopPropagation();
