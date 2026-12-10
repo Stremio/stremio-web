@@ -32,6 +32,7 @@ const SpeedMenu = require('./SpeedMenu');
 const { default: SideDrawerButton } = require('./SideDrawerButton');
 const { default: SideDrawer } = require('./SideDrawer');
 const usePlayer = require('./usePlayer');
+const { default: usePlayerLandscapeLock } = require('./usePlayerLandscapeLock');
 const { default: usePlayOnDevice } = require('./usePlayOnDevice');
 const { default: useCastDevice } = require('./useCastDevice');
 const { default: useKeyboardSeek } = require('./useKeyboardSeek');
@@ -42,6 +43,9 @@ const { default: useAudio } = require('./useAudio');
 const { default: useSubtitles } = require('./useSubtitles');
 const styles = require('./styles');
 const Video = require('./Video');
+const videoStyles = require('./Video/styles');
+const { default: PictureInPictureWindow } = require('./PictureInPictureWindow');
+const { default: usePictureInPicture } = require('./usePictureInPicture');
 const { default: Indicator } = require('./Indicator/Indicator');
 const { IntroOutroPopup } = require('./IntroOutroPopup');
 const { DISMISS_INTRO_TIME, MINIMUM_OUTRO_DURATION } = require('stremio/common/CONSTANTS');
@@ -79,6 +83,7 @@ const Player = () => {
         return queryParams.has('forceTranscoding');
     }, [queryParams]);
     const profile = useProfile();
+    usePlayerLandscapeLock(profile.settings.playerLandscapeLock);
     const [player, videoParamsChanged, streamStateChanged, timeChanged, seek, pausedChanged, ended, nextVideo, syncSubtitles] = usePlayer(urlParams);
     const [settings] = useSettings();
     const streamingServer = useStreamingServer();
@@ -89,7 +94,6 @@ const Player = () => {
     const videoLoading = video.state.buffering || !video.state.loaded;
     const loadingStatisticsEnabled = settings.playerLoadingStatistics === true;
     const statistics = useStatistics(player, streamingServer, loadingStatisticsEnabled && videoLoading ? 1000 : 5000);
-    const routeFocused = useRouteFocused();
     const platform = usePlatform();
     const toast = useToast();
     const discord = useDiscord();
@@ -112,7 +116,6 @@ const Player = () => {
     const setImmersedDebounced = React.useCallback(debounce(setImmersed, 3000), []);
     const barPressed = React.useRef(false);
     const [fullscreen, , , toggleFullscreen, , setVideoElement] = useFullscreen();
-
     React.useEffect(() => {
         const el = video.containerRef.current?.querySelector('video');
         setVideoElement(el || null);
@@ -219,6 +222,10 @@ const Player = () => {
         }
     }, [castDevicesMenuOpen, refreshCastDevices]);
 
+    const [error, setError] = React.useState(null);
+    const pip = usePictureInPicture({ video, shell: platform.shell, error, onWindowOpened: closeMenus });
+    const routeFocused = useRouteFocused() || pip.focused;
+
     const onAudioTrackSelected = useAudio({
         player,
         video,
@@ -243,6 +250,7 @@ const Player = () => {
         streamStateChanged,
         syncSubtitles,
         menusOpen,
+        routeFocused,
         closeMenus,
         closeSubtitlesMenu,
         toggleSubtitlesMenu,
@@ -257,7 +265,6 @@ const Player = () => {
         castToDevice(deviceId);
         closeCastDevicesMenu();
     };
-    const [error, setError] = React.useState(null);
 
     const VIDEO_SCALES = ['contain', 'cover', 'fill'];
     const VIDEO_SCALE_LABELS = { contain: t('PLAYER_SCALE_FIT'), cover: t('PLAYER_SCALE_CROP'), fill: t('PLAYER_SCALE_STRETCH') };
@@ -415,7 +422,7 @@ const Player = () => {
         resizeObserver.observe(videoContainerElement);
         resizeObserver.observe(controlBarElement);
         return () => resizeObserver.disconnect();
-    }, [overlayHidden, subtitlesRaised, video.state.manifest, video.setSubtitlesOffsetMinimum]);
+    }, [overlayHidden, pip.window, subtitlesRaised, video.state.manifest, video.setSubtitlesOffsetMinimum]);
 
     const onPlaybackSpeedChanged = React.useCallback((speed) => {
         video.setPlaybackSpeed(speed);
@@ -1072,11 +1079,13 @@ const Player = () => {
 
         window.addEventListener('mouseup', onBarMouseUp);
         window.addEventListener('blur', onBarMouseUp);
+        pip.window?.addEventListener('mouseup', onBarMouseUp);
         return () => {
             window.removeEventListener('mouseup', onBarMouseUp);
             window.removeEventListener('blur', onBarMouseUp);
+            pip.window?.removeEventListener('mouseup', onBarMouseUp);
         };
-    }, []);
+    }, [pip.window]);
 
     React.useLayoutEffect(() => {
         return () => {
@@ -1148,7 +1157,11 @@ const Player = () => {
                     :
                     null
             }
-            <ContextMenu on={[video.containerRef, bufferingRef, errorRef, menuBackdropRef]} onOpenChange={setPlayerContextMenuOpen} autoClose>
+            <ContextMenu
+                on={pip.window === null ? [video.containerRef, bufferingRef, errorRef, menuBackdropRef] : [bufferingRef, errorRef, menuBackdropRef]}
+                onOpenChange={setPlayerContextMenuOpen}
+                autoClose
+            >
                 <OptionsMenu
                     className={classnames(styles['layer'], styles['menu-layer'])}
                     stream={player?.selected?.stream}
@@ -1175,8 +1188,22 @@ const Player = () => {
                     :
                     null
             }
+            {
+                pip.window !== null ?
+                    <PictureInPictureWindow
+                        className={classnames(styles['player-container'], { [styles['overlayHidden']]: overlayHidden })}
+                        videoClassName={classnames(styles['layer'], videoStyles['video-container'])}
+                        pictureInPictureWindow={pip.window}
+                        videoRef={video.containerRef}
+                        onVideoClick={onVideoClick}
+                    />
+                    :
+                    null
+            }
             <ControlBar
+                key={pip.window === null ? 'page' : 'picture-in-picture'}
                 ref={controlBarRef}
+                container={pip.window?.document.body}
                 className={classnames(styles['layer'], styles['control-bar-layer'])}
                 paused={video.state.paused}
                 time={keyboardSeekTime ?? video.state.time}
@@ -1185,6 +1212,8 @@ const Player = () => {
                 volume={video.state.volume}
                 muted={video.state.muted}
                 playbackSpeed={video.state.playbackSpeed}
+                pictureInPicture={pip.active}
+                pictureInPictureSupported={pip.supported}
                 subtitlesTracks={allSubtitleTracks}
                 subtitlesLoading={subtitlesLoading}
                 audioTracks={video.state.audioTracks}
@@ -1215,6 +1244,8 @@ const Player = () => {
                 buffering={video.state.buffering || !video.state.loaded}
                 onVideoScaleChanged={onVideoScaleChanged}
                 onToggleStatisticsMenu={toggleStatisticsMenu}
+                onTogglePictureInPicture={pip.toggle}
+                menusHidden={pip.window !== null}
                 onToggleSideDrawer={toggleSideDrawer}
                 buttonsMenuOpen={buttonsMenuOpen}
                 onToggleButtonsMenu={toggleButtonsMenu}
@@ -1313,6 +1344,7 @@ const Player = () => {
             <Transition when={optionsMenuOpen} name={'fade'}>
                 <OptionsMenu
                     className={classnames(styles['layer'], styles['menu-layer'])}
+                    container={pip.window?.document.body}
                     stream={player.selected?.stream}
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={extraSubtitleTracks}
