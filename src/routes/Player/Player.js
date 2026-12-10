@@ -49,6 +49,7 @@ const { default: Indicator } = require('./Indicator/Indicator');
 const { IntroOutroPopup } = require('./IntroOutroPopup');
 const { DISMISS_INTRO_TIME, MINIMUM_OUTRO_DURATION } = require('stremio/common/CONSTANTS');
 const { default: useMediaSession } = require('./useMediaSession');
+const { default: useAudioDelay } = require('./useAudioDelay');
 const screenSizes = require('stremio/common/screen-sizes.less');
 
 const GAMEPAD_HANDLER_ID = 'player';
@@ -82,7 +83,7 @@ const Player = () => {
     const profile = useProfile();
     usePlayerLandscapeLock(profile.settings.playerLandscapeLock);
     const [player, videoParamsChanged, streamStateChanged, timeChanged, seek, pausedChanged, ended, nextVideo, syncSubtitles] = usePlayer(urlParams);
-    const [settings] = useSettings();
+    const [settings, updateSettings] = useSettings();
     const streamingServer = useStreamingServer();
     const isTorrent = typeof player.selected?.stream.infoHash === 'string' ||
         player.selected?.stream.url?.startsWith('magnet:') === true;
@@ -216,6 +217,11 @@ const Player = () => {
         video,
         settings,
         streamStateChanged,
+    });
+    const { audioDelay, changeDelay: onAudioDelayChanged } = useAudioDelay({
+        video,
+        settings,
+        updateSettings,
     });
 
     const {
@@ -1304,6 +1310,8 @@ const Player = () => {
                     audioTracks={video.state.audioTracks}
                     selectedAudioTrackId={video.state.selectedAudioTrackId}
                     onAudioTrackSelected={onAudioTrackSelected}
+                    audioDelay={audioDelay}
+                    onAudioDelayChanged={onAudioDelayChanged}
                 />
             </Transition>
             <Transition when={speedMenuOpen} name={'fade'}>

@@ -12,10 +12,10 @@ const { getSyncRank } = require('../subtitleSync');
 const styles = require('./styles');
 const { t } = require('i18next');
 const { default: AutoSync } = require('./AutoSync');
-const { default: Stepper } = require('./Stepper');
+const { default: Stepper } = require('../Stepper');
 const { default: SyncButton } = require('./SyncButton');
 const { default: SubtitleVariant } = require('./SubtitleVariant');
-const { snapSubtitleDelay, SUBTITLES_DELAY_STEP_MS } = require('../subtitleDelay');
+const { snapDelay, DELAY_STEP_MS } = require('../delay');
 
 const OFF_LANGUAGE = 'off';
 
@@ -147,7 +147,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             if (props.extraSubtitlesDelay !== null && !isNaN(props.extraSubtitlesDelay)) {
                 if (typeof props.onExtraSubtitlesDelayChanged === 'function') {
                     const delay = Math.round(value * 1000);
-                    props.onExtraSubtitlesDelayChanged(snapSubtitleDelay(delay, delay - props.extraSubtitlesDelay));
+                    props.onExtraSubtitlesDelayChanged(snapDelay(delay, delay - props.extraSubtitlesDelay));
                 }
             }
         }
@@ -218,7 +218,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             label={'DELAY'}
             value={props.extraSubtitlesDelay / 1000}
             unit={'s'}
-            step={SUBTITLES_DELAY_STEP_MS / 1000}
+            step={DELAY_STEP_MS / 1000}
             disabled={props.extraSubtitlesDelay === null}
             onChange={onSubtitlesDelayChanged}
         />;

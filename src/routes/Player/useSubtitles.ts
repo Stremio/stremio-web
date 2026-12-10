@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CONSTANTS, getKeyboardShortcutKeys, languages, useFileDropListener, useInterval, useShortcut, useTimeout, useToast } from 'stremio/common';
 import {
-    getSubtitleDelayStepMultiplier,
-    snapSubtitleDelay,
-    SUBTITLES_DELAY_REPEAT_DELAY_MS,
-    SUBTITLES_DELAY_REPEAT_INTERVAL_MS,
-    SUBTITLES_DELAY_STEP_MS,
-} from './subtitleDelay';
+    getDelayStepMultiplier,
+    snapDelay,
+    DELAY_REPEAT_DELAY_MS,
+    DELAY_REPEAT_INTERVAL_MS,
+    DELAY_STEP_MS,
+} from './delay';
 import {
     findBestTrack,
     formatOffset,
@@ -252,8 +252,8 @@ const useSubtitles = ({
         0;
     const manualDelayRef = useRef(manualDelay);
     const subtitleDelayHold = useRef<SubtitleDelayHold | null>(null);
-    const subtitleDelayInterval = useInterval(SUBTITLES_DELAY_REPEAT_INTERVAL_MS);
-    const subtitleDelayTimeout = useTimeout(SUBTITLES_DELAY_REPEAT_DELAY_MS);
+    const subtitleDelayInterval = useInterval(DELAY_REPEAT_INTERVAL_MS);
+    const subtitleDelayTimeout = useTimeout(DELAY_REPEAT_DELAY_MS);
 
     videoRef.current = video;
     settingsRef.current = settings;
@@ -441,8 +441,8 @@ const useSubtitles = ({
         subtitleDelayHold.current = null;
 
         if (applyStep && hold && !hold.repeated) {
-            const delay = hold.value + hold.direction * SUBTITLES_DELAY_STEP_MS;
-            changeEffectiveDelay(snapSubtitleDelay(delay, hold.direction));
+            const delay = hold.value + hold.direction * DELAY_STEP_MS;
+            changeEffectiveDelay(snapDelay(delay, hold.direction));
         }
     }, [changeEffectiveDelay]);
 
@@ -467,9 +467,9 @@ const useSubtitles = ({
             }
 
             hold.repeated = true;
-            const multiplier = getSubtitleDelayStepMultiplier(performance.now() - hold.startedAt);
-            const delay = hold.value + hold.direction * SUBTITLES_DELAY_STEP_MS * multiplier;
-            hold.value = snapSubtitleDelay(delay, hold.direction);
+            const multiplier = getDelayStepMultiplier(performance.now() - hold.startedAt);
+            const delay = hold.value + hold.direction * DELAY_STEP_MS * multiplier;
+            hold.value = snapDelay(delay, hold.direction);
             changeEffectiveDelay(hold.value);
         }));
     }, [changeEffectiveDelay, finishSubtitleDelayHold]);
