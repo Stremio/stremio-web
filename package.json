@@ -27,7 +27,7 @@
         "@sentry/browser": "8.42.0",
         "@stremio/stremio-colors": "5.2.0",
         "@stremio/stremio-core-web": "0.69.5",
-        "@stremio/stremio-icons": "5.18.0",
+        "@stremio/stremio-icons": "5.19.0",
         "@stremio/stremio-video": "0.3.0",
         "@stremio/themes": "2.0.2",
         "bowser": "2.14.1",

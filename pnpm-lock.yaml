@@ -33,8 +33,8 @@ importers:
         specifier: 0.69.5
         version: 0.69.5
       '@stremio/stremio-icons':
-        specifier: 5.18.0
-        version: 5.18.0
+        specifier: 5.19.0
+        version: 5.19.0
       '@stremio/stremio-video':
         specifier: 0.3.0
         version: 0.3.0
@@ -1502,8 +1502,8 @@ packages:
   '@stremio/stremio-core-web@0.69.5':
     resolution: {integrity: sha512-u/McFO/SF8agrzHM8XYXRaspT4wtDMnilxmfBKsgLxm0IZ1lnUPxWDo319S35xrds7UBE6ry4Jy043PFDns12w==}
 
-  '@stremio/stremio-icons@5.18.0':
-    resolution: {integrity: sha512-Hll2y0Yb/3dkBdW8DE36QBy2jo65+OcklJ8mrBCSMjpyNOiN4GeAvnHoAazRZZc9nLssChGZdExtYHCUQCZp1g==}
+  '@stremio/stremio-icons@5.19.0':
+    resolution: {integrity: sha512-ZTatEkRXuzHofl/l+49aKlDtvj/2DgPKqXLTszvWJvh2p0KTmqCh+124GJ4TJzGaKMGrRmAfNVOAVhu5Ck1Ykg==}
 
   '@stremio/stremio-video@0.3.0':
     resolution: {integrity: sha512-YlhWOf0Mxl6eNmTRGtRedV4881Fcn9+kS/Qs9sLqm3CACc0ZJnkkCJZMl/KqP+ou26YyP6zUWkseM4l3MZG9Og==}
@@ -6682,7 +6682,7 @@ snapshots:
     dependencies:
       '@babel/runtime': 7.24.1
 
-  '@stremio/stremio-icons@5.18.0': {}
+  '@stremio/stremio-icons@5.19.0': {}
 
   '@stremio/stremio-video@0.3.0':
     dependencies:
