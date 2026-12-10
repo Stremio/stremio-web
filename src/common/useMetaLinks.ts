@@ -2,7 +2,6 @@
 
 import { useMemo } from 'react';
 import CONSTANTS from 'stremio/common/CONSTANTS';
-import routesRegexp from 'stremio/common/routesRegexp';
 
 export type MetaLink = {
     label: string,
@@ -21,9 +20,9 @@ type MetaLinks = {
 };
 
 const ALLOWED_REDIRECTS: RegExp[] = [
-    routesRegexp.search.regexp,
-    routesRegexp.discover.regexp,
-    routesRegexp.metadetails.regexp,
+    /^\/search$/,
+    /^\/discover(?:\/[^/]*\/[^/]*\/[^/]*)?$/,
+    /^\/(?:metadetails|detail)\/[^/]*\/[^/]*(?:\/[^/]*)?$/,
 ];
 
 const toWarningHref = (url: string) => `https://www.stremio.com/warning#${encodeURIComponent(url)}`;
