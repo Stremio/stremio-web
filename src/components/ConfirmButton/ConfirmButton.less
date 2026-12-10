@@ -1,0 +1,89 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/content-variables.less';
+
+@duration: 0.2s;
+@shift: 0.5rem;
+@arrive: opacity 0.14s @ease 0.06s, transform @duration @ease, visibility 0s;
+@leave: opacity 0.08s @ease, transform @duration @ease, visibility 0s 0.08s;
+
+.confirm-button {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background-color: var(--danger-color);
+        opacity: 0;
+        transition: opacity @duration @ease;
+    }
+
+    .content {
+        display: grid;
+        justify-content: inherit;
+        gap: inherit;
+        font-size: inherit;
+        overflow: visible;
+    }
+
+    .rest, .confirm {
+        grid-area: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: inherit;
+        gap: inherit;
+        font-size: inherit;
+        overflow: visible;
+        transition: @arrive;
+    }
+
+    .confirm {
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--action-foreground-color);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(@shift);
+        transition: @leave;
+    }
+
+    &:global(.armed) {
+        &::before {
+            opacity: 1;
+        }
+
+        .rest {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-@shift);
+            transition: @leave;
+        }
+
+        .confirm {
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            transition: @arrive;
+        }
+    }
+}
+
+.status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confirm-button {
+        &::before, .rest, .confirm, &:global(.armed) .rest, &:global(.armed) .confirm {
+            transition: none;
+        }
+    }
+}
