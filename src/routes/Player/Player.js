@@ -205,6 +205,10 @@ const Player = () => {
         }
     }, [castDevicesMenuOpen, refreshCastDevices]);
 
+    const [error, setError] = React.useState(null);
+    const pip = usePictureInPicture({ video, shell: platform.shell, error, onWindowOpened: closeMenus });
+    const routeFocused = useRouteFocused() || pip.focused;
+
     const onAudioTrackSelected = useAudio({
         player,
         video,
@@ -229,6 +233,7 @@ const Player = () => {
         streamStateChanged,
         syncSubtitles,
         menusOpen,
+        routeFocused,
         closeMenus,
         closeSubtitlesMenu,
         toggleSubtitlesMenu,
@@ -243,9 +248,6 @@ const Player = () => {
         castToDevice(deviceId);
         closeCastDevicesMenu();
     };
-    const [error, setError] = React.useState(null);
-    const pip = usePictureInPicture({ video, shell: platform.shell, error, onWindowOpened: closeMenus });
-    const routeFocused = useRouteFocused() || pip.focused;
 
     const VIDEO_SCALES = ['contain', 'cover', 'fill'];
     const VIDEO_SCALE_LABELS = { contain: t('PLAYER_SCALE_FIT'), cover: t('PLAYER_SCALE_CROP'), fill: t('PLAYER_SCALE_STRETCH') };
