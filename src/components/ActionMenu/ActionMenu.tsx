@@ -4,6 +4,7 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
 import { getInterfaceRect, getInterfaceScale } from 'stremio/common/interfaceScale';
+import ConfirmButton from 'stremio/components/ConfirmButton';
 import styles from './ActionMenu.less';
 
 const VIEWPORT_PADDING = 8;
@@ -13,12 +14,16 @@ type Option = {
     label: string,
     title?: string,
     value: string,
+    confirm?: {
+        label: string,
+        question: string,
+    },
 };
 
 type ActionMenuSelectEvent = {
     type: 'select',
     value: string,
-    reactEvent: React.MouseEvent<HTMLButtonElement>,
+    reactEvent: React.MouseEvent<HTMLElement>,
     nativeEvent: MouseEvent,
 };
 
@@ -130,7 +135,7 @@ const ActionMenu = ({ className, title, tabIndex, options, children, onOpen, onC
         }
     }, [closeMenuAndRestoreFocus]);
 
-    const optionOnClick = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+    const optionOnClick = useCallback((event: React.MouseEvent<HTMLElement>) => {
         const value = event.currentTarget.dataset.value;
         if (typeof value !== 'string') return;
 
@@ -172,20 +177,22 @@ const ActionMenu = ({ className, title, tabIndex, options, children, onOpen, onC
                                 aria-label={title}
                                 onKeyDown={menuOnKeyDown}
                             >
-                                {options.map((option) => (
-                                    <button
-                                        key={option.value}
-                                        type={'button'}
-                                        className={styles['option-container']}
-                                        title={option.title ?? option.label}
-                                        data-value={option.value}
-                                        role={'menuitem'}
-                                        tabIndex={-1}
-                                        onClick={optionOnClick}
-                                    >
-                                        <span className={styles['label']}>{option.label}</span>
-                                    </button>
-                                ))}
+                                {options.map((option) => {
+                                    const props = {
+                                        type: 'button',
+                                        className: styles['option-container'],
+                                        title: option.title ?? option.label,
+                                        'data-value': option.value,
+                                        role: 'menuitem',
+                                        tabIndex: -1,
+                                        children: <span className={styles['label']}>{option.label}</span>,
+                                    } as const;
+
+                                    return option.confirm !== undefined ?
+                                        <ConfirmButton key={option.value} {...props} component={'button'} confirm={option.confirm.label} question={option.confirm.question} onConfirm={optionOnClick} />
+                                        :
+                                        <button key={option.value} {...props} onClick={optionOnClick} />;
+                                })}
                             </div>
                         </div>,
                         portalContainer
