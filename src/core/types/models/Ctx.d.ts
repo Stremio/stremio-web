@@ -10,6 +10,14 @@ type Auth = {
             expires_in: number,
         },
         isNewUser: boolean,
+        premium_expire: Date | null,
+        parent_id: string,
+        features?: {
+            profiles: number,
+            catalogWeights: boolean,
+            streamPresets: boolean,
+            downloads: boolean,
+        },
     },
 };
 
@@ -24,13 +32,16 @@ type Settings = {
     videoMode: string | null,
     escExitFullscreen: boolean,
     interfaceLanguage: string,
+    interfaceTheme: string,
     interfaceScale: number,
     quitOnClose: boolean,
     hideSpoilers: boolean,
     gamepadSupport: boolean,
     nextVideoNotificationDuration: number,
     playInBackground: boolean,
+    playerLoadingStatistics: boolean,
     playerType: string | null,
+    playerLandscapeLock: boolean,
     secondaryAudioLanguage: string | null,
     secondarySubtitlesLanguage: string | null,
     seekTimeDuration: number,
@@ -41,6 +52,7 @@ type Settings = {
     subtitlesBackgroundColor: string,
     subtitlesBold: boolean,
     subtitlesFont: string,
+    subtitlesHideOtherLangs: boolean,
     subtitlesLanguage: string | null,
     subtitlesOffset: number,
     subtitlesOutlineColor: string,
@@ -49,7 +61,16 @@ type Settings = {
     assSubtitlesStyling: boolean,
     surroundSound: boolean,
     pauseOnMinimize: boolean,
+    profileLockTimeout: number | null,
+    profileLockLastActivity: string | null,
+    showClockInPlayer: boolean,
+    supportersWelcomeDismissed: string | null,
+    appearance: AppearanceSettings,
     boardSpotlight: BoardSpotlight,
+};
+
+type AppearanceSettings = {
+    navigationStyle: string,
 };
 
 type BoardSpotlight = {
@@ -60,8 +81,17 @@ type BoardSpotlight = {
 
 type Profile = {
     auth: Auth | null,
-    addons: Addon[],
+    masterKey?: string | null,
     settings: Settings,
+    addons: Addon[],
+    hasPremium: boolean,
+    features: {
+        profiles: boolean,
+        catalogWeights: boolean,
+        streamPresets: boolean,
+        downloads: boolean,
+    },
+    addonsLocked: boolean,
 };
 
 type Notifications = {
@@ -85,12 +115,50 @@ type SearchHistoryItem = {
 
 type SearchHistory = SearchHistoryItem[];
 
+type ContentSetting = {
+    key: string,
+    addon: Addon,
+    catalog: ResourceRequestPath,
+    group: string,
+    position: number,
+    hidden: boolean,
+    title: string | null,
+};
+
+type ContentSettings = ContentSetting[];
+
 type StreamingServerUrl = {
     url: string,
     mtime: Date,
 };
 
+type StreamPreset = {
+    id: string,
+    name: string,
+    include: string[],
+    exclude: string[],
+    selected?: boolean,
+};
+
+type StreamPresets = StreamPreset[];
+
 type StreamingServerUrls = StreamingServerUrl[];
+
+type UserProfile = {
+    _id: string;
+    name: string;
+    avatar?: number;
+    gravatar?: string;
+    hasPin: boolean;
+    isMaster?: boolean;
+    selected?: boolean;
+    canManageAddons: boolean;
+    locked: boolean;
+    addons?: Addon[];
+    contentSettings?: ContentSettings;
+};
+
+type UserProfiles = UserProfile[];
 
 type RemoteNotificationButton = {
     id: string,
@@ -125,5 +193,8 @@ type Ctx = {
     notifications: Notifications,
     searchHistory: SearchHistory,
     streamingServerUrls: StreamingServerUrls,
+    contentSettings: ContentSettings,
+    userProfiles: UserProfiles,
+    streamPresets: StreamPresets,
     remoteConfig: RemoteConfig,
 };

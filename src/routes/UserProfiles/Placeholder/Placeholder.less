@@ -1,0 +1,83 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--foreground-color-primary);
+    padding: 1.5rem;
+    opacity: 0.5;
+
+    .icon-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 8rem;
+        height: 8rem;
+        border-radius: 4rem;
+        font-size: 3rem;
+        background: var(--surface-background-color);
+        border: 2px solid var(--surface-background-color);
+        margin-bottom: 2rem;
+
+        .icon {
+            width: 3rem;
+            height: 3rem;
+        }
+    }
+
+    .label {
+        font-size: 2rem;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    &.selected {
+        opacity: 1;
+
+        .icon-container {
+            border: 2px solid var(--foreground-color-primary);
+        }
+    }
+}
+
+@media only screen and (max-width: @medium) {
+    .placeholder {
+        .icon-container {
+            width: 7rem;
+            height: 7rem;
+            font-size: 2.25rem;
+            margin-bottom: 2rem;
+
+            .icon {
+                width: 2rem;
+                height: 2rem;
+            }
+        }
+        .label {
+            font-size: 1.5rem;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .placeholder {
+        .icon-container {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 2rem;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+
+            .icon {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+        }
+        .label {
+            font-size: 1.25rem;
+        }
+    }
+}

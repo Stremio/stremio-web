@@ -4,6 +4,7 @@ import { Scale, MultiselectMenu, Toggle } from 'stremio/components';
 import { Group, Row } from '../components';
 import useInterfaceOptions from './useInterfaceOptions';
 import SpotlightSettings, { type SpotlightState } from './SpotlightSettings';
+import Appearance from '../Appearance';
 
 type Props = {
     profile: Profile,
@@ -15,6 +16,7 @@ const Interface = ({ profile, spotlight }: Props) => {
 
     const {
         interfaceLanguageSelect,
+        interfaceThemes,
         interfaceSize,
         hideSpoilersToggle,
         gamepadSupportToggle,
@@ -26,10 +28,20 @@ const Interface = ({ profile, spotlight }: Props) => {
                 <Row rowId={'lang'} label={t('SETTINGS_UI_LANGUAGE')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...interfaceLanguageSelect} />
                 </Row>
+                {
+                    profile.hasPremium &&
+                        <Row rowId={'theme'} label={t('THEME')} control={'wide'} supporters={true}>
+                            <MultiselectMenu className={'multiselect'} portal={true} {...interfaceThemes} />
+                        </Row>
+                }
                 <Row rowId={'zoom'} label={t('SETTINGS_UI_ZOOM')} control={'scale'} stackOnPhone={true}>
                     <Scale {...interfaceSize} />
                 </Row>
             </Group>
+            {
+                profile.hasPremium &&
+                    <Appearance profile={profile} />
+            }
             <Group title={t('SETTINGS_SECTION_BOARD')}>
                 <SpotlightSettings profile={profile} spotlight={spotlight} />
             </Group>

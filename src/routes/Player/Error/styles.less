@@ -1,7 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
-
 .error {
     display: flex;
     flex-direction: column;
@@ -14,7 +12,7 @@
         padding: 0 8rem;
         max-height: 4.8em;
         font-size: 2rem;
-        color: var(--primary-foreground-color);
+        color: var(--player-foreground-color);
         text-align: center;
     }
 
@@ -24,7 +22,7 @@
         max-height: 4.8em;
         font-size: 1.3rem;
         margin-top: 0.8rem;
-        color: var(--primary-foreground-color);
+        color: var(--player-foreground-color);
         text-align: center;            
     }
 
@@ -37,10 +35,10 @@
         border-radius: 3.5rem;
         margin-top: 1.5rem;
         padding: 0 2rem;
-        background-color: var(--secondary-accent-color);
+        background-color: var(--action-background-color);
 
         &:hover {
-            outline: var(--focus-outline-size) solid var(--secondary-accent-color);
+            outline: var(--focus-outline-size) solid var(--action-background-color);
             background-color: transparent;
         }
 
@@ -49,7 +47,7 @@
             width: 1.5rem;
             height: 1.5rem;
             margin-right: 1rem;
-            color: var(--primary-foreground-color);
+            color: var(--player-foreground-color);
         }
 
         .label {
@@ -57,7 +55,7 @@
             max-height: 2.4em;
             font-size: 1.1rem;
             font-weight: 500;
-            color: var(--primary-foreground-color);
+            color: var(--player-foreground-color);
             text-align: center;
         }
     }

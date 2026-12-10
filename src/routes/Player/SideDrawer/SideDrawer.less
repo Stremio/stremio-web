@@ -23,7 +23,7 @@
     border-bottom-left-radius: @panel-radius;
     background-color: @panel-background;
     backdrop-filter: blur(8px) saturate(1.2);
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     transition: transform 0.3s ease-in-out;
 
     .close-button {
@@ -39,7 +39,7 @@
         -webkit-tap-highlight-color: transparent;
 
         .icon {
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             width: 2rem;
             height: 2rem;
             opacity: 0.6;
@@ -47,7 +47,7 @@
         }
 
         &:hover {
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
 
             .icon {
                 opacity: 1;
@@ -76,11 +76,6 @@
         display: flex;
         flex-direction: column;
         overflow-y: auto;
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
 
         .logo {
             flex: none;
@@ -94,12 +89,7 @@
         min-height: 0;
         padding-bottom: 2rem;
         overflow-y: auto;
-        scrollbar-width: none;
         mask-image: linear-gradient(180deg, transparent, #000000 0.75rem, #000000 calc(100% - 3rem), transparent);
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
     }
 }
 

@@ -5,7 +5,7 @@
 .card {
     display: block;
     min-width: 0;
-    color: var(--primary-foreground-color);
+    color: var(--foreground-color-primary);
     text-align: left;
     overflow: visible;
 
@@ -15,7 +15,7 @@
         aspect-ratio: 16 / 9;
         border-radius: 0.75rem;
         isolation: isolate;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
 
         &::after {
             content: '';
@@ -47,7 +47,7 @@
             right: 0;
             bottom: 0;
             left: 0;
-            background: linear-gradient(0deg, fade(@scrim-color, 75%) 0%, fade(@scrim-color, 10%) 55%, fade(@scrim-color, 0%) 100%);
+            background: linear-gradient(0deg, color-mix(in srgb, @scrim-color 75%, transparent) 0%, color-mix(in srgb, @scrim-color 10%, transparent) 55%, color-mix(in srgb, @scrim-color 0%, transparent) 100%);
         }
 
         .tag {
@@ -100,8 +100,8 @@
             width: 1.6rem;
             height: 1.6rem;
             border-radius: 50%;
-            background-color: var(--primary-accent-color);
-            color: var(--primary-foreground-color);
+            background-color: var(--accent-background-color);
+            color: var(--accent-foreground-color);
             font-size: 0.8rem;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
@@ -135,12 +135,12 @@
     }
 
     &:focus .art::after {
-        box-shadow: inset 0 0 0 0.15rem var(--primary-foreground-color);
+        box-shadow: inset 0 0 0 0.15rem var(--foreground-color-primary);
     }
 
     @media (hover: hover) {
         &:hover .art::after {
-            box-shadow: inset 0 0 0 0.15rem var(--primary-foreground-color);
+            box-shadow: inset 0 0 0 0.15rem var(--foreground-color-primary);
         }
     }
 
@@ -168,7 +168,7 @@
 
     &.selected {
         .art::after {
-            box-shadow: inset 0 0 0 0.2rem var(--primary-accent-color);
+            box-shadow: inset 0 0 0 0.2rem var(--accent-background-color);
         }
 
         .check {

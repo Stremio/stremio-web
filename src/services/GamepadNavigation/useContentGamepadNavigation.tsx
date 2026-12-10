@@ -61,12 +61,16 @@ const useContentGamepadNavigation = (
             const activeElement = (scope ?? document)?.querySelector<HTMLDivElement>(':focus');
 
             if (!activeElement || activeElement.matches(SKIPPED)) {
-                elements[0].focus();
+                elements[0].focus({ focusVisible: true });
                 return;
             }
 
             let closestElement: HTMLDivElement | null = null;
             const cur = activeElement.getBoundingClientRect();
+            const isHorizontal = direction === 'left' || direction === 'right';
+            const refRect = !isHorizontal
+                ? activeElement.closest<HTMLElement>('[role="radiogroup"]')?.getBoundingClientRect() ?? cur
+                : cur;
             const cx = cur.left + cur.width / 2;
             const cy = cur.top + cur.height / 2;
             let closestDistance = Infinity;
@@ -87,10 +91,19 @@ const useContentGamepadNavigation = (
 
                 const dx = ex - cx;
                 const dy = ey - cy;
-                const isHorizontal = direction === 'left' || direction === 'right';
                 const primary = isHorizontal ? Math.abs(dx) : Math.abs(dy);
-                const secondary = isHorizontal ? Math.abs(dy) : Math.abs(dx);
-                const distance = primary + secondary * 3;
+                let distance: number;
+                if (isHorizontal) {
+                    distance = primary + Math.abs(dy) * 3;
+                } else {
+                    const separated = direction === 'down' ? r.top >= cur.bottom - 1 : r.bottom <= cur.top + 1;
+                    if (separated) {
+                        const gap = Math.max(0, refRect.left - r.right, r.left - refRect.right);
+                        distance = primary + gap * 3 + Math.abs(dx) * 0.1;
+                    } else {
+                        distance = primary + Math.abs(dx) * 3;
+                    }
+                }
 
                 if (distance < closestDistance) {
                     closestDistance = distance;
@@ -100,7 +113,7 @@ const useContentGamepadNavigation = (
 
             const target = closestElement as HTMLDivElement | null;
             if (target) {
-                toRovingStop(target, activeElement).focus();
+                toRovingStop(target, activeElement).focus({ focusVisible: true });
             }
         };
 
@@ -119,7 +132,7 @@ const useContentGamepadNavigation = (
             ).filter(isVisible);
             if (elements.length === 0) {
                 if (lastFocused.current) {
-                    lastFocused.current.focus();
+                    lastFocused.current.focus({ focusVisible: true });
                     wasInOverlay.current = false;
                 }
                 return;
@@ -128,7 +141,7 @@ const useContentGamepadNavigation = (
             const activeElement = (scope ?? document)?.querySelector<HTMLDivElement>(':focus');
 
             if (!activeElement || activeElement.matches(SKIPPED)) {
-                elements[0].focus();
+                elements[0].focus({ focusVisible: true });
                 return;
             }
             const isSelect = Array.from(activeElement.classList).some((cls) => cls.startsWith('select-input'));
@@ -138,19 +151,21 @@ const useContentGamepadNavigation = (
                 requestAnimationFrame(() => {
                     const stillInOverlay = getActiveScope(sectionRef.current) !== sectionRef.current;
                     if (!stillInOverlay && wasInOverlay.current && lastFocused.current) {
-                        lastFocused.current.focus();
+                        lastFocused.current.focus({ focusVisible: true });
                         wasInOverlay.current = false;
                     }
                 });
             }
         };
 
-        const onAnalog = handleGamepadNavigation as (data?: string) => void;
-        gamepad?.on('analog', gamepadHandlerId, onAnalog);
+        const onDirection = handleGamepadNavigation as (data?: string) => void;
+        gamepad?.on('analog', gamepadHandlerId, onDirection);
+        gamepad?.on('dpad', gamepadHandlerId, onDirection);
         gamepad?.on('buttonA', gamepadHandlerId, onSelect);
 
         return () => {
-            gamepad?.off('analog', gamepadHandlerId, onAnalog);
+            gamepad?.off('analog', gamepadHandlerId, onDirection);
+            gamepad?.off('dpad', gamepadHandlerId, onDirection);
             gamepad?.off('buttonA', gamepadHandlerId, onSelect);
         };
     }, [gamepad, gamepadHandlerId, sectionRef]);

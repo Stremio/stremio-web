@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import themes from 'stremio/themes';
 import { useCore } from 'stremio/core';
 import { interfaceLanguages, useLanguageSorting } from 'stremio/common';
 import { INTERFACE_SCALES } from 'stremio/common/CONSTANTS';
@@ -34,6 +35,26 @@ const useInterfaceOptions = (profile: Profile) => {
             });
         }
     }), [profile.settings, sortedOptions]);
+
+    const interfaceThemes = useMemo(() => ({
+        options: themes.list().map((theme) => ({
+            label: theme.manifest.name,
+            value: theme.manifest.id,
+        })),
+        value: profile.settings.interfaceTheme ?? themes.default,
+        onSelect: (value: string) => {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'UpdateSettings',
+                    args: {
+                        ...profile.settings,
+                        interfaceTheme: value
+                    }
+                }
+            });
+        },
+    }), [profile.settings]);
 
     const interfaceSize = useMemo(() => ({
         value: normalizeInterfaceScale(profile.settings.interfaceScale),
@@ -86,6 +107,7 @@ const useInterfaceOptions = (profile: Profile) => {
 
     return {
         interfaceLanguageSelect,
+        interfaceThemes,
         interfaceSize,
         hideSpoilersToggle,
         gamepadSupportToggle,

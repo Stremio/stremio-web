@@ -26,7 +26,7 @@
             font-size: 1.125rem;
             line-height: 1.5;
             font-weight: 600;
-            color: var(--primary-foreground-color);
+            color: var(--foreground-color-primary);
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -65,11 +65,11 @@
         justify-content: center;
         height: 2.25rem;
         border-radius: 999px;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         transition: background-color 0.15s @ease, opacity 0.15s @ease;
 
         &:hover, &:focus {
-            background-color: var(--overlay-color);
+            background-color: var(--surface-background-color);
         }
 
         &.inactive {
@@ -120,7 +120,7 @@
         gap: 0.25rem;
         padding: 0.125rem;
         border-radius: 999px;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         backdrop-filter: blur(5px);
         overflow: visible;
         transition: opacity 0.15s @ease, visibility 0s;
@@ -134,7 +134,7 @@
         width: 2.5rem;
         height: 2.5rem;
         border-radius: 999px;
-        color: var(--primary-foreground-color);
+        color: var(--foreground-color-primary);
         transition: opacity 0.15s @ease, background-color 0.15s @ease;
 
         .icon {
@@ -151,7 +151,7 @@
     .now {
         width: 2.75rem;
         height: 2.75rem;
-        background-color: var(--overlay-color);
+        background-color: var(--surface-background-color);
         backdrop-filter: blur(5px);
         transition: opacity 0.15s @ease, visibility 0s, background-color 0.15s @ease;
 

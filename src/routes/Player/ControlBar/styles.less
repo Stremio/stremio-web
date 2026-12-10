@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
 @import (reference) '~stremio/common/screen-sizes.less';
 
 .control-bar-container {
@@ -20,6 +19,7 @@
         gap: 0.25rem;
 
         .control-bar-button {
+            position: relative;
             flex: none;
             width: 4rem;
             height: 4rem;
@@ -30,7 +30,7 @@
             transition: background-color 150ms ease;
 
             &:hover:not(:global(.disabled)) {
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
             }
 
             &:global(.disabled) {
@@ -43,7 +43,21 @@
                 flex: none;
                 width: 2.2rem;
                 height: 2.2rem;
+                color: var(--player-foreground-color);
                 transition: transform 100ms ease;
+            }
+
+            .sync-ring {
+                position: absolute;
+                inset: 0.4rem;
+                width: calc(100% - 0.8rem);
+                height: calc(100% - 0.8rem);
+                fill: none;
+                stroke: var(--accent-background-color);
+                stroke-width: 2.5;
+                stroke-linecap: round;
+                stroke-dasharray: 42 140;
+                animation: sync-ring-spin 1.4s linear infinite;
             }
         }
 
@@ -71,13 +85,14 @@
             transition: background-color 150ms ease;
 
             &:hover {
-                background-color: var(--overlay-color);
+                background-color: var(--surface-background-color);
             }
 
             .icon {
                 flex: none;
                 width: 2.2rem;
                 height: 2.2rem;
+                color: var(--foreground-color-primary);
             }
         }
 
@@ -87,6 +102,18 @@
             flex-direction: row;
             gap: 0.25rem;
         }
+    }
+}
+
+@keyframes sync-ring-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .control-bar-container .control-bar-buttons-container .control-bar-button .sync-ring {
+        animation-duration: 4s;
     }
 }
 
@@ -122,8 +149,7 @@
                 max-width: calc(var(--dynamic-viewport-width) - 1rem);
                 border-radius: var(--border-radius);
                 background-color: var(--modal-background-color);
-                box-shadow: 0 1.35rem 2.7rem @color-background-dark5-40,
-                    0 1.1rem 0.85rem @color-background-dark5-20;
+                box-shadow: 0 0 2.7rem var(--drop-shadow-color);
                 overflow-x: auto;
 
                 &:not(:global(.open)) {
@@ -131,5 +157,20 @@
                 }
             }
         }
+    }
+}
+
+.control-bar-container .control-bar-buttons-container.menus-hidden {
+    .control-bar-buttons-menu-button, .control-bar-buttons-menu-container > :not(.inline-button) {
+        display: none;
+    }
+
+    .control-bar-buttons-menu-container {
+        position: static;
+        display: flex;
+        padding: 0;
+        margin: 0;
+        background-color: transparent;
+        box-shadow: none;
     }
 }
