@@ -39,6 +39,7 @@ const ControlBar = React.forwardRef(({
     introOutro,
     statisticsAvailable,
     statisticsOpen,
+    statisticsLabel,
     onPlayRequested,
     onPauseRequested,
     onNextVideoRequested,
@@ -78,6 +79,7 @@ const ControlBar = React.forwardRef(({
     const onAudioButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.audioMenuClosePrevented = true;
     }, []);
+    const statisticsTitle = statisticsLabel ?? t('PLAYER_STATISTICS');
     const onSpeedButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.speedMenuClosePrevented = true;
     }, []);
@@ -86,6 +88,9 @@ const ControlBar = React.forwardRef(({
     }, []);
     const onOptionsButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.optionsMenuClosePrevented = true;
+    }, []);
+    const onStatisticsButtonMouseDown = React.useCallback((event) => {
+        event.nativeEvent.statisticsMenuClosePrevented = true;
     }, []);
     const onCastDevicesButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.castDevicesMenuClosePrevented = true;
@@ -207,8 +212,18 @@ const ControlBar = React.forwardRef(({
                     }
                     {
                         statisticsAvailable &&
-                            <Button className={styles['control-bar-button']} role={'button'} title={t('PLAYER_ADVANCED_STATS')} aria-label={t('PLAYER_ADVANCED_STATS')} aria-expanded={statisticsOpen} activateOnSpace onClick={onToggleStatisticsMenu}>
+                            <Button
+                                className={styles['control-bar-button']}
+                                role={'button'}
+                                title={statisticsTitle}
+                                aria-label={statisticsTitle}
+                                aria-expanded={statisticsOpen}
+                                activateOnSpace
+                                onMouseDown={onStatisticsButtonMouseDown}
+                                onClick={onToggleStatisticsMenu}
+                            >
                                 <Icon className={styles['icon']} name={'network'} />
+                                <span className={styles['tool-label']}>{statisticsTitle}</span>
                             </Button>
                     }
                     <Button className={classnames(styles['control-bar-button'], { 'disabled': playbackSpeed === null })} tabIndex={-1} onMouseDown={onSpeedButtonMouseDown} onClick={onToggleSpeedMenu}>
@@ -287,6 +302,7 @@ ControlBar.propTypes = {
     }),
     statisticsAvailable: PropTypes.bool,
     statisticsOpen: PropTypes.bool,
+    statisticsLabel: PropTypes.string,
     onPlayRequested: PropTypes.func,
     onPauseRequested: PropTypes.func,
     onNextVideoRequested: PropTypes.func,

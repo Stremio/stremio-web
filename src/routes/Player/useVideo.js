@@ -12,6 +12,7 @@ const useVideo = () => {
 
     const [state, setState] = React.useState({
         manifest: null,
+        playbackDetails: null,
         stream: null,
         paused: null,
         time: null,
@@ -19,7 +20,6 @@ const useVideo = () => {
         live: null,
         buffering: null,
         buffered: null,
-        playbackDetails: null,
         volume: null,
         muted: null,
         playbackSpeed: null,
