@@ -13,7 +13,6 @@ const getVisibleChildrenRange = require('./getVisibleChildrenRange');
 const interfaceLanguages = require('./interfaceLanguages.json');
 const languageNames = require('./languageNames.json');
 const languages = require('./languages');
-const routesRegexp = require('./routesRegexp');
 const useAnimationFrame = require('./useAnimationFrame');
 const useBinaryState = require('./useBinaryState');
 const { default: useContentSettings } = require('./useContentSettings');
@@ -64,7 +63,6 @@ module.exports = {
     interfaceLanguages,
     languageNames,
     languages,
-    routesRegexp,
     useAnimationFrame,
     useBinaryState,
     useContentSettings,
