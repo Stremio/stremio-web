@@ -3,7 +3,7 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import useLiveRef from 'stremio/common/useLiveRef';
 
-type Source = 'keyboard' | 'pointer';
+type Source = 'keyboard' | 'pointer' | 'touch';
 type Hold = {
     source: Source,
     timer: ReturnType<typeof setTimeout> | null,
@@ -33,7 +33,7 @@ const usePlaybackSpeedHold = (enabled: boolean, stream: unknown, playbackSpeed: 
         finish();
     }, [finish]);
 
-    const start = useCallback((source: Source) => {
+    const start = useCallback((source: Source, delay = 400) => {
         if (!enabled || holdRef.current) return;
 
         suppressClickRef.current = false;
@@ -42,7 +42,7 @@ const usePlaybackSpeedHold = (enabled: boolean, stream: unknown, playbackSpeed: 
             hold.timer = null;
             hold.active = true;
             setPlaybackSpeed(2);
-        }, 400);
+        }, delay);
         holdRef.current = hold;
     }, [enabled, setPlaybackSpeed, speedRef]);
 

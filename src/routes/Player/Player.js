@@ -38,6 +38,7 @@ const { default: usePlayOnDevice } = require('./usePlayOnDevice');
 const { default: useCastDevice } = require('./useCastDevice');
 const { default: useKeyboardSeek } = require('./useKeyboardSeek');
 const { default: usePlaybackSpeedHold } = require('./usePlaybackSpeedHold');
+const { default: useTouchGestures } = require('./useTouchGestures');
 const { default: useStatistics } = require('./useStatistics');
 const useVideo = require('./useVideo');
 const { default: useAudio } = require('./useAudio');
@@ -101,6 +102,7 @@ const Player = () => {
 
     const [seeking, setSeeking] = React.useState(false);
     const [seekPending, setSeekPending] = React.useState(false);
+    const [touchSeekTime, setTouchSeekTime] = React.useState(null);
 
     const [casting, setCasting] = React.useState(() => {
         return services.chromecast.active && services.chromecast.transport.getCastState() === cast.framework.CastState.CONNECTED;
@@ -394,9 +396,9 @@ const Player = () => {
         seekByKeyboard(offset);
     }, [canSeek, seekByKeyboard]);
     const overlayHidden = React.useMemo(() => {
-        return keyboardSeekTime === null && !(seekPending && video.state.buffering) && immersed && !casting &&
+        return keyboardSeekTime === null && touchSeekTime === null && !(seekPending && video.state.buffering) && immersed && !casting &&
             video.state.paused !== null && !video.state.paused && !menusOpen;
-    }, [keyboardSeekTime, seekPending, video.state.buffering, immersed, casting, video.state.paused, menusOpen]);
+    }, [keyboardSeekTime, touchSeekTime, seekPending, video.state.buffering, immersed, casting, video.state.paused, menusOpen]);
 
     React.useEffect(() => {
         if (!video.state.buffering) {
@@ -555,6 +557,53 @@ const Player = () => {
             onContainerMouseMove();
         }
     }, [onContainerMouseMove]);
+
+    const onVideoTap = React.useCallback(() => {
+        if (video.state.paused !== null) {
+            video.state.paused ? onPlayRequested() : onPauseRequested();
+        }
+    }, [video.state.paused, onPlayRequested, onPauseRequested]);
+
+    const onVideoDoubleTap = React.useCallback((zone) => {
+        if (zone === 'center') {
+            toggleFullscreen();
+            return;
+        }
+
+        onKeyboardSeekRequested(zone === 'left' ? -settings.seekTimeDuration : settings.seekTimeDuration);
+        releaseKeyboardSeek();
+        setImmersedDebounced(true);
+    }, [toggleFullscreen, onKeyboardSeekRequested, releaseKeyboardSeek, setImmersedDebounced, settings.seekTimeDuration]);
+
+    const onVideoSwipeSeek = React.useCallback((time) => {
+        onSeekRequested(time);
+        onContainerMouseMove();
+    }, [onSeekRequested, onContainerMouseMove]);
+
+    const onVideoPinch = React.useCallback((zoomIn) => {
+        const scale = zoomIn ? 'cover' : 'contain';
+        if (video.state.videoScale !== null && video.state.videoScale !== scale) {
+            video.setVideoScale(scale);
+            streamStateChanged({ videoScale: scale });
+        }
+    }, [video.state.videoScale, video.setVideoScale, streamStateChanged]);
+
+    const touchGestures = useTouchGestures({
+        enabled: routeFocused && !menusOpen && pip.window === null,
+        controlsHidden: overlayHidden,
+        time: canSeek ? video.state.time : null,
+        minimumTime: seekStart,
+        maximumTime: seekEnd,
+        volume: video.state.volume,
+        onTap: onVideoTap,
+        onDoubleTap: onVideoDoubleTap,
+        onSeekPreview: setTouchSeekTime,
+        onSeek: onVideoSwipeSeek,
+        onVolumeChange: onVolumeChangeRequested,
+        onPinch: onVideoPinch,
+        onLongPress: () => startPlaybackSpeedHold('touch', 0),
+        onLongPressEnd: () => finishPlaybackSpeedHold('touch'),
+    });
 
     const onBarMouseDown = React.useCallback((event) => {
         if (event.button !== 0) return;
@@ -1147,6 +1196,7 @@ const Player = () => {
                 className={classnames(styles['layer'], styles['video-layer'], { [styles['raised']]: subtitlesRaised })}
                 onClick={onVideoClick}
                 onDoubleClick={onVideoDoubleClick}
+                {...touchGestures}
             />
             {
                 !video.state.loaded ?
@@ -1244,7 +1294,7 @@ const Player = () => {
                 container={pip.window?.document.body}
                 className={classnames(styles['layer'], styles['control-bar-layer'])}
                 paused={video.state.paused}
-                time={keyboardSeekTime ?? video.state.time}
+                time={touchSeekTime ?? keyboardSeekTime ?? video.state.time}
                 duration={video.state.duration}
                 buffered={video.state.buffered}
                 volume={video.state.volume}
