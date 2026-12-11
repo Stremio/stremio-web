@@ -94,7 +94,6 @@ const ControlBar = React.forwardRef(({
     buttonsMenuOpen,
     onToggleButtonsMenu,
     onCloseButtonsMenu,
-    onTouchEnd,
     ...props
 }, ref) => {
     const { chromecast } = useServices();
@@ -174,7 +173,7 @@ const ControlBar = React.forwardRef(({
         };
     }, []);
     const controlBar = (
-        <div ref={ref} {...props} onTouchStart={props.onMouseOver} onTouchMove={props.onMouseMove} onTouchEnd={onTouchEnd} className={classnames(className, styles['control-bar-container'])}>
+        <div ref={ref} {...props} className={classnames(className, styles['control-bar-container'])}>
             <SeekBar
                 className={styles['seek-bar']}
                 time={time}
@@ -336,9 +335,6 @@ ControlBar.propTypes = {
     buttonsMenuOpen: PropTypes.bool,
     onToggleButtonsMenu: PropTypes.func,
     onCloseButtonsMenu: PropTypes.func,
-    onMouseOver: PropTypes.func,
-    onMouseMove: PropTypes.func,
-    onTouchEnd: PropTypes.func,
 };
 
 module.exports = ControlBar;

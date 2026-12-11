@@ -115,6 +115,7 @@ const Player = () => {
     const [skipIntroOutroType, setSkipIntroOutroType] = React.useState('intro');
     const setImmersedDebounced = React.useCallback(debounce(setImmersed, 3000), []);
     const barPressed = React.useRef(false);
+    const touchRevealing = React.useRef(false);
     const [fullscreen, , , toggleFullscreen, , setVideoElement] = useFullscreen();
     React.useEffect(() => {
         const el = video.containerRef.current?.querySelector('video');
@@ -536,6 +537,24 @@ const Player = () => {
         setImmersedDebounced.cancel();
         setImmersed(true);
     }, []);
+
+    const onContainerPointerDownCapture = React.useCallback((event) => {
+        touchRevealing.current = event.pointerType === 'touch' && overlayHidden;
+    }, [overlayHidden]);
+
+    const onContainerTouchRevealCapture = React.useCallback((event) => {
+        if (touchRevealing.current) {
+            event.stopPropagation();
+        }
+    }, []);
+
+    const onContainerClickCapture = React.useCallback((event) => {
+        if (touchRevealing.current) {
+            touchRevealing.current = false;
+            event.stopPropagation();
+            onContainerMouseMove();
+        }
+    }, [onContainerMouseMove]);
 
     const onBarMouseDown = React.useCallback((event) => {
         if (event.button !== 0) return;
@@ -1087,12 +1106,20 @@ const Player = () => {
         };
 
         window.addEventListener('mouseup', onBarMouseUp);
+        window.addEventListener('touchend', onBarMouseUp);
+        window.addEventListener('touchcancel', onBarMouseUp);
         window.addEventListener('blur', onBarMouseUp);
         pip.window?.addEventListener('mouseup', onBarMouseUp);
+        pip.window?.addEventListener('touchend', onBarMouseUp);
+        pip.window?.addEventListener('touchcancel', onBarMouseUp);
         return () => {
             window.removeEventListener('mouseup', onBarMouseUp);
+            window.removeEventListener('touchend', onBarMouseUp);
+            window.removeEventListener('touchcancel', onBarMouseUp);
             window.removeEventListener('blur', onBarMouseUp);
             pip.window?.removeEventListener('mouseup', onBarMouseUp);
+            pip.window?.removeEventListener('touchend', onBarMouseUp);
+            pip.window?.removeEventListener('touchcancel', onBarMouseUp);
         };
     }, [pip.window]);
 
@@ -1107,6 +1134,10 @@ const Player = () => {
 
     return (
         <div ref={playerRef} className={classnames(styles['player-container'], { [styles['overlayHidden']]: overlayHidden })}
+            onPointerDownCapture={onContainerPointerDownCapture}
+            onTouchStartCapture={onContainerTouchRevealCapture}
+            onMouseDownCapture={onContainerTouchRevealCapture}
+            onClickCapture={onContainerClickCapture}
             onMouseDown={onContainerMouseDown}
             onMouseMove={onContainerMouseMove}
             onMouseOver={onContainerMouseMove}
@@ -1256,8 +1287,7 @@ const Player = () => {
                 buttonsMenuOpen={buttonsMenuOpen}
                 onToggleButtonsMenu={toggleButtonsMenu}
                 onCloseButtonsMenu={closeButtonsMenu}
-                onMouseDown={onBarMouseDown}
-                onTouchEnd={onContainerMouseLeave}
+                onPointerDown={onBarMouseDown}
             />
             <Indicator
                 className={classnames(styles['layer'], styles['indicator-layer'])}
