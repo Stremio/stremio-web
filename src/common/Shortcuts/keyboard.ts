@@ -30,7 +30,12 @@ const KEY_MAP: Record<string, string> = {
     Down: 'ArrowDown',
 };
 
-const keyFromKeyCode = (keyCode: number) => {
+const BRACKET_CODES: Record<string, string> = {
+    BracketLeft: '[',
+    BracketRight: ']',
+};
+
+const keyFromKeyCode =(keyCode: number) => {
     if (KEY_CODE_MAP[keyCode]) {
         return KEY_CODE_MAP[keyCode];
     }
@@ -66,7 +71,21 @@ const getKeyboardShortcutKey = (event: KeyboardEvent) => {
 const getKeyboardShortcutKeys = (event: KeyboardEvent) => {
     const normalizedKey = normalizeKeyboardKey(event);
     const code = event.code !== 'Unidentified' ? event.code : '';
-    return code && code !== normalizedKey ? [code, normalizedKey] : [normalizedKey];
+
+    // Some layouts (e.g. Hebrew) swap the bracket characters, so use the physical bracket key.
+    if (BRACKET_CODES[code] && (normalizedKey === '[' || normalizedKey === ']')) {
+        return [code, BRACKET_CODES[code]];
+    }
+
+    const keys = code && code !== normalizedKey ? [code, normalizedKey] : [normalizedKey];
+
+    // Non-Latin layouts (Hebrew, Cyrillic, Greek...) report a localized letter,
+    // so match letter shortcuts by the physical key instead.
+    if (/^Key[A-Z]$/.test(code) && normalizedKey.length === 1 && normalizedKey.charCodeAt(0) > 127) {
+        keys.push(code.slice(3));
+    }
+
+    return keys;
 };
 
 export {
