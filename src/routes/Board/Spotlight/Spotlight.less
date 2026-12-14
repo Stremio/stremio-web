@@ -71,7 +71,7 @@
             bottom: 0;
             left: 0;
             z-index: 1;
-            background: linear-gradient(90deg, color-mix(in srgb, @scrim-color 88%, transparent) 0%, color-mix(in srgb, @scrim-color 70%, transparent) 22%, color-mix(in srgb, @scrim-color 38%, transparent) 42%, color-mix(in srgb, @scrim-color 10%, transparent) 60%, color-mix(in srgb, @scrim-color 0%, transparent) 74%);
+            background: linear-gradient(90deg, @scrim-color, color-mix(in srgb, @scrim-color 82%, transparent) 28%, transparent 70%);
         }
     }
 
@@ -109,7 +109,7 @@
             }
 
             .scrim {
-                background: linear-gradient(180deg, color-mix(in srgb, @scrim-color 0%, transparent) 28%, color-mix(in srgb, @scrim-color 55%, transparent) 62%, color-mix(in srgb, @scrim-color 86%, transparent) 100%);
+                background: linear-gradient(180deg, transparent 20%, color-mix(in srgb, @scrim-color 65%, transparent) 52%, @scrim-color 100%);
             }
         }
 
