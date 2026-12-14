@@ -2,8 +2,6 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { PRIMARY_MODIFIER, getKeyboardShortcutKey, getKeyboardShortcutKeys } from './keyboard';
 import shortcuts from './shortcuts.json';
 
-const SHORTCUTS = shortcuts.map(({ shortcuts }) => shortcuts).flat();
-
 export type ShortcutName = string;
 export type ShortcutListener = (combo: number, key: string, repeat: boolean, id: string) => void;
 
@@ -21,10 +19,44 @@ type Props = {
 };
 
 const REPEAT_THROTTLE_MS = 130;
-const ZOOM_KEY_ALIASES: Record<string, string[]> = {
-    '+': ['=', 'Equal', 'NumpadAdd'],
-    '-': ['Minus', 'NumpadSubtract'],
-    '0': ['Digit0', 'Numpad0'],
+const ZOOM_KEY_ALIASES: Record<string, string> = {
+    '=': '+',
+    Equal: '+',
+    NumpadAdd: '+',
+    Minus: '-',
+    NumpadSubtract: '-',
+    Digit0: '0',
+    Numpad0: '0',
+};
+
+const BINDINGS = shortcuts.flatMap(({ shortcuts }) => shortcuts).flatMap(({ name, combos }) => {
+    return combos.map((keys, combo) => ({
+        name,
+        combo,
+        keys: keys.filter((key) => !['Mod', 'Ctrl', 'Shift'].includes(key)),
+        ctrl: keys.includes('Ctrl') || (keys.includes('Mod') && PRIMARY_MODIFIER === 'Ctrl'),
+        meta: keys.includes('Mod') && PRIMARY_MODIFIER === 'Meta',
+        shift: keys.includes('Shift'),
+    }));
+});
+
+const resolveShortcut = (event: KeyboardEvent, inputFocused: boolean) => {
+    const [character, fallback] = getKeyboardShortcutKeys(event);
+    const findBinding = (key: string, allowShift = false) => BINDINGS.find(({ name, keys, ctrl, meta, shift }) => {
+        const zoom = name === 'interfaceScale';
+        if (inputFocused && !zoom) return false;
+        if (ctrl !== event.ctrlKey || meta !== event.metaKey) return false;
+
+        const zoomAllowsShift = zoom && (keys.includes('+') || keys.includes('0'));
+        if (shift !== event.shiftKey && !allowShift && !zoomAllowsShift) return false;
+
+        return keys.includes(key)
+            || (zoom && keys.includes(ZOOM_KEY_ALIASES[key]))
+            || (name === 'subtitlesSize' && key === '+' && keys.includes('='));
+    });
+
+    const symbol = ['=', '+', '-', '[', ']', '/'].includes(event.key);
+    return findBinding(character, symbol) ?? findBinding(fallback);
 };
 
 const isInputFocused = () => {
@@ -40,43 +72,24 @@ const ShortcutsProvider = ({ children, onShortcut }: Props) => {
     const lastRepeatTime = useRef<Map<string, number>>(new Map());
 
     const onKeyDown = useCallback((event: KeyboardEvent) => {
-        const { ctrlKey, shiftKey, altKey, metaKey, key, repeat } = event;
-        if (event.isComposing) return;
-        const inputFocused = isInputFocused();
+        if (event.isComposing || event.altKey || event.getModifierState('AltGraph')) return;
+        const binding = resolveShortcut(event, isInputFocused());
+        if (!binding) return;
 
-        const shortcutKeys = getKeyboardShortcutKeys(event);
+        const { name, combo, keys } = binding;
+        // Consume repeats and limit hits too, otherwise the browser also zooms. Allow browser zoom reset.
+        if (name === 'interfaceScale' && !keys.includes('0')) event.preventDefault();
+
+        const { key, repeat } = event;
         const id = getKeyboardShortcutKey(event);
-        const now = Date.now();
-        const throttled = repeat && now - (lastRepeatTime.current.get(id) ?? 0) < REPEAT_THROTTLE_MS;
-        if (repeat && !throttled) lastRepeatTime.current.set(id, now);
+        if (repeat) {
+            const now = Date.now();
+            if (now - (lastRepeatTime.current.get(id) ?? 0) < REPEAT_THROTTLE_MS) return;
+            lastRepeatTime.current.set(id, now);
+        }
 
-        SHORTCUTS.forEach(({ name, combos }) => combos.forEach((keys) => {
-            const interfaceScale = name === 'interfaceScale';
-            if (inputFocused && !interfaceScale) return;
-
-            const primary = keys.includes('Mod');
-            const modifiers = ((keys.includes('Ctrl') || (primary && PRIMARY_MODIFIER === 'Ctrl')) === ctrlKey)
-                && ((primary && PRIMARY_MODIFIER === 'Meta') === metaKey)
-                && (keys.includes('Shift') === shiftKey || (interfaceScale && (keys.includes('+') || keys.includes('0'))))
-                && !altKey
-                && !event.getModifierState('AltGraph');
-            const keyMatched = keys.some((shortcutKey) => (
-                shortcutKey !== 'Ctrl'
-                && shortcutKey !== 'Shift'
-                && shortcutKey !== 'Mod'
-                && (shortcutKeys.includes(shortcutKey) || (interfaceScale && ZOOM_KEY_ALIASES[shortcutKey]?.some((alias) => shortcutKeys.includes(alias))))
-            ));
-
-            if (modifiers && keyMatched) {
-                // Consume repeats and limit hits too, otherwise the browser also zooms. Allow browser zoom reset.
-                if (interfaceScale && !keys.includes('0')) event.preventDefault();
-                if (throttled) return;
-                const combo = combos.indexOf(keys);
-                listeners.current.get(name)?.forEach((listener) => listener(combo, key, repeat, id));
-
-                onShortcut(name as ShortcutName, combo, key);
-            }
-        }));
+        listeners.current.get(name)?.forEach((listener) => listener(combo, key, repeat, id));
+        onShortcut(name, combo, key);
     }, [onShortcut]);
 
     const on = useCallback((name: ShortcutName, listener: ShortcutListener) => {
