@@ -5,7 +5,7 @@ import shortcuts from './shortcuts.json';
 const SHORTCUTS = shortcuts.map(({ shortcuts }) => shortcuts).flat();
 
 export type ShortcutName = string;
-export type ShortcutListener = (combo: number, key: string, repeat: boolean) => void;
+export type ShortcutListener = (combo: number, key: string, repeat: boolean, id: string) => void;
 
 interface ShortcutsContext {
     grouped: ShortcutGroup[],
@@ -45,10 +45,10 @@ const ShortcutsProvider = ({ children, onShortcut }: Props) => {
         const inputFocused = isInputFocused();
 
         const shortcutKeys = getKeyboardShortcutKeys(event);
-        const repeatKey = getKeyboardShortcutKey(event);
+        const id = getKeyboardShortcutKey(event);
         const now = Date.now();
-        const throttled = repeat && now - (lastRepeatTime.current.get(repeatKey) ?? 0) < REPEAT_THROTTLE_MS;
-        if (repeat && !throttled) lastRepeatTime.current.set(repeatKey, now);
+        const throttled = repeat && now - (lastRepeatTime.current.get(id) ?? 0) < REPEAT_THROTTLE_MS;
+        if (repeat && !throttled) lastRepeatTime.current.set(id, now);
 
         SHORTCUTS.forEach(({ name, combos }) => combos.forEach((keys) => {
             const interfaceScale = name === 'interfaceScale';
@@ -72,7 +72,7 @@ const ShortcutsProvider = ({ children, onShortcut }: Props) => {
                 if (interfaceScale && !keys.includes('0')) event.preventDefault();
                 if (throttled) return;
                 const combo = combos.indexOf(keys);
-                listeners.current.get(name)?.forEach((listener) => listener(combo, key, repeat));
+                listeners.current.get(name)?.forEach((listener) => listener(combo, key, repeat, id));
 
                 onShortcut(name as ShortcutName, combo, key);
             }
