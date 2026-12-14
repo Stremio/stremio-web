@@ -4,7 +4,7 @@ require('spatial-navigation-polyfill');
 const React = require('react');
 const { useTranslation } = require('react-i18next');
 const { useNavigate, useLocation, createPath } = require('react-router');
-const { default: themes } = require('stremio/themes');
+const { applyTheme } = require('stremio/themes');
 const { useCore } = require('stremio/core');
 const { Routes, useGoBack } = require('stremio-router');
 const { Chromecast, ServicesProvider, GamepadProvider } = require('stremio/services');
@@ -106,14 +106,12 @@ const App = () => {
     }, [services]);
 
     React.useEffect(() => {
+        applyTheme(profile.settings?.interfaceTheme);
+    }, [profile.settings?.interfaceTheme]);
+
+    React.useEffect(() => {
         if (typeof profile.settings?.interfaceLanguage === 'string') {
             i18n.changeLanguage(profile.settings.interfaceLanguage);
-        }
-
-        if (typeof profile.settings?.interfaceTheme === 'string') {
-            themes.set(profile.settings.interfaceTheme);
-            const theme = themes.list().find(({ manifest }) => manifest.id === profile.settings.interfaceTheme);
-            document.documentElement.setAttribute('data-color-scheme', theme?.manifest.scheme ?? 'dark');
         }
 
         if (typeof profile.settings?.gamepadSupport === 'boolean') {

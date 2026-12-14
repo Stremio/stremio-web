@@ -1,0 +1,14 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+.seasonal-lights() {
+    &::before, &::after {
+        content: '';
+        pointer-events: none;
+        background: var(--theme-lights) left top / contain no-repeat;
+        mask-image: linear-gradient(to right, transparent, black 2rem);
+    }
+
+    &::after {
+        transform: scaleX(-1);
+    }
+}

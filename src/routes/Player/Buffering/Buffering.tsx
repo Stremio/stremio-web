@@ -26,21 +26,27 @@ const Buffering = forwardRef<HTMLDivElement, Props>(({ className, logo, progress
         };
     }, [progress]);
 
+    const renderLogo = (className: string, style?: React.CSSProperties) => (
+        <Image
+            className={className}
+            style={style}
+            src={logo}
+            alt={' '}
+            renderFallback={() => (
+                <img
+                    className={classNames(className, styles['fallback'])}
+                    style={style}
+                    src={require('/assets/images/stremio_symbol.png')}
+                    alt={' '}
+                />
+            )}
+        />
+    );
+
     return (
         <div ref={ref} className={classNames(className, styles['buffering'], { [styles['with-statistics']]: !!statistics })}>
-            <Image
-                className={styles['logo']}
-                style={style}
-                src={logo}
-                alt={' '}
-                fallbackSrc={require('/assets/images/stremio_symbol.png')}
-            />
-            <Image
-                className={classNames(styles['logo'], styles['background'])}
-                src={logo}
-                alt={' '}
-                fallbackSrc={require('/assets/images/stremio_symbol.png')}
-            />
+            {renderLogo(styles['logo'], style)}
+            {renderLogo(classNames(styles['logo'], styles['background']))}
             {
                 statistics ?
                     <div className={styles['statistics']}>
