@@ -10,7 +10,7 @@
     height: @hero-height;
     isolation: isolate;
     color: var(--foreground-color-primary);
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
 
     * {
         scroll-margin-top: 100vh;
@@ -81,6 +81,10 @@
         bottom: @pager-bottom;
         z-index: 4;
     }
+}
+
+.spotlight:has(:focus-visible) {
+    --spotlight-play-state: paused;
 }
 
 @media (hover: hover) {
