@@ -106,8 +106,8 @@ const App = () => {
     }, [services]);
 
     React.useEffect(() => {
-        applyTheme(profile.settings?.interfaceTheme);
-    }, [profile.settings?.interfaceTheme]);
+        applyTheme(profile.hasPremium ? profile.settings?.interfaceTheme : undefined);
+    }, [profile.hasPremium, profile.settings?.interfaceTheme]);
 
     React.useEffect(() => {
         if (typeof profile.settings?.interfaceLanguage === 'string') {
