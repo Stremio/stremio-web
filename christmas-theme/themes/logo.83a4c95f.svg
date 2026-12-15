@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <defs>
+        <linearGradient id="twilight" x1=".2" y1=".1" x2=".6" y2=".95">
+            <stop stop-color="#b887ff"/>
+            <stop offset=".43" stop-color="#8648cf"/>
+            <stop offset="1" stop-color="#412178"/>
+        </linearGradient>
+        <linearGradient id="flame" x2=".1" y2="1">
+            <stop stop-color="#fffce1"/>
+            <stop offset="1" stop-color="#ffb24c"/>
+        </linearGradient>
+        <radialGradient id="halo">
+            <stop stop-color="#ffc579" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#ff8d63" stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+    <path d="M116 11Q128-1 140 11L245 116Q257 128 245 140L140 245Q128 257 116 245L11 140Q-1 128 11 116Z" fill="url(#twilight)"/>
+    <path d="M11 116 116 11Q128-1 140 11L245 116 139 16Q128 6 117 16Z" fill="#dbc5ff" opacity=".6"/>
+    <circle cx="131" cy="128" r="80" fill="url(#halo)"/>
+    <path d="M136 27A20 20 0 1 0 159 56 24 24 0 1 1 136 27" fill="url(#flame)"/>
+    <path d="M158 38 160 44 165 46 160 48 158 54 156 48 151 46 156 44ZM66 120 67 124 71 125 67 126 66 131 65 126 61 125 65 124ZM195 112 197 119 202 121 197 123 195 130 193 123 188 121 193 119Z" fill="#fff5ce"/>
+    <path d="M53 88Q67 72 77 79L77 74 81 77 85 75 84 80Q94 77 107 85 96 85 94 95 86 91 81 100 74 91 67 96 66 86 53 88ZM170 81Q182 75 187 82L189 79 190 82 193 82 191 85Q201 84 205 96 197 91 194 98 190 93 183 97 184 90 177 90 180 83 170 81Z" fill="#34195e"/>
+    <path d="M43 172Q92 181 137 209L174 191 166 171 182 187 198 174 194 159 205 167 226 159 140 245Q128 257 116 245Z" fill="#37165f"/>
+    <path d="M76 205Q110 208 149 194L148 186 154 188 163 174 171 181 169 170 165 171Q178 155 177 145 185 157 190 168L186 168 187 183 202 183 140 245Q128 257 116 245Z" fill="#241343"/>
+    <path d="M175 173H179V179H175ZM159 185H163V190H159Z" fill="#ffb24c"/>
+    <path d="M109 93Q109 85 116 90L170 128Q177 133 170 138L116 176Q109 181 109 173Z" fill="#5c286d"/>
+    <path d="M109 88Q109 80 116 85L170 123Q177 128 170 133L116 171Q109 176 109 168Z" fill="url(#flame)"/>
+</svg>
