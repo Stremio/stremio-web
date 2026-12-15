@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CONSTANTS, getKeyboardShortcutKeys, languages, useFileDropListener, useInterval, useShortcut, useTimeout, useToast } from 'stremio/common';
+import { CONSTANTS, getKeyboardShortcutKey, languages, useFileDropListener, useInterval, useShortcut, useTimeout, useToast } from 'stremio/common';
 import {
     getSubtitleDelayStepMultiplier,
     snapSubtitleDelay,
@@ -113,7 +113,7 @@ type ResolvedSubtitleCandidate = {
 
 type SubtitleDelayHold = {
     direction: number,
-    key: string,
+    id: string,
     repeated: boolean,
     startedAt: number,
     stream: unknown,
@@ -446,12 +446,12 @@ const useSubtitles = ({
         }
     }, [changeEffectiveDelay]);
 
-    const startSubtitleDelayHold = useCallback((combo: number, key: string, repeat: boolean) => {
+    const startSubtitleDelayHold = useCallback((combo: number, _key: string, repeat: boolean, id: string) => {
         if (repeat || subtitleDelayHold.current) return;
 
         const hold = {
             direction: combo === 1 ? 1 : -1,
-            key: key.toUpperCase(),
+            id,
             repeated: false,
             startedAt: performance.now(),
             stream: videoRef.current.state.stream,
@@ -476,11 +476,8 @@ const useSubtitles = ({
 
     useEffect(() => {
         const onKeyUp = (event: KeyboardEvent) => {
-            const key = subtitleDelayHold.current?.key;
-            if (!key) return;
-
-            const keys = getKeyboardShortcutKeys(event);
-            if (keys.includes(`Key${key}`) || keys.includes(key)) {
+            const hold = subtitleDelayHold.current;
+            if (hold && hold.id === getKeyboardShortcutKey(event)) {
                 finishSubtitleDelayHold(true);
             }
         };

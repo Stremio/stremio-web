@@ -4,10 +4,6 @@
 @import (reference) '~stremio/components/MetaRow/styles.less';
 @import (reference) './Spotlight/variables.less';
 
-:import('~stremio/components/MetaRow/styles.less') {
-    meta-item: meta-item;
-}
-
 :import('~stremio/components/MetaRow/MetaRowPlaceholder/styles.less') {
     meta-item-placeholder: meta-item;
 }
@@ -93,7 +89,7 @@
 .board-container {
     .board-content-container {
         .board-content {
-            .visible-items(~".board-row-poster, .board-row-square, .continue-watching-row", ~".board-row-landscape");
+            .visible-items(~".board-row-poster, .board-row-square, .continue-watching-row", ~".board-row-landscape", ~".meta-item-placeholder");
         }
     }
 }
@@ -107,14 +103,6 @@
             .board-content {
                 .board-row {
                     margin-bottom: 1.5rem;
-                }
-
-                .board-row-poster, .board-row-square, .continue-watching-row, .board-row-landscape {
-                    .meta-item {
-                        &:not(:empty) {
-                            display: block;
-                        }
-                    }
                 }
 
                 .board-row-poster, .board-row-square, .continue-watching-row {

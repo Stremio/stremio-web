@@ -17,11 +17,11 @@ type Props = {
     onPrevious: () => void,
     onNext: () => void,
     onTogglePause: () => void,
-    onCycle: () => void,
 };
 
-const Pager = ({ className, id, labels, index, stopped, onSelect, onPrevious, onNext, onTogglePause, onCycle }: Props) => {
+const Pager = ({ className, id, labels, index, stopped, onSelect, onPrevious, onNext, onTogglePause }: Props) => {
     const { t } = useTranslation();
+    const onCycle = stopped ? undefined : onNext;
 
     return (
         <div className={classNames(className, styles['pager'], { [styles['stopped']]: stopped })}>
@@ -41,7 +41,12 @@ const Pager = ({ className, id, labels, index, stopped, onSelect, onPrevious, on
                             onClick={() => onSelect(slide)}
                         >
                             <div className={styles['bar']}>
-                                <div className={styles['fill']} onAnimationEnd={slide === index ? onCycle : undefined} />
+                                {
+                                    slide === index ?
+                                        <div className={styles['fill']} onAnimationEnd={onCycle} />
+                                        :
+                                        null
+                                }
                             </div>
                         </Button>
                     ))
