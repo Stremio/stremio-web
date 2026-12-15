@@ -145,3 +145,15 @@
         background: linear-gradient(90deg, color-mix(in srgb, @scrim-color 97%, transparent) 0%, color-mix(in srgb, @scrim-color 90%, transparent) 24%, color-mix(in srgb, @scrim-color 58%, transparent) 42%, color-mix(in srgb, @scrim-color 16%, transparent) 60%, color-mix(in srgb, @scrim-color 0%, transparent) 74%);
     }
 }
+
+:global(html[data-seasonal]) .spotlight .art {
+    @seasonal-mask: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.26) calc(@nav-size - 1rem), #000 calc(@nav-size + 5rem), #000 68%, transparent 100%);
+    -webkit-mask-image: @seasonal-mask;
+    mask-image: @seasonal-mask;
+
+    @media @mobile {
+        @seasonal-mask: linear-gradient(180deg, transparent 3%, #000 22%, #000 65%, transparent 100%);
+        -webkit-mask-image: @seasonal-mask;
+        mask-image: @seasonal-mask;
+    }
+}
