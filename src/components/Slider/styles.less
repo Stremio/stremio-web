@@ -8,10 +8,6 @@
 
 html.active-slider-within {
     cursor: grabbing;
-
-    body {
-        pointer-events: none;
-    }
 }
 
 .slider-container {
@@ -19,6 +15,7 @@ html.active-slider-within {
     z-index: 0;
     overflow: visible;
     cursor: pointer;
+    touch-action: pan-y;
 
     &:global(.disabled) {
         pointer-events: none;
@@ -53,12 +50,15 @@ html.active-slider-within {
         }
     }
 
-    .track-before {
-        z-index: 1;
-        flex: none;
+    .buffered-range {
+        position: absolute;
+        top: 50%;
         height: var(--track-size);
         border-radius: var(--track-size);
-        background-color: var(--surface-background-color);
+        transform: translateY(-50%);
+        pointer-events: none;
+        background-color: #a5a2af;
+        transition: width 160ms ease-out;
     }
 
     .intro, .outro {
@@ -122,5 +122,11 @@ html.active-slider-within {
         transform: translateX(-50%);
         background-color: var(--foreground-color-primary);
         border-radius: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slider-container .buffered-range {
+        transition: none;
     }
 }

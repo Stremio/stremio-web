@@ -8,11 +8,12 @@ import styles from './AudioMenu.less';
 type Props = {
     className: string,
     selectedAudioTrackId: string | null,
+    pendingAudioTrackId: string | null,
     audioTracks: AudioTrack[],
     onAudioTrackSelected: (id: string) => void,
 };
 
-const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedAudioTrackId, audioTracks, onAudioTrackSelected }: Props, ref) => {
+const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedAudioTrackId, pendingAudioTrackId, audioTracks, onAudioTrackSelected }: Props, ref) => {
     const { t } = useTranslation();
 
     const onAudioTrackClick = useCallback(({ currentTarget }: MouseEvent) => {
@@ -33,12 +34,16 @@ const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedA
                 </div>
                 <div className={styles['list']}>
                     {
-                        audioTracks.map(({ id, label, lang }, index) => (
+                        audioTracks.map(({ id, label, lang }) => (
                             <Button
-                                key={index}
+                                key={id}
                                 title={label}
                                 className={classNames(styles['option'], { 'selected': selectedAudioTrackId === id })}
                                 data-id={id}
+                                role={'button'}
+                                aria-busy={pendingAudioTrackId === id}
+                                aria-pressed={selectedAudioTrackId === id}
+                                activateOnSpace
                                 onClick={onAudioTrackClick}
                             >
                                 <div className={styles['info']}>
@@ -50,10 +55,13 @@ const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedA
                                     </div>
                                 </div>
                                 {
-                                    selectedAudioTrackId === id ?
-                                        <div className={styles['icon']} />
+                                    pendingAudioTrackId === id ?
+                                        <div className={styles['spinner']} aria-hidden={'true'} />
                                         :
-                                        null
+                                        selectedAudioTrackId === id ?
+                                            <div className={styles['icon']} />
+                                            :
+                                            null
                                 }
                             </Button>
                         ))

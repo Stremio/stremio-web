@@ -19,12 +19,49 @@ const VIDEO_SCALE_ICONS = {
     fill: 'video-scale-stretch'
 };
 
+const ToolButton = ({ className, icon, label, disabled, busy, expanded, onMouseDown, onClick }) => (
+    <Button
+        className={classnames(styles['control-bar-button'], className)}
+        role={'button'}
+        disabled={disabled}
+        tabIndex={disabled ? -1 : 0}
+        title={label}
+        aria-label={label}
+        aria-disabled={disabled || undefined}
+        aria-busy={busy}
+        aria-expanded={expanded}
+        activateOnSpace
+        onMouseDown={onMouseDown}
+        onClick={disabled ? undefined : onClick}
+    >
+        <Icon className={styles['icon']} name={icon} />
+        <span className={styles['tool-label']}>{label}</span>
+        {busy &&
+            <svg className={styles['sync-ring']} viewBox={'0 0 48 48'} aria-hidden={'true'}>
+                <circle cx={'24'} cy={'24'} r={'22'} />
+            </svg>
+        }
+    </Button>
+);
+
+ToolButton.propTypes = {
+    className: PropTypes.string,
+    icon: PropTypes.string.isRequired,
+    label: PropTypes.string.isRequired,
+    disabled: PropTypes.bool,
+    busy: PropTypes.bool,
+    expanded: PropTypes.bool,
+    onMouseDown: PropTypes.func,
+    onClick: PropTypes.func,
+};
+
 const ControlBar = React.forwardRef(({
     className,
     paused,
     time,
     duration,
     buffered,
+    bufferedRanges,
     volume,
     muted,
     playbackSpeed,
@@ -33,11 +70,15 @@ const ControlBar = React.forwardRef(({
     subtitlesTracks,
     subtitlesLoading,
     audioTracks,
+    audioTrackLoading,
+    audioMenuOpen,
     metaItem,
     nextVideo,
     stream,
     introOutro,
     statisticsAvailable,
+    statisticsOpen,
+    statisticsLabel,
     onPlayRequested,
     onPauseRequested,
     onNextVideoRequested,
@@ -77,6 +118,7 @@ const ControlBar = React.forwardRef(({
     const onAudioButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.audioMenuClosePrevented = true;
     }, []);
+    const statisticsTitle = statisticsLabel ?? t('PLAYER_STATISTICS');
     const onSpeedButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.speedMenuClosePrevented = true;
     }, []);
@@ -94,6 +136,9 @@ const ControlBar = React.forwardRef(({
     }, []);
     const onPlayPauseButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.liveSyncMenuClosePrevented = true;
+    }, []);
+    const onToolsMouseDown = React.useCallback((event) => {
+        event.nativeEvent.buttonsMenuClosePrevented = true;
     }, []);
     const onPlayPauseButtonClick = React.useCallback(() => {
         if (paused) {
@@ -151,6 +196,7 @@ const ControlBar = React.forwardRef(({
                 time={time}
                 duration={duration}
                 buffered={buffered}
+                bufferedRanges={bufferedRanges}
                 onSeekRequested={onSeekRequested}
                 introOutro={introOutro}
                 playbackSpeed={playbackSpeed}
@@ -162,18 +208,18 @@ const ControlBar = React.forwardRef(({
                 buffering={buffering}
             />
             <div className={classnames(styles['control-bar-buttons-container'], { [styles['menus-hidden']]: menusHidden })}>
-                <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onMouseDown={onPlayPauseButtonMouseDown} onClick={onPlayPauseButtonClick}>
+                <Button className={styles['control-bar-button']} role={'button'} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} disabled={typeof paused !== 'boolean'} tabIndex={typeof paused === 'boolean' ? 0 : -1} activateOnSpace onMouseDown={onPlayPauseButtonMouseDown} onClick={onPlayPauseButtonClick}>
                     <Icon className={styles['icon']} name={typeof paused !== 'boolean' || paused ? 'play' : 'pause'} />
                 </Button>
                 {
                     nextVideo !== null ?
-                        <Button className={classnames(styles['control-bar-button'])} title={t('PLAYER_NEXT_VIDEO')} tabIndex={-1} onClick={onNextVideoButtonClick}>
+                        <Button className={styles['control-bar-button']} role={'button'} title={t('PLAYER_NEXT_VIDEO')} activateOnSpace onClick={onNextVideoButtonClick}>
                             <Icon className={styles['icon']} name={'next'} />
                         </Button>
                         :
                         null
                 }
-                <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof muted !== 'boolean' })} title={muted ? t('PLAYER_UNMUTE') : t('PLAYER_MUTE')} tabIndex={-1} onClick={onMuteButtonClick}>
+                <Button className={styles['control-bar-button']} role={'button'} title={muted ? t('PLAYER_UNMUTE') : t('PLAYER_MUTE')} disabled={typeof muted !== 'boolean'} tabIndex={typeof muted === 'boolean' ? 0 : -1} activateOnSpace onClick={onMuteButtonClick}>
                     <Icon
                         className={styles['icon']}
                         name={
@@ -197,56 +243,78 @@ const ControlBar = React.forwardRef(({
                         : null
                 }
                 <div className={styles['spacing']} />
-                <Button className={styles['control-bar-buttons-menu-button']} onClick={onToggleButtonsMenu}>
+                <Button
+                    className={styles['control-bar-buttons-menu-button']}
+                    role={'button'}
+                    title={t('MORE')}
+                    aria-expanded={buttonsMenuOpen}
+                    activateOnSpace
+                    onMouseDown={onToolsMouseDown}
+                    onClick={onToggleButtonsMenu}
+                >
                     <Icon className={styles['icon']} name={'more-vertical'} />
                 </Button>
-                <div className={classnames(styles['control-bar-buttons-menu-container'], { 'open': buttonsMenuOpen })}>
+                <div className={classnames(styles['control-bar-buttons-menu-container'], { 'open': buttonsMenuOpen })} onMouseDown={onToolsMouseDown}>
                     {
                         pictureInPictureSupported &&
-                            <Button className={classnames(styles['control-bar-button'], styles['inline-button'])} title={t(pictureInPicture ? 'PLAYER_EXIT_PICTURE_IN_PICTURE' : 'PLAYER_PICTURE_IN_PICTURE')} tabIndex={-1} onClick={onTogglePictureInPicture}>
-                                <Icon className={styles['icon']} name={pictureInPicture ? 'pip-exit' : 'pip-enter'} />
-                            </Button>
+                            <ToolButton
+                                className={styles['inline-button']}
+                                icon={pictureInPicture ? 'pip-exit' : 'pip-enter'}
+                                label={t(pictureInPicture ? 'PLAYER_EXIT_PICTURE_IN_PICTURE' : 'PLAYER_PICTURE_IN_PICTURE')}
+                                onClick={onTogglePictureInPicture}
+                            />
                     }
                     {
                         statisticsAvailable &&
-                            <Button className={styles['control-bar-button']} tabIndex={-1} onMouseDown={onStatisticsButtonMouseDown} onClick={onToggleStatisticsMenu}>
+                            <Button
+                                className={styles['control-bar-button']}
+                                role={'button'}
+                                title={statisticsTitle}
+                                aria-label={statisticsTitle}
+                                aria-expanded={statisticsOpen}
+                                activateOnSpace
+                                onMouseDown={onStatisticsButtonMouseDown}
+                                onClick={onToggleStatisticsMenu}
+                            >
                                 <Icon className={styles['icon']} name={'network'} />
+                                <span className={styles['tool-label']}>{statisticsTitle}</span>
                             </Button>
                     }
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': playbackSpeed === null })} tabIndex={-1} onMouseDown={onSpeedButtonMouseDown} onClick={onToggleSpeedMenu}>
-                        <Icon className={styles['icon']} name={'speed'} />
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': castButtonDisabled })} tabIndex={-1} onMouseDown={onCastDevicesButtonMouseDown} onClick={onChromecastButtonClick}>
-                        <Icon className={styles['icon']} name={'cast'} />
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(subtitlesTracks) || subtitlesTracks.length === 0 })} tabIndex={-1} aria-busy={subtitlesLoading} onMouseDown={onSubtitlesButtonMouseDown} onClick={onToggleSubtitlesMenu}>
-                        <Icon className={styles['icon']} name={'subtitles'} />
-                        {
-                            subtitlesLoading ?
-                                <svg className={styles['sync-ring']} viewBox={'0 0 48 48'} aria-hidden={'true'}>
-                                    <circle cx={'24'} cy={'24'} r={'22'} />
-                                </svg>
-                                :
-                                null
-                        }
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(audioTracks) || audioTracks.length === 0 })} tabIndex={-1} onMouseDown={onAudioButtonMouseDown} onClick={onToggleAudioMenu}>
-                        <Icon className={styles['icon']} name={'audio-tracks'} />
-                    </Button>
-                    {
-                        metaItem?.content?.videos?.length > 0 ?
-                            <Button className={styles['control-bar-button']} tabIndex={-1} onMouseDown={onVideosButtonMouseDown} onClick={onToggleSideDrawer}>
-                                <Icon className={styles['icon']} name={'episodes'} />
-                            </Button>
-                            :
-                            null
+                    <ToolButton icon={'speed'} label={t('PLAYER_PLAYBACK_SPEED')} disabled={playbackSpeed === null} onMouseDown={onSpeedButtonMouseDown} onClick={onToggleSpeedMenu} />
+                    <ToolButton icon={'cast'} label={t('CAST')} disabled={castButtonDisabled} onMouseDown={onCastDevicesButtonMouseDown} onClick={onChromecastButtonClick} />
+                    <ToolButton
+                        icon={'subtitles'}
+                        label={t('SUBTITLES')}
+                        disabled={!Array.isArray(subtitlesTracks) || subtitlesTracks.length === 0}
+                        busy={subtitlesLoading}
+                        onMouseDown={onSubtitlesButtonMouseDown}
+                        onClick={onToggleSubtitlesMenu}
+                    />
+                    <ToolButton
+                        icon={'audio-tracks'}
+                        label={t('AUDIO_TRACKS')}
+                        disabled={!Array.isArray(audioTracks) || audioTracks.length === 0}
+                        busy={audioTrackLoading}
+                        expanded={audioMenuOpen}
+                        onMouseDown={onAudioButtonMouseDown}
+                        onClick={onToggleAudioMenu}
+                    />
+                    {metaItem?.content?.videos?.length > 0 &&
+                        <ToolButton icon={'episodes'} label={t('PLAYER_EPISODES')} onMouseDown={onVideosButtonMouseDown} onClick={onToggleSideDrawer} />
                     }
-                    <Button className={classnames(styles['control-bar-button'], styles['inline-button'], { 'disabled': videoScale === null })} title={videoScaleLabel} tabIndex={-1} onClick={onVideoScaleChanged}>
-                        <Icon className={styles['icon']} name={VIDEO_SCALE_ICONS[videoScale || 'contain']} />
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], styles['inline-button'], { 'disabled': !stream })} tabIndex={-1} onMouseDown={onOptionsButtonMouseDown} onClick={onToggleOptionsMenu}>
-                        <Icon className={styles['icon']} name={'more-horizontal'} />
-                    </Button>
+                    <ToolButton
+                        icon={VIDEO_SCALE_ICONS[videoScale || 'contain']}
+                        label={videoScaleLabel}
+                        disabled={videoScale === null}
+                        onClick={onVideoScaleChanged}
+                    />
+                    <ToolButton
+                        icon={'more-horizontal'}
+                        label={t('LIVE_TV_PLAYBACK_OPTIONS')}
+                        disabled={!stream}
+                        onMouseDown={onOptionsButtonMouseDown}
+                        onClick={onToggleOptionsMenu}
+                    />
                 </div>
             </div>
         </div>
@@ -260,6 +328,7 @@ ControlBar.propTypes = {
     time: PropTypes.number,
     duration: PropTypes.number,
     buffered: PropTypes.number,
+    bufferedRanges: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number)),
     volume: PropTypes.number,
     muted: PropTypes.bool,
     playbackSpeed: PropTypes.number,
@@ -277,6 +346,8 @@ ControlBar.propTypes = {
     subtitlesTracks: PropTypes.array,
     subtitlesLoading: PropTypes.bool,
     audioTracks: PropTypes.array,
+    audioTrackLoading: PropTypes.bool,
+    audioMenuOpen: PropTypes.bool,
     metaItem: PropTypes.object,
     nextVideo: PropTypes.object,
     stream: PropTypes.object,
@@ -288,6 +359,8 @@ ControlBar.propTypes = {
         outro: PropTypes.number,
     }),
     statisticsAvailable: PropTypes.bool,
+    statisticsOpen: PropTypes.bool,
+    statisticsLabel: PropTypes.string,
     onPlayRequested: PropTypes.func,
     onPauseRequested: PropTypes.func,
     onNextVideoRequested: PropTypes.func,

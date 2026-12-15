@@ -15,27 +15,39 @@ const styles = require('./styles');
 
 const formatLiveDelay = (delay) => `−${formatTime(Math.max(0, delay)).replace(/^00:/, '').replace(/^0(?=\d:)/, '')}`;
 
-const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayRequested, introOutro, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
+const SeekBar = ({ className, time, duration, buffered, bufferedRanges, onSeekRequested, onPlayRequested, introOutro, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
     const { t } = useTranslation();
     const minimum = live && seekable ? liveTiming.start : 0;
     const maximum = live ? seekable ? liveTiming.end : 100 : duration;
     const disabled = !seekable || !Number.isFinite(time) || !Number.isFinite(maximum) || maximum <= minimum;
+    const visibleBufferedRanges = React.useMemo(() => {
+        if (disabled) return null;
+        return bufferedRanges ?? (!live && Number.isFinite(buffered) ? [[minimum, buffered]] : null);
+    }, [bufferedRanges, buffered, disabled, live, minimum]);
     const routeFocused = useRouteFocused();
     const sliderRef = React.useRef(null);
+    const dragging = React.useRef(false);
     const [seekTime, setSeekTime] = React.useState(null);
     const [hover, setHover] = React.useState(null);
     const displayedTime = seekTime !== null ? seekTime : time;
     const behindLive = live && seekable && Number.isFinite(displayedTime) && maximum - displayedTime > liveTiming.tolerance;
     const currentTime = live && !behindLive ? maximum : displayedTime;
 
-    const resetTimeDebounced = React.useCallback(debounce(() => {
+    const resetTimeDebounced = React.useMemo(() => debounce(() => {
         setSeekTime(null);
     }, 1500), []);
+    const onCancel = React.useCallback(() => {
+        dragging.current = false;
+        resetTimeDebounced.cancel();
+        setSeekTime(null);
+        setHover(null);
+    }, [resetTimeDebounced]);
     const onSlide = React.useCallback((time) => {
         resetTimeDebounced.cancel();
+        dragging.current = true;
         setHover(null);
         setSeekTime(time);
-    }, []);
+    }, [resetTimeDebounced]);
     const onMouseMove = React.useCallback((event) => {
         if (disabled || sliderRef.current === null) {
             return;
@@ -50,29 +62,32 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
         setHover(null);
     }, []);
     const onComplete = React.useCallback((time) => {
+        dragging.current = false;
         resetTimeDebounced();
         setSeekTime(time);
         if (typeof onSeekRequested === 'function') {
             onSeekRequested(time);
         }
-    }, [onSeekRequested]);
+    }, [onSeekRequested, resetTimeDebounced]);
     const goLive = () => {
         if (disabled) return;
         onComplete(maximum);
         if (typeof onPlayRequested === 'function') onPlayRequested();
     };
     React.useLayoutEffect(() => {
-        if (!routeFocused || disabled) {
+        if (!routeFocused || disabled) onCancel();
+    }, [routeFocused, disabled, onCancel]);
+    React.useLayoutEffect(() => {
+        if (!dragging.current && seekTime !== null && Number.isFinite(time) && Math.abs(time - seekTime) < 250) {
             resetTimeDebounced.cancel();
             setSeekTime(null);
-            setHover(null);
         }
-    }, [routeFocused, disabled]);
+    }, [seekTime, time, resetTimeDebounced]);
     React.useEffect(() => {
         return () => {
             resetTimeDebounced.cancel();
         };
-    }, []);
+    }, [resetTimeDebounced]);
     return (
         <div className={classnames(className, styles['seek-bar-container'], { 'active': seekTime !== null })}>
             <div className={styles['label']}>
@@ -98,17 +113,13 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                                 :
                                 0
                     }
-                    buffered={
-                        live ?
-                            null
-                            :
-                            buffered
-                    }
+                    bufferedRanges={visibleBufferedRanges}
                     minimumValue={minimum}
                     maximumValue={maximum}
                     disabled={disabled}
                     onSlide={onSlide}
                     onComplete={onComplete}
+                    onCancel={onCancel}
                     introOutro={introOutro}
                 />
                 {
@@ -137,6 +148,7 @@ SeekBar.propTypes = {
     time: PropTypes.number,
     duration: PropTypes.number,
     buffered: PropTypes.number,
+    bufferedRanges: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number)),
     onSeekRequested: PropTypes.func,
     onPlayRequested: PropTypes.func,
     introOutro: PropTypes.shape({

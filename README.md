@@ -65,6 +65,11 @@ The dev server runs at `http://localhost:8080`.
 | `pnpm run lint` | Lint the source |
 | `pnpm run scan-translations` | Check for missing translation keys |
 
+Deployments that serve Stremio Web alongside Stremio Service can build with
+`pnpm run build --env DEFAULT_STREAMING_SERVER_URL=/` to use the Web app's origin
+for playback when the profile still uses the default local server. An absolute
+HTTP(S) URL also works. Existing custom server selections take precedence.
+
 ### 🐳 Docker
 
 ```bash

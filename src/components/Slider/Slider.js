@@ -9,144 +9,127 @@ const useLiveRef = require('stremio/common/useLiveRef');
 const { MINIMUM_OUTRO_DURATION } = require('stremio/common/CONSTANTS');
 const styles = require('./styles');
 
-const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, audioBoost, introOutro, stepValue }) => {
+const activeSliders = new Set();
+
+const Slider = ({ className, value, bufferedRanges, minimumValue, maximumValue, disabled, onSlide, onComplete, onCancel, audioBoost, introOutro, stepValue }) => {
     const minimum = minimumValue !== null && !isNaN(minimumValue) ? minimumValue : 0;
     const maximum = maximumValue !== null && !isNaN(maximumValue) ? maximumValue : 100;
     const currentValue = value !== null && !isNaN(value) ? Math.min(maximum, Math.max(minimum, value)) : 0;
-    const bufferedValue = buffered !== null && !isNaN(buffered) ? Math.min(maximum, Math.max(minimum, buffered)) : 0;
     const minimumValueRef = useLiveRef(minimum);
     const maximumValueRef = useLiveRef(maximum);
     const stepValueRef = useLiveRef(stepValue !== null && !isNaN(stepValue) ? stepValue : null);
     const valueRef = useLiveRef(currentValue);
     const onSlideRef = useLiveRef(onSlide);
     const onCompleteRef = useLiveRef(onComplete);
-    const sliderContainerRef = React.useRef(null);
+    const onCancelRef = useLiveRef(onCancel);
+    const dragRef = React.useRef(null);
     const routeFocused = useRouteFocused();
     const [requestThumbAnimation, cancelThumbAnimation] = useAnimationFrame();
-    const calculateValueForMouseX = React.useCallback((mouseX) => {
-        if (sliderContainerRef.current === null) {
-            return 0;
-        }
+    const valueForPointer = React.useCallback((element, clientX) => {
+        const { x, width } = element.getBoundingClientRect();
+        if (width <= 0) return valueRef.current;
 
-        const { x: sliderX, width: sliderWidth } = sliderContainerRef.current.getBoundingClientRect();
-        const thumbStart = Math.min(Math.max(mouseX - sliderX, 0), sliderWidth);
-        const value = (thumbStart / sliderWidth) * (maximumValueRef.current - minimumValueRef.current) + minimumValueRef.current;
-        const normalizedValue = stepValueRef.current ? parseFloat((Math.round(value / stepValueRef.current) * stepValueRef.current).toFixed(2)) : value;
-        return normalizedValue;
-    }, []);
-    const thumbWindowRef = React.useRef(window);
-    const retainThumb = React.useCallback(() => {
-        const thumbWindow = sliderContainerRef.current?.ownerDocument.defaultView ?? window;
-        thumbWindowRef.current = thumbWindow;
-        thumbWindow.addEventListener('blur', onBlur);
-        thumbWindow.addEventListener('mouseup', onMouseUp);
-        thumbWindow.addEventListener('touchend', onTouchEnd);
-        thumbWindow.addEventListener('mousemove', onMouseMove);
-        thumbWindow.addEventListener('touchmove', onTouchMove);
-        const rootElement = thumbWindow.document.documentElement;
-        rootElement.className = classnames(rootElement.className, styles['active-slider-within']);
-    }, []);
-    const releaseThumb = React.useCallback(() => {
+        const position = Math.min(Math.max((clientX - x) / width, 0), 1);
+        const value = minimumValueRef.current + position * (maximumValueRef.current - minimumValueRef.current);
+        const step = stepValueRef.current;
+        return step ? parseFloat((Math.round(value / step) * step).toFixed(2)) : value;
+    }, [minimumValueRef, maximumValueRef, stepValueRef, valueRef]);
+
+    const finishDrag = React.useCallback(() => {
+        const drag = dragRef.current;
+        if (drag === null) return;
+
+        dragRef.current = null;
         cancelThumbAnimation();
-        const thumbWindow = thumbWindowRef.current;
-        thumbWindow.removeEventListener('blur', onBlur);
-        thumbWindow.removeEventListener('mouseup', onMouseUp);
-        thumbWindow.removeEventListener('touchend', onTouchEnd);
-        thumbWindow.removeEventListener('mousemove', onMouseMove);
-        thumbWindow.removeEventListener('touchmove', onTouchMove);
-        const rootElement = thumbWindow.document.documentElement;
-        const classList = rootElement.className.split(' ');
-        const classIndex = classList.indexOf(styles['active-slider-within']);
-        if (classIndex !== -1) {
-            classList.splice(classIndex, 1);
-            rootElement.className = classnames(classList);
+        drag.stopListening();
+        activeSliders.delete(drag);
+        if (![...activeSliders].some(({ root }) => root === drag.root)) {
+            drag.root.classList.remove(styles['active-slider-within']);
         }
-    }, []);
-    const onBlur = React.useCallback(() => {
-        if (typeof onSlideRef.current === 'function') {
-            onSlideRef.current(valueRef.current);
+        if (drag.element.hasPointerCapture(drag.id)) {
+            drag.element.releasePointerCapture(drag.id);
         }
+    }, [cancelThumbAnimation]);
 
-        if (typeof onCompleteRef.current === 'function') {
-            onCompleteRef.current(valueRef.current);
+    const cancelDrag = React.useCallback(() => {
+        if (dragRef.current !== null) {
+            finishDrag();
+            onCancelRef.current?.();
         }
+    }, [finishDrag, onCancelRef]);
 
-        releaseThumb();
-    }, []);
-    const onMouseUp = React.useCallback((event) => {
-        const value = calculateValueForMouseX(event.clientX);
-        if (typeof onCompleteRef.current === 'function') {
-            onCompleteRef.current(value);
-        }
+    const onPointerMove = React.useCallback(({ pointerId, clientX }) => {
+        const drag = dragRef.current;
+        if (drag?.id !== pointerId) return;
 
-        releaseThumb();
-    }, []);
-    const onMouseMove = React.useCallback((event) => {
-        requestThumbAnimation(() => {
-            const value = calculateValueForMouseX(event.clientX);
-            if (typeof onSlideRef.current === 'function') {
-                onSlideRef.current(value);
+        requestThumbAnimation(() => onSlideRef.current?.(valueForPointer(drag.element, clientX)));
+    }, [requestThumbAnimation, valueForPointer, onSlideRef]);
+
+    const onPointerUp = React.useCallback(({ pointerId, clientX }) => {
+        const drag = dragRef.current;
+        if (drag?.id !== pointerId) return;
+
+        finishDrag();
+        onCompleteRef.current?.(valueForPointer(drag.element, clientX));
+    }, [finishDrag, valueForPointer, onCompleteRef]);
+
+    const onPointerCancel = React.useCallback(({ pointerId }) => {
+        if (dragRef.current?.id === pointerId) cancelDrag();
+    }, [cancelDrag]);
+
+    const onPointerDown = React.useCallback((event) => {
+        if (disabled || !event.isPrimary || event.button !== 0 || dragRef.current !== null) return;
+
+        const element = event.currentTarget;
+        const pointerWindow = element.ownerDocument.defaultView ?? window;
+        const root = element.ownerDocument.documentElement;
+        element.setPointerCapture(event.pointerId);
+        pointerWindow.addEventListener('pointermove', onPointerMove, true);
+        pointerWindow.addEventListener('pointerup', onPointerUp, true);
+        pointerWindow.addEventListener('pointercancel', onPointerCancel, true);
+        pointerWindow.addEventListener('blur', cancelDrag);
+        const drag = {
+            id: event.pointerId,
+            element,
+            root,
+            stopListening: () => {
+                pointerWindow.removeEventListener('pointermove', onPointerMove, true);
+                pointerWindow.removeEventListener('pointerup', onPointerUp, true);
+                pointerWindow.removeEventListener('pointercancel', onPointerCancel, true);
+                pointerWindow.removeEventListener('blur', cancelDrag);
             }
-        });
-    }, []);
-    const onMouseDown = React.useCallback((event) => {
-        if (event.button !== 0) {
-            return;
-        }
-
-        const value = calculateValueForMouseX(event.clientX);
-        if (typeof onSlideRef.current === 'function') {
-            onSlideRef.current(value);
-        }
-
-        retainThumb();
-    }, []);
-    const onTouchStart = React.useCallback((event) => {
-        const touch = event.touches[0];
-        const value = calculateValueForMouseX(touch.clientX);
-        if (typeof onSlideRef.current === 'function') {
-            onSlideRef.current(value);
-        }
-
-        retainThumb();
-        event.preventDefault();
-    }, []);
-    const onTouchMove = React.useCallback((event) => {
-        requestThumbAnimation(() => {
-            const touch = event.touches[0];
-            const value = calculateValueForMouseX(touch.clientX);
-            if (typeof onSlideRef.current === 'function') {
-                onSlideRef.current(value);
-            }
-        });
-
-        event.preventDefault();
-    }, []);
-    const onTouchEnd = React.useCallback((event) => {
-        const touch = event.changedTouches[0];
-        const value = calculateValueForMouseX(touch.clientX);
-        if (typeof onCompleteRef.current === 'function') {
-            onCompleteRef.current(value);
-        }
-
-        releaseThumb();
-    }, []);
-    React.useLayoutEffect(() => {
-        if (!routeFocused || disabled) {
-            releaseThumb();
-        }
-    }, [routeFocused, disabled]);
-    React.useLayoutEffect(() => {
-        return () => {
-            releaseThumb();
         };
-    }, []);
+        dragRef.current = drag;
+        activeSliders.add(drag);
+        root.classList.add(styles['active-slider-within']);
+        onSlideRef.current?.(valueForPointer(element, event.clientX));
+    }, [disabled, valueForPointer, onPointerMove, onPointerUp, onPointerCancel, cancelDrag, onSlideRef]);
+
+    React.useLayoutEffect(() => {
+        if (!routeFocused || disabled) cancelDrag();
+    }, [routeFocused, disabled, cancelDrag]);
+
+    React.useLayoutEffect(() => finishDrag, [finishDrag]);
+
     const clampToUnitInterval = (value) => Math.max(0, Math.min(1, value));
     const range = (maximum - minimum) || 1;
     const toPosition = (absValue) => clampToUnitInterval((absValue - minimum) / range);
 
     const thumbPosition = toPosition(currentValue);
-    const bufferedPosition = toPosition(bufferedValue);
+    const bufferSegments = React.useMemo(() => {
+        const range = maximum - minimum;
+        if (!bufferedRanges || range <= 0) return [];
+
+        return bufferedRanges.flatMap(([start, end]) => {
+            const left = Math.max(start, minimum);
+            const right = Math.min(end, maximum);
+            return right > left ? [{
+                start,
+                left: `${(left - minimum) / range * 100}%`,
+                width: `${(right - left) / range * 100}%`
+            }] : [];
+        });
+    }, [bufferedRanges, minimum, maximum]);
 
     const hasIntro = Boolean(
         introOutro?.intro &&
@@ -165,12 +148,16 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
     const showOutro = hasOutro && Number.isFinite(outroFromPosition);
 
     return (
-        <div ref={sliderContainerRef} className={classnames(className, styles['slider-container'], { 'disabled': disabled })} onMouseDown={onMouseDown} onTouchStart={onTouchStart}>
+        <div
+            className={classnames(className, styles['slider-container'], { 'disabled': disabled })}
+            onPointerDown={onPointerDown}
+            onLostPointerCapture={onPointerCancel}
+        >
             <div className={styles['layer']}>
                 <div className={classnames(styles['track'], { [styles['audio-boost']]: audioBoost })} />
-            </div>
-            <div className={styles['layer']}>
-                <div className={styles['track-before']} style={{ width: `calc(100% * ${bufferedPosition})` }} />
+                {bufferSegments.map(({ start, left, width }) =>
+                    <div key={start} className={styles['buffered-range']} style={{ left, width }} aria-hidden={'true'} />
+                )}
             </div>
             <div className={styles['layer']}>
                 <div
@@ -204,13 +191,14 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
 Slider.propTypes = {
     className: PropTypes.string,
     value: PropTypes.number,
-    buffered: PropTypes.number,
+    bufferedRanges: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number)),
     minimumValue: PropTypes.number,
     maximumValue: PropTypes.number,
     stepValue: PropTypes.number,
     disabled: PropTypes.bool,
     onSlide: PropTypes.func,
     onComplete: PropTypes.func,
+    onCancel: PropTypes.func,
     audioBoost: PropTypes.bool,
     introOutro: PropTypes.shape({
         intro: PropTypes.shape({
