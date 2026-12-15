@@ -22,8 +22,8 @@ export const applyTheme = (id?: string) => {
     if (logo) {
         root.style.setProperty('--stremio-symbol', `url("${logo}")`);
         root.style.setProperty('--theme-lights', `url("${artwork('lights')}")`);
-        root.style.setProperty('--theme-texture', `url("${artwork('snow')}")`);
-        root.style.setProperty('--theme-scene', `url("${artwork('village')}")`);
+        root.style.setProperty('--theme-texture', `url("${artwork('texture')}")`);
+        root.style.setProperty('--theme-scene', `url("${artwork('scene')}")`);
     } else {
         root.style.removeProperty('--stremio-symbol');
         root.style.removeProperty('--theme-lights');
