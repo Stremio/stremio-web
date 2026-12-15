@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256">
+    <defs>
+        <linearGradient id="iris" x1=".3" y1="0" x2=".6" y2="1">
+            <stop stop-color="#d392f2"/>
+            <stop offset=".38" stop-color="#9056de"/>
+            <stop offset="1" stop-color="#3745be"/>
+        </linearGradient>
+        <linearGradient id="pearl" x2=".4" y2="1">
+            <stop stop-color="#fffcf1"/>
+            <stop offset=".65" stop-color="#ffeae1"/>
+            <stop offset="1" stop-color="#bf99d7"/>
+        </linearGradient>
+        <g id="ear">
+            <path d="M-9 0C-24-36-16-75-3-75S18-37 9 0Z" fill="url(#pearl)"/>
+            <path d="M-4-3C-14-36-10-63-4-63S8-33 4-6Z" fill="#ed92ae"/>
+        </g>
+        <g id="bloom">
+            <path d="M0-6C-13-24 13-24 6-3 23-19 27 7 6 5 26 16 1 27 0 8-7 29-25 11-7 4-29 3-16-18 0-6" fill="url(#pearl)"/>
+            <circle r="5" fill="#ffb24d"/>
+        </g>
+    </defs>
+    <use xlink:href="#ear" transform="translate(82 82) rotate(-44) scale(1.05)"/>
+    <use xlink:href="#ear" transform="translate(105 69) rotate(-14) scale(.85)"/>
+    <path d="M118 33Q128 23 138 33L239 134Q249 144 239 154L138 249Q128 259 118 249L17 154Q7 144 17 134Z" fill="url(#iris)"/>
+    <path d="M109 106Q109 99 115 103L168 140Q173 144 168 148L115 185Q109 189 109 182Z" fill="#fffdf7"/>
+    <path d="M75 81Q49 87 36 66 66 58 75 81M94 61Q113 29 142 47 127 64 94 61M79 78Q71 109 44 108 50 86 79 78" fill="#78ddbd"/>
+    <use xlink:href="#bloom" transform="translate(102 57) rotate(23) scale(.62)"/>
+    <use xlink:href="#bloom" transform="translate(79 75) rotate(-14)"/>
+</svg>
