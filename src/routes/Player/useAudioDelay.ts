@@ -23,8 +23,7 @@ const useAudioDelay = ({ video, settings, updateSettings }: Args) => {
     const audioOutput = useAudioOutput();
     const videoRef = useRef(video);
     videoRef.current = video;
-    const settingsRef = useRef(settings);
-    settingsRef.current = settings;
+    const delaysRef = useRef(settings.audioDeviceDelays ?? {});
     const updateSettingsRef = useRef(updateSettings);
     updateSettingsRef.current = updateSettings;
     const appliedOutput = useRef<string | null>(null);
@@ -43,8 +42,9 @@ const useAudioDelay = ({ video, settings, updateSettings }: Args) => {
         if (pending === null) return;
 
         pendingDelay.current = null;
-        const { [pending.output]: _previous, ...delays } = settingsRef.current.audioDeviceDelays ?? {};
-        updateSettingsRef.current({ audioDeviceDelays: pending.delay === 0 ? delays : { ...delays, [pending.output]: pending.delay } });
+        const { [pending.output]: _previous, ...delays } = delaysRef.current;
+        delaysRef.current = pending.delay === 0 ? delays : { ...delays, [pending.output]: pending.delay };
+        updateSettingsRef.current({ audioDeviceDelays: delaysRef.current });
     }, []);
 
     const changeDelay = useCallback((delay: number) => {
@@ -56,6 +56,10 @@ const useAudioDelay = ({ video, settings, updateSettings }: Args) => {
         if (saveTimeout.current !== null) clearTimeout(saveTimeout.current);
         saveTimeout.current = setTimeout(saveDelay, AUDIO_DELAY_SAVE_TIMEOUT);
     }, [audioOutput, saveDelay]);
+
+    useEffect(() => {
+        delaysRef.current = settings.audioDeviceDelays ?? {};
+    }, [settings.audioDeviceDelays]);
 
     useEffect(() => saveDelay, [saveDelay]);
 
@@ -73,7 +77,7 @@ const useAudioDelay = ({ video, settings, updateSettings }: Args) => {
         const savedDelay = pending !== null && pending.output === audioOutput ?
             pending.delay
             :
-            settingsRef.current.audioDeviceDelays?.[audioOutput] ?? 0;
+            delaysRef.current[audioOutput] ?? 0;
         if (savedDelay !== videoRef.current.state.audioDelay) {
             videoRef.current.setAudioDelay(savedDelay);
         }

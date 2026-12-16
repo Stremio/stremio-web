@@ -76,6 +76,8 @@ const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedA
                             value={audioDelay / 1000}
                             unit={'s'}
                             step={DELAY_STEP_MS / 1000}
+                            min={-5}
+                            max={5}
                             onChange={onDelayChanged}
                         />
                 }
