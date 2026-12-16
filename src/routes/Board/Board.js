@@ -117,6 +117,7 @@ const Board = () => {
                                 title={t.string('DOWNLOADS')}
                                 catalog={downloadsCatalog}
                                 itemComponent={MetaItem}
+                                scrollable={true}
                             />
                             :
                             null
