@@ -5,6 +5,8 @@ import useAudioOutput from './useAudioOutput';
 
 const AUDIO_DELAY_SAVE_TIMEOUT = 500;
 
+let defaultDelay: number | null = null;
+
 type Args = {
     video: {
         state: {
@@ -43,7 +45,7 @@ const useAudioDelay = ({ video, settings, updateSettings }: Args) => {
 
         pendingDelay.current = null;
         const { [pending.output]: _previous, ...delays } = delaysRef.current;
-        delaysRef.current = pending.delay === 0 ? delays : { ...delays, [pending.output]: pending.delay };
+        delaysRef.current = pending.delay === defaultDelay ? delays : { ...delays, [pending.output]: pending.delay };
         updateSettingsRef.current({ audioDeviceDelays: delaysRef.current });
     }, []);
 
@@ -64,6 +66,12 @@ const useAudioDelay = ({ video, settings, updateSettings }: Args) => {
     useEffect(() => saveDelay, [saveDelay]);
 
     useEffect(() => {
+        if (defaultDelay === null && typeof video.state.audioDelay === 'number') {
+            defaultDelay = video.state.audioDelay;
+        }
+    }, [video.state.audioDelay]);
+
+    useEffect(() => {
         appliedOutput.current = null;
     }, [video.state.stream]);
 
@@ -77,13 +85,14 @@ const useAudioDelay = ({ video, settings, updateSettings }: Args) => {
         const savedDelay = pending !== null && pending.output === audioOutput ?
             pending.delay
             :
-            delaysRef.current[audioOutput] ?? 0;
+            delaysRef.current[audioOutput] ?? defaultDelay ?? 0;
         if (savedDelay !== videoRef.current.state.audioDelay) {
             videoRef.current.setAudioDelay(savedDelay);
         }
     }, [audioDelaySupported, tracksLoaded, audioOutput, video.state.stream]);
 
     return {
+        audioOutput,
         audioDelay: audioDelaySupported ? video.state.audioDelay as number : null,
         changeDelay,
     };

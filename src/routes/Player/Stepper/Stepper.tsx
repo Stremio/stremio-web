@@ -87,6 +87,7 @@ const Stepper = ({ className, label, value, unit, step, min, max, disabled, acce
 
     const onDecrementMouseUp = useCallback(() => {
         cancel();
+        if (holdStartedAt.current === 0) return;
         if (!accelerate || !hasRepeated.current) updateValue(-step);
     }, [accelerate, step, updateValue]);
 
@@ -96,6 +97,7 @@ const Stepper = ({ className, label, value, unit, step, min, max, disabled, acce
 
     const onIncrementMouseUp = useCallback(() => {
         cancel();
+        if (holdStartedAt.current === 0) return;
         if (!accelerate || !hasRepeated.current) updateValue(step);
     }, [accelerate, step, updateValue]);
 

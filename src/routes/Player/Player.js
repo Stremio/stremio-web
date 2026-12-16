@@ -218,7 +218,7 @@ const Player = () => {
         settings,
         streamStateChanged,
     });
-    const { audioDelay, changeDelay: onAudioDelayChanged } = useAudioDelay({
+    const { audioOutput, audioDelay, changeDelay: onAudioDelayChanged } = useAudioDelay({
         video,
         settings,
         updateSettings,
@@ -1310,6 +1310,7 @@ const Player = () => {
                     audioTracks={video.state.audioTracks}
                     selectedAudioTrackId={video.state.selectedAudioTrackId}
                     onAudioTrackSelected={onAudioTrackSelected}
+                    audioOutput={audioOutput}
                     audioDelay={audioDelay}
                     onAudioDelayChanged={onAudioDelayChanged}
                 />

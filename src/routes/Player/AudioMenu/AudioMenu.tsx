@@ -12,11 +12,12 @@ type Props = {
     selectedAudioTrackId: string | null,
     audioTracks: AudioTrack[],
     onAudioTrackSelected: (id: string) => void,
+    audioOutput: string | null,
     audioDelay: number | null,
     onAudioDelayChanged: (delay: number) => void,
 };
 
-const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedAudioTrackId, audioTracks, onAudioTrackSelected, audioDelay, onAudioDelayChanged }: Props, ref) => {
+const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedAudioTrackId, audioTracks, onAudioTrackSelected, audioOutput, audioDelay, onAudioDelayChanged }: Props, ref) => {
     const { t } = useTranslation();
 
     const onAudioTrackClick = useCallback(({ currentTarget }: MouseEvent) => {
@@ -70,6 +71,7 @@ const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedA
                 {
                     audioDelay !== null &&
                         <Stepper
+                            key={audioOutput}
                             accelerate
                             className={styles['stepper']}
                             label={'DELAY'}
