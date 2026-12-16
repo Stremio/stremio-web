@@ -126,7 +126,9 @@ const App = () => {
     }, [profile.settings, i18n, shell]);
 
     React.useEffect(() => {
-        const onWindowFocus = () => {
+        const syncWithAPI = () => {
+            if (!navigator.onLine) return;
+
             core.transport.dispatch({
                 action: 'Ctx',
                 args: {
@@ -163,15 +165,6 @@ const App = () => {
             });
         };
 
-        const onOnline = () => {
-            core.transport.dispatch({
-                action: 'Ctx',
-                args: {
-                    action: 'SyncLibraryWithAPI'
-                }
-            });
-        };
-
         if (window.stremio_server_ipc_key) {
             core.transport.dispatch({
                 action: 'StreamingServer',
@@ -182,13 +175,13 @@ const App = () => {
             });
         }
 
-        onWindowFocus();
-        window.addEventListener('focus', onWindowFocus);
-        window.addEventListener('online', onOnline);
+        syncWithAPI();
+        window.addEventListener('focus', syncWithAPI);
+        window.addEventListener('online', syncWithAPI);
 
         return () => {
-            window.removeEventListener('focus', onWindowFocus);
-            window.removeEventListener('online', onOnline);
+            window.removeEventListener('focus', syncWithAPI);
+            window.removeEventListener('online', syncWithAPI);
         };
     }, [core.transport]);
 

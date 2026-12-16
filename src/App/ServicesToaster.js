@@ -7,6 +7,14 @@ const { useTranslation } = require('react-i18next');
 const { useToast, useFileDrop } = require('stremio/common');
 const { IMPORT_ROUTE } = require('stremio/routes/Settings/ManageProfiles/ImportAccount/importRoute');
 
+const BACKGROUND_SYNC_EVENTS = [
+    'UserPulledFromAPI',
+    'AddonsPulledFromAPI',
+    'LibrarySyncWithAPIPlanned',
+    'LibraryItemsPushedToAPI',
+    'LibraryItemsPulledFromAPI',
+];
+
 const ServicesToaster = ({ onProfileSwitched } = {}) => {
     const { t } = useTranslation();
     const core = useCore();
@@ -110,6 +118,7 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
             }
         };
         const onCoreError = (source, error) => {
+            if (!navigator.onLine && error.type === 'Env' && BACKGROUND_SYNC_EVENTS.includes(source.event)) return;
             if (source.event === 'UserPulledFromAPI' && source.args.uid === null) return;
             if (source.event === 'LibrarySyncWithAPIPlanned' && source.args.uid === null) return;
             if (error.type === 'Other' && error.code === 3 && source.event === 'AddonInstalled' && source.args.transport_url.startsWith('https://www.strem.io/trakt/addon')) return;
