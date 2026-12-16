@@ -319,3 +319,10 @@ html {
         --bottom-overlay-size: 6rem;
     }
 }
+
+:global(html[data-seasonal]) body {
+    background:
+        var(--theme-texture) center top / 48rem auto repeat,
+        radial-gradient(ellipse at 0% 0%, var(--background-color-secondary), transparent 55%),
+        linear-gradient(41deg, var(--background-color-primary), var(--background-color-secondary));
+}

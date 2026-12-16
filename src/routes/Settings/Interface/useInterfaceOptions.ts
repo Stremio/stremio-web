@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import themes from 'stremio/themes';
+import themes, { listThemes } from 'stremio/themes';
+import useNow from 'stremio/common/useNow';
 import { useCore } from 'stremio/core';
 import { interfaceLanguages, useLanguageSorting } from 'stremio/common';
 import { INTERFACE_SCALES } from 'stremio/common/CONSTANTS';
@@ -36,10 +37,12 @@ const useInterfaceOptions = (profile: Profile) => {
         }
     }), [profile.settings, sortedOptions]);
 
+    const now = useNow(profile.hasPremium, 60000);
     const interfaceThemes = useMemo(() => ({
-        options: themes.list().map((theme) => ({
+        options: listThemes(profile.settings.interfaceTheme, new Date(now)).map((theme) => ({
             label: theme.manifest.name,
             value: theme.manifest.id,
+            badgeIcon: theme.seasonal ? 'calendar' : undefined,
         })),
         value: profile.settings.interfaceTheme ?? themes.default,
         onSelect: (value: string) => {
@@ -54,7 +57,7 @@ const useInterfaceOptions = (profile: Profile) => {
                 }
             });
         },
-    }), [profile.settings]);
+    }), [profile.settings, now, core.transport]);
 
     const interfaceSize = useMemo(() => ({
         value: normalizeInterfaceScale(profile.settings.interfaceScale),

@@ -30,6 +30,7 @@ const Option = forwardRef<HTMLButtonElement, Props>(({ option, selectedValue, on
             data-autofocus={selected || undefined}
         >
             <div className={styles['label']}>{ option.label }</div>
+            {option.badgeIcon && <Icon name={option.badgeIcon} className={styles['badge']} aria-hidden={true} />}
             {
                 selected && !option.level ?
                     <div className={styles['icon']} />
