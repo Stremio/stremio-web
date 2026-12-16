@@ -112,6 +112,8 @@ const useDownloads = (poll: boolean, allProfiles = false) => {
     return { titles, otherTitles, loaded, enabled, unreachable, canAdd, itemsByVideoId, titlesByMetaId, refresh, retry, add, addSeason, remove, toggle };
 };
 
+export type DownloadActions = Pick<ReturnType<typeof useDownloads>, 'remove' | 'toggle'>;
+
 export { TOGGLE_LABELS };
 
 export default useDownloads;

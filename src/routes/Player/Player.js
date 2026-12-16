@@ -307,16 +307,12 @@ const Player = () => {
         if (player.nextVideo !== null) {
             nextVideo();
 
-            if (!online && profile.settings.bingeWatching && titlesByMetaId.has(id) && itemsByVideoId.get(player.nextVideo.id)?.status !== 'Finished') {
-                navigate(`/downloads/${encodeURIComponent(id)}`, { replace: true });
-            } else {
-                const deepLinks = player.nextVideo.deepLinks;
-                handleNextVideoNavigation(deepLinks, profile.settings.bingeWatching, true);
-            }
+            const canContinue = online || !titlesByMetaId.has(id) || itemsByVideoId.get(player.nextVideo.id)?.status === 'Finished';
+            handleNextVideoNavigation(player.nextVideo.deepLinks, profile.settings.bingeWatching && canContinue, true);
         } else {
             goBack();
         }
-    }, [isEpg, player.nextVideo, profile.settings.bingeWatching, online, id, titlesByMetaId, itemsByVideoId, navigate, handleNextVideoNavigation, ended, nextVideo, goBack]);
+    }, [isEpg, player.nextVideo, profile.settings.bingeWatching, online, id, titlesByMetaId, itemsByVideoId, handleNextVideoNavigation, ended, nextVideo, goBack]);
 
     const onError = React.useCallback((error) => {
         console.error('Player', error);

@@ -1,35 +1,43 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { toPath } from 'stremio-router';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
 import MetaItem from 'stremio/components/MetaItem';
+import ModalDialog from 'stremio/components/ModalDialog';
 import DownloadState from 'stremio/components/DownloadState';
+import type { DownloadActions } from 'stremio/common/useDownloads';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import screenSizes from 'stremio/common/screen-sizes.less';
-import { formatSize, getResumeItem, getTransferState, hasEpisodes } from '../format';
+import DownloadControls from '../DownloadControls';
+import { formatSize, getDownloadName, getResumeItem, getTransferState, hasEpisodes } from '../format';
 import styles from './TitleItem.less';
 
 type Props = {
     id: string,
-    title: DownloadsTitle & { meta: MetaItemPreview },
-    href: string,
+    title: DownloadedTitle,
+    ownerName?: string,
     selecting: boolean,
     selected: boolean,
-    onToggle: (item: DownloadsItem) => void,
+    actions: DownloadActions,
     onToggleSelected: (id: string) => void,
-    onPlay: (href: string) => void,
-    onRemove: (title: DownloadsTitle & { meta: MetaItemPreview }) => void,
+    onRemove: (title: DownloadedTitle) => void,
 };
 
-const TitleItem = ({ id, title, href, selecting, selected, onToggle, onToggleSelected, onPlay, onRemove }: Props) => {
+const TitleItem = ({ id, title, ownerName, selecting, selected, actions, onToggleSelected, onRemove }: Props) => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
+    const [trigger, setTrigger] = useState<HTMLElement | null>(null);
     const { meta, items, images, size } = title;
     const state = useMemo(() => getTransferState(items), [items]);
-    const resume = useMemo(() => getResumeItem(items), [items]);
-    const pending = resume === null;
-    const watched = items.every((item) => item.watched);
+    const own = ownerName === undefined;
+    const resume = useMemo(() => own ? getResumeItem(items) : null, [own, items]);
+    const pending = !items.some((item) => item.status === 'Finished');
+    const watched = own && items.every((item) => item.watched);
     const compact = useMediaQuery(`(max-width: ${screenSizes.minimum})`);
 
     const caption = useMemo(() => {
@@ -55,22 +63,29 @@ const TitleItem = ({ id, title, href, selecting, selected, onToggle, onToggleSel
         ];
     }, [resume, meta.name, t]);
 
-    const onClick = useCallback((event: React.MouseEvent) => {
+    const onClick = useCallback((event: React.MouseEvent<HTMLElement>) => {
         if (selecting) {
             event.preventDefault();
             onToggleSelected(id);
+        } else if (!own) {
+            setTrigger(event.currentTarget);
         }
-    }, [selecting, onToggleSelected, id]);
+    }, [selecting, onToggleSelected, id, own]);
+
+    const closeManager = useCallback(() => {
+        flushSync(() => setTrigger(null));
+        trigger?.focus();
+    }, [trigger]);
 
     const onStateClick = useCallback(() => {
-        items.filter((item) => item.status === state?.status).forEach(onToggle);
-    }, [items, state, onToggle]);
+        items.filter((item) => item.status === state?.status).forEach(actions.toggle);
+    }, [items, state, actions.toggle]);
 
     const onPlayClick = useCallback(() => {
         if (resume?.deepLinks) {
-            onPlay(resume.deepLinks.player);
+            navigate(toPath(resume.deepLinks.player));
         }
-    }, [resume, onPlay]);
+    }, [resume, navigate]);
 
     const optionOnSelect = useCallback(({ value }: { value: string }) => {
         if (value === 'play') {
@@ -91,22 +106,45 @@ const TitleItem = ({ id, title, href, selecting, selected, onToggle, onToggleSel
             null;
 
     return (
-        <MetaItem
-            className={classNames(styles['title-item'], { [styles['pending']]: pending, [styles['selected']]: selected })}
-            type={meta.type}
-            name={meta.name}
-            caption={caption}
-            poster={{ src: images.poster, shape: 'poster', overlay }}
-            progress={selecting ? 0 : resume?.playbackProgress ?? 0}
-            watched={!selecting && watched}
-            href={href}
-            aria-pressed={selecting ? selected : undefined}
-            options={selecting ? [] : options}
-            actionMenu={true}
-            optionOnSelect={optionOnSelect}
-            onPlayClick={!selecting && !pending ? onPlayClick : undefined}
-            onClick={onClick}
-        />
+        <>
+            <MetaItem
+                className={classNames(styles['title-item'], { [styles['pending']]: pending, [styles['selected']]: selected })}
+                type={meta.type}
+                name={meta.name}
+                caption={caption}
+                poster={{ src: images.poster, shape: 'poster', overlay }}
+                progress={selecting ? 0 : resume?.playbackProgress ?? 0}
+                watched={!selecting && watched}
+                deepLinks={own && !selecting ? title.deepLinks : undefined}
+                role={own && !selecting ? undefined : 'button'}
+                aria-pressed={selecting ? selected : undefined}
+                options={selecting ? [] : options}
+                actionMenu={true}
+                optionOnSelect={optionOnSelect}
+                onPlayClick={!selecting && resume !== null ? onPlayClick : undefined}
+                onClick={onClick}
+            />
+            {
+                trigger && !own ?
+                    <ModalDialog title={`${ownerName} · ${meta.name}`} autoFocus={true} onCloseRequest={closeManager}>
+                        <div className={styles['files']}>
+                            {
+                                items.map((item) => (
+                                    <div key={item.id} className={styles['file']} data-download-item={item.id}>
+                                        <div className={styles['info']}>
+                                            <div>{getDownloadName(item)}</div>
+                                            <div className={styles['size']}>{item.error ?? formatSize(item.total)}</div>
+                                        </div>
+                                        <DownloadControls target={item} actions={actions} />
+                                    </div>
+                                ))
+                            }
+                        </div>
+                    </ModalDialog>
+                    :
+                    null
+            }
+        </>
     );
 };
 

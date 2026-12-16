@@ -33,7 +33,9 @@ const DownloadState = ({ className, status, progress, onClick }: Props) => {
     }, [onClick]);
 
     const onKeyDown = useCallback((event: React.KeyboardEvent) => {
-        event.stopPropagation();
+        if (event.key === 'Enter') {
+            event.stopPropagation();
+        }
     }, []);
 
     const content = (

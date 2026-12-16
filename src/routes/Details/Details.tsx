@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useGoBack, useNavigateWithOrigin } from 'stremio-router';
@@ -12,6 +12,9 @@ import { hidesSpoiler } from 'stremio/common/format';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import useDownloads from 'stremio/common/useDownloads';
 import useOnline from 'stremio/common/useOnline';
+import { useRouteActive } from 'stremio/common/useRouteFocused';
+import DownloadControls from 'stremio/routes/Downloads/DownloadControls';
+import { getResumeItem, hasEpisodes } from 'stremio/routes/Downloads/format';
 import screenSizes from 'stremio/common/screen-sizes.less';
 import useDetails from './useDetails';
 import useSeason from './useSeason';
@@ -57,7 +60,7 @@ const LivePlaceholder = () => {
 };
 
 type MetaHeroArtProps = {
-    metaItem: MetaItemMetaDetails,
+    metaItem: MetaItemPreview,
     video: Video | null,
     hideSpoilers: boolean,
 };
@@ -93,6 +96,8 @@ type HeroContentProps = {
     metaPath: ResourceRequestPath | null,
     meta: MetaDetails['metaItem'],
     metaItem: MetaItemMetaDetails | null,
+    preview: MetaItemPreview | null,
+    children?: React.ReactNode,
     placeholder: 'hero' | 'episode',
     video: Video | null,
     libraryItem: LibraryItem | null,
@@ -102,49 +107,45 @@ type HeroContentProps = {
     isMobile: boolean,
 };
 
-const HeroContent = ({ metaPath, meta, metaItem, placeholder, video, libraryItem, ratingInfo, primary, actions, isMobile }: HeroContentProps) => {
+const HeroContent = ({ metaPath, meta, metaItem, preview, placeholder, video, libraryItem, ratingInfo, primary, actions, isMobile, children }: HeroContentProps) => {
     const { t } = useTranslation();
     const { share } = useMetaLinks(metaItem?.links);
 
-    if (metaPath === null) {
-        return (
-            <DelayedRenderer delay={500}>
-                <Message label={t('ERR_NO_META_SELECTED')} />
-            </DelayedRenderer>
-        );
-    }
+    if (preview === null) {
+        if (metaPath === null) {
+            return (
+                <DelayedRenderer delay={500}>
+                    <Message label={t('ERR_NO_META_SELECTED')} />
+                </DelayedRenderer>
+            );
+        }
 
-    if (meta === null) {
-        return (
-            <Message label={t('ERR_NO_ADDONS_FOR_META')} />
-        );
-    }
+        if (meta === null) {
+            return <Message label={t('ERR_NO_ADDONS_FOR_META')} />;
+        }
 
-    if (meta.content.type === 'Err') {
-        return (
-            <Message label={t('ERR_NO_META_FOUND')} />
-        );
-    }
+        if (meta.content.type === 'Err') {
+            return <Message label={t('ERR_NO_META_FOUND')} />;
+        }
 
-    if (metaItem === null) {
-        return (
-            <Placeholder variant={placeholder} />
-        );
+        return <Placeholder variant={placeholder} />;
     }
 
     return (
-        <Hero key={metaItem.id} metaItem={metaItem} video={video} libraryItem={libraryItem} compact={isMobile}>
+        <Hero key={preview.id} metaItem={preview} video={video} libraryItem={libraryItem} compact={isMobile}>
             <Actions
                 primary={primary}
-                trailerHref={metaItem.trailerStreams[0]?.deepLinks.player ?? null}
-                inLibrary={metaItem.inLibrary}
+                trailerHref={metaItem?.trailerStreams[0]?.deepLinks.player}
+                inLibrary={metaItem?.inLibrary ?? false}
                 onToggleLibrary={actions.toggleLibrary}
-                watched={metaItem.watched}
+                watched={metaItem?.watched}
                 onToggleWatched={actions.toggleWatched}
                 ratingInfo={ratingInfo}
                 shareUrl={share?.href ?? null}
-                toggles={!isMobile}
-            />
+                toggles={!isMobile && metaItem !== null}
+            >
+                {children}
+            </Actions>
         </Hero>
     );
 };
@@ -160,11 +161,24 @@ const Details = () => {
     const rootRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const scrollMemoryRef = useRef<ScrollMemory | null>(null);
-    const details = useDetails({ type, id, videoId });
-    const metaItem = details.metaItem?.content.type === 'Ready' ? details.metaItem.content.content : null;
-    const metaPath = details.selected?.metaPath ?? null;
-    const metaLoading = details.metaItem?.content.type === 'Loading';
-    const streamPath = details.selected?.streamPath ?? null;
+    const online = useOnline();
+    const downloads = useDownloads(true);
+    const saved = id ? downloads.titlesByMetaId.get(id) : undefined;
+    const title = saved && saved.meta.type === type ? saved : null;
+    const offline = !online && title !== null;
+    const episodic = title !== null && hasEpisodes(title);
+    const details = useDetails({ type, id, videoId, offline, guessStream: !episodic });
+    const selected = !offline && details.selected?.metaPath.id === id && details.selected?.metaPath.type === type ? details.selected : null;
+    const metaPath = selected?.metaPath ?? null;
+    const streamPath = selected?.streamPath ?? null;
+    const metaItem = selected && details.metaItem?.content.type === 'Ready' ? details.metaItem.content.content : null;
+    const local = metaItem === null ? title : null;
+    const preview = local ? { ...local.meta, ...local.images, links: [] } : metaItem;
+    const metaLoading = local === null && details.metaItem?.content.type === 'Loading';
+    const selectedId = videoId ?? streamPath?.id;
+    const single = local && !episodic ? local.items[0] : null;
+    const streamDownload = selectedId ? title?.items.find((item) => item.videoId === selectedId) ?? null : single;
+    const resume = title && !selectedId ? getResumeItem(title.items) : streamDownload;
     const video = useMemo(() => {
         return streamPath !== null && metaItem !== null ?
             metaItem.videos.find((video) => video.id === streamPath.id) ?? null
@@ -175,20 +189,32 @@ const Details = () => {
     const canMarkWatched = video !== null && details.libraryItem?.state.video_id === video.id && details.libraryItem.state.duration > 0;
     const [season, setSeason] = useSeason();
     const actions = useDetailsActions(metaItem, details.libraryItem);
-    const primary = usePrimaryAction(metaItem, video, details.libraryItem, details.streams, canMarkWatched, season);
+    const primary = usePrimaryAction(metaItem, video, details.libraryItem, details.streams, canMarkWatched, season, resume);
     const originPath = useMemo(() => getStoredOrigin(), [getStoredOrigin]);
     const leave = useGoBack(originPath);
+    const leaveRemovedTitle = useGoBack(originPath ?? '/downloads');
     const { fromVideos, openEpisode } = useEpisodeNavigation();
-    const online = useOnline();
-    const { add: addDownload, addSeason: addSeasonDownload, canAdd, itemsByVideoId, toggle: toggleDownload } = useDownloads(true);
+    const active = useRouteActive();
+    const previousLocal = useRef<string | null>(null);
+
+    useEffect(() => {
+        if (!active || !downloads.loaded) {
+            return;
+        }
+        if (previousLocal.current === id && !title && !metaItem) {
+            leaveRemovedTitle();
+        }
+        previousLocal.current = local?.meta.id ?? null;
+    }, [active, downloads.loaded, id, title, metaItem, local, leaveRemovedTitle]);
 
     const streamsLoading = streamPath === null && metaPath !== null && type === 'movie' && metaLoading;
-    const videosVisible = streamPath === null && metaPath !== null && !(type === 'movie' && metaLoading);
+    const videosVisible = local ? single === null : streamPath === null && metaPath !== null && !streamsLoading;
+    const streamType = videosVisible ? undefined : streamPath?.type ?? local?.meta.type;
     const [videosMounted, setVideosMounted] = useState(videosVisible);
     if (videosVisible && !videosMounted) {
         setVideosMounted(true);
     }
-    const videosSeason = season ?? metaItem?.videos.find((episode) => episode.id === videoId)?.season ?? null;
+    const videosSeason = season ?? video?.season ?? (local ? resume?.video?.season ?? null : null);
 
     useExternalPlayerCallback({ type, id, videoId }, details);
     useContentGamepadNavigation(contentRef, GAMEPAD_HANDLER_ID);
@@ -196,12 +222,13 @@ const Details = () => {
     const streams = useDirectEpisode(video, videoId, metaItem, details.streams);
 
     const metaTransportUrl = details.metaItem?.addon.transportUrl ?? null;
+    const { add, addSeason } = downloads;
     const onDownload = useCallback((stream: Stream, addon: Addon, season: boolean) => {
         if (metaTransportUrl !== null && metaPath !== null && streamPath !== null) {
-            const add = season ? addSeasonDownload : addDownload;
-            add(stream, { base: addon.transportUrl, path: streamPath }, { base: metaTransportUrl, path: metaPath });
+            const start = season ? addSeason : add;
+            start(stream, { base: addon.transportUrl, path: streamPath }, { base: metaTransportUrl, path: metaPath });
         }
-    }, [addDownload, addSeasonDownload, metaTransportUrl, metaPath, streamPath]);
+    }, [add, addSeason, metaTransportUrl, metaPath, streamPath]);
 
     const onEpisodeSearch = useCallback((season: number, episode: number) => {
         const nextVideoId = encodeURIComponent(`${id}:${season}:${episode}`);
@@ -221,7 +248,7 @@ const Details = () => {
         />
     );
 
-    if (live.loading) {
+    if (live.loading && !local) {
         return (
             <div className={styles['details']}>
                 {navBar}
@@ -250,15 +277,15 @@ const Details = () => {
         <div ref={rootRef} className={styles['details']}>
             {
                 !isMobile ?
-                    <Background src={metaItem?.background} />
+                    <Background src={preview?.background} />
                     :
                     null
             }
             {navBar}
             <div ref={contentRef} className={styles['content']}>
                 {
-                    isMobile && metaItem !== null ?
-                        <MetaHeroArt metaItem={metaItem} video={video} hideSpoilers={profile.settings.hideSpoilers} />
+                    isMobile && preview !== null ?
+                        <MetaHeroArt metaItem={preview} video={video} hideSpoilers={profile.settings.hideSpoilers} />
                         :
                         null
                 }
@@ -267,6 +294,7 @@ const Details = () => {
                         metaPath={metaPath}
                         meta={details.metaItem}
                         metaItem={metaItem}
+                        preview={preview}
                         placeholder={streamPath !== null && type !== 'movie' ? 'episode' : 'hero'}
                         video={video}
                         libraryItem={details.libraryItem}
@@ -274,19 +302,26 @@ const Details = () => {
                         primary={primary}
                         actions={actions}
                         isMobile={isMobile}
-                    />
+                    >
+                        {
+                            title && videosVisible ?
+                                <DownloadControls target={title} actions={downloads} />
+                                :
+                                null
+                        }
+                    </HeroContent>
                 </div>
                 {
-                    streamPath !== null ?
+                    streamType ?
                         <Streams
-                            streams={streams}
+                            streams={offline ? [] : streams}
                             video={video}
-                            type={streamPath.type}
+                            type={streamType}
                             canMarkWatched={canMarkWatched}
-                            downloadItem={streamPath !== null ? itemsByVideoId.get(streamPath.id) ?? null : null}
+                            downloadItem={streamDownload}
                             onEpisodeSearch={onEpisodeSearch}
-                            onDownload={canAdd && online ? onDownload : undefined}
-                            onToggleDownload={toggleDownload}
+                            onDownload={downloads.canAdd && online && !local ? onDownload : undefined}
+                            downloadActions={downloads}
                         />
                         :
                         null
@@ -302,12 +337,12 @@ const Details = () => {
                 {
                     videosMounted ?
                         <Videos
-                            key={metaItem?.id}
+                            key={preview?.id}
                             hidden={!videosVisible}
                             metaItem={metaItem}
                             hideSpoilers={profile.settings.hideSpoilers}
                             openEpisode={openEpisode}
-                            error={details.metaItem?.content.type === 'Err'}
+                            error={!local && details.metaItem?.content.type === 'Err'}
                             libraryItem={details.libraryItem}
                             season={videosSeason}
                             onSeasonSelect={setSeason}
@@ -316,9 +351,9 @@ const Details = () => {
                             onMarkSeasonWatched={actions.markSeasonWatched}
                             onEpisodeSearch={onEpisodeSearch}
                             scrollMemoryRef={scrollMemoryRef}
-                            downloadItems={itemsByVideoId}
-                            canDownload={canAdd}
-                            onToggleDownload={toggleDownload}
+                            title={title}
+                            canDownload={downloads.canAdd}
+                            downloadActions={downloads}
                         />
                         :
                         null

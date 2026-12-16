@@ -16,7 +16,7 @@ import styles from './Hero.less';
 
 type Props = {
     className?: string,
-    metaItem: MetaItemMetaDetails,
+    metaItem: MetaItemPreview,
     video: Video | null,
     libraryItem: LibraryItem | null,
     compact?: boolean,

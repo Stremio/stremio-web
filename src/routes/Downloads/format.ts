@@ -9,6 +9,11 @@ const formatSize = (value: number) => bytes(value, { unitSeparator: ' ', decimal
 const getTotalSize = (titles: DownloadsTitle[]) => titles.reduce((sum, { size }) => sum + size, 0);
 
 const getTransferState = (items: DownloadsItem[]) => {
+    if (items.length === 1) {
+        const { status, progress } = items[0];
+        return status === 'Finished' ? null : { status, progress };
+    }
+
     const pending = items.filter(({ status }) => status !== 'Finished');
     const status = ACTIVE_STATUSES.find((status) => pending.some((item) => item.status === status));
     if (status === undefined) {
@@ -25,7 +30,7 @@ const getResumeItem = (items: DownloadsItem[]) => {
     return finished.find((item) => item.playbackProgress > 0) ?? finished.find((item) => !item.watched) ?? finished[0] ?? null;
 };
 
-const hasEpisodes = (title: DownloadsTitle) => title.items.some(({ video }) => typeof video?.episode === 'number') || title.items.filter(({ video }) => video !== null).length > 1;
+const hasEpisodes = (title: DownloadedTitle) => title.meta.type === 'series' || title.items.some(({ video }) => typeof video?.episode === 'number') || title.items.length > 1;
 
 const getEpisodeCode = ({ season, episode, title }: DownloadVideo) => season !== null && episode !== null ? `S${season}E${episode}` : title;
 
@@ -37,4 +42,11 @@ const decodeName = (name: string) => {
     }
 };
 
-export { formatSize, getTotalSize, getTransferState, getResumeItem, hasEpisodes, getEpisodeCode, decodeName };
+const getDownloadName = (item: DownloadsItem) => {
+    if (item.video && typeof item.video.episode === 'number') {
+        return [getEpisodeCode(item.video), item.video.title].filter(Boolean).join(' · ');
+    }
+    return item.video?.title || decodeName(item.fileName ?? item.videoId ?? item.id);
+};
+
+export { formatSize, getTotalSize, getTransferState, getResumeItem, hasEpisodes, getEpisodeCode, getDownloadName, decodeName };

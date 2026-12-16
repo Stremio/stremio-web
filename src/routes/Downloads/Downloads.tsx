@@ -17,13 +17,11 @@ import type { Variant as ShowcaseVariant } from './Showcase';
 import { formatSize, getTotalSize, hasEpisodes } from './format';
 import styles from './Downloads.less';
 
-type Title = DownloadsTitle & { meta: MetaItemPreview };
-
 type Variant = PlaceholderVariant | ShowcaseVariant;
 
-const isTitle = (title: DownloadsTitle): title is Title => title.meta !== null;
+const isTitle = (title: DownloadsTitle): title is DownloadedTitle => title.meta !== null;
 
-const getKey = ({ meta, ownerProfileId }: Title) => `${ownerProfileId}/${meta.id}`;
+const getKey = ({ meta, ownerProfileId }: DownloadedTitle) => `${ownerProfileId}/${meta.id}`;
 
 const Downloads = () => {
     const { t } = useTranslation();
@@ -31,7 +29,8 @@ const Downloads = () => {
     const profile = useProfile();
     const { userProfiles } = useProfiles();
     const streamingServer = useStreamingServer();
-    const { titles: allTitles, otherTitles, loaded, enabled, unreachable, refresh, retry, remove, toggle } = useDownloads(true, true);
+    const downloads = useDownloads(true, true);
+    const { titles: allTitles, otherTitles, loaded, enabled, unreachable, refresh, retry, remove, toggle } = downloads;
     const [selection, setSelection] = useState<Set<string> | null>(null);
     const selectRef = useRef<HTMLDivElement>(null);
     const cancelRef = useRef<HTMLDivElement>(null);
@@ -41,7 +40,7 @@ const Downloads = () => {
     const titles = useMemo(() => allTitles.filter(isTitle), [allTitles]);
     const files = useMemo(() => allTitles.find((title) => title.meta === null)?.items ?? [], [allTitles]);
     const sections = useMemo(() => {
-        const isOwnedBy = (title: Title, profile: UserProfile) => title.ownerProfileId === profile._id;
+        const isOwnedBy = (title: DownloadedTitle, profile: UserProfile) => title.ownerProfileId === profile._id;
         const others = otherTitles.filter(isTitle);
         return [
             ...userProfiles.map((profile) => ({ profile, titles: others.filter((title) => isOwnedBy(title, profile)) })),
@@ -105,11 +104,7 @@ const Downloads = () => {
         });
     }, []);
 
-    const onPlay = useCallback((href: string) => {
-        window.location.href = href;
-    }, []);
-
-    const onRemoveTitle = useCallback((title: Title) => {
+    const onRemoveTitle = useCallback((title: DownloadedTitle) => {
         const { meta, items } = title;
         items.forEach(({ id }) => remove(id));
         toast.show({
@@ -133,7 +128,7 @@ const Downloads = () => {
         setSelection(null);
     }, [selected, remove, toast, t]);
 
-    const renderTitles = (titles: Title[], withOwner = false) => (
+    const renderTitles = (titles: DownloadedTitle[], ownerName?: string) => (
         <div className={styles['titles']}>
             {
                 titles.map((title) => {
@@ -143,12 +138,11 @@ const Downloads = () => {
                             key={key}
                             id={key}
                             title={title}
-                            href={`#/downloads/${encodeURIComponent(title.meta.id)}${withOwner ? `/${title.ownerProfileId}` : ''}`}
+                            ownerName={ownerName}
                             selecting={selecting}
                             selected={selection?.has(key) ?? false}
-                            onToggle={toggle}
+                            actions={downloads}
                             onToggleSelected={toggleSelected}
-                            onPlay={onPlay}
                             onRemove={onRemoveTitle}
                         />
                     );
@@ -190,7 +184,7 @@ const Downloads = () => {
                         {
                             sections.map(({ profile, titles }) => (
                                 <ProfileSection key={profile?._id ?? ''} profile={profile} titles={titles}>
-                                    {renderTitles(titles, true)}
+                                    {renderTitles(titles, profile?.name ?? t('DOWNLOADS_DELETED_PROFILE'))}
                                 </ProfileSection>
                             ))
                         }

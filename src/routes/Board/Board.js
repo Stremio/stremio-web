@@ -44,12 +44,13 @@ const Board = () => {
         }),
     }), [continueWatchingPreview, downloadedTitles, downloads.itemsByVideoId, online, downloads.canAdd]);
     const downloadsCatalog = React.useMemo(() => ({
-        items: downloadedTitles.map(({ meta, images }) => ({
+        items: downloadedTitles.map(({ meta, images, deepLinks }) => ({
+            id: meta.id,
             type: meta.type,
             name: meta.name,
             poster: images.poster,
             posterShape: 'poster',
-            href: `#/downloads/${encodeURIComponent(meta.id)}`,
+            deepLinks,
         })),
         deepLinks: { library: '#/downloads' },
     }), [downloadedTitles]);

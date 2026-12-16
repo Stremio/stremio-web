@@ -31,7 +31,6 @@ type DownloadsItem = {
 };
 
 type DownloadsTitle = {
-    meta: MetaItemPreview | null,
     ownerProfileId: string | null,
     images: {
         poster: string | null,
@@ -40,8 +39,12 @@ type DownloadsTitle = {
     },
     size: number,
     items: DownloadsItem[],
-    deepLinks: MetaItemDeepLinks | null,
-};
+} & (
+    { meta: MetaItemPreview, deepLinks: MetaItemDeepLinks } |
+    { meta: null, deepLinks: null }
+);
+
+type DownloadedTitle = DownloadsTitle & { meta: MetaItemPreview };
 
 type Downloads = {
     titles: DownloadsTitle[],

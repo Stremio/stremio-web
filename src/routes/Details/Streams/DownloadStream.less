@@ -6,6 +6,13 @@
     play: play;
 }
 
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .stream .description {
     &.file-name {
         display: block;

@@ -12,6 +12,7 @@ import { useProfile } from 'stremio/common';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import useStreamingServer from 'stremio/common/useStreamingServer';
 import { getEpisodeLabel } from 'stremio/common/format';
+import type { DownloadActions } from 'stremio/common/useDownloads';
 import Panel from '../Panel';
 import useEpisodeNavigation from '../useEpisodeNavigation';
 import Placeholder from '../Placeholder';
@@ -32,7 +33,7 @@ type Props = {
     onBack?: () => void,
     onEpisodeSearch?: (season: number, episode: number) => void,
     onDownload?: (stream: Stream, addon: Addon, season: boolean) => void,
-    onToggleDownload?: (item: DownloadsItem) => void,
+    downloadActions?: DownloadActions,
 };
 
 type ReadyStreamsProps = {
@@ -84,7 +85,7 @@ const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched
 
 const ALL_ADDONS_KEY = 'ALL';
 
-const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = null, onBack, onEpisodeSearch, onDownload, onToggleDownload }: Props) => {
+const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = null, onBack, onEpisodeSearch, onDownload, downloadActions }: Props) => {
     const { t } = useTranslation();
     const profile = useProfile();
     const isTouch = useMediaQuery('(hover: none) and (pointer: coarse)');
@@ -197,22 +198,22 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
     return (
         <Panel className={styles['streams']} ariaLabel={t('STREAMS')} header={header} resetKey={effectiveSelectedAddon}>
             {
-                downloadItem !== null && typeof onToggleDownload === 'function' ?
+                downloadItem !== null && downloadActions ?
                     <section className={classNames(styles['group'], styles['downloads'])} aria-label={t('DOWNLOADS')}>
                         <p className={styles['group-label']}>{t('DOWNLOADS')}</p>
-                        <DownloadStream item={downloadItem} onToggle={onToggleDownload} />
+                        <DownloadStream item={downloadItem} actions={downloadActions} />
                     </section>
                     :
                     null
             }
             {
-                streams.length === 0 ?
+                streams.length === 0 && !downloadItem ?
                     <div className={styles['message']}>
                         {episodePicker}
                         <Message label={profile.features.catalogWeights ? t('CONTENT_SETTINGS_NO_STREAMS_HINT') : t('ERR_NO_ADDONS_FOR_STREAMS')} />
                     </div>
                     :
-                    total === 0 && loadingCount === 0 ?
+                    total === 0 && loadingCount === 0 && !downloadItem ?
                         <div className={styles['message']}>
                             {episodePicker}
                             {
@@ -227,7 +228,7 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
                         </div>
                         :
                         total === 0 ?
-                            <Placeholder variant={'streams'} />
+                            !downloadItem && <Placeholder variant={'streams'} />
                             :
                             <div ref={groupsRef} className={styles['groups']}>
                                 <ReadyStreams

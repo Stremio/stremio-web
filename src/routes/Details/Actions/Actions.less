@@ -49,16 +49,9 @@
         &.round {
             width: 3.5rem;
             padding: 0;
-            font-size: 0.9375rem;
 
             .label {
                 display: none;
-            }
-
-            &:global(.armed) {
-                width: auto;
-                min-width: 3.5rem;
-                padding: 0 0.375rem;
             }
         }
 
@@ -106,44 +99,19 @@
 
             &.round {
                 width: 3rem;
-
-                &:global(.armed) {
-                    min-width: 3rem;
-                }
             }
         }
     }
 }
 
 @media @mobile {
-    .actions.row {
-        flex-wrap: nowrap;
-        justify-content: center;
-        gap: 0.75rem;
-
-        .primary {
-            flex: 0 1 auto;
-            min-width: 0;
-            height: 3.5rem;
-
-            .label {
-                flex: 0 1 auto;
-                text-overflow: ellipsis;
-            }
-        }
-
-        .secondary {
-            flex-wrap: nowrap;
-            gap: 0.75rem;
-        }
-    }
-
-    .actions:not(.row) {
+    .actions {
         flex-direction: column;
         align-items: center;
         gap: 0.875rem;
 
         .secondary {
+            max-width: 100%;
             justify-content: center;
             gap: 0.75rem;
         }
