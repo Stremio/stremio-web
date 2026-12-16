@@ -304,8 +304,12 @@ const Details = () => {
                         isMobile={isMobile}
                     >
                         {
-                            title && (videosVisible || !episodic) ?
-                                <Download title={title} actions={downloads} />
+                            !videosVisible && streamDownload ?
+                                <Download
+                                    item={streamDownload}
+                                    titleName={preview?.name ?? streamDownload.video?.title ?? streamDownload.id}
+                                    onRemove={downloads.remove}
+                                />
                                 :
                                 null
                         }
