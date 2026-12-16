@@ -29,8 +29,7 @@ const Downloads = () => {
     const profile = useProfile();
     const { userProfiles } = useProfiles();
     const streamingServer = useStreamingServer();
-    const downloads = useDownloads(true, true);
-    const { titles: allTitles, otherTitles, loaded, enabled, unreachable, refresh, retry, remove, toggle } = downloads;
+    const { titles: allTitles, otherTitles, loaded, enabled, unreachable, refresh, retry, remove, toggle } = useDownloads(true, true);
     const [selection, setSelection] = useState<Set<string> | null>(null);
     const selectRef = useRef<HTMLDivElement>(null);
     const cancelRef = useRef<HTMLDivElement>(null);
@@ -128,7 +127,7 @@ const Downloads = () => {
         setSelection(null);
     }, [selected, remove, toast, t]);
 
-    const renderTitles = (titles: DownloadedTitle[], ownerName?: string) => (
+    const renderTitles = (titles: DownloadedTitle[], own: boolean) => (
         <div className={styles['titles']}>
             {
                 titles.map((title) => {
@@ -138,10 +137,10 @@ const Downloads = () => {
                             key={key}
                             id={key}
                             title={title}
-                            ownerName={ownerName}
+                            own={own}
                             selecting={selecting}
                             selected={selection?.has(key) ?? false}
-                            actions={downloads}
+                            onToggle={toggle}
                             onToggleSelected={toggleSelected}
                             onRemove={onRemoveTitle}
                         />
@@ -178,13 +177,13 @@ const Downloads = () => {
                         {ownEmpty && profile.features.downloads ? <Showcase variant={'empty'} band={true} /> : null}
                         {
                             titles.length > 0 ?
-                                renderTitles(titles)
+                                renderTitles(titles, true)
                                 : null
                         }
                         {
                             sections.map(({ profile, titles }) => (
                                 <ProfileSection key={profile?._id ?? ''} profile={profile} titles={titles}>
-                                    {renderTitles(titles, profile?.name ?? t('DOWNLOADS_DELETED_PROFILE'))}
+                                    {renderTitles(titles, false)}
                                 </ProfileSection>
                             ))
                         }

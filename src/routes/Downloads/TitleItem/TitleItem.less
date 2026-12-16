@@ -1,7 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
-@import (reference) '~stremio/common/content-variables.less';
 
 :import('~stremio/components/MetaItem/styles.less') {
     poster-image: poster-image;
@@ -60,31 +59,6 @@
             width: 0.9rem;
             height: 0.9rem;
             color: var(--foreground-color-primary);
-        }
-    }
-}
-
-.files {
-    width: 30rem;
-    max-width: 100%;
-
-    .file {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.625rem 0;
-        color: var(--foreground-color-primary);
-
-        .info {
-            flex: 1;
-            min-width: 0;
-            overflow-wrap: anywhere;
-        }
-
-        .size {
-            margin-top: 0.25rem;
-            font-size: 0.875rem;
-            color: @text-tertiary;
         }
     }
 }

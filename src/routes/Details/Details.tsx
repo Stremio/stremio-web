@@ -13,7 +13,6 @@ import useMediaQuery from 'stremio/common/useMediaQuery';
 import useDownloads from 'stremio/common/useDownloads';
 import useOnline from 'stremio/common/useOnline';
 import { useRouteActive } from 'stremio/common/useRouteFocused';
-import DownloadControls from 'stremio/routes/Downloads/DownloadControls';
 import { getResumeItem, hasEpisodes } from 'stremio/routes/Downloads/format';
 import screenSizes from 'stremio/common/screen-sizes.less';
 import useDetails from './useDetails';
@@ -31,6 +30,7 @@ import HeroArt from './HeroArt';
 import Hero from './Hero';
 import Actions from './Actions';
 import type { PrimaryAction } from './Actions';
+import Download from './Actions/Download';
 import Toolbar from './Actions/Toolbar';
 import Videos from './Videos';
 import type { ScrollMemory } from './Videos';
@@ -304,8 +304,8 @@ const Details = () => {
                         isMobile={isMobile}
                     >
                         {
-                            title && videosVisible ?
-                                <DownloadControls target={title} actions={downloads} />
+                            title && (videosVisible || !episodic) ?
+                                <Download title={title} actions={downloads} />
                                 :
                                 null
                         }

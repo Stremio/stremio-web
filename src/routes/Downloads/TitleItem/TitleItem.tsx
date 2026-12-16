@@ -1,40 +1,36 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useCallback, useMemo, useState } from 'react';
-import { flushSync } from 'react-dom';
+import React, { useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { toPath } from 'stremio-router';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
 import MetaItem from 'stremio/components/MetaItem';
-import ModalDialog from 'stremio/components/ModalDialog';
 import DownloadState from 'stremio/components/DownloadState';
-import type { DownloadActions } from 'stremio/common/useDownloads';
 import useMediaQuery from 'stremio/common/useMediaQuery';
+import useOnline from 'stremio/common/useOnline';
 import screenSizes from 'stremio/common/screen-sizes.less';
-import DownloadControls from '../DownloadControls';
-import { formatSize, getDownloadName, getResumeItem, getTransferState, hasEpisodes } from '../format';
+import { formatSize, getResumeItem, getTransferState, hasEpisodes } from '../format';
 import styles from './TitleItem.less';
 
 type Props = {
     id: string,
     title: DownloadedTitle,
-    ownerName?: string,
+    own: boolean,
     selecting: boolean,
     selected: boolean,
-    actions: DownloadActions,
+    onToggle: (item: DownloadsItem) => void,
     onToggleSelected: (id: string) => void,
     onRemove: (title: DownloadedTitle) => void,
 };
 
-const TitleItem = ({ id, title, ownerName, selecting, selected, actions, onToggleSelected, onRemove }: Props) => {
+const TitleItem = ({ id, title, own, selecting, selected, onToggle, onToggleSelected, onRemove }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const [trigger, setTrigger] = useState<HTMLElement | null>(null);
+    const online = useOnline();
     const { meta, items, images, size } = title;
     const state = useMemo(() => getTransferState(items), [items]);
-    const own = ownerName === undefined;
     const resume = useMemo(() => own ? getResumeItem(items) : null, [own, items]);
     const pending = !items.some((item) => item.status === 'Finished');
     const watched = own && items.every((item) => item.watched);
@@ -63,23 +59,16 @@ const TitleItem = ({ id, title, ownerName, selecting, selected, actions, onToggl
         ];
     }, [resume, meta.name, t]);
 
-    const onClick = useCallback((event: React.MouseEvent<HTMLElement>) => {
+    const onClick = useCallback((event: React.MouseEvent) => {
         if (selecting) {
             event.preventDefault();
             onToggleSelected(id);
-        } else if (!own) {
-            setTrigger(event.currentTarget);
         }
-    }, [selecting, onToggleSelected, id, own]);
-
-    const closeManager = useCallback(() => {
-        flushSync(() => setTrigger(null));
-        trigger?.focus();
-    }, [trigger]);
+    }, [selecting, onToggleSelected, id]);
 
     const onStateClick = useCallback(() => {
-        items.filter((item) => item.status === state?.status).forEach(actions.toggle);
-    }, [items, state, actions.toggle]);
+        items.filter((item) => item.status === state?.status).forEach(onToggle);
+    }, [items, state, onToggle]);
 
     const onPlayClick = useCallback(() => {
         if (resume?.deepLinks) {
@@ -106,45 +95,23 @@ const TitleItem = ({ id, title, ownerName, selecting, selected, actions, onToggl
             null;
 
     return (
-        <>
-            <MetaItem
-                className={classNames(styles['title-item'], { [styles['pending']]: pending, [styles['selected']]: selected })}
-                type={meta.type}
-                name={meta.name}
-                caption={caption}
-                poster={{ src: images.poster, shape: 'poster', overlay }}
-                progress={selecting ? 0 : resume?.playbackProgress ?? 0}
-                watched={!selecting && watched}
-                deepLinks={own && !selecting ? title.deepLinks : undefined}
-                role={own && !selecting ? undefined : 'button'}
-                aria-pressed={selecting ? selected : undefined}
-                options={selecting ? [] : options}
-                actionMenu={true}
-                optionOnSelect={optionOnSelect}
-                onPlayClick={!selecting && resume !== null ? onPlayClick : undefined}
-                onClick={onClick}
-            />
-            {
-                trigger && !own ?
-                    <ModalDialog title={`${ownerName} · ${meta.name}`} autoFocus={true} onCloseRequest={closeManager}>
-                        <div className={styles['files']}>
-                            {
-                                items.map((item) => (
-                                    <div key={item.id} className={styles['file']} data-download-item={item.id}>
-                                        <div className={styles['info']}>
-                                            <div>{getDownloadName(item)}</div>
-                                            <div className={styles['size']}>{item.error ?? formatSize(item.total)}</div>
-                                        </div>
-                                        <DownloadControls target={item} actions={actions} />
-                                    </div>
-                                ))
-                            }
-                        </div>
-                    </ModalDialog>
-                    :
-                    null
-            }
-        </>
+        <MetaItem
+            className={classNames(styles['title-item'], { [styles['pending']]: pending, [styles['selected']]: selected })}
+            type={meta.type}
+            name={meta.name}
+            caption={caption}
+            poster={{ src: images.poster, shape: 'poster', overlay }}
+            progress={selecting ? 0 : resume?.playbackProgress ?? 0}
+            watched={!selecting && watched}
+            deepLinks={(own || online) && !selecting ? title.deepLinks : undefined}
+            role={selecting ? 'button' : undefined}
+            aria-pressed={selecting ? selected : undefined}
+            options={selecting ? [] : options}
+            actionMenu={true}
+            optionOnSelect={optionOnSelect}
+            onPlayClick={!selecting && resume !== null ? onPlayClick : undefined}
+            onClick={onClick}
+        />
     );
 };
 

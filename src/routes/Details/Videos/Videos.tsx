@@ -13,7 +13,6 @@ import { DATE_FORMAT, getMinutesLeft, parseDate } from 'stremio/common/format';
 import Search from './Search';
 import useOnline from 'stremio/common/useOnline';
 import type { DownloadActions } from 'stremio/common/useDownloads';
-import DownloadControls from 'stremio/routes/Downloads/DownloadControls';
 import { decodeName } from 'stremio/routes/Downloads/format';
 import SeasonPicker from 'stremio/components/SeasonPicker';
 import VideoRow from 'stremio/components/Video';
@@ -182,7 +181,7 @@ const Videos = ({
                 {
                     filteredVideos.map(({ video, releasedLabel }) => (
                         <VideoRow
-                            key={video.download?.id ?? video.id}
+                            key={video.deepLinks ? video.id : video.download?.id}
                             video={video}
                             releasedLabel={releasedLabel}
                             hideSpoilers={hideSpoilers}
@@ -193,16 +192,11 @@ const Videos = ({
                             download={video.download}
                             dimmed={!online && canDownload && !video.download}
                             onSelect={onSelectVideo}
+                            onToggleDownload={downloadActions.toggle}
+                            onRemoveDownload={downloadActions.remove}
                             onMarkVideoWatched={onMarkVideoWatched}
                             onMarkSeasonWatched={onMarkSeasonWatched}
-                        >
-                            {
-                                video.download ?
-                                    <DownloadControls target={video.download} actions={downloadActions} />
-                                    :
-                                    null
-                            }
-                        </VideoRow>
+                        />
                     ))
                 }
             </div>

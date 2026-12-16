@@ -60,7 +60,6 @@ const Actions = ({ className, primary, trailerHref = null, inLibrary, onToggleLi
             {
                 hasSecondary ?
                     <div className={styles['secondary']}>
-                        {children}
                         {
                             typeof trailerHref === 'string' ?
                                 <Button className={styles['button']} title={t('TRAILER')} aria-label={t('TRAILER')} href={trailerHref}>
@@ -93,6 +92,7 @@ const Actions = ({ className, primary, trailerHref = null, inLibrary, onToggleLi
                                 :
                                 null
                         }
+                        {children}
                     </div>
                     :
                     null

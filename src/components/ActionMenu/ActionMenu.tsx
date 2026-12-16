@@ -189,7 +189,7 @@ const ActionMenu = ({ className, title, tabIndex, options, children, onOpen, onC
                                     } as const;
 
                                     return option.confirm !== undefined ?
-                                        <ConfirmButton key={option.value} {...props} component={'button'} confirm={option.confirm.label} question={option.confirm.question} onConfirm={optionOnClick} />
+                                        <ConfirmButton key={option.value} {...props} title={undefined} component={'button'} confirm={option.confirm.label} question={option.confirm.question} onConfirm={optionOnClick} />
                                         :
                                         <button key={option.value} {...props} onClick={optionOnClick} />;
                                 })}

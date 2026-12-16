@@ -42,11 +42,4 @@ const decodeName = (name: string) => {
     }
 };
 
-const getDownloadName = (item: DownloadsItem) => {
-    if (item.video && typeof item.video.episode === 'number') {
-        return [getEpisodeCode(item.video), item.video.title].filter(Boolean).join(' · ');
-    }
-    return item.video?.title || decodeName(item.fileName ?? item.videoId ?? item.id);
-};
-
-export { formatSize, getTotalSize, getTransferState, getResumeItem, hasEpisodes, getEpisodeCode, getDownloadName, decodeName };
+export { formatSize, getTotalSize, getTransferState, getResumeItem, hasEpisodes, getEpisodeCode, decodeName };

@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
-import { Tooltip } from 'stremio/common/Tooltips';
 import Button from 'stremio/components/Button';
 import styles from './ConfirmButton.less';
 
@@ -13,7 +12,6 @@ type Props = Omit<React.ComponentProps<typeof Button>, 'onClick' | 'ref'> & {
     component?: React.ElementType,
     confirm: string,
     question: string,
-    tooltip?: string,
     onConfirm: (event: React.MouseEvent<HTMLElement>) => void,
 };
 
@@ -23,7 +21,7 @@ type ButtonKeyboardEvent = React.KeyboardEvent & {
     },
 };
 
-const ConfirmButton = ({ component: Component = Button, className, disabled, confirm, question, tooltip, children, onConfirm, ...props }: Props) => {
+const ConfirmButton = ({ component: Component = Button, className, disabled, confirm, question, children, onConfirm, ...props }: Props) => {
     const ref = useRef<HTMLElement>(null);
     const [pressedAt, setPressedAt] = useState<number | null>(null);
     const armed = pressedAt !== null;
@@ -94,7 +92,6 @@ const ConfirmButton = ({ component: Component = Button, className, disabled, con
                 onMouseLeave={disarm}
                 onBlur={disarm}
             >
-                {tooltip !== undefined ? <Tooltip label={tooltip} position={'top'} /> : null}
                 <span className={styles['content']}>
                     <span className={styles['rest']}>{children}</span>
                     <span className={styles['confirm']}>{confirm}</span>

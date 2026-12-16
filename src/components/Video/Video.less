@@ -9,14 +9,7 @@
     flex: none;
     overflow: visible;
 
-    &[data-download-item] {
-        display: flex;
-        align-items: center;
-    }
-
     .video {
-        flex: 1;
-        min-width: 0;
         display: grid;
         grid-template-columns: @thumbnail-width minmax(0, 1fr);
         grid-auto-flow: column;
@@ -228,12 +221,5 @@
             width: 1.375rem;
             height: 1.375rem;
         }
-    }
-}
-
-@media @phone {
-    .row[data-download-item] .video {
-        grid-template-columns: 5.75rem minmax(0, 1fr);
-        gap: 0.625rem;
     }
 }
