@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CONSTANTS, getKeyboardShortcutKey, languages, useFileDropListener, useInterval, useShortcut, useTimeout, useToast } from 'stremio/common';
+import useGrowingSubtitles from './useGrowingSubtitles';
 import {
     getSubtitleDelayStepMultiplier,
     snapSubtitleDelay,
@@ -406,9 +407,33 @@ const useSubtitles = ({
         rememberTrack(track, true);
     }, [disableSubtitles, rememberTrack, setSubtitlesTrack]);
 
+    // Loads the selected add-on subtitles again, for add-ons that first serve a placeholder or a partial file.
+    const silentReloadId = useRef<string | null>(null);
+    const reloadExtraTrack = useCallback(() => {
+        if (!selectedExtraTrack) {
+            return;
+        }
+
+        silentReloadId.current = selectedExtraTrack.id;
+        setExtraSubtitlesTrack(null);
+        setExtraSubtitlesTrack(selectedExtraTrack.id);
+        setSubtitlesDelay(getDelay(manualDelayRef.current, selectedExtraTrack));
+    }, [selectedExtraTrack, setExtraSubtitlesTrack, setSubtitlesDelay]);
+
+    const reloadExtraTrackFromSource = useGrowingSubtitles({
+        trackId: selectedExtraTrack?.id ?? null,
+        url: typeof selectedExtraTrack?.url === 'string' ? selectedExtraTrack.url : null,
+        onReload: reloadExtraTrack,
+    });
+
     const selectExtraTrack = useCallback((track: SubtitleTrack | null) => {
         if (!track) {
             disableSubtitles();
+            return;
+        }
+
+        if (track.id === videoRef.current.state.selectedExtraSubtitlesTrackId) {
+            reloadExtraTrackFromSource();
             return;
         }
 
@@ -417,7 +442,7 @@ const useSubtitles = ({
         setExtraSubtitlesTrack(track.id);
         setSubtitlesDelay(getDelay(manualDelayRef.current, track));
         rememberTrack(track, false);
-    }, [disableSubtitles, rememberTrack, setExtraSubtitlesTrack, setSubtitlesDelay]);
+    }, [disableSubtitles, rememberTrack, reloadExtraTrackFromSource, setExtraSubtitlesTrack, setSubtitlesDelay]);
 
     const changeDelay = useCallback((delay: number) => {
         manualDelayRef.current = delay;
@@ -725,6 +750,10 @@ const useSubtitles = ({
 
         const onExtraSubtitlesTrackLoaded = (track: SubtitleTrack) => {
             setLoadingExtraSubtitleId((id) => id === track.id ? null : id);
+            if (silentReloadId.current === track.id) {
+                silentReloadId.current = null;
+                return;
+            }
             if (autoSyncSelectedId.current === track.id) {
                 autoSyncSelectedId.current = null;
                 return;
