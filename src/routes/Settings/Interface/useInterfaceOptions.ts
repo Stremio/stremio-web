@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import themes, { isChristmasThemeAvailable, listThemes } from 'stremio/themes';
+import themes, { getActiveSeasonalTheme, listThemes } from 'stremio/themes';
 import useNow from 'stremio/common/useNow';
 import { useCore } from 'stremio/core';
 import { interfaceLanguages, useLanguageSorting } from 'stremio/common';
@@ -44,7 +44,7 @@ const useInterfaceOptions = (profile: Profile) => {
     const now = useNow(true, 60000);
     const { interfaceThemes, showInterfaceThemes } = useMemo(() => {
         const date = new Date(now);
-        const christmasAvailable = isChristmasThemeAvailable(date);
+        const activeSeasonal = getActiveSeasonalTheme(date);
         const { interfaceTheme } = profile.settings;
         const selectedId = profile.hasPremium || interfaceTheme === themes.default ? interfaceTheme : null;
         const available = listThemes(selectedId ?? themes.default, date);
@@ -56,10 +56,9 @@ const useInterfaceOptions = (profile: Profile) => {
                 badgeIcon: seasonal ? 'calendar' : undefined,
             }));
 
-        const christmas = christmasAvailable && available.find(({ manifest }) => manifest.id === 'christmas');
-        if (christmas) {
+        if (activeSeasonal) {
             options.unshift({
-                label: `${t('THEME_DEFAULT')} (${christmas.manifest.name})`,
+                label: `${t('THEME_DEFAULT')} (${activeSeasonal.manifest.name})`,
                 value: AUTOMATIC_THEME,
                 badgeIcon: 'calendar',
             });
@@ -79,10 +78,10 @@ const useInterfaceOptions = (profile: Profile) => {
         };
 
         return {
-            showInterfaceThemes: profile.hasPremium || christmasAvailable,
+            showInterfaceThemes: profile.hasPremium || Boolean(activeSeasonal),
             interfaceThemes: {
                 options,
-                value: selectedId ?? (christmasAvailable ? AUTOMATIC_THEME : themes.default),
+                value: selectedId ?? (activeSeasonal ? AUTOMATIC_THEME : themes.default),
                 onSelect,
             },
         };
