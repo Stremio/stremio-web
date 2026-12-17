@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 480">
+    <defs>
+        <path id="star" d="M0-5Q.5-.5 3.5 0 .5.5 0 5-.5.5-3.5 0-.5-.5 0-5" fill="#ffdc99"/>
+        <path id="flake" d="M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5M-2.5-7 0-5 2.5-7M-2.5 7 0 5 2.5 7M-7-1.5-4.3-2.5-4.6-5.8M7-1.5 4.3-2.5 4.6-5.8M-7 1.5-4.3 2.5-4.6 5.8M7 1.5 4.3 2.5 4.6 5.8" fill="none" stroke="#dcfff2" stroke-linecap="round"/>
+        <g id="dust" fill="#defff5">
+            <circle cx="17" cy="33" r=".9"/><circle cx="99" cy="69" r="1.6"/>
+            <circle cx="63" cy="84" r=".7"/><circle cx="45" cy="169" r="1.2"/>
+            <circle cx="158" cy="11" r="1.2"/><circle cx="136" cy="137" r=".8"/>
+            <circle cx="205" cy="103" r="1.5"/><circle cx="181" cy="190" r="1"/>
+            <circle cx="218" cy="57" r=".7"/><circle cx="279" cy="34" r=".9"/>
+            <circle cx="252" cy="182" r="1.7"/><circle cx="303" cy="127" r=".7"/>
+        </g>
+    </defs>
+    <g opacity=".16">
+        <use xlink:href="#dust"/>
+        <use xlink:href="#dust" transform="translate(639 228) rotate(180)"/>
+        <use xlink:href="#dust" transform="translate(320 266) scale(-1 1)"/>
+        <use xlink:href="#dust" transform="translate(338 227)"/>
+    </g>
+    <g opacity=".22">
+        <use xlink:href="#star" x="62" y="238"/>
+        <use xlink:href="#star" transform="translate(469 81) scale(.7)"/>
+        <use xlink:href="#star" transform="translate(264 427) scale(.55)"/>
+    </g>
+    <g opacity=".10">
+        <use xlink:href="#flake" x="532" y="365"/>
+        <use xlink:href="#flake" transform="translate(259 138) scale(.77)"/>
+    </g>
+</svg>
