@@ -1,13 +1,10 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 import React, { memo } from 'react';
-import { useLocation } from 'react-router';
 import classnames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { default as Icon } from '@stremio/stremio-icons/react';
-import { useGoBack, useNavigateWithOrigin } from 'stremio-router';
-import useMediaQuery from 'stremio/common/useMediaQuery';
-import screenSizes from 'stremio/common/screen-sizes.less';
+import useDetailsBack from 'stremio/common/useDetailsBack';
 import Button from 'stremio/components/Button';
 import styles from './FloatingNavBar.less';
 
@@ -19,12 +16,7 @@ type Props = {
 
 const LogoPill = memo(({ backButton }: Props) => {
     const { t } = useTranslation();
-    const location = useLocation();
-    const { getStoredOrigin } = useNavigateWithOrigin();
-    const isMobile = useMediaQuery(`(max-width: ${screenSizes.xxsmall})`);
-    const fromVideos = Boolean((location.state as { fromVideos?: unknown } | null)?.fromVideos);
-    const originPath = backButton && !(isMobile && fromVideos) ? getStoredOrigin() : undefined;
-    const onBack = useGoBack(originPath);
+    const { onBack } = useDetailsBack(Boolean(backButton));
 
     if (backButton) {
         return (

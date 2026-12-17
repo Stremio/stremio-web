@@ -3,12 +3,12 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useGoBack, useNavigateWithOrigin } from 'stremio-router';
 import { HorizontalNavBar } from 'stremio/components/NavBar';
 import DelayedRenderer from 'stremio/components/DelayedRenderer';
 import { useContentGamepadNavigation } from 'stremio/services/GamepadNavigation';
 import { useProfile, withCoreSuspender } from 'stremio/common';
 import { hidesSpoiler } from 'stremio/common/format';
+import useDetailsBack from 'stremio/common/useDetailsBack';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import screenSizes from 'stremio/common/screen-sizes.less';
 import useDetails from './useDetails';
@@ -151,7 +151,6 @@ const Details = () => {
     const { type, id, videoId } = useParams();
     const location = useLocation();
     const navigate = useNavigate();
-    const { getStoredOrigin } = useNavigateWithOrigin();
     const { t } = useTranslation();
     const isMobile = useIsMobile();
     const profile = useProfile();
@@ -174,9 +173,8 @@ const Details = () => {
     const [season, setSeason] = useSeason();
     const actions = useDetailsActions(metaItem, details.libraryItem);
     const primary = usePrimaryAction(metaItem, video, details.libraryItem, details.streams, canMarkWatched, season);
-    const originPath = useMemo(() => getStoredOrigin(), [getStoredOrigin]);
-    const leave = useGoBack(originPath);
-    const { fromVideos, openEpisode } = useEpisodeNavigation();
+    const back = useDetailsBack();
+    const { openEpisode } = useEpisodeNavigation();
 
     const streamsLoading = streamPath === null && metaPath !== null && type === 'movie' && metaLoading;
     const videosVisible = streamPath === null && metaPath !== null && !(type === 'movie' && metaLoading);
@@ -204,8 +202,8 @@ const Details = () => {
             backButton={true}
             fullscreenButton={true}
             navMenu={true}
-            originPath={fromVideos ? undefined : originPath}
-            onBackButtonClick={isMobile ? undefined : leave}
+            originPath={back.originPath}
+            onBackButtonClick={back.onBack}
         />
     );
 
