@@ -2,9 +2,11 @@
 
 require('spatial-navigation-polyfill');
 const React = require('react');
+const PropTypes = require('prop-types');
 const { useTranslation } = require('react-i18next');
 const { useNavigate, useLocation, createPath } = require('react-router');
-const { applyTheme } = require('stremio/themes');
+const { applyTheme, resolveThemeId } = require('stremio/themes');
+const { default: useNow } = require('stremio/common/useNow');
 const { useCore } = require('stremio/core');
 const { Routes, useGoBack } = require('stremio-router');
 const { Chromecast, ServicesProvider, GamepadProvider } = require('stremio/services');
@@ -21,6 +23,26 @@ const styles = require('./styles');
 
 const ProtectedRoutes = withCoreSuspender(Routes);
 const NAVIGATE_TABS_ROUTES = ['/', '/discover', '/library', '/calendar', '/addons', '/settings'];
+
+const ThemeSync = React.memo(({ interfaceTheme, hasPremium }) => {
+    const now = useNow(true, 60000);
+    const appliedTheme = React.useRef();
+
+    React.useEffect(() => {
+        const date = new Date(now);
+        const id = resolveThemeId(interfaceTheme, hasPremium, date);
+        if (id === appliedTheme.current) return;
+        applyTheme(id, date);
+        appliedTheme.current = id;
+    }, [interfaceTheme, hasPremium, now]);
+
+    return null;
+});
+
+ThemeSync.propTypes = {
+    interfaceTheme: PropTypes.string,
+    hasPremium: PropTypes.bool.isRequired,
+};
 
 const App = () => {
     const core = useCore();
@@ -104,10 +126,6 @@ const App = () => {
             services.chromecast.off('stateChanged', onChromecastStateChange);
         };
     }, [services]);
-
-    React.useEffect(() => {
-        applyTheme(profile.hasPremium ? profile.settings?.interfaceTheme : undefined);
-    }, [profile.hasPremium, profile.settings?.interfaceTheme]);
 
     React.useEffect(() => {
         if (typeof profile.settings?.interfaceLanguage === 'string') {
@@ -197,6 +215,7 @@ const App = () => {
                                     {
                                         gamepadModalOpen && <GamepadModal onClose={closeGamepadModal}/>
                                     }
+                                    <ThemeSync interfaceTheme={profile.settings?.interfaceTheme} hasPremium={profile.hasPremium} />
                                     <SearchParamsHandler />
                                     <DeepLinkHandler />
                                     <ShellOpenHandler />
