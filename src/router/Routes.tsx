@@ -51,6 +51,7 @@ const Routes = () => {
     const navigationType = useNavigationType();
     const profile = useProfile();
     const previousAuthRef = React.useRef(profile.auth);
+    const activeTransitionRef = React.useRef<ViewTransition | null>(null);
     const [views, setViews] = React.useState<(CachedView | null)[]>(() => getNextViews([], location));
 
     /**
@@ -84,7 +85,15 @@ const Routes = () => {
             typeof document.startViewTransition === 'function' &&
             !window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ) {
-            document.startViewTransition(() => flushSync(updateViews));
+            document.documentElement.dataset.viewTransition = '';
+            const transition = document.startViewTransition(() => flushSync(updateViews));
+            activeTransitionRef.current = transition;
+            transition.finished.finally(() => {
+                if (activeTransitionRef.current === transition) {
+                    activeTransitionRef.current = null;
+                    delete document.documentElement.dataset.viewTransition;
+                }
+            });
         } else {
             updateViews();
         }

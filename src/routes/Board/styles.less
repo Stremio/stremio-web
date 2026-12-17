@@ -162,7 +162,7 @@
 
         .board-content-container.with-spotlight {
             &::after {
-                display: none;
+                clip-path: inset(0 0 calc(100% - 5.25rem - var(--safe-area-inset-top)) 0);
             }
 
             .nav-content-container {

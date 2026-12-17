@@ -51,8 +51,11 @@
     padding: 0 calc(1.5rem + var(--safe-area-inset-right)) 0 calc(1.5rem + var(--safe-area-inset-left));
     pointer-events: none;
     overflow: visible;
-    view-transition-name: floating-nav;
     transition: opacity 0.25s ease-out, visibility 0.25s;
+}
+
+:global(html[data-view-transition]) .floating-nav {
+    view-transition-name: floating-nav;
 }
 
 :global(html[data-seasonal]) .floating-nav {
