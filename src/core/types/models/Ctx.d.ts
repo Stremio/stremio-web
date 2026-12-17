@@ -32,7 +32,7 @@ type Settings = {
     videoMode: string | null,
     escExitFullscreen: boolean,
     interfaceLanguage: string,
-    interfaceTheme: string,
+    interfaceTheme: string | null,
     interfaceScale: number,
     quitOnClose: boolean,
     hideSpoilers: boolean,

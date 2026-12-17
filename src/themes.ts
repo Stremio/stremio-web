@@ -8,8 +8,16 @@ export const listThemes: (selectedId?: string, date?: Date) => ThemeOption[] = t
 const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 const defaultIcon = favicon?.href;
 
-export const applyTheme = (id?: string) => {
-    const theme = listThemes(id).find(({ manifest }) => manifest.id === id);
+export const isChristmasThemeAvailable = (date: Date) =>
+    listThemes(themes.default, date).some(({ manifest }) => manifest.id === 'christmas');
+
+export const resolveThemeId = (selectedId: string | null, hasPremium: boolean, date: Date) => {
+    if (selectedId && (hasPremium || selectedId === themes.default)) return selectedId;
+    return isChristmasThemeAvailable(date) ? 'christmas' : themes.default;
+};
+
+export const applyTheme = (id?: string, date?: Date) => {
+    const theme = listThemes(id, date).find(({ manifest }) => manifest.id === id);
     const activeId = theme?.manifest.id ?? themes.default;
     const root = document.documentElement;
 
