@@ -30,11 +30,11 @@ importers:
         specifier: 5.2.0
         version: 5.2.0
       '@stremio/stremio-core-web':
-        specifier: 0.70.1
-        version: 0.70.1
+        specifier: 0.71.2
+        version: 0.71.2
       '@stremio/stremio-icons':
-        specifier: 5.19.0
-        version: 5.19.0
+        specifier: 5.21.0
+        version: 5.21.0
       '@stremio/stremio-video':
         specifier: 0.4.0
         version: 0.4.0
@@ -1499,11 +1499,11 @@ packages:
   '@stremio/stremio-colors@5.2.0':
     resolution: {integrity: sha512-dYlPgu9W/H7c9s1zmW5tiDnRenaUa4Hg1QCyOg1lhOcgSfM/bVTi5nnqX+IfvGTTUNA0zgzh8hI3o3miwnZxTg==}
 
-  '@stremio/stremio-core-web@0.70.1':
-    resolution: {integrity: sha512-rqObGBLKq4VVVNPiCE320SKuY3hOtdwZSavBoS5pSCdvkWTxEulWHPSj+/potCA8Lhf4u4s4lw75JxXLJV0PAQ==}
+  '@stremio/stremio-core-web@0.71.2':
+    resolution: {integrity: sha512-216lnWZmMyiDWNschW4s4qe8wRy/27FS3S0bXgT2oHg4w0gPXeZbcSKf982LXsMm5RG6PEAXtjdUyG5ekdx0TQ==}
 
-  '@stremio/stremio-icons@5.19.0':
-    resolution: {integrity: sha512-ZTatEkRXuzHofl/l+49aKlDtvj/2DgPKqXLTszvWJvh2p0KTmqCh+124GJ4TJzGaKMGrRmAfNVOAVhu5Ck1Ykg==}
+  '@stremio/stremio-icons@5.21.0':
+    resolution: {integrity: sha512-fWVi86EIkIVC10OWUzLx64X5jpE7OvVSScALCiFJJ2MdD6W3ujr/ifuYajyKPSIYyPMo4QN5A0b59XCHvTv3Gg==}
 
   '@stremio/stremio-video@0.4.0':
     resolution: {integrity: sha512-IimVAHXUqFOyO0SNWjPHPenKi5f11zrf5nEOWkbXAx7Nt1lKdaxSJOSd55/sGYNETqQjUFQ6rFKXuNvHBsKKgw==}
@@ -4591,7 +4591,7 @@ packages:
     engines: {node: '>= 0.4'}
 
   stremio-translations@https://codeload.github.com/Stremio/stremio-translations/tar.gz/1f5e85ab1cb777768d0be75aa38f5004cb9a5d91:
-    resolution: {gitHosted: true, integrity: sha512-/xxDMz1/buV6I79cmOphpPIJQFaEOtLtycpmowWNSsjQto8KJdbgucNB1Qw5rQhKPW8TL/gTM3DevRMr3RwoLg==, tarball: https://codeload.github.com/Stremio/stremio-translations/tar.gz/1f5e85ab1cb777768d0be75aa38f5004cb9a5d91}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/Stremio/stremio-translations/tar.gz/1f5e85ab1cb777768d0be75aa38f5004cb9a5d91}
     version: 1.65.0
 
   string-length@4.0.2:
@@ -6679,11 +6679,11 @@ snapshots:
 
   '@stremio/stremio-colors@5.2.0': {}
 
-  '@stremio/stremio-core-web@0.70.1':
+  '@stremio/stremio-core-web@0.71.2':
     dependencies:
       '@babel/runtime': 7.24.1
 
-  '@stremio/stremio-icons@5.19.0': {}
+  '@stremio/stremio-icons@5.21.0': {}
 
   '@stremio/stremio-video@0.4.0':
     dependencies:

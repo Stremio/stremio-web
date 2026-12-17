@@ -1,6 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/content-variables.less';
 
 :import('~stremio/components/Popup/styles.less') {
     popup-menu-container: menu-container;
@@ -18,6 +19,10 @@
     position: relative;
     padding: 1rem;
     overflow: visible;
+
+    &.dimmed {
+        opacity: 0.35;
+    }
 
     &:global(.hovered), &:focus-within, &:global(.active), &:global(.selected) {
         outline-style: none;
@@ -149,6 +154,17 @@
             top: 0;
             left: 0;
             margin: 0.5rem;
+        }
+
+        .downloaded-icon-layer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            margin: 0.5rem;
+
+            &.below-new-videos {
+                top: 2.25rem;
+            }
         }
 
         .poster-image-layer {
@@ -364,6 +380,35 @@
             &:only-child {
                 padding: 0 0.5rem;
             }
+        }
+
+        &.has-caption {
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: center;
+            gap: 0.2rem;
+
+            .title-label {
+                flex: none;
+                padding: 0 1.5rem;
+                display: block;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+
+        .caption-label {
+            padding: 0 1.5rem;
+            font-size: 0.8125rem;
+            line-height: 1.125rem;
+            font-weight: 500;
+            text-align: center;
+            color: @text-tertiary;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
     }
 

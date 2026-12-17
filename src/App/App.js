@@ -124,7 +124,9 @@ const App = () => {
     }, [profile.settings, i18n, shell]);
 
     React.useEffect(() => {
-        const onWindowFocus = () => {
+        const syncWithAPI = () => {
+            if (!navigator.onLine) return;
+
             core.transport.dispatch({
                 action: 'Ctx',
                 args: {
@@ -171,11 +173,13 @@ const App = () => {
             });
         }
 
-        onWindowFocus();
-        window.addEventListener('focus', onWindowFocus);
+        syncWithAPI();
+        window.addEventListener('focus', syncWithAPI);
+        window.addEventListener('online', syncWithAPI);
 
         return () => {
-            window.removeEventListener('focus', onWindowFocus);
+            window.removeEventListener('focus', syncWithAPI);
+            window.removeEventListener('online', syncWithAPI);
         };
     }, [core.transport]);
 

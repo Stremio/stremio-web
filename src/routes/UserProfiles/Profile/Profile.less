@@ -2,6 +2,12 @@
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
+:import('~stremio/components/ModalDialog/styles.less') {
+    modal-dialog-container: modal-dialog-container;
+    modal-dialog-content: modal-dialog-content;
+    body-container: body-container;
+}
+
 .profile {
     display: flex;
     flex-direction: column;
@@ -136,6 +142,43 @@
             .label {
                 font-size: 0.8rem;
             }
+        }
+    }
+}
+
+@media only screen and (max-height: @phone-landscape-size) {
+    .profile {
+        width: 7rem;
+        padding: 0.5rem;
+
+        .avatar-wrapper {
+            margin-bottom: 0.75rem;
+        }
+
+        .avatar {
+            width: 4.5rem;
+            height: 4.5rem;
+            border-radius: 2.25rem;
+            font-size: 2rem;
+        }
+
+        .content {
+            .header {
+                font-size: 1rem;
+            }
+
+            .label {
+                margin-top: 0.25rem;
+                font-size: 0.8rem;
+            }
+        }
+    }
+
+    .profile-modal-container .modal-dialog-container .modal-dialog-content .body-container {
+        padding: 1.25rem 0 0;
+
+        &:last-child {
+            margin-bottom: 1.25rem;
         }
     }
 }

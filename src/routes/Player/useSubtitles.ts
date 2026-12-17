@@ -237,7 +237,7 @@ const useSubtitles = ({
     openLiveSyncMenu,
 }: UseSubtitlesArgs): UseSubtitlesResult => {
     const { t } = useTranslation();
-    const { setSubtitlesTrack, setSubtitlesDelay, setSubtitlesSize, setSubtitlesOffset } = video;
+    const { setSubtitlesDelay, setSubtitlesSize, setSubtitlesOffset } = video;
     const toast = useToast();
     const videoRef = useRef(video);
     const settingsRef = useRef(settings);
@@ -245,6 +245,7 @@ const useSubtitles = ({
     const appliedTrack = useRef<{ id: string, source: SubtitleSource } | null>(null);
     const [readyStream, setReadyStream] = useState<unknown | null>(null);
     const [loadingExtraSubtitleId, setLoadingExtraSubtitleId] = useState<string | null>(null);
+    const previousSelectedExtraTrackId = useRef<string | null>(video.state.selectedExtraSubtitlesTrackId);
     const [syncTargetId, setSyncTargetId] = useState<string | null>(null);
     const manualDelay = typeof player.streamState?.subtitleDelay === 'number' ?
         player.streamState.subtitleDelay
@@ -377,6 +378,11 @@ const useSubtitles = ({
         });
     }, [streamStateChanged]);
 
+    const setSubtitlesTrack = useCallback((id: string | null) => {
+        setLoadingExtraSubtitleId(null);
+        videoRef.current.setSubtitlesTrack(id);
+    }, []);
+
     const setExtraSubtitlesTrack = useCallback((id: string | null) => {
         autoSyncSelectedId.current = null;
         if (id === null || videoRef.current.state.selectedExtraSubtitlesTrackId !== id) {
@@ -401,7 +407,6 @@ const useSubtitles = ({
 
         trackSelectionLocked.current = true;
         appliedTrack.current = { id: track.id, source: 'embedded' };
-        setLoadingExtraSubtitleId(null);
         setSubtitlesTrack(track.id);
         rememberTrack(track, true);
     }, [disableSubtitles, rememberTrack, setSubtitlesTrack]);
@@ -552,6 +557,14 @@ const useSubtitles = ({
         appliedTrack.current = null;
         setLoadingExtraSubtitleId(null);
     }, [video.state.stream]);
+
+    useEffect(() => {
+        const previousId = previousSelectedExtraTrackId.current;
+        previousSelectedExtraTrackId.current = video.state.selectedExtraSubtitlesTrackId;
+        if (previousId !== null && video.state.selectedExtraSubtitlesTrackId !== previousId) {
+            setLoadingExtraSubtitleId((id) => id === previousId ? null : id);
+        }
+    }, [video.state.selectedExtraSubtitlesTrackId]);
 
     useEffect(() => {
         if (trackSelectionLocked.current) {

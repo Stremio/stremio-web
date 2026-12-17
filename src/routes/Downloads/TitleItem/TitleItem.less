@@ -1,0 +1,73 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+:import('~stremio/components/MetaItem/styles.less') {
+    poster-image: poster-image;
+    poster-image-layer: poster-image-layer;
+    poster-container: poster-container;
+    play-icon-layer: play-icon-layer;
+}
+
+.title-item {
+    &.pending .poster-container .poster-image-layer .poster-image {
+        opacity: 0.45;
+    }
+
+    &.selected .poster-container {
+        box-shadow: 0 0 0 0.2rem var(--foreground-color-primary);
+    }
+
+    .play-icon-layer {
+        opacity: 0;
+        transition: opacity 0.15s ease-out;
+    }
+
+    &:global(.hovered) .play-icon-layer, &:focus-within .play-icon-layer {
+        opacity: 1;
+    }
+
+    .state {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        background-color: color-mix(in srgb, var(--background-color-primary) 60%, transparent);
+        backdrop-filter: blur(8px);
+    }
+
+    .check {
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+        display: grid;
+        place-items: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 0.3rem;
+        background-color: color-mix(in srgb, var(--background-color-primary) 60%, transparent);
+        box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--foreground-color-primary) 60%, transparent);
+        backdrop-filter: blur(8px);
+
+        &.checked {
+            background-color: var(--accent-background-color);
+            box-shadow: none;
+        }
+
+        .check-icon {
+            width: 0.9rem;
+            height: 0.9rem;
+            color: var(--foreground-color-primary);
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .title-item .state {
+        top: 0.375rem;
+        right: 0.375rem;
+        width: 2rem;
+        height: 2rem;
+    }
+}

@@ -1,0 +1,369 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '../../Details/variables.less';
+
+@wide: ~"only screen and (min-width: @{minimum-wide})";
+@minimum-wide: (@minimum + 1px);
+
+.showcase, .band {
+    .art {
+        position: absolute;
+        pointer-events: none;
+
+        img {
+            position: absolute;
+            object-fit: cover;
+            opacity: 0.85;
+        }
+    }
+
+    .column {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        overflow: visible;
+    }
+
+    .title, .body, .button {
+        position: relative;
+        z-index: 1;
+        max-width: 100%;
+    }
+
+    .title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.875rem;
+        line-height: 1.2;
+        color: var(--foreground-color-primary);
+    }
+
+    .body {
+        margin-top: 0.75rem;
+        font-size: 1.0625rem;
+        line-height: 1.7;
+        text-wrap: pretty;
+        color: @text-secondary;
+    }
+
+    .hint {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.showcase {
+    --nav-left: var(--vertical-nav-bar-size);
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: var(--floating-nav-clearance, 0rem);
+    left: 0;
+    container: showcase / size;
+
+    .art {
+        --art-left: min(12cqw, 100cqw - 36.5rem - 68.5cqh);
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        mask-image: linear-gradient(90deg, transparent 12%, rgba(0, 0, 0, 0.02) 19%, rgba(0, 0, 0, 0.1) 28%, rgba(0, 0, 0, 0.26) 36%, rgba(0, 0, 0, 0.5) 44%, rgba(0, 0, 0, 0.74) 52%, rgba(0, 0, 0, 0.92) 60%, #000000 68%);
+
+        img {
+            top: 0;
+            left: var(--art-left);
+            width: calc(100% - var(--art-left));
+            height: 100%;
+            object-position: 0% 50%;
+            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.62) 10%, rgba(0, 0, 0, 0.9) 18%, #000000 25%, #000000 62%, rgba(0, 0, 0, 0.45));
+        }
+    }
+
+    .column {
+        position: absolute;
+        left: calc(var(--nav-left) + 2.5rem);
+        bottom: 2.5rem;
+        z-index: 1;
+        width: 27rem;
+    }
+
+    .title {
+        font-size: 2.25rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+    }
+
+    .button {
+        margin-top: 2rem;
+    }
+
+    .demo {
+        position: absolute;
+        top: calc(@nav-size + 1rem);
+        right: @panel-gap;
+        z-index: 2;
+        width: @panel-width;
+    }
+}
+
+.band {
+    position: relative;
+    z-index: -1;
+    height: 24rem;
+    margin-top: -0.5rem;
+    overflow: visible;
+
+    .art {
+        top: -5.25rem;
+        right: 0;
+        bottom: -2rem;
+        left: 0;
+        mask-image: linear-gradient(90deg, transparent 20%, rgba(0, 0, 0, 0.1) 28%, rgba(0, 0, 0, 0.26) 36%, rgba(0, 0, 0, 0.5) 44%, rgba(0, 0, 0, 0.74) 52%, rgba(0, 0, 0, 0.92) 60%, #000000 68%);
+
+        img {
+            top: 0;
+            left: 20%;
+            width: 80%;
+            height: 100%;
+            object-position: 0% 38%;
+            mask-image: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.12) 10%, rgba(0, 0, 0, 0.4) 20%, rgba(0, 0, 0, 0.8) 32%, #000000 42%, #000000 58%, rgba(0, 0, 0, 0.6) 76%, rgba(0, 0, 0, 0.2) 90%, transparent);
+        }
+    }
+
+    .column {
+        position: absolute;
+        left: 2.5rem;
+        bottom: 0.5rem;
+        width: 27rem;
+    }
+
+    .title {
+        font-size: 1.6rem;
+        font-weight: 500;
+    }
+
+    .button {
+        margin-top: 1.5rem;
+    }
+
+    .demo {
+        position: absolute;
+        top: 0;
+        right: 2.5rem;
+        width: @panel-width;
+    }
+}
+
+:global(html[data-nav-style="minimalistic"]) .showcase {
+    --nav-left: 0rem;
+}
+
+@container showcase (max-width: 1100px) {
+    .showcase .art {
+        mask-image: linear-gradient(60deg, transparent 12%, rgba(0, 0, 0, 0.1) 24%, rgba(0, 0, 0, 0.45) 36%, rgba(0, 0, 0, 0.85) 48%, #000000 58%);
+    }
+}
+
+.compact-column() {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr auto;
+    align-items: center;
+    column-gap: 1.25rem;
+
+    > :first-child {
+        grid-row: ~"1 / 5";
+    }
+}
+
+.compact-content() {
+    .title {
+        grid-column: 2;
+        grid-row: 2;
+        font-size: 1.75rem;
+    }
+
+    .body {
+        grid-column: 2;
+        grid-row: 3;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .button {
+        grid-column: ~"1 / 3";
+        grid-row: 5;
+        justify-self: start;
+    }
+}
+
+@media @wide {
+    @container showcase (max-height: 44rem) {
+        .showcase {
+            .compact-content();
+
+            .column, .demo {
+                --demo-width: min(@panel-width-narrow, 40cqw);
+            }
+
+            .art {
+                --art-left: min(14rem, 23cqw);
+                mask-image: linear-gradient(90deg, transparent 22%, rgba(0, 0, 0, 0.06) 30%, rgba(0, 0, 0, 0.2) 40%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.9) 60%, #000000 68%);
+            }
+
+            .column {
+                .compact-column();
+                left: calc(var(--nav-left) + 1.5rem);
+                bottom: 1.5rem;
+                width: min(26rem, 100cqw - var(--nav-left) - var(--demo-width) - 4rem);
+            }
+
+            .body {
+                margin-top: 0.375rem;
+            }
+
+            .button {
+                height: 3rem;
+                margin-top: 1.25rem;
+                padding: 0 1.25rem;
+            }
+
+            .demo {
+                top: calc(@nav-size + 0.25rem);
+                right: @panel-gap-narrow;
+                width: var(--demo-width);
+            }
+        }
+    }
+
+    @container showcase (max-height: 44rem) and (max-width: 54rem) {
+        .showcase {
+            .column {
+                display: flex;
+                align-items: flex-start;
+            }
+
+            .title {
+                font-size: 1.5rem;
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @xsmall) {
+    .band {
+        height: 13rem;
+        margin-top: -0.25rem;
+
+        .art {
+            top: -3.5rem;
+            bottom: -1rem;
+            mask-image: linear-gradient(90deg, transparent 22%, rgba(0, 0, 0, 0.12) 36%, rgba(0, 0, 0, 0.5) 52%, #000000 72%);
+        }
+
+        .column {
+            bottom: 0.25rem;
+            width: 24rem;
+        }
+
+        .title {
+            font-size: 1.3rem;
+        }
+
+        .body {
+            margin-top: 0.375rem;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .button {
+            height: 3rem;
+            margin-top: 1rem;
+        }
+    }
+}
+
+@media @phone-landscape {
+    .band .column {
+        left: 1.5rem;
+    }
+}
+
+@media @phone {
+    .showcase {
+        --nav-left: 0rem;
+        display: flex;
+        flex-direction: column;
+        padding: calc(@nav-size + 0.75rem) 0 1.5rem;
+        overflow-y: auto;
+        .compact-content();
+
+        > * {
+            flex: none;
+        }
+
+        .art {
+            bottom: auto;
+            height: min(40rem, 100%);
+            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.85) 18%, #000000 28%, #000000 56%, rgba(0, 0, 0, 0.6) 76%, rgba(0, 0, 0, 0.2) 91%, transparent);
+
+            img {
+                --art-left: 0rem;
+                object-position: 13% 50%;
+                mask-image: none;
+            }
+        }
+
+        .demo {
+            position: relative;
+            top: auto;
+            right: auto;
+            width: auto;
+            margin: 0 1rem 1.25rem;
+        }
+
+        .column {
+            position: relative;
+            left: auto;
+            bottom: auto;
+            width: auto;
+            .compact-column();
+            order: 1;
+            margin: auto 1.25rem 0;
+        }
+
+        .body {
+            margin-top: 0.5rem;
+        }
+
+        .button {
+            height: 3.5rem;
+            margin-top: 1.5rem;
+        }
+    }
+
+    .band {
+        .art {
+            top: -4.5rem;
+
+            img {
+                left: 22%;
+                width: 78%;
+                object-position: 14% 50%;
+            }
+        }
+
+        .column {
+            left: 1rem;
+            width: 17rem;
+        }
+
+        .body {
+            margin-top: 0.5rem;
+        }
+    }
+}
