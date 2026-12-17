@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import { withCoreSuspender, useProfile, useProfiles, useStreamingServer, useToast } from 'stremio/common';
+import { useCore } from 'stremio/core';
 import useDownloads from 'stremio/common/useDownloads';
 import { Button, MainNavBars } from 'stremio/components';
 import TitleItem from './TitleItem';
@@ -19,12 +20,20 @@ import styles from './Downloads.less';
 
 type Variant = PlaceholderVariant | ShowcaseVariant;
 
+type PendingRemoval = {
+    ids: Set<string>,
+    total: number,
+    removed: number,
+    message: string,
+};
+
 const isTitle = (title: DownloadsTitle): title is DownloadedTitle => title.meta !== null;
 
 const getKey = ({ meta, ownerProfileId }: DownloadedTitle) => `${ownerProfileId}/${meta.id}`;
 
 const Downloads = () => {
     const { t } = useTranslation();
+    const core = useCore();
     const toast = useToast();
     const profile = useProfile();
     const { userProfiles } = useProfiles();
@@ -33,6 +42,7 @@ const Downloads = () => {
     const [selection, setSelection] = useState<Set<string> | null>(null);
     const selectRef = useRef<HTMLDivElement>(null);
     const cancelRef = useRef<HTMLDivElement>(null);
+    const pendingRemovalsRef = useRef<PendingRemoval[]>([]);
     const selecting = selection !== null;
     const selectingRef = useRef(selecting);
 
@@ -103,29 +113,77 @@ const Downloads = () => {
         });
     }, []);
 
+    useEffect(() => {
+        const settleRemoval = (id: string, succeeded: boolean) => {
+            const index = pendingRemovalsRef.current.findIndex((batch) => batch.ids.has(id));
+            if (index === -1) return;
+            const batch = pendingRemovalsRef.current[index];
+            batch.ids.delete(id);
+            if (succeeded) {
+                batch.removed += 1;
+            }
+            if (batch.ids.size === 0) {
+                pendingRemovalsRef.current.splice(index, 1);
+                if (batch.removed > 0) {
+                    toast.show({
+                        type: 'success',
+                        title: t(batch.removed > 1 ? 'DOWNLOADS_REMOVED' : 'DOWNLOAD_REMOVED'),
+                        message: batch.removed === batch.total ? batch.message : undefined,
+                        timeout: 4000,
+                    });
+                }
+            }
+        };
+        const onCoreEvent = (name: string, data?: { id?: string }) => {
+            if (name === 'DownloadRemoved' && typeof data?.id === 'string') {
+                settleRemoval(data.id, true);
+            }
+        };
+        const onCoreError = (source: CoreEvent) => {
+            const id = (source.args as { id?: string } | undefined)?.id;
+            if (source.event === 'DownloadRemoved' && typeof id === 'string') {
+                settleRemoval(id, false);
+            }
+        };
+        core.on('event', onCoreEvent);
+        core.on('error', onCoreError);
+        return () => {
+            core.off('event', onCoreEvent);
+            core.off('error', onCoreError);
+        };
+    }, [core, toast, t]);
+
     const onRemoveTitle = useCallback((title: DownloadedTitle) => {
         const { meta, items } = title;
-        items.forEach(({ id }) => remove(id));
-        toast.show({
-            type: 'success',
-            title: t(items.length > 1 ? 'DOWNLOADS_REMOVED' : 'DOWNLOAD_REMOVED'),
-            message: hasEpisodes(title) ? `${meta.name} · ${t('DOWNLOADS_EPISODES', { count: items.length })}` : meta.name,
-            timeout: 4000,
-        });
+        const ids = items.map(({ id }) => id);
+        if (ids.length > 0) {
+            pendingRemovalsRef.current.push({
+                ids: new Set(ids),
+                total: ids.length,
+                removed: 0,
+                message: hasEpisodes(title) ? `${meta.name} · ${t('DOWNLOADS_EPISODES', { count: ids.length })}` : meta.name,
+            });
+            ids.forEach(remove);
+        }
         selectRef.current?.focus();
-    }, [remove, toast, t]);
+    }, [remove, t]);
 
     const onRemoveSelected = useCallback(() => {
-        selected.titles.forEach(({ items }) => items.forEach(({ id }) => remove(id)));
-        selected.files.forEach(({ id }) => remove(id));
-        toast.show({
-            type: 'success',
-            title: t(selected.items > 1 ? 'DOWNLOADS_REMOVED' : 'DOWNLOAD_REMOVED'),
-            message: formatSize(selected.size),
-            timeout: 4000,
-        });
+        const ids = [
+            ...selected.titles.flatMap(({ items }) => items.map(({ id }) => id)),
+            ...selected.files.map(({ id }) => id),
+        ];
+        if (ids.length > 0) {
+            pendingRemovalsRef.current.push({
+                ids: new Set(ids),
+                total: ids.length,
+                removed: 0,
+                message: formatSize(selected.size),
+            });
+            ids.forEach(remove);
+        }
         setSelection(null);
-    }, [selected, remove, toast, t]);
+    }, [selected, remove]);
 
     const renderTitles = (titles: DownloadedTitle[], own: boolean) => (
         <div className={styles['titles']}>

@@ -123,9 +123,16 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
             if (source.event === 'LibrarySyncWithAPIPlanned' && source.args.uid === null) return;
             if (error.type === 'Other' && error.code === 3 && source.event === 'AddonInstalled' && source.args.transport_url.startsWith('https://www.strem.io/trakt/addon')) return;
 
+            const title = ['DownloadAdded', 'DownloadSeasonAdded'].includes(source.event) ?
+                t('DOWNLOADER_DOWNLOAD_FAILED')
+                :
+                source.event === 'DownloadRemoved' ?
+                    t('DOWNLOADS_REMOVE')
+                    :
+                    source.event;
             toast.show({
                 type: 'error',
-                title: ['DownloadAdded', 'DownloadSeasonAdded'].includes(source.event) ? t('DOWNLOADER_DOWNLOAD_FAILED') : source.event,
+                title,
                 message: error.message,
                 timeout: 4000,
                 dataset: {
