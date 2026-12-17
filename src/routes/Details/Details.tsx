@@ -9,6 +9,7 @@ import DelayedRenderer from 'stremio/components/DelayedRenderer';
 import { useContentGamepadNavigation } from 'stremio/services/GamepadNavigation';
 import { useProfile, withCoreSuspender } from 'stremio/common';
 import { hidesSpoiler } from 'stremio/common/format';
+import useDetailsBack from 'stremio/common/useDetailsBack';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import useDownloads from 'stremio/common/useDownloads';
 import useOnline from 'stremio/common/useOnline';
@@ -154,7 +155,6 @@ const Details = () => {
     const { type, id, videoId } = useParams();
     const location = useLocation();
     const navigate = useNavigate();
-    const { getStoredOrigin } = useNavigateWithOrigin();
     const { t } = useTranslation();
     const isMobile = useIsMobile();
     const profile = useProfile();
@@ -191,10 +191,10 @@ const Details = () => {
     const [season, setSeason] = useSeason();
     const actions = useDetailsActions(metaItem, details.libraryItem);
     const primary = usePrimaryAction(metaItem, video, details.libraryItem, details.streams, canMarkWatched, season, resume);
-    const originPath = useMemo(() => getStoredOrigin(), [getStoredOrigin]);
-    const leave = useGoBack(originPath);
-    const leaveRemovedTitle = useGoBack(originPath ?? '/downloads');
-    const { fromVideos, openEpisode } = useEpisodeNavigation();
+    const back = useDetailsBack();
+    const { getStoredOrigin } = useNavigateWithOrigin();
+    const leaveRemovedTitle = useGoBack(getStoredOrigin() ?? '/downloads');
+    const { openEpisode } = useEpisodeNavigation();
     const active = useRouteActive();
     const previousLocal = useRef<string | null>(null);
 
@@ -244,8 +244,8 @@ const Details = () => {
             backButton={true}
             fullscreenButton={true}
             navMenu={true}
-            originPath={fromVideos ? undefined : originPath}
-            onBackButtonClick={isMobile ? undefined : leave}
+            originPath={back.originPath}
+            onBackButtonClick={back.onBack}
         />
     );
 
