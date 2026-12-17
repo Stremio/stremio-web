@@ -12,6 +12,7 @@ const useVideo = () => {
 
     const [state, setState] = React.useState({
         manifest: null,
+        playbackDetails: null,
         stream: null,
         paused: null,
         time: null,
@@ -232,6 +233,7 @@ const useVideo = () => {
         setState((state) => ({
             ...state,
             manifest,
+            playbackDetails: null,
             live: null,
         }));
         manifest.props.forEach((propName) => dispatch(({ type: 'observeProp', propName })));

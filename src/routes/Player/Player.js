@@ -60,6 +60,8 @@ const TORRENT_METADATA_TIMEOUT_MS = 5000;
 const SUBTITLES_SHEET_QUERY = `(orientation: portrait) and (max-width: ${screenSizes.minimum})`;
 const SUBTITLES_PANEL_QUERY = `(orientation: landscape) and (max-width: ${screenSizes.xsmall}) and (max-height: ${screenSizes['phone-landscape-size']})`;
 
+const STATISTICS_SHEET_QUERY = `(max-width: ${screenSizes.minimum}), (pointer: coarse) and ${SUBTITLES_PANEL_QUERY}`;
+
 const Player = () => {
     const { stream, streamTransportUrl, metaTransportUrl, type, id, videoId } = useParams();
     const urlParams = React.useMemo(() => ({
@@ -107,6 +109,9 @@ const Player = () => {
     const playerRef = React.useRef(null);
     const bufferingRef = React.useRef();
     const errorRef = React.useRef();
+    const menuBackdropRef = React.useRef(null);
+    const playerContextMenuOpen = React.useRef(false);
+    const setPlayerContextMenuOpen = React.useCallback((open) => { playerContextMenuOpen.current = open; }, []);
 
     const [immersed, setImmersed] = React.useState(true);
     const [skipIntroOutroType, setSkipIntroOutroType] = React.useState('intro');
@@ -159,9 +164,11 @@ const Player = () => {
     const [sideDrawerOpen, , closeSideDrawer, toggleSideDrawer] = useBinaryState(false);
     const [buttonsMenuOpen, , closeButtonsMenu, toggleButtonsMenu] = useBinaryState(false);
 
-    const menusOpen = React.useMemo(() => {
-        return optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || castDevicesMenuOpen || sideDrawerOpen || buttonsMenuOpen || nextVideoPopupOpen;
-    }, [optionsMenuOpen, subtitlesMenuOpen, liveSyncMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, castDevicesMenuOpen, sideDrawerOpen, buttonsMenuOpen, nextVideoPopupOpen]);
+    const blockingPanelOpen = optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || speedMenuOpen ||
+        castDevicesMenuOpen || sideDrawerOpen || buttonsMenuOpen;
+    const controlMenuOpen = blockingPanelOpen || audioMenuOpen;
+    const blockingMenuOpen = blockingPanelOpen || nextVideoPopupOpen;
+    const menusOpen = controlMenuOpen || nextVideoPopupOpen;
 
     const closeMenus = React.useCallback(() => {
         closeOptionsMenu();
@@ -169,7 +176,6 @@ const Player = () => {
         closeLiveSyncMenu();
         closeAudioMenu();
         closeSpeedMenu();
-        closeStatisticsMenu();
         closeCastDevicesMenu();
         closeSideDrawer();
         closeButtonsMenu();
@@ -184,6 +190,7 @@ const Player = () => {
     const castDevicesLoading = platform.shell.active && (castDevicesSearching || (streamingServer.playbackDevices !== null && streamingServer.playbackDevices.type === 'Loading'));
     const { streamingUrl: castStreamingUrl } = usePlayOnDevice(player.selected?.stream ?? null);
     const shellCastSupported = platform.shell.active && castStreamingUrl !== null;
+
     const refreshCastDevices = React.useCallback(() => {
         if (platform.shell.active) {
             core.transport.dispatch({
@@ -495,9 +502,6 @@ const Player = () => {
         }
         if (!event.nativeEvent.speedMenuClosePrevented) {
             closeSpeedMenu();
-        }
-        if (!event.nativeEvent.statisticsMenuClosePrevented) {
-            closeStatisticsMenu();
         }
         if (!event.nativeEvent.castDevicesMenuClosePrevented) {
             closeCastDevicesMenu();
@@ -888,8 +892,7 @@ const Player = () => {
     useShortcut('videoScale', onVideoScaleChanged, !menusOpen && video.state.videoScale !== null);
 
     const selectedStream = player.selected?.stream;
-    const statisticsMenuAvailable = streamingServer?.statistics?.type !== 'Err'
-        && typeof selectedStream?.infoHash === 'string';
+    const statisticsMenuAvailable = Boolean(selectedStream);
 
     const finishDetailsHold = React.useCallback(() => {
         const hold = detailsHold.current;
@@ -898,35 +901,41 @@ const Player = () => {
         detailsHold.current = null;
         if (hold.phase === 'pending') {
             clearTimeout(hold.timer);
-        } else {
+        } else if (hold.temporary) {
             closeStatisticsMenu();
         }
         return hold.phase;
     }, [closeStatisticsMenu]);
 
+    const toggleStatisticsPanel = React.useCallback(() => {
+        closeMenus();
+        if (statisticsMenuOpen) closeStatisticsMenu();
+        else toggleStatisticsMenu();
+    }, [closeMenus, statisticsMenuOpen, closeStatisticsMenu, toggleStatisticsMenu]);
+
     const releaseDetailsHold = React.useCallback(() => {
         if (finishDetailsHold() !== 'pending') return;
 
-        closeMenus();
         if (statisticsMenuAvailable) {
-            toggleStatisticsMenu();
+            toggleStatisticsPanel();
         }
-    }, [finishDetailsHold, closeMenus, statisticsMenuAvailable, toggleStatisticsMenu]);
+    }, [finishDetailsHold, statisticsMenuAvailable, toggleStatisticsPanel]);
 
     useShortcut('statisticsMenu', React.useCallback(() => {
         if (detailsHold.current !== null || isPlaybackSpeedHoldActive()) return;
 
-        const hold = { phase: 'pending', timer: null };
+        const hold = { phase: 'pending', timer: null, temporary: false };
         hold.timer = setTimeout(() => {
             hold.phase = 'held';
             hold.timer = null;
-            if (statisticsMenuAvailable) {
+            if (statisticsMenuAvailable && !statisticsMenuOpen) {
+                hold.temporary = true;
                 closeMenus();
                 openStatisticsMenu();
             }
         }, HOLD_DELAY);
         detailsHold.current = hold;
-    }, [statisticsMenuAvailable, closeMenus, openStatisticsMenu, isPlaybackSpeedHoldActive]), routeFocused);
+    }, [statisticsMenuAvailable, statisticsMenuOpen, closeMenus, openStatisticsMenu, isPlaybackSpeedHoldActive]), routeFocused);
 
     useShortcut('playNext', React.useCallback(() => {
         closeMenus();
@@ -938,7 +947,13 @@ const Player = () => {
     }, [isEpg, closeMenus, player.nextVideo, nextVideo, handleNextVideoNavigation]));
 
     useShortcut('exit', React.useCallback(() => {
+        if (playerContextMenuOpen.current) return;
         closeMenus();
+        if (controlMenuOpen) return;
+        if (statisticsMenuOpen) {
+            closeStatisticsMenu();
+            return;
+        }
         // When escExitFullscreen is enabled, FullscreenProvider handles the first
         // Escape press by leaving fullscreen. Only skip navigating back in that case,
         // otherwise Escape would never exit the player in windowed mode.
@@ -946,7 +961,7 @@ const Player = () => {
             return;
         }
         goBack();
-    }, [closeMenus, settings.escExitFullscreen, fullscreen, goBack]));
+    }, [controlMenuOpen, statisticsMenuOpen, closeMenus, closeStatisticsMenu, settings.escExitFullscreen, fullscreen, goBack]));
 
     React.useLayoutEffect(() => {
         if (!routeFocused) {
@@ -955,8 +970,8 @@ const Player = () => {
 
         const onKeyDown = (e) => {
             const keyboardKey = getKeyboardShortcutKey(e);
-            if (keyboardKey !== 'Space' || e.repeat) return;
-            if (menusOpen || detailsHold.current !== null || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+            if (keyboardKey !== 'Space' || e.repeat || e.defaultPrevented) return;
+            if (blockingMenuOpen || detailsHold.current !== null || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
 
             startPlaybackSpeedHold('keyboard');
         };
@@ -1085,6 +1100,18 @@ const Player = () => {
         };
     }, []);
 
+    const statisticsSheet = useMediaQuery(STATISTICS_SHEET_QUERY);
+    const statisticsMenu = (
+        <StatisticsMenu
+            className={statisticsSheet ? undefined : classnames(styles['layer'], styles['statistics-layer'])}
+            videoContainerRef={video.containerRef}
+            videoState={video.state}
+            failed={error !== null}
+            torrent={statistics}
+            onClose={closeStatisticsMenu}
+        />
+    );
+
     return (
         <div ref={playerRef} className={classnames(styles['player-container'], { [styles['overlayHidden']]: overlayHidden })}
             onMouseDown={onContainerMouseDown}
@@ -1112,7 +1139,7 @@ const Player = () => {
                         className={classnames(styles['layer'], styles['buffering-layer'])}
                         logo={metaItemContent?.logo}
                         progress={statistics.progress}
-                        statistics={loadingStatisticsEnabled && statisticsMenuAvailable && statistics.infoHash !== null ? statistics : null}
+                        statistics={loadingStatisticsEnabled && streamingServer?.statistics?.type !== 'Err' && statistics.infoHash !== null ? statistics : null}
                     />
                     :
                     null
@@ -1132,8 +1159,8 @@ const Player = () => {
                     null
             }
             {
-                menusOpen ?
-                    <div className={styles['layer']} />
+                blockingMenuOpen ?
+                    <div ref={menuBackdropRef} className={styles['layer']} />
                     :
                     null
             }
@@ -1146,13 +1173,19 @@ const Player = () => {
                     :
                     null
             }
-            <ContextMenu on={pip.window === null ? [video.containerRef, bufferingRef, errorRef] : [bufferingRef, errorRef]} autoClose>
+            <ContextMenu
+                on={pip.window === null ? [video.containerRef, bufferingRef, errorRef, menuBackdropRef] : [bufferingRef, errorRef, menuBackdropRef]}
+                onOpenChange={setPlayerContextMenuOpen}
+                autoClose
+            >
                 <OptionsMenu
                     className={classnames(styles['layer'], styles['menu-layer'])}
                     stream={player?.selected?.stream}
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={extraSubtitleTracks}
                     selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}
+                    onToggleStatisticsMenu={statisticsMenuAvailable ? toggleStatisticsPanel : undefined}
+                    statisticsOpen={statisticsMenuOpen}
                 />
             </ContextMenu>
             <PlayerNavBar
@@ -1204,7 +1237,8 @@ const Player = () => {
                 nextVideo={isEpg ? null : player.nextVideo}
                 stream={player.selected !== null ? player.selected.stream : null}
                 introOutro={player?.introOutro}
-                statisticsAvailable={statisticsMenuAvailable}
+                statisticsAvailable={statisticsMenuAvailable && (statisticsSheet || typeof selectedStream?.infoHash === 'string')}
+                statisticsLabel={t('PLAYER_ADVANCED_STATS')}
                 onPlayRequested={onPlayRequested}
                 onPauseRequested={onPauseRequested}
                 onNextVideoRequested={onNextVideoRequested}
@@ -1225,9 +1259,10 @@ const Player = () => {
                 seekable={canSeek}
                 buffering={video.state.buffering || !video.state.loaded}
                 onVideoScaleChanged={onVideoScaleChanged}
-                onToggleStatisticsMenu={toggleStatisticsMenu}
                 onTogglePictureInPicture={pip.toggle}
                 menusHidden={pip.window !== null}
+                statisticsOpen={statisticsMenuOpen}
+                onToggleStatisticsMenu={toggleStatisticsPanel}
                 onToggleSideDrawer={toggleSideDrawer}
                 buttonsMenuOpen={buttonsMenuOpen}
                 onToggleButtonsMenu={toggleButtonsMenu}
@@ -1263,12 +1298,20 @@ const Player = () => {
                     :
                     null
             }
-            <Transition when={statisticsMenuOpen} name={'fade'}>
-                <StatisticsMenu
-                    className={classnames(styles['layer'], styles['menu-layer'])}
-                    {...statistics}
-                />
-            </Transition>
+            {statisticsSheet ?
+                <BottomSheet
+                    className={styles['statistics-sheet']}
+                    ariaLabel={t('PLAYER_ADVANCED_STATS')}
+                    show={statisticsMenuOpen}
+                    onCloseRequest={closeStatisticsMenu}
+                    closeOnContentClick={false}
+                    closeOnOrientationChange={false}
+                >
+                    {statisticsMenu}
+                </BottomSheet>
+                :
+                statisticsMenuOpen && statisticsMenu
+            }
             <Transition when={castDevicesMenuOpen} name={'fade'}>
                 <CastDevicesMenu
                     className={classnames(styles['layer'], styles['menu-layer'])}
