@@ -172,7 +172,8 @@ const Details = () => {
     const metaPath = selected?.metaPath ?? null;
     const streamPath = selected?.streamPath ?? null;
     const metaItem = selected && details.metaItem?.content.type === 'Ready' ? details.metaItem.content.content : null;
-    const local = metaItem === null ? title : null;
+    const metaFailed = selected !== null && (details.metaItem === null || details.metaItem.content.type === 'Err');
+    const local = offline || metaFailed ? title : null;
     const preview = local ? { ...local.meta, ...local.images, links: [] } : metaItem;
     const metaLoading = local === null && details.metaItem?.content.type === 'Loading';
     const selectedId = videoId ?? streamPath?.id;
@@ -355,7 +356,7 @@ const Details = () => {
                             onMarkSeasonWatched={actions.markSeasonWatched}
                             onEpisodeSearch={onEpisodeSearch}
                             scrollMemoryRef={scrollMemoryRef}
-                            title={title}
+                            title={metaItem !== null || local !== null ? title : null}
                             canDownload={downloads.canAdd}
                             downloadActions={downloads}
                         />
