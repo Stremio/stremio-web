@@ -6,7 +6,7 @@ import { useDiscord, usePlatform, useShortcuts } from 'stremio/common';
 import { canConfigurePlayerLandscapeLock } from 'stremio/common/playerLandscapeOrientation';
 import useNow from 'stremio/common/useNow';
 import { useProfiles } from 'stremio/common/useProfiles';
-import { isChristmasThemeAvailable } from 'stremio/themes';
+import { getActiveSeasonalTheme } from 'stremio/themes';
 import { PAGES } from './constants';
 import isTraktAuthenticated from './isTraktAuthenticated';
 import { isCacheLocationSupported } from './Streaming/useCacheLocation';
@@ -49,7 +49,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
     const { userProfiles, currentProfile, maxProfiles } = useProfiles();
     const premium = profile.hasPremium === true;
     const now = useNow(!premium, 60000);
-    const showInterfaceThemes = useMemo(() => premium || isChristmasThemeAvailable(new Date(now)), [premium, now]);
+    const showInterfaceThemes = useMemo(() => premium || Boolean(getActiveSeasonalTheme(new Date(now))), [premium, now]);
 
     const candidates = useMemo(() => {
         const { shell } = platform;
