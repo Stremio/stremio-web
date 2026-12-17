@@ -245,6 +245,7 @@ const useSubtitles = ({
     const appliedTrack = useRef<{ id: string, source: SubtitleSource } | null>(null);
     const [readyStream, setReadyStream] = useState<unknown | null>(null);
     const [loadingExtraSubtitleId, setLoadingExtraSubtitleId] = useState<string | null>(null);
+    const previousSelectedExtraTrackId = useRef<string | null>(video.state.selectedExtraSubtitlesTrackId);
     const [syncTargetId, setSyncTargetId] = useState<string | null>(null);
     const manualDelay = typeof player.streamState?.subtitleDelay === 'number' ?
         player.streamState.subtitleDelay
@@ -558,6 +559,14 @@ const useSubtitles = ({
     }, [video.state.stream]);
 
     useEffect(() => {
+        const previousId = previousSelectedExtraTrackId.current;
+        previousSelectedExtraTrackId.current = video.state.selectedExtraSubtitlesTrackId;
+        if (previousId !== null && video.state.selectedExtraSubtitlesTrackId !== previousId) {
+            setLoadingExtraSubtitleId((id) => id === previousId ? null : id);
+        }
+    }, [video.state.selectedExtraSubtitlesTrackId]);
+
+    useEffect(() => {
         if (trackSelectionLocked.current) {
             return;
         }
@@ -719,7 +728,6 @@ const useSubtitles = ({
 
     useEffect(() => {
         const onSubtitlesTrackLoaded = () => {
-            setLoadingExtraSubtitleId(null);
             toast.show({
                 type: 'success',
                 title: t('PLAYER_SUBTITLES_LOADED'),
