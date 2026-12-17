@@ -103,17 +103,19 @@
                 &.play-button {
                     background-color: var(--accent-background-color);
 
-                    .icon {
-                        color: var(--foreground-color-primary);
-                    }
-
+                    .icon,
                     .label {
-                        color: var(--foreground-color-primary);
+                        color: var(--accent-foreground-color);
                     }
 
                     &:hover {
                         outline: var(--focus-outline-size) solid var(--accent-background-color);
                         background-color: transparent;
+
+                        .icon,
+                        .label {
+                            color: var(--foreground-color-primary);
+                        }
                     }
                 }
 
