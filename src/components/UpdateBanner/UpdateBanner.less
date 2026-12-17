@@ -9,7 +9,7 @@
     padding: 0 max(1rem, var(--safe-area-inset-right)) var(--safe-area-inset-bottom) max(1rem, var(--safe-area-inset-left));
     font-size: 1rem;
     font-weight: bold;
-    color: var(--foreground-color-primary);
+    color: var(--accent-foreground-color);
     background-color: var(--accent-background-color);
 
     .button {
@@ -20,14 +20,14 @@
         height: 2.5rem;
         padding: 0 1rem;
         border-radius: var(--border-radius);
-        color: var(--background-color-primary);
-        background-color: var(--foreground-color-primary);
+        color: var(--accent-background-color);
+        background-color: var(--accent-foreground-color);
         transition: all 0.1s ease-out;
 
         &:hover {
-            color: var(--foreground-color-primary);
+            color: var(--accent-foreground-color);
             background-color: transparent;
-            box-shadow: inset 0 0 0 0.15rem var(--foreground-color-primary);
+            box-shadow: inset 0 0 0 0.15rem var(--accent-foreground-color);
         }
     }
 
