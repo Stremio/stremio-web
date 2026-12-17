@@ -51,7 +51,7 @@ const Routes = () => {
     const navigationType = useNavigationType();
     const profile = useProfile();
     const previousAuthRef = React.useRef(profile.auth);
-    const activeTransitionRef = React.useRef<ViewTransition | null>(null);
+    const activeTransitionRef = React.useRef<ReturnType<Document['startViewTransition']> | null>(null);
     const [views, setViews] = React.useState<(CachedView | null)[]>(() => getNextViews([], location));
 
     /**
