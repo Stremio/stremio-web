@@ -237,7 +237,7 @@ const useSubtitles = ({
     openLiveSyncMenu,
 }: UseSubtitlesArgs): UseSubtitlesResult => {
     const { t } = useTranslation();
-    const { setSubtitlesTrack, setSubtitlesDelay, setSubtitlesSize, setSubtitlesOffset } = video;
+    const { setSubtitlesDelay, setSubtitlesSize, setSubtitlesOffset } = video;
     const toast = useToast();
     const videoRef = useRef(video);
     const settingsRef = useRef(settings);
@@ -377,6 +377,11 @@ const useSubtitles = ({
         });
     }, [streamStateChanged]);
 
+    const setSubtitlesTrack = useCallback((id: string | null) => {
+        setLoadingExtraSubtitleId(null);
+        videoRef.current.setSubtitlesTrack(id);
+    }, []);
+
     const setExtraSubtitlesTrack = useCallback((id: string | null) => {
         autoSyncSelectedId.current = null;
         if (id === null || videoRef.current.state.selectedExtraSubtitlesTrackId !== id) {
@@ -401,7 +406,6 @@ const useSubtitles = ({
 
         trackSelectionLocked.current = true;
         appliedTrack.current = { id: track.id, source: 'embedded' };
-        setLoadingExtraSubtitleId(null);
         setSubtitlesTrack(track.id);
         rememberTrack(track, true);
     }, [disableSubtitles, rememberTrack, setSubtitlesTrack]);
@@ -715,6 +719,7 @@ const useSubtitles = ({
 
     useEffect(() => {
         const onSubtitlesTrackLoaded = () => {
+            setLoadingExtraSubtitleId(null);
             toast.show({
                 type: 'success',
                 title: t('PLAYER_SUBTITLES_LOADED'),
