@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 116">
+    <defs>
+        <radialGradient id="glow">
+            <stop stop-color="#ffe4a3" stop-opacity=".85"/>
+            <stop offset=".18" stop-color="#ffc16b" stop-opacity=".36"/>
+            <stop offset=".48" stop-color="#ffac46" stop-opacity=".1"/>
+            <stop offset="1" stop-color="#f8973a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="gold" x2=".8" y2="1">
+            <stop stop-color="#ffecb6"/>
+            <stop offset=".5" stop-color="#e7ad54"/>
+            <stop offset=".65" stop-color="#ffefa9"/>
+            <stop offset="1" stop-color="#dfa355"/>
+        </linearGradient>
+        <g id="light">
+            <circle r="26" fill="url(#glow)"/>
+            <circle r="3" fill="#ffdb85"/>
+            <circle r="1.75" fill="#fffce1"/>
+        </g>
+        <g id="star">
+            <circle r="32" fill="url(#glow)" opacity=".55"/>
+            <path d="M0-15 2.4-3.5 10 0 2.4 3.5 0 15-2.4 3.5-10 0-2.4-3.5Z" fill="url(#gold)"/>
+            <path d="M0-12V12L-2 2-9 0-2-2Z" fill="#fff9d8"/>
+        </g>
+        <radialGradient id="glass" cx=".28" cy=".24" r=".8">
+            <stop stop-color="#ffab87"/>
+            <stop offset=".26" stop-color="#f14d45"/>
+            <stop offset=".62" stop-color="#b40f31"/>
+            <stop offset=".9" stop-color="#7a122c"/>
+            <stop offset="1" stop-color="#c3383d"/>
+        </radialGradient>
+        <g id="bauble">
+            <rect x="-3.5" y="-13" width="7" height="5" rx="1" fill="url(#gold)"/>
+            <circle r="10.5" fill="url(#glass)"/>
+            <path d="M-10.4-2Q0 3 10.4-2M-10.2 1Q0 6 10.2 1" stroke="#ffe2a3" stroke-width="1.1" fill="none"/>
+            <ellipse cx="-4" cy="-5" rx="2.6" ry="1.6" transform="rotate(-35 -4 -5)" fill="#fff6da" opacity=".8"/>
+        </g>
+    </defs>
+    <g fill="none" stroke="#eec783" stroke-opacity=".53" stroke-width="1.1">
+        <path d="M-8 9Q67 13 145-4Q272 77 433-7"/>
+        <path d="M88-4Q211 64 362-6" opacity=".5"/>
+        <path d="M190 19V41M258 33V52M335 30V42"/>
+    </g>
+    <use xlink:href="#light" x="15" y="10"/>
+    <use xlink:href="#light" x="57" y="9"/>
+    <use xlink:href="#light" x="100" y="4"/>
+    <use xlink:href="#light" x="162" y="6"/>
+    <use xlink:href="#light" x="190" y="19"/>
+    <use xlink:href="#light" x="222" y="29"/>
+    <use xlink:href="#light" x="258" y="34"/>
+    <use xlink:href="#light" x="296" y="35"/>
+    <use xlink:href="#light" x="335" y="30"/>
+    <use xlink:href="#light" x="373" y="19"/>
+    <use xlink:href="#light" x="407" y="6"/>
+    <use xlink:href="#star" transform="translate(190 45) scale(.6)"/>
+    <use xlink:href="#bauble" x="258" y="65"/>
+    <use xlink:href="#star" transform="translate(335 50) scale(.87)"/>
+</svg>

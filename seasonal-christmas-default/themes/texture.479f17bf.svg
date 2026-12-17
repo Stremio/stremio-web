@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 480">
+    <defs>
+        <path id="glint" d="M0-6Q.5-.5 4 0 .5.5 0 6-.5.5-4 0-.5-.5 0-6" fill="#ffde9e"/>
+        <g id="dust" stroke-linecap="round" stroke="#c7d7ff" fill="none">
+            <path stroke-width="1.7" d="M8 16h.1M71 181h.1M37 78h.1M107 48h.1M128 92h.1M173 224h.1M184 153h.1M221 26h.1M257 124h.1M300 190h.1"/>
+            <path stroke-width="2.8" d="M20 140h.1M139 203h.1M169 66h.1M233 164h.1M291 37h.1"/>
+        </g>
+    </defs>
+    <g opacity=".16">
+        <use xlink:href="#dust"/>
+        <use xlink:href="#dust" transform="translate(640 240) rotate(180)"/>
+        <use xlink:href="#dust" transform="translate(320 250) scale(-1 1)"/>
+        <use xlink:href="#dust" transform="translate(320 480) scale(1 -1)"/>
+    </g>
+    <g opacity=".21">
+        <use xlink:href="#glint" x="86" y="106"/>
+        <use xlink:href="#glint" transform="translate(523 331) scale(.8)"/>
+        <use xlink:href="#glint" transform="translate(307 213) scale(.55)"/>
+    </g>
+    <path d="M249 63l3 6-2 1-3-6ZM186 381l6-3 1 2-6 4ZM417 175l-2 7-2-1 1-6ZM577 76l4 4-2 2-4-4ZM345 410l6 2-1 2-6-2Z" fill="#ffdb94" opacity=".14"/>
+</svg>
