@@ -16,25 +16,28 @@ type Props = {
     delay: number | null,
     success: boolean,
     compact?: boolean,
+    showReleaseDetails?: boolean,
     onSelect: (track: SubtitleTrack) => void,
 };
 
 const hasValidLabel = (label?: string | null): label is string => typeof label === 'string' && label.length > 0 && !label.startsWith('http');
 const ASS_BADGE = 'ASS';
 
-const SubtitleVariant = ({ track, selected, delay, success, compact = false, onSelect }: Props) => {
+const SubtitleVariant = ({ track, selected, delay, success, compact = false, showReleaseDetails = false, onSelect }: Props) => {
     const { t } = useTranslation();
     const toast = useToast();
     const buttonRef = useRef<HTMLElement>(null);
     const triggers = useMemo(() => [buttonRef], []);
 
     const downloadUrl = track.fallbackUrl || track.url;
-    const variantLabel = hasValidLabel(track.label) ? track.label : languages.label(track.lang);
+    const releaseDetails = showReleaseDetails && !hasValidLabel(track.label) && hasValidLabel(track.releaseLabel);
+    const variantLabel = hasValidLabel(track.label) ? track.label :
+        showReleaseDetails && hasValidLabel(track.releaseLabel) ? track.releaseLabel : languages.label(track.lang);
     const downloadFileName = hasValidLabel(track.label) ? track.label : `subtitle-${track.lang || 'unknown'}`;
     const canCopyUrl = typeof downloadUrl === 'string' && !downloadUrl.startsWith('blob:');
     const best = track.subGroup === 0;
     const offset = selected ? delay : getOffset(track);
-    const hoverTitle = hasValidLabel(track.label) ? track.label : variantLabel;
+    const hoverTitle = variantLabel;
 
     const onSelectClick = useCallback(() => {
         onSelect(track);
@@ -63,14 +66,21 @@ const SubtitleVariant = ({ track, selected, delay, success, compact = false, onS
             ref={buttonRef}
             title={hoverTitle}
             onClick={onSelectClick}
-            className={classNames(styles['variant-option'], { 'selected': selected, [styles['success']]: success && best, [styles['compact']]: compact })}
+            className={classNames(styles['variant-option'], { 'selected': selected, [styles['success']]: success && best, [styles['compact']]: compact, [styles['release-details']]: releaseDetails })}
         >
             {
                 compact ?
                     <div className={styles['line']}>
-                        <div className={styles['variant-source']}>
-                            {t(track.origin ?? '')}
-                        </div>
+                        {releaseDetails ?
+                            <div className={styles['info']}>
+                                <div className={styles['variant-label']}>{variantLabel}</div>
+                                <div className={styles['variant-origin']}>{t(track.origin ?? '')}</div>
+                            </div>
+                            :
+                            <div className={styles['variant-source']}>
+                                {t(track.origin ?? '')}
+                            </div>
+                        }
                         {best && offset ? <div className={styles['variant-offset']}>{formatOffset(offset)}</div> : null}
                         {best ? <div className={styles['best-badge']}>{t('PLAYER_SUBTITLES_AUTO_SYNC_BEST')}</div> : null}
                     </div>

@@ -52,6 +52,7 @@ type Settings = {
     subtitlesBold: boolean,
     subtitlesFont: string,
     subtitlesHideOtherLangs: boolean,
+    subtitlesShowReleaseDetails: boolean,
     subtitlesLanguage: string | null,
     subtitlesOffset: number,
     subtitlesOutlineColor: string,
