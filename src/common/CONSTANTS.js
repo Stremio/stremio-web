@@ -115,6 +115,11 @@ const EXTERNAL_PLAYERS = [
         platforms: ['ios', 'visionos', 'macos'],
     },
     {
+        label: 'Movento',
+        value: 'movento',
+        platforms: ['ios', 'macos', 'android'],
+    },
+    {
         label: 'Vidhub',
         value: 'vidhub',
         platforms: ['ios'],
