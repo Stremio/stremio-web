@@ -8,8 +8,11 @@ const { default: Icon } = require('@stremio/stremio-icons/react');
 const { Button, Image } = require('stremio/components');
 const styles = require('./styles');
 
-const Addon = ({ className, id, name, version, logo, description, types, behaviorHints, installed, onInstall, onUninstall, onConfigure, onOpen, onShare, dataset }) => {
+const Addon = ({ className, id, name, version, logo, description, types, behaviorHints, installed, onInstall, onUninstall, onConfigure, onOpen, onShare, dragHandle, dataset }) => {
     const { t } = useTranslation();
+    const dragHandleOnClick = React.useCallback((event) => {
+        event.stopPropagation();
+    }, []);
     const onInstallClick = React.useCallback((event) => {
         event.stopPropagation();
         if (typeof onInstall === 'function') {
@@ -66,7 +69,7 @@ const Addon = ({ className, id, name, version, logo, description, types, behavio
         }
     }, [onShare, dataset]);
     const onKeyDown = React.useCallback((event) => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' && event.target === event.currentTarget) {
             onOpenClick(event);
         }
     }, [onOpenClick]);
@@ -75,6 +78,20 @@ const Addon = ({ className, id, name, version, logo, description, types, behavio
     ), []);
     return (
         <Button className={classnames(className, styles['addon-container'])} onKeyDown={onKeyDown} onClick={onOpenClick}>
+            {
+                dragHandle ?
+                    <div
+                        className={styles['drag-handle-container']}
+                        ref={dragHandle.setActivatorNodeRef}
+                        {...dragHandle.attributes}
+                        {...dragHandle.listeners}
+                        onClick={dragHandleOnClick}
+                    >
+                        <Icon className={styles['drag-handle-icon']} name={'drag-handle'} />
+                    </div>
+                    :
+                    null
+            }
             <div className={styles['logo-container']}>
                 <Image
                     className={styles['logo']}
@@ -162,6 +179,11 @@ Addon.propTypes = {
     onConfigure: PropTypes.func,
     onOpen: PropTypes.func,
     onShare: PropTypes.func,
+    dragHandle: PropTypes.shape({
+        attributes: PropTypes.object,
+        listeners: PropTypes.object,
+        setActivatorNodeRef: PropTypes.func,
+    }),
     dataset: PropTypes.object
 };
 

@@ -141,6 +141,15 @@
             .addon {
                 margin-bottom: 1.5rem;
             }
+
+            .sortable-addon {
+                position: relative;
+
+                &.dragging {
+                    z-index: 2;
+                    opacity: 0.9;
+                }
+            }
         }
     }
 }

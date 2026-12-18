@@ -17,6 +17,35 @@
         border-color: var(--surface-background-color);
     }
 
+    .drag-handle-container {
+        flex: none;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        margin-right: 0.5rem;
+        border-radius: var(--border-radius);
+        color: var(--foreground-color-primary);
+        opacity: 0.6;
+        cursor: grab;
+        touch-action: none;
+        transition: opacity 0.1s ease-out;
+
+        &:hover, &:focus {
+            opacity: 0.9;
+        }
+
+        &:active {
+            cursor: grabbing;
+        }
+
+        .drag-handle-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+    }
+
     .logo-container {
         flex: none;
         width: 8rem;

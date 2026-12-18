@@ -6,12 +6,17 @@ const { useSearchParams } = require('react-router-dom');
 const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
+const { DndContext, KeyboardSensor, PointerSensor, rectIntersection, useSensor, useSensors } = require('@dnd-kit/core');
+const { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } = require('@dnd-kit/sortable');
+const { restrictToVerticalAxis } = require('@dnd-kit/modifiers');
 const { useCore } = require('stremio/core');
 const { usePlatform, useBinaryState, withCoreSuspender } = require('stremio/common');
 const { AddonDetailsModal, Button, Image, MainNavBars, ModalDialog, SearchBar, SharePrompt, TextInput, MultiselectMenu } = require('stremio/components');
 const useToast = require('stremio/common/Toast/useToast');
 const receivesWatchActivity = require('stremio/components/AddonDetailsModal/receivesWatchActivity');
 const Addon = require('./Addon');
+const SortableAddon = require('./SortableAddon');
+const useAddonReorder = require('./useAddonReorder');
 const { useProfiles } = require('stremio/common/useProfiles');
 const useInstalledAddons = require('./useInstalledAddons');
 const useRemoteAddons = require('./useRemoteAddons');
@@ -122,6 +127,20 @@ const Addons = () => {
                 (typeof addon.manifest.description === 'string' && addon.manifest.description.toLowerCase().includes(search.toLowerCase()))
             );
     }, [search]);
+    const filteredAddons = React.useMemo(() => {
+        return (installedAddons.catalog || []).filter(searchFilterPredicate);
+    }, [installedAddons.catalog, searchFilterPredicate]);
+    const { addons: displayedAddons, onDragEnd, disabled: reorderDisabled } = useAddonReorder(filteredAddons);
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 8
+            }
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates
+        })
+    );
     const renderLogoFallback = React.useCallback(() => (
         <Icon className={styles['icon']} name={'addons'} />
     ), []);
@@ -179,32 +198,53 @@ const Addons = () => {
                                     {t('NO_ADDONS_FOR_TYPE')}
                                 </div>
                                 :
-                                <div className={styles['addons-list-container']}>
-                                    {
-                                        installedAddons.catalog
-                                            .filter(searchFilterPredicate)
-                                            .map((addon, index) => (
-                                                <Addon
-                                                    key={index}
-                                                    className={classnames(styles['addon'], 'animation-fade-in')}
-                                                    id={addon.manifest.id}
-                                                    name={addon.manifest.name}
-                                                    version={addon.manifest.version}
-                                                    logo={addon.manifest.logo}
-                                                    description={addon.manifest.description}
-                                                    types={addon.manifest.types}
-                                                    behaviorHints={addon.manifest.behaviorHints}
-                                                    installed={addon.installed}
-                                                    onInstall={onAddonInstall}
-                                                    onUninstall={onAddonUninstall}
-                                                    onConfigure={onAddonConfigure}
-                                                    onOpen={onAddonOpen}
-                                                    onShare={onAddonShare}
-                                                    dataset={{ addon }}
-                                                />
-                                            ))
-                                    }
-                                </div>
+                                <DndContext
+                                    sensors={sensors}
+                                    collisionDetection={rectIntersection}
+                                    modifiers={[restrictToVerticalAxis]}
+                                    onDragEnd={onDragEnd}
+                                >
+                                    <SortableContext
+                                        items={displayedAddons.map((addon) => addon.transportUrl)}
+                                        strategy={verticalListSortingStrategy}
+                                    >
+                                        <div className={styles['addons-list-container']}>
+                                            {
+                                                displayedAddons
+                                                    .map((addon) => (
+                                                        <SortableAddon
+                                                            key={addon.transportUrl}
+                                                            id={addon.transportUrl}
+                                                            className={classnames(styles['addon'], 'animation-fade-in')}
+                                                            disabled={reorderDisabled}
+                                                        >
+                                                            {
+                                                                (dragHandle) => (
+                                                                    <Addon
+                                                                        id={addon.manifest.id}
+                                                                        name={addon.manifest.name}
+                                                                        version={addon.manifest.version}
+                                                                        logo={addon.manifest.logo}
+                                                                        description={addon.manifest.description}
+                                                                        types={addon.manifest.types}
+                                                                        behaviorHints={addon.manifest.behaviorHints}
+                                                                        installed={addon.installed}
+                                                                        onInstall={onAddonInstall}
+                                                                        onUninstall={onAddonUninstall}
+                                                                        onConfigure={onAddonConfigure}
+                                                                        onOpen={onAddonOpen}
+                                                                        onShare={onAddonShare}
+                                                                        dragHandle={reorderDisabled ? null : dragHandle}
+                                                                        dataset={{ addon }}
+                                                                    />
+                                                                )
+                                                            }
+                                                        </SortableAddon>
+                                                    ))
+                                            }
+                                        </div>
+                                    </SortableContext>
+                                </DndContext>
                         :
                         remoteAddons.selected !== null ?
                             remoteAddons.catalog.content.type === 'Err' ?
