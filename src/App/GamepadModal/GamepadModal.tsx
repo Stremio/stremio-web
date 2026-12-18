@@ -30,17 +30,17 @@ const LABELS: Record<ControllerType, FaceLabels> = {
     playstation: {
         bottom: '✕', right: '○', left: '□', top: '△',
         lb: 'L1', rb: 'R1',
-        lStick: 'L stick', rStick: 'R stick',
+        lStick: 'L stick / D-pad', rStick: 'R stick',
     },
     xbox: {
         bottom: 'A', right: 'B', left: 'X', top: 'Y',
         lb: 'LB', rb: 'RB',
-        lStick: 'L stick', rStick: 'R stick',
+        lStick: 'L stick / D-pad', rStick: 'R stick',
     },
     generic: {
         bottom: '✕', right: '○', left: '□', top: '△',
         lb: 'L1', rb: 'R1',
-        lStick: 'L stick', rStick: 'R stick',
+        lStick: 'L stick / D-pad', rStick: 'R stick',
     },
 };
 

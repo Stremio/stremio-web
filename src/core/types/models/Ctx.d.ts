@@ -32,7 +32,7 @@ type Settings = {
     videoMode: string | null,
     escExitFullscreen: boolean,
     interfaceLanguage: string,
-    interfaceTheme: string,
+    interfaceTheme: string | null,
     interfaceScale: number,
     quitOnClose: boolean,
     hideSpoilers: boolean,
@@ -41,6 +41,7 @@ type Settings = {
     playInBackground: boolean,
     playerLoadingStatistics: boolean,
     playerType: string | null,
+    playerLandscapeLock: boolean,
     secondaryAudioLanguage: string | null,
     secondarySubtitlesLanguage: string | null,
     seekTimeDuration: number,
@@ -67,6 +68,7 @@ type Settings = {
     supportersWelcomeDismissed: string | null,
     appearance: AppearanceSettings,
     boardSpotlight: BoardSpotlight,
+    audioDeviceDelays?: Record<string, number>,
 };
 
 type AppearanceSettings = {

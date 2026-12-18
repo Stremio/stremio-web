@@ -1,111 +1,104 @@
-// Copyright (C) 2017-2024 Smart code 203358507
-
+// Copyright (C) 2017-2026 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/content-variables.less';
 
 .placeholder {
-    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 100%;
-    width: 100%;
+    gap: 1.75rem;
+    min-height: 100%;
+    padding: 2rem;
     padding-right: var(--vertical-nav-bar-size);
+    text-align: center;
     overflow-y: auto;
-
-    .title {
-        flex: none;
-        font-size: 1.75rem;
-        font-weight: 400;
-        text-align: center;
-        color: var(--foreground-color-primary);
-        margin-bottom: 1rem;
-        opacity: 0.5;
-    }
 
     .image {
         flex: none;
-        height: 14rem;
-        margin: 1.5rem 0;
+        width: 12rem;
+        height: 12rem;
+        object-fit: contain;
     }
 
-    .overview {
-        flex: none;
+    .text {
         display: flex;
-        flex-direction: row;
+        flex-direction: column;
         align-items: center;
-        gap: 4rem;
-        margin-bottom: 3rem;
+        gap: 0.75rem;
+    }
 
-        .point {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 1.5rem;
-            width: 22rem;
+    .title {
+        font-size: 1.75rem;
+        font-weight: 500;
+        color: var(--foreground-color-primary);
+        opacity: 0.5;
+    }
 
-            .icon {
-                flex: none;
-                height: 3.25rem;
-                width: 3.25rem;
-                color: var(--foreground-color-primary);
-                opacity: 0.3;
-            }
-
-            .text {
-                flex: auto;
-                font-size: 1.1rem;
-                font-weight: 500;
-                color: var(--foreground-color-primary);
-                opacity: 0.9;
-            }
-        }
+    .body {
+        max-width: 30rem;
+        font-size: 1.1rem;
+        line-height: 1.5;
+        color: @text-secondary;
     }
 
     .button {
         flex: none;
-        justify-content: center;
-        height: 4rem;
-        line-height: 4rem;
-        padding: 0 5rem;
-        font-size: 1.1rem;
-        color: var(--foreground-color-primary);
-        text-align: center;
+        display: inline-flex;
+        align-items: center;
+        height: 3.5rem;
+        padding: 0 2.25rem;
         border-radius: 3.5rem;
         background-color: var(--surface-background-color);
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--foreground-color-primary);
+        transition: background-color 0.15s @ease;
 
         &:hover {
-            outline: var(--focus-outline-size) solid var(--foreground-color-primary);
-            background-color: transparent;
+            background-color: @overlay-hover;
         }
-    }
-}
 
-@media only screen and (max-width: @medium) {
-    .placeholder {
-        padding-right: 2rem;
+        &.primary {
+            background-color: var(--action-background-color);
+            color: var(--action-foreground-color);
 
-        .overview {
-            gap: 2rem;
+            &:hover {
+                background-color: color-mix(in srgb, var(--action-background-color) 90%, #ffffff);
+            }
         }
     }
 }
 
 @media only screen and (max-width: @minimum) {
     .placeholder {
-        padding: 1rem 2rem;
+        gap: 1.25rem;
+        padding: 1.5rem;
+
+        .title {
+            font-size: 1.5rem;
+        }
+
+        .body {
+            font-size: 1rem;
+        }
+    }
+}
+
+@media @phone-landscape {
+    .placeholder {
+        justify-content: flex-start;
+        gap: 1rem;
+        padding: 0.5rem 2rem;
 
         .image {
-            height: 10rem;
+            width: 7rem;
+            height: 7rem;
         }
 
-        .overview {
-            flex-direction: column;
-        }
-
-        .button {
-            width: 100%;
+        .title {
+            font-size: 1.4rem;
         }
     }
 }

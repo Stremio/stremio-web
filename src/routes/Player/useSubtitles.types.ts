@@ -71,6 +71,7 @@ export type UseSubtitlesArgs = {
     streamStateChanged: (state: Partial<StreamState>) => void,
     syncSubtitles: (args: SupporterSubtitlesAutoSyncArgs) => void,
     menusOpen: boolean,
+    routeFocused: boolean,
     closeMenus: () => void,
     closeSubtitlesMenu: () => void,
     toggleSubtitlesMenu: () => void,

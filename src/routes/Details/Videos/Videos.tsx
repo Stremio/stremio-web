@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { memo, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Toggle from 'stremio/components/Toggle';
 import useMediaQuery from 'stremio/common/useMediaQuery';
@@ -11,8 +11,12 @@ import Panel from '../Panel';
 import Placeholder from '../Placeholder';
 import { DATE_FORMAT, getMinutesLeft, parseDate } from 'stremio/common/format';
 import Search from './Search';
+import useOnline from 'stremio/common/useOnline';
+import type { DownloadActions } from 'stremio/common/useDownloads';
+import { decodeName } from 'stremio/routes/Downloads/format';
 import SeasonPicker from 'stremio/components/SeasonPicker';
 import VideoRow from 'stremio/components/Video';
+import type { Episode } from 'stremio/components/Video';
 import useScrollMemory from './useScrollMemory';
 import useSeasons from 'stremio/common/useSeasons';
 import type { ScrollMemory } from './useScrollMemory';
@@ -23,7 +27,7 @@ export type { ScrollMemory };
 type Props = {
     hidden: boolean,
     hideSpoilers: boolean,
-    openEpisode: (href: string) => void,
+    openEpisode: (href: string, season: number | null) => void,
     metaItem: MetaItemMetaDetails | null,
     error: boolean,
     libraryItem: LibraryItem | null,
@@ -34,9 +38,43 @@ type Props = {
     onMarkSeasonWatched: (season: number, watched: boolean) => void,
     onEpisodeSearch: (season: number, episode: number) => void,
     scrollMemoryRef: React.MutableRefObject<ScrollMemory | null>,
+    title: DownloadedTitle | null,
+    canDownload: boolean,
+    downloadActions: DownloadActions,
 };
 
-const NO_VIDEOS: Video[] = [];
+type EpisodeRow = Episode & { download?: DownloadsItem };
+
+const getEpisodes = (metaItem: MetaItemMetaDetails | null, title: DownloadedTitle | null): EpisodeRow[] => {
+    const videos = metaItem?.videos ?? [];
+    if (!title) {
+        return videos;
+    }
+
+    const rows: EpisodeRow[] = videos.slice();
+    const indexes = new Map(videos.map((video, index) => [video.id, index]));
+    title.items.forEach((item) => {
+        const index = item.videoId !== null ? indexes.get(item.videoId) : undefined;
+        if (index !== undefined && !rows[index].download) {
+            rows[index] = { ...videos[index], download: item };
+            return;
+        }
+
+        const { video } = item;
+        rows.push({
+            id: item.videoId ?? item.id,
+            title: video?.title || decodeName(item.fileName ?? item.id),
+            thumbnail: video?.thumbnail ?? null,
+            released: video?.released ?? null,
+            season: video?.season ?? 0,
+            episode: video?.episode ?? undefined,
+            watched: item.watched,
+            progress: item.playbackProgress,
+            download: item,
+        });
+    });
+    return rows;
+};
 
 const Videos = ({
     hidden,
@@ -52,13 +90,20 @@ const Videos = ({
     onMarkSeasonWatched,
     onEpisodeSearch,
     scrollMemoryRef,
+    title,
+    canDownload,
+    downloadActions,
 }: Props) => {
     const { t, i18n } = useTranslation();
+    const online = useOnline();
     const isMobile = useMediaQuery(`(max-width: ${screenSizes.xxsmall})`);
     const [search, setSearch] = useState('');
     const listRef = useRef<HTMLDivElement>(null);
 
-    const { seasons, selectedSeason, videos, options } = useSeasons(metaItem?.videos ?? NO_VIDEOS, season, libraryItem);
+    const id = metaItem?.id ?? title?.meta.id;
+    const episodes = useMemo(() => getEpisodes(metaItem, title), [metaItem, title]);
+    const { seasons, selectedSeason, videos, options } = useSeasons(episodes, season, libraryItem);
+    const openSelectedEpisode = useCallback((href: string) => openEpisode(href, selectedSeason), [openEpisode, selectedSeason]);
 
     const datedVideos = useMemo(() => {
         const formatter = new Intl.DateTimeFormat(i18n.language, DATE_FORMAT);
@@ -81,12 +126,12 @@ const Videos = ({
 
     const seasonWatched = useMemo(() => videos.every((video) => video.watched), [videos]);
 
-    const ready = metaItem !== null && !error && videos.length > 0;
-    const onSelectVideo = useScrollMemory(listRef, scrollMemoryRef, `${metaItem?.id}:${selectedSeason}`, ready && !hidden);
+    const ready = id !== undefined && !error && videos.length > 0;
+    const onSelectVideo = useScrollMemory(listRef, scrollMemoryRef, `${id}:${selectedSeason}`, ready && !hidden);
 
     const showNotifications = metaItem !== null && metaItem.inLibrary && libraryItem !== null && metaItem.videos.length > 0;
 
-    if (metaItem === null && !error) {
+    if (id === undefined && !error) {
         return (
             <Panel ariaLabel={t('VIDEOS')} header={<Placeholder variant={'control'} />} hidden={hidden}>
                 <Placeholder variant={'videos'} />
@@ -120,7 +165,7 @@ const Videos = ({
                         :
                         null
             }
-            resetKey={`${metaItem.id}:${selectedSeason}`}
+            resetKey={`${id}:${selectedSeason}`}
             hidden={hidden}
         >
             <Search className={styles['search']} value={search} placeholder={t('SEARCH_VIDEOS')} onChange={setSearch} />
@@ -136,15 +181,19 @@ const Videos = ({
                 {
                     filteredVideos.map(({ video, releasedLabel }) => (
                         <VideoRow
-                            key={video.id}
+                            key={video.deepLinks ? video.id : video.download?.id}
                             video={video}
                             releasedLabel={releasedLabel}
                             hideSpoilers={hideSpoilers}
-                            openEpisode={openEpisode}
-                            selected={video.id === libraryItem?.state.video_id}
+                            openEpisode={openSelectedEpisode}
+                            selected={video.id === libraryItem?.state.video_id || video.progress > 0}
                             seasonWatched={seasonWatched}
-                            minutesLeft={getMinutesLeft(libraryItem, video.id)}
+                            minutesLeft={video.download?.playbackTimeLeft ? Math.ceil(video.download.playbackTimeLeft / 60000) : getMinutesLeft(libraryItem, video.id)}
+                            download={video.download}
+                            dimmed={!online && canDownload && !video.download}
                             onSelect={onSelectVideo}
+                            onToggleDownload={downloadActions.toggle}
+                            onRemoveDownload={downloadActions.remove}
                             onMarkVideoWatched={onMarkVideoWatched}
                             onMarkSeasonWatched={onMarkSeasonWatched}
                         />

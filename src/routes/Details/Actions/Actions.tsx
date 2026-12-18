@@ -31,12 +31,13 @@ type Props = GroupsProps & {
     trailerHref?: string | null,
     shareUrl?: string | null,
     toggles?: boolean,
+    children?: React.ReactNode,
 };
 
-const Actions = ({ className, primary, trailerHref = null, inLibrary, onToggleLibrary, watched, onToggleWatched, ratingInfo = null, shareUrl = null, toggles = true }: Props) => {
+const Actions = ({ className, primary, trailerHref = null, inLibrary, onToggleLibrary, watched, onToggleWatched, ratingInfo = null, shareUrl = null, toggles = true, children }: Props) => {
     const { t } = useTranslation();
     const [shareOpen, openShare, closeShare] = useBinaryState(false);
-    const hasSecondary = typeof trailerHref === 'string' || toggles || typeof shareUrl === 'string';
+    const hasSecondary = typeof trailerHref === 'string' || toggles || typeof shareUrl === 'string' || Boolean(children);
 
     return (
         <div className={classNames(className, styles['actions'])}>
@@ -91,6 +92,7 @@ const Actions = ({ className, primary, trailerHref = null, inLibrary, onToggleLi
                                 :
                                 null
                         }
+                        {children}
                     </div>
                     :
                     null

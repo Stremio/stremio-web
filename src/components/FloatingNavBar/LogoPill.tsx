@@ -1,10 +1,10 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { memo, useCallback } from 'react';
+import React, { memo } from 'react';
 import classnames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { default as Icon } from '@stremio/stremio-icons/react';
-import { useNavigate } from 'react-router';
+import useDetailsBack from 'stremio/common/useDetailsBack';
 import Button from 'stremio/components/Button';
 import styles from './FloatingNavBar.less';
 
@@ -16,11 +16,7 @@ type Props = {
 
 const LogoPill = memo(({ backButton }: Props) => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
-
-    const onBack = useCallback(() => {
-        navigate(-1);
-    }, [navigate]);
+    const { onBack } = useDetailsBack(Boolean(backButton));
 
     if (backButton) {
         return (

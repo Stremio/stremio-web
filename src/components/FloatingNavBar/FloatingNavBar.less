@@ -1,6 +1,7 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/seasonal.less';
 
 :import('~stremio/components/Popup/styles.less') {
     popup-portal-menu: portal-menu;
@@ -50,8 +51,45 @@
     padding: 0 calc(1.5rem + var(--safe-area-inset-right)) 0 calc(1.5rem + var(--safe-area-inset-left));
     pointer-events: none;
     overflow: visible;
-    view-transition-name: floating-nav;
     transition: opacity 0.25s ease-out, visibility 0.25s;
+}
+
+:global(html[data-view-transition]) .floating-nav {
+    view-transition-name: floating-nav;
+}
+
+:global(html[data-seasonal]) .floating-nav {
+    .seasonal-lights();
+
+    &::before, &::after {
+        position: absolute;
+        top: -@nav-top;
+        bottom: -@nav-top;
+    }
+
+    &::before {
+        grid-column: 1 / 2;
+        left: @pill-height;
+        right: 0;
+    }
+
+    &::after {
+        grid-column: 3 / 4;
+        left: 0;
+        right: (2 * @pill-height + 0.5rem);
+    }
+
+    @media @phone {
+        &::before {
+            grid-column: 2 / 3;
+            left: 0;
+            background-position: center top;
+        }
+
+        &::after, &:has(.route-pill-search)::before {
+            display: none;
+        }
+    }
 }
 
 ::view-transition-old(floating-nav) {
@@ -79,6 +117,7 @@
     pointer-events: auto;
 
     .symbol {
+        content: var(--stremio-symbol, normal);
         width: 2.5rem;
         height: 2.5rem;
         object-fit: contain;

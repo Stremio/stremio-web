@@ -68,6 +68,7 @@ const GamepadDiagram = () => {
         gamepad?.on('buttonLT', 'gamepad-diagram', flash('lb'));
         gamepad?.on('buttonRT', 'gamepad-diagram', flash('rb'));
         gamepad?.on('analog', 'gamepad-diagram', (dir) => dir && flash('stick-' + dir)());
+        gamepad?.on('dpad', 'gamepad-diagram', (dir) => dir && flash('dpad-' + dir)());
         gamepad?.on('analogRight', 'gamepad-diagram', (dir) => dir && flash('rstick-' + dir)());
 
         return () => {
@@ -79,6 +80,7 @@ const GamepadDiagram = () => {
             gamepad?.off('buttonLT', 'gamepad-diagram');
             gamepad?.off('buttonRT', 'gamepad-diagram');
             gamepad?.off('analog', 'gamepad-diagram');
+            gamepad?.off('dpad', 'gamepad-diagram');
             gamepad?.off('analogRight', 'gamepad-diagram');
         };
     }, [gamepad]);
@@ -103,6 +105,9 @@ const GamepadDiagram = () => {
     const navLine = isXbox
         ? { x1: CX - BX - 24, y1: 148 + BY }
         : { x1: CX - STX - 24, y1: 232 + BY };
+    const dpadLine = isXbox
+        ? { x1: dpadPos.cx - 29, y1: dpadPos.cy - 8 }
+        : { x1: dpadPos.cx - 29, y1: dpadPos.cy };
 
     return (
         <svg className={styles['diagram']} viewBox={'0 0 800 510'} xmlns={'http://www.w3.org/2000/svg'}>
@@ -203,8 +208,15 @@ const GamepadDiagram = () => {
                     <circle cx={CX + BX - 30} cy={148 + BY} r={'15'} fill={'#1e1a35'} stroke={glow('left') || '#5848a0'} strokeWidth={'1.5'} />
                     <text x={CX + BX - 30} y={153 + BY} textAnchor={'middle'} fill={active === 'left' ? '#fff' : '#a89ecc'} fontSize={layout.left.fontSize} fontWeight={layout.left.weight}>{layout.left.glyph}</text>
                 </g>
-                <rect x={dpadPos.cx - 12} y={dpadPos.cy - 29} rx={'3'} ry={'3'} width={'24'} height={'58'} fill={'#1e1a35'} stroke={'#3d3660'} strokeWidth={'1'} opacity={'0.4'} />
-                <rect x={dpadPos.cx - 29} y={dpadPos.cy - 12} rx={'3'} ry={'3'} width={'58'} height={'24'} fill={'#1e1a35'} stroke={'#3d3660'} strokeWidth={'1'} opacity={'0.4'} />
+                <g filter={active?.startsWith('dpad-') ? 'url(#glow)' : undefined}>
+                    <rect x={dpadPos.cx - 12} y={dpadPos.cy - 29} rx={'3'} ry={'3'} width={'24'} height={'58'} fill={'#1e1a35'} stroke={active?.startsWith('dpad-') ? '#7b5bf5' : '#4a4075'} strokeWidth={'1.5'} />
+                    <rect x={dpadPos.cx - 29} y={dpadPos.cy - 12} rx={'3'} ry={'3'} width={'58'} height={'24'} fill={'#1e1a35'} stroke={active?.startsWith('dpad-') ? '#7b5bf5' : '#4a4075'} strokeWidth={'1.5'} />
+                    <rect x={dpadPos.cx - 11} y={dpadPos.cy - 11} width={'22'} height={'22'} fill={'#1e1a35'} />
+                    <text x={dpadPos.cx} y={dpadPos.cy - 16} textAnchor={'middle'} fill={active === 'dpad-up' ? '#fff' : '#7b5bf5'} fontSize={'9'} fontWeight={active === 'dpad-up' ? '700' : '400'}>{ARROW.UP}</text>
+                    <text x={dpadPos.cx} y={dpadPos.cy + 23} textAnchor={'middle'} fill={active === 'dpad-down' ? '#fff' : '#7b5bf5'} fontSize={'9'} fontWeight={active === 'dpad-down' ? '700' : '400'}>{ARROW.DOWN}</text>
+                    <text x={dpadPos.cx - 19} y={dpadPos.cy + 3} textAnchor={'middle'} fill={active === 'dpad-left' ? '#fff' : '#7b5bf5'} fontSize={'9'} fontWeight={active === 'dpad-left' ? '700' : '400'}>{ARROW.LEFT}</text>
+                    <text x={dpadPos.cx + 19} y={dpadPos.cy + 3} textAnchor={'middle'} fill={active === 'dpad-right' ? '#fff' : '#7b5bf5'} fontSize={'9'} fontWeight={active === 'dpad-right' ? '700' : '400'}>{ARROW.RIGHT}</text>
+                </g>
 
                 <g filter={active?.startsWith('stick-') ? 'url(#glow)' : undefined}>
                     <circle cx={lstickPos.cx} cy={lstickPos.cy} r={'26'} fill={'#1a1530'} stroke={active?.startsWith('stick-') ? '#7b5bf5' : '#3d3660'} strokeWidth={'2'} />
@@ -230,6 +242,7 @@ const GamepadDiagram = () => {
                 <line x1={CX - SX - 40} y1={'74'} x2={'85'} y2={'48'} stroke={'#5848a0'} strokeWidth={'1'} opacity={'0.4'} />
                 <circle cx={'85'} cy={'48'} r={'2'} fill={'#5848a0'} />
                 <line x1={navLine.x1} y1={navLine.y1} x2={'85'} y2={168} stroke={'#7b5bf5'} strokeWidth={'1'} opacity={'0.4'} />
+                <line x1={dpadLine.x1} y1={dpadLine.y1} x2={'85'} y2={168} stroke={'#7b5bf5'} strokeWidth={'1'} opacity={'0.4'} />
                 <circle cx={'85'} cy={168} r={'2'} fill={'#7b5bf5'} />
                 <line x1={CX + BX - 44} y1={148 + BY} x2={'85'} y2={248} stroke={'#5848a0'} strokeWidth={'1'} opacity={'0.35'} />
                 <circle cx={'85'} cy={248} r={'2'} fill={'#5848a0'} />

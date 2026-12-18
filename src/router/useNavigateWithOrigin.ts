@@ -10,9 +10,11 @@ const useNavigateWithOrigin = () => {
     const location = useLocation();
 
     function navigateWithOrigin(target: To) {
-        const origin: Location = location.state?.from || location;
+        const { from, originHistory } = location.state ?? {};
+        const origin = from || location;
+        const historyEntry = from ? originHistory : { documentTimeOrigin: performance.timeOrigin, index: window.history.state?.idx };
         navigate(normalizeTarget(target), {
-            state: { from: origin },
+            state: { from: origin, originHistory: historyEntry },
         });
     }
 
