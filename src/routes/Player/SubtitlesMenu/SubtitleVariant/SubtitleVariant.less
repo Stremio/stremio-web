@@ -9,6 +9,22 @@
     margin-bottom: 0.5rem;
     border-radius: var(--border-radius);
 
+    &:focus {
+        outline-style: solid;
+    }
+
+    &.release-details:focus {
+        height: auto;
+        min-height: 4rem;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+
+        .info .variant-label {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+    }
+
     &:global(.selected), &:hover {
         background-color: var(--surface-background-color);
     }
@@ -88,6 +104,7 @@
             line-height: 1.5rem;
             color: var(--foreground-color-primary);
             text-wrap: nowrap;
+            white-space: nowrap;
             text-overflow: ellipsis;
             overflow: hidden;
         }

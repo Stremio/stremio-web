@@ -5,7 +5,7 @@ const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { languages } = require('stremio/common');
 const { SUBTITLES_SIZES, DEFAULT_SUBTITLES_LANGUAGE, LOCAL_SUBTITLES_LANGUAGE } = require('stremio/common/CONSTANTS');
-const { Button, HorizontalScroll } = require('stremio/components');
+const { Button, HorizontalScroll, Toggle } = require('stremio/components');
 const { default: Chip } = require('stremio/components/Chips/Chip');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { getSyncRank } = require('../subtitleSync');
@@ -190,9 +190,20 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             delay={props.extraSubtitlesDelay}
             success={autoSyncSucceeded}
             compact={compact}
+            showReleaseDetails={props.subtitlesShowReleaseDetails}
             onSelect={subtitlesTrackOnSelect}
         />
     ));
+    const releaseDetailsToggle = (
+        <Toggle
+            className={styles['release-details-toggle']}
+            checked={props.subtitlesShowReleaseDetails === true}
+            onClick={props.onShowReleaseDetailsChanged}
+            aria-label={t('PLAYER_SUBTITLES_RELEASE_DETAILS')}
+        >
+            {t('PLAYER_SUBTITLES_RELEASE_DETAILS')}
+        </Toggle>
+    );
     const autoSync = props.autoSync ?
         <AutoSync {...props.autoSync} className={styles['auto-sync']} success={autoSyncSucceeded} />
         :
@@ -298,6 +309,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
                         </div>
                 }
                 <div className={styles['steppers']}>
+                    {releaseDetailsToggle}
                     {sizeStepper}
                     {offsetStepper}
                 </div>
@@ -350,6 +362,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             <div className={styles['subtitles-settings-container']}>
                 <div className={styles['settings-header']}>{t('PLAYER_SUBTITLES_SETTINGS')}</div>
                 <div className={styles['settings-list']}>
+                    {releaseDetailsToggle}
                     {
                         props.autoSync || props.liveSync ?
                             <div className={styles['sync-actions']}>
@@ -376,6 +389,8 @@ SubtitlesMenu.propTypes = {
     subtitlesLanguage: PropTypes.string,
     secondarySubtitlesLanguage: PropTypes.string,
     subtitlesHideOtherLangs: PropTypes.bool,
+    subtitlesShowReleaseDetails: PropTypes.bool,
+    onShowReleaseDetailsChanged: PropTypes.func,
     interfaceLanguage: PropTypes.string,
     subtitlesTracks: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,

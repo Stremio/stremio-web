@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CONSTANTS, getKeyboardShortcutKey, languages, useFileDropListener, useInterval, useShortcut, useTimeout, useToast } from 'stremio/common';
+import { CONSTANTS, getKeyboardShortcutKey, languages, useFileDropListener, useInterval, useSettings, useShortcut, useTimeout, useToast } from 'stremio/common';
 import {
     getDelayStepMultiplier,
     snapDelay,
@@ -239,6 +239,10 @@ const useSubtitles = ({
     const { t } = useTranslation();
     const { setSubtitlesDelay, setSubtitlesSize, setSubtitlesOffset } = video;
     const toast = useToast();
+    const [, updateSettings] = useSettings();
+    const toggleReleaseDetails = useCallback(() => {
+        updateSettings({ subtitlesShowReleaseDetails: !settings.subtitlesShowReleaseDetails });
+    }, [settings.subtitlesShowReleaseDetails, updateSettings]);
     const videoRef = useRef(video);
     const settingsRef = useRef(settings);
     const trackSelectionLocked = useRef(false);
@@ -843,6 +847,8 @@ const useSubtitles = ({
         subtitlesLanguage: settings.subtitlesLanguage,
         secondarySubtitlesLanguage: settings.secondarySubtitlesLanguage,
         subtitlesHideOtherLangs: settings.subtitlesHideOtherLangs,
+        subtitlesShowReleaseDetails: settings.subtitlesShowReleaseDetails,
+        onShowReleaseDetailsChanged: toggleReleaseDetails,
         interfaceLanguage: settings.interfaceLanguage,
         subtitlesTracks: video.state.subtitlesTracks,
         selectedSubtitlesTrackId: video.state.selectedSubtitlesTrackId,
@@ -885,6 +891,8 @@ const useSubtitles = ({
         settings.subtitlesLanguage,
         settings.secondarySubtitlesLanguage,
         settings.subtitlesHideOtherLangs,
+        settings.subtitlesShowReleaseDetails,
+        toggleReleaseDetails,
         liveSync,
         startAutoSync,
         video.state.extraSubtitlesOffset,

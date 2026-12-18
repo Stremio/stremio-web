@@ -26,6 +26,7 @@ type Subtitle = {
     url?: string | null,
     fallbackUrl?: string | null,
     label?: string | null,
+    releaseLabel?: string | null,
     subGroup?: number | null,
     subGroupOffset?: number | null,
 };

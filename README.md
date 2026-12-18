@@ -45,6 +45,15 @@ flowchart LR
     UI --> Video["stremio-video"]
 ```
 
+## Subtitle release details
+
+The subtitle menu includes **Show subtitle release details**, off by default.
+It preserves addon-provided labels and optionally shows a supplied filename or
+release name when no label exists. Focus a detailed option to reveal its full
+name; toggling the setting does not change the selected subtitle or playback.
+The preference uses Core settings and requires a Core Web build exposing
+`releaseLabel` and `subtitlesShowReleaseDetails`.
+
 ## 🚀 Getting started
 
 You'll need [Node.js](https://nodejs.org) 22+ and [pnpm](https://pnpm.io/installation) 11+.
