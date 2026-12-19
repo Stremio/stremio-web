@@ -222,7 +222,7 @@ const Player = () => {
     const pip = usePictureInPicture({ video, shell: platform.shell, error, onWindowOpened: closeMenus });
     const routeFocused = useRouteFocused() || pip.focused;
 
-    const onAudioTrackSelected = useAudio({
+    const { selectTrack: onAudioTrackSelected, selectedAudioTrackId } = useAudio({
         player,
         video,
         settings,
@@ -1213,6 +1213,7 @@ const Player = () => {
                 subtitlesTracks={allSubtitleTracks}
                 subtitlesLoading={subtitlesLoading}
                 audioTracks={video.state.audioTracks}
+                audioTrackLoading={video.state.pendingAudioTrackId !== null}
                 metaItem={player.metaItem}
                 nextVideo={isEpg ? null : player.nextVideo}
                 stream={player.selected !== null ? player.selected.stream : null}
@@ -1321,7 +1322,8 @@ const Player = () => {
                 <AudioMenu
                     className={classnames(styles['layer'], styles['menu-layer'])}
                     audioTracks={video.state.audioTracks}
-                    selectedAudioTrackId={video.state.selectedAudioTrackId}
+                    selectedAudioTrackId={selectedAudioTrackId}
+                    pendingAudioTrackId={video.state.pendingAudioTrackId}
                     onAudioTrackSelected={onAudioTrackSelected}
                     audioOutput={audioOutput}
                     audioDelay={audioDelay}

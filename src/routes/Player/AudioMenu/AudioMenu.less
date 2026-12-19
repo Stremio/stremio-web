@@ -1,3 +1,9 @@
+@keyframes audio-track-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 .audio-menu {
     display: flex;
     flex-direction: row;
@@ -63,6 +69,20 @@
                     .label {
                         font-size: 0.9rem;
                         color: var(--color-placeholder-text);
+                    }
+                }
+
+                &[aria-busy='true']::after {
+                    content: '';
+                    flex: none;
+                    width: 1rem;
+                    height: 1rem;
+                    border: 2px solid var(--action-background-color);
+                    border-right-color: transparent;
+                    border-radius: 50%;
+
+                    @media (prefers-reduced-motion: no-preference) {
+                        animation: audio-track-spin 1s linear infinite;
                     }
                 }
 
