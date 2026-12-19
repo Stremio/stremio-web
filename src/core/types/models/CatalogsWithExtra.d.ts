@@ -10,6 +10,8 @@ type CatalogWithExtra = {
     type: string,
     addon: AddonPreview,
     content: Loadable<MetaItemPreviewCatalogsWithExtra[]> | null,
+    nextPage?: boolean,
+    loadingNextPage?: boolean,
     deepLinks: DiscoverDeepLinks,
 };
 

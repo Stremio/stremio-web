@@ -8,7 +8,7 @@ import styles from './PlayButton.less';
 
 type Props = {
     className?: string,
-    icon?: string,
+    icon?: string | null,
     label: string,
     sublabel?: string | null,
     href?: string | null,
@@ -28,7 +28,7 @@ const PlayButton = ({ className, icon = 'play', label, sublabel = null, href = n
         disabled={disabled}
         onClick={onClick}
     >
-        <Icon className={styles['icon']} name={icon} />
+        {icon !== null ? <Icon className={styles['icon']} name={icon} /> : null}
         <div className={styles['label']}>{label}</div>
         {
             typeof sublabel === 'string' && sublabel.length > 0 ?

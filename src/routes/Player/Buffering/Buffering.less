@@ -14,6 +14,10 @@
         animation: pulse 2s infinite;
         transition: clip-path 0.1s ease-in-out;
 
+        &.fallback {
+            content: var(--stremio-symbol, normal);
+        }
+
         &.background {
             opacity: 0.2 !important;
         }

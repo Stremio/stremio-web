@@ -78,19 +78,23 @@
                 }
 
                 .action-button {
-                    background-color: var(--foreground-color-primary);
-                    border: 2px solid var(--foreground-color-primary);
+                    background-color: var(--accent-background-color);
+                    border: 2px solid var(--accent-background-color);
                     padding: 0.8rem 2rem;
                     border-radius: 2rem;
 
                     .button-label {
-                        color: var(--accent-background-color);
+                        color: var(--accent-foreground-color);
                         font-size: 1rem;
                         font-weight: 700;
                     }
 
                     &:hover {
                         background-color: transparent;
+
+                        .button-label {
+                            color: var(--accent-background-color);
+                        }
                     }
                 }
             }

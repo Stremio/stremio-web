@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 const compareSeasons = (a: number, b: number) => (a || Number.MAX_SAFE_INTEGER) - (b || Number.MAX_SAFE_INTEGER);
 
-const useSeasons = (videos: Video[], season: number | null, libraryItem: LibraryItem | null) => {
+const useSeasons = <T extends Pick<Video, 'id' | 'season' | 'episode'>>(videos: T[], season: number | null, libraryItem: LibraryItem | null) => {
     const { t } = useTranslation();
 
     const seasons = useMemo(() => {

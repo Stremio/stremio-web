@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useProfile } from 'stremio/common';
 import useStreamingServer from 'stremio/common/useStreamingServer';
 import { Stream } from '../Streams';
-import OfflineNotice from '../Streams/OfflineNotice';
 import LiveFlag from 'stremio/components/LiveFlag';
 import styles from './StreamGroups.less';
 
@@ -20,11 +19,10 @@ type Props = {
 type ReadyGroupsProps = {
     streams: MetaDetails['streams'],
     playerType: Settings['playerType'],
-    downloadsEnabled: boolean,
     onClose: () => void,
 };
 
-const ReadyGroups = ({ streams, playerType, downloadsEnabled, onClose }: ReadyGroupsProps) => {
+const ReadyGroups = ({ streams, playerType, onClose }: ReadyGroupsProps) => {
     const streamingServer = useStreamingServer();
     return (
         <React.Fragment>
@@ -43,7 +41,6 @@ const ReadyGroups = ({ streams, playerType, downloadsEnabled, onClose }: ReadyGr
                                         card={true}
                                         stream={stream}
                                         playerType={playerType}
-                                        downloadsEnabled={downloadsEnabled}
                                         streamingServer={streamingServer}
                                         addonName={resource.addon.manifest.name}
                                         onPlay={onClose}
@@ -77,13 +74,11 @@ const StreamGroups = ({ streams, live, programmeTitle, channelName, onClose }: P
                 <div className={styles['subtitle-text']}>{subtitle}</div>
             </div>
             <div className={styles['groups']} aria-label={t('STREAMS')}>
-                <OfflineNotice />
                 {
                     hasReadyStreams ?
                         <ReadyGroups
                             streams={streams}
                             playerType={profile.settings.playerType}
-                            downloadsEnabled={profile.features.downloads}
                             onClose={onClose}
                         />
                         :

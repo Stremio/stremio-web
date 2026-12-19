@@ -4,6 +4,7 @@ import React, { memo } from 'react';
 import classnames from 'classnames';
 import { default as Icon } from '@stremio/stremio-icons/react';
 import Button from 'stremio/components/Button';
+import OfflineIndicator from 'stremio/components/OfflineIndicator';
 import useFullscreen from 'stremio/common/Fullscreen';
 import usePWA from 'stremio/common/usePWA';
 import PillMenu from './PillMenu';
@@ -31,6 +32,7 @@ const ActionsPill = memo(({ simplified }: Props) => {
                     <Icon className={styles['icon']} name={fullscreen ? 'minimize' : 'maximize'} />
                 </Button>
             )}
+            <OfflineIndicator className={styles['round']} iconClassName={styles['icon']} />
             <PillMenu hidden={simplified} />
         </div>
     );

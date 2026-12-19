@@ -1,6 +1,7 @@
-import React, { memo, RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { memo, RefObject, useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getInterfaceRect, getInterfaceScale } from 'stremio/common/interfaceScale';
+import Transition from '../Transition';
 import styles from './ContextMenu.less';
 
 const PADDING = 8;
@@ -14,10 +15,9 @@ type Props = {
     on: RefObject<HTMLElement>[],
     autoClose: boolean,
     lock?: Lock,
-    onOpenChange?: (open: boolean) => void,
 };
 
-const ContextMenu = ({ children, on, autoClose, lock, onOpenChange }: Props) => {
+const ContextMenu = ({ children, on, autoClose, lock }: Props) => {
     const [active, setActive] = useState(false);
     const [position, setPosition] = useState<Coordinates>([0, 0]);
     const [containerSize, setContainerSize] = useState<Size>([0, 0]);
@@ -81,10 +81,6 @@ const ContextMenu = ({ children, on, autoClose, lock, onOpenChange }: Props) => 
         setActive(false);
     }, []);
 
-    useLayoutEffect(() => {
-        onOpenChange?.(active);
-    }, [active, onOpenChange]);
-
     const stopPropagation = useCallback((event: React.MouseEvent | React.TouchEvent) => {
         event.stopPropagation();
     }, []);
@@ -135,25 +131,27 @@ const ContextMenu = ({ children, on, autoClose, lock, onOpenChange }: Props) => 
         };
     }, [on, onContextMenu, handleKeyDown, close]);
 
-    return active ? createPortal((
-        <div
-            className={styles['context-menu-container']}
-            onMouseDown={containerOnMouseDown}
-            onContextMenu={containerOnContextMenu}
-            onTouchStart={close}
-        >
+    return createPortal((
+        <Transition when={active} name={'fade'}>
             <div
-                ref={ref}
-                className={styles['context-menu']}
-                style={style}
-                onMouseDown={stopPropagation}
-                onTouchStart={stopPropagation}
-                onClick={onClick}
+                className={styles['context-menu-container']}
+                onMouseDown={containerOnMouseDown}
+                onContextMenu={containerOnContextMenu}
+                onTouchStart={close}
             >
-                {children}
+                <div
+                    ref={ref}
+                    className={styles['context-menu']}
+                    style={style}
+                    onMouseDown={stopPropagation}
+                    onTouchStart={stopPropagation}
+                    onClick={onClick}
+                >
+                    {children}
+                </div>
             </div>
-        </div>
-    ), document.body) : null;
+        </Transition>
+    ), document.body);
 };
 
 export default memo(ContextMenu);

@@ -8,7 +8,7 @@ const { default: Icon } = require('@stremio/stremio-icons/react');
 const { Button } = require('stremio/components');
 const styles = require('./styles');
 
-const ToastItem = ({ title, message, dataset, onSelect, onClose, ...props }) => {
+const ToastItem = ({ title, message, action, dataset, onSelect, onClose, ...props }) => {
     const { t } = useTranslation();
     const type = React.useMemo(() => {
         return ['success', 'alert', 'info', 'error'].includes(props.type) ?
@@ -76,6 +76,12 @@ const ToastItem = ({ title, message, dataset, onSelect, onClose, ...props }) => 
                         null
                 }
             </div>
+            {
+                action ?
+                    <Button className={styles['action-button-container']} title={action.label} onClick={action.onClick}>{action.label}</Button>
+                    :
+                    null
+            }
             <Button className={styles['close-button-container']} title={t('BUTTON_CLOSE')} tabIndex={-1} onClick={closeButtonOnClick}>
                 <Icon className={styles['icon']} name={'close'} />
             </Button>
@@ -88,6 +94,10 @@ ToastItem.propTypes = {
     title: PropTypes.string,
     message: PropTypes.string,
     icon: PropTypes.string,
+    action: PropTypes.shape({
+        label: PropTypes.string,
+        onClick: PropTypes.func,
+    }),
     dataset: PropTypes.object,
     onSelect: PropTypes.func,
     onClose: PropTypes.func

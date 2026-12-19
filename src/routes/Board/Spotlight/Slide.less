@@ -27,6 +27,11 @@
         visibility: visible;
         transform: none;
         transition-delay: 0.18s, 0.18s, 0s;
+        animation: slide-enter 0.6s @ease 0.18s backwards;
+
+        &.prev {
+            --slide-offset: -16px;
+        }
     }
 
     .title {
@@ -159,6 +164,12 @@
     }
 }
 
+@keyframes slide-enter {
+    from {
+        translate: var(--slide-offset, 16px);
+    }
+}
+
 @media @mobile {
     .slide {
         left: 1.5rem;
@@ -249,6 +260,7 @@
 
         &.on {
             transition-delay: 0.18s, 0s;
+            animation: none;
         }
 
         .actions .watch .icon, .actions .round .icon, .actions .watch:active .icon, .actions .round:active .icon {

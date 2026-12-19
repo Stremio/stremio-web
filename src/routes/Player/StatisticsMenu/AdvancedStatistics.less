@@ -1,0 +1,147 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+:import('~stremio/components/BottomSheet/BottomSheet.less') {
+    sheet-root: bottom-sheet;
+    sheet-open: open;
+    sheet-backdrop: backdrop;
+    sheet-container: container;
+    sheet-content: content;
+    sheet-handle: handle;
+}
+
+.statistics-menu-container {
+    display: flex;
+    flex-direction: column;
+    width: 27rem;
+    max-width: 100%;
+    border-radius: 0.85rem;
+    background-color: var(--modal-background-color);
+    box-shadow: 0 0.5rem 2rem var(--drop-shadow-color);
+    backdrop-filter: blur(15px);
+    color: var(--foreground-color-primary);
+    cursor: auto;
+
+    .header, .footer {
+        flex: none;
+        display: flex;
+        align-items: center;
+        padding: 0.25rem 0.65rem;
+    }
+
+    .header {
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-inline-start: 1rem;
+    }
+
+    .footer {
+        justify-content: flex-end;
+    }
+
+    .title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .button {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding-inline: 0.7rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        color: inherit;
+
+        &:hover, &:focus-visible {
+            background-color: var(--surface-background-color);
+        }
+    }
+
+    .close-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .stats {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0 1rem;
+        overflow: auto;
+        overscroll-behavior: contain;
+        user-select: text;
+    }
+
+    .stat {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        gap: 0.65rem;
+        padding: 0.35rem 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.09);
+        overflow-wrap: anywhere;
+
+        dt {
+            opacity: 0.74;
+        }
+
+        dd {
+            margin: 0;
+            text-align: end;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .hash {
+        font-family: monospace;
+        overflow-wrap: anywhere;
+        text-decoration: underline;
+    }
+}
+
+.floating {
+    position: absolute;
+    z-index: 0;
+    top: calc(5rem + var(--safe-area-inset-top));
+    left: calc(1.5rem + var(--safe-area-inset-left));
+    right: initial;
+    bottom: initial;
+    max-height: calc(100% - 12.5rem - var(--safe-area-inset-top) - var(--safe-area-inset-bottom));
+    max-width: calc(100% - 3rem - var(--safe-area-inset-left) - var(--safe-area-inset-right));
+}
+
+.statistics-sheet {
+    &.sheet-open .sheet-backdrop {
+        opacity: 0.24;
+    }
+
+    .sheet-container {
+        max-width: min(36rem, calc(100% - var(--safe-area-inset-left) - var(--safe-area-inset-right)));
+        max-height: min(60%, 30rem);
+    }
+
+    .sheet-container .sheet-handle::after {
+        background-color: var(--foreground-color-primary);
+        opacity: 0.32;
+    }
+
+    &.sheet-root .sheet-container .sheet-content {
+        flex-basis: auto;
+        display: flex;
+        overflow: hidden;
+    }
+
+    .statistics-menu-container {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        padding-top: 1rem;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+}

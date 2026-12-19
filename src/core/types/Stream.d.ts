@@ -15,5 +15,8 @@ type Stream = {
     thumbnail?: string | null,
     progress?: number | null,
     lastUsed?: boolean | null,
+    behaviorHints?: {
+        bingeGroup?: string,
+    },
     deepLinks?: StreamDeepLinks,
 };
