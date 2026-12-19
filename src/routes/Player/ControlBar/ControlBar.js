@@ -25,6 +25,7 @@ const ControlBar = React.forwardRef(({
     time,
     duration,
     buffered,
+    bufferedRanges,
     volume,
     muted,
     playbackSpeed,
@@ -151,6 +152,7 @@ const ControlBar = React.forwardRef(({
                 time={time}
                 duration={duration}
                 buffered={buffered}
+                bufferedRanges={bufferedRanges}
                 onSeekRequested={onSeekRequested}
                 introOutro={introOutro}
                 playbackSpeed={playbackSpeed}
@@ -260,6 +262,7 @@ ControlBar.propTypes = {
     time: PropTypes.number,
     duration: PropTypes.number,
     buffered: PropTypes.number,
+    bufferedRanges: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number)),
     volume: PropTypes.number,
     muted: PropTypes.bool,
     playbackSpeed: PropTypes.number,

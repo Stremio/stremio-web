@@ -1205,6 +1205,7 @@ const Player = () => {
                 time={keyboardSeekTime ?? video.state.time}
                 duration={video.state.duration}
                 buffered={video.state.buffered}
+                bufferedRanges={video.state.bufferedRanges}
                 volume={video.state.volume}
                 muted={video.state.muted}
                 playbackSpeed={video.state.playbackSpeed}

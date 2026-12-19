@@ -15,12 +15,13 @@ const styles = require('./styles');
 
 const formatLiveDelay = (delay) => `−${formatTime(Math.max(0, delay)).replace(/^00:/, '').replace(/^0(?=\d:)/, '')}`;
 
-const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayRequested, introOutro, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
+const SeekBar = ({ className, time, duration, buffered, bufferedRanges, onSeekRequested, onPlayRequested, introOutro, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
     const { t } = useTranslation();
     const minimum = live && seekable ? liveTiming.start : 0;
     const maximum = live ? seekable ? liveTiming.end : 100 : duration;
     const disabled = !seekable || !Number.isFinite(time) || !Number.isFinite(maximum) || maximum <= minimum;
     const routeFocused = useRouteFocused();
+    const visibleRanges = bufferedRanges ?? (!live && Number.isFinite(buffered) ? [[minimum, buffered]] : null);
     const sliderRef = React.useRef(null);
     const [seekTime, setSeekTime] = React.useState(null);
     const [hover, setHover] = React.useState(null);
@@ -98,12 +99,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                                 :
                                 0
                     }
-                    buffered={
-                        live ?
-                            null
-                            :
-                            buffered
-                    }
+                    buffered={disabled ? null : visibleRanges}
                     minimumValue={minimum}
                     maximumValue={maximum}
                     disabled={disabled}
@@ -137,6 +133,7 @@ SeekBar.propTypes = {
     time: PropTypes.number,
     duration: PropTypes.number,
     buffered: PropTypes.number,
+    bufferedRanges: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number)),
     onSeekRequested: PropTypes.func,
     onPlayRequested: PropTypes.func,
     introOutro: PropTypes.shape({

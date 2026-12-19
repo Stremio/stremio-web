@@ -53,9 +53,10 @@ html.active-slider-within {
         }
     }
 
-    .track-before {
+    .buffered-range {
+        position: absolute;
         z-index: 1;
-        flex: none;
+        pointer-events: none;
         height: var(--track-size);
         border-radius: var(--track-size);
         background-color: var(--surface-background-color);

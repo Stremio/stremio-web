@@ -13,7 +13,6 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
     const minimum = minimumValue !== null && !isNaN(minimumValue) ? minimumValue : 0;
     const maximum = maximumValue !== null && !isNaN(maximumValue) ? maximumValue : 100;
     const currentValue = value !== null && !isNaN(value) ? Math.min(maximum, Math.max(minimum, value)) : 0;
-    const bufferedValue = buffered !== null && !isNaN(buffered) ? Math.min(maximum, Math.max(minimum, buffered)) : 0;
     const minimumValueRef = useLiveRef(minimum);
     const maximumValueRef = useLiveRef(maximum);
     const stepValueRef = useLiveRef(stepValue !== null && !isNaN(stepValue) ? stepValue : null);
@@ -146,7 +145,6 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
     const toPosition = (absValue) => clampToUnitInterval((absValue - minimum) / range);
 
     const thumbPosition = toPosition(currentValue);
-    const bufferedPosition = toPosition(bufferedValue);
 
     const hasIntro = Boolean(
         introOutro?.intro &&
@@ -168,9 +166,17 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
         <div ref={sliderContainerRef} className={classnames(className, styles['slider-container'], { 'disabled': disabled })} onMouseDown={onMouseDown} onTouchStart={onTouchStart}>
             <div className={styles['layer']}>
                 <div className={classnames(styles['track'], { [styles['audio-boost']]: audioBoost })} />
-            </div>
-            <div className={styles['layer']}>
-                <div className={styles['track-before']} style={{ width: `calc(100% * ${bufferedPosition})` }} />
+                {buffered?.map(([start, end]) => {
+                    const left = toPosition(start);
+                    const width = toPosition(end) - left;
+                    return width > 0 ? (
+                        <div
+                            key={start}
+                            className={styles['buffered-range']}
+                            style={{ left: `${left * 100}%`, width: `${width * 100}%` }}
+                        />
+                    ) : null;
+                })}
             </div>
             <div className={styles['layer']}>
                 <div
@@ -204,7 +210,7 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
 Slider.propTypes = {
     className: PropTypes.string,
     value: PropTypes.number,
-    buffered: PropTypes.number,
+    buffered: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.number)),
     minimumValue: PropTypes.number,
     maximumValue: PropTypes.number,
     stepValue: PropTypes.number,
