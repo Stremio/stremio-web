@@ -391,8 +391,9 @@ const Player = () => {
         seekByKeyboard(offset);
     }, [canSeek, seekByKeyboard]);
     const overlayHidden = React.useMemo(() => {
-        return keyboardSeekTime === null && immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen;
-    }, [keyboardSeekTime, immersed, casting, video.state.paused, menusOpen]);
+        return keyboardSeekTime === null && !video.state.seeking && immersed && !casting &&
+            video.state.paused !== null && !video.state.paused && !menusOpen;
+    }, [keyboardSeekTime, video.state.seeking, immersed, casting, video.state.paused, menusOpen]);
 
     React.useEffect(() => {
         if (!video.state.manifest?.props.includes('subtitlesOffsetMinimum')) {
