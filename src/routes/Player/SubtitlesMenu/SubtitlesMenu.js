@@ -12,6 +12,7 @@ const { getSyncRank } = require('../subtitleSync');
 const styles = require('./styles');
 const { t } = require('i18next');
 const { default: AutoSync } = require('./AutoSync');
+const { default: DelayInput } = require('./DelayInput');
 const { default: Stepper } = require('../Stepper');
 const { default: SyncButton } = require('./SyncButton');
 const { default: SubtitleVariant } = require('./SubtitleVariant');
@@ -221,7 +222,9 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
             step={DELAY_STEP_MS / 1000}
             disabled={props.extraSubtitlesDelay === null}
             onChange={onSubtitlesDelayChanged}
-        />;
+        >
+            <DelayInput delay={props.extraSubtitlesDelay} onChange={props.onExtraSubtitlesDelayChanged} />
+        </Stepper>;
     const sizeStepper = (
         <Stepper
             className={styles['stepper']}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Button, TextInput } from 'stremio/components';
 import { useInterval, useTimeout } from 'stremio/common';
+import DelayInput from '../DelayInput';
 import type { RawSubtitle } from './types';
 import SubtitleLine from './SubtitleLine';
 import useSubtitleSearch from './useSubtitleSearch';
@@ -168,7 +169,9 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
                         >
                             <Icon className={styles['delay-icon']} name={'remove'} />
                         </Button>
-                        <div className={styles['delay-value']}>{delaySeconds.toFixed(2)}s</div>
+                        <div className={styles['delay-value']}>
+                            <DelayInput delay={delay} onChange={onDelayChanged} />
+                        </div>
                         <Button
                             className={styles['delay-button']}
                             onMouseDown={handleDelayIncrementMouseDown}

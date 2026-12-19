@@ -18,6 +18,7 @@ const clamp = (value: number, min?: number, max?: number) => {
 };
 
 type Props = {
+    children?: React.ReactNode,
     className: string,
     label: string,
     value: number,
@@ -30,7 +31,7 @@ type Props = {
     onChange: (value: number) => void,
 };
 
-const Stepper = ({ className, label, value, unit, step, min, max, disabled, accelerate = false, onChange }: Props) => {
+const Stepper = ({ children, className, label, value, unit, step, min, max, disabled, accelerate = false, onChange }: Props) => {
     const { t } = useTranslation();
 
     const localValue = useRef(value);
@@ -54,8 +55,8 @@ const Stepper = ({ className, label, value, unit, step, min, max, disabled, acce
     }, [disabled, max, value]);
 
     const valueLabel = useMemo(() => {
-        return (disabled || typeof value !== 'number') ? '--' : `${value}${unit}`;
-    }, [disabled, value, unit]);
+        return (disabled || typeof value !== 'number') ? '--' : children ?? `${value}${unit}`;
+    }, [children, disabled, value, unit]);
 
     const updateValue = useCallback((delta: number) => {
         onChange(clamp(localValue.current + delta, min, max));
@@ -65,7 +66,8 @@ const Stepper = ({ className, label, value, unit, step, min, max, disabled, acce
         cancel();
         holdStartedAt.current = performance.now();
         hasRepeated.current = false;
-        let repeatValue = localValue.current;
+        // A focused input can commit a new value on blur after mouse down.
+        let repeatValue: number | undefined;
 
         timeout.start(() => interval.start(() => {
             if (!accelerate) {
@@ -76,7 +78,7 @@ const Stepper = ({ className, label, value, unit, step, min, max, disabled, acce
             hasRepeated.current = true;
             const heldFor = performance.now() - holdStartedAt.current;
             const multiplier = getDelayStepMultiplier(heldFor);
-            repeatValue = clamp(repeatValue + direction * step * multiplier, min, max);
+            repeatValue = clamp((repeatValue ?? localValue.current) + direction * step * multiplier, min, max);
             onChange(repeatValue);
         }));
     }, [accelerate, max, min, onChange, step, updateValue]);
