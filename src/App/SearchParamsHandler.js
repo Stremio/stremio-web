@@ -35,7 +35,7 @@ const SearchParamsHandler = () => {
     const { searchParams } = new URL(`${window.location.origin}${createPath(location)}${window.location.search}`);
     const streamingServerUrl = searchParams.getAll('streamingServerUrl').pop() ?? null;
     const [requested, set] = React.useState(null);
-    const handledStreamingServerUrlRef = React.useRef(null);
+    const handledStreamingServerUrlRef = React.useRef();
 
     const apply = React.useCallback((url, { save, notify }) => {
         if (save) {
@@ -81,8 +81,22 @@ const SearchParamsHandler = () => {
         if (handledStreamingServerUrlRef.current === streamingServerUrl) {
             return;
         }
-        handledStreamingServerUrlRef.current = streamingServerUrl ?? null;
+        const initial = handledStreamingServerUrlRef.current === undefined;
+        handledStreamingServerUrlRef.current = streamingServerUrl;
         set(null);
+
+        const configured = process.env.DEFAULT_STREAMING_SERVER_URL;
+        if (initial && streamingServerUrl === null && configured) {
+            const server = parse(configured === '/' ? window.location.origin : configured);
+            if (!server || server.username || server.password) return;
+
+            const selected = normalize(profile.settings.streamingServerUrl);
+            const saved = streamingServerUrls.some(({ url }) => normalize(url) === server.href);
+            if (DEFAULT_STREAMING_SERVER_URLS.has(selected) && selected !== server.href && !saved) {
+                apply(server.href, { save: true, notify: false });
+            }
+            return;
+        }
 
         const parsed = parse(streamingServerUrl);
         if (parsed === null) {

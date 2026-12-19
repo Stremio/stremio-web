@@ -65,6 +65,16 @@ The dev server runs at `http://localhost:8080`.
 | `pnpm run lint` | Lint the source |
 | `pnpm run scan-translations` | Check for missing translation keys |
 
+### Default streaming server
+
+If you serve Stremio Web and Stremio Service on the same origin, build with
+`pnpm run build --env DEFAULT_STREAMING_SERVER_URL=/`. You can also provide an
+absolute HTTP(S) URL without credentials. The URL is public in the build.
+
+On startup, Web adds and selects this server only when the profile uses the
+default local server and the configured URL is not already saved. An explicit
+`streamingServerUrl` launch parameter takes precedence.
+
 ### 🐳 Docker
 
 ```bash
