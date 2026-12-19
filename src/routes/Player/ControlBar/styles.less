@@ -2,6 +2,12 @@
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
+:import('~stremio/components/BottomSheet/BottomSheet.less') {
+    sheet-root: bottom-sheet;
+    sheet-container: container;
+    sheet-content: content;
+}
+
 .control-bar-container {
     padding: 0 2rem;
 
@@ -45,19 +51,6 @@
                 height: 2.2rem;
                 color: var(--player-foreground-color);
                 transition: transform 100ms ease;
-            }
-
-            .sync-ring {
-                position: absolute;
-                inset: 0.4rem;
-                width: calc(100% - 0.8rem);
-                height: calc(100% - 0.8rem);
-                fill: none;
-                stroke: var(--accent-background-color);
-                stroke-width: 2.5;
-                stroke-linecap: round;
-                stroke-dasharray: 42 140;
-                animation: sync-ring-spin 1.4s linear infinite;
             }
         }
 
@@ -105,6 +98,19 @@
     }
 }
 
+.sync-ring {
+    position: absolute;
+    inset: 0.4rem;
+    width: calc(100% - 0.8rem);
+    height: calc(100% - 0.8rem);
+    fill: none;
+    stroke: var(--accent-background-color);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 42 140;
+    animation: sync-ring-spin 1.4s linear infinite;
+}
+
 @keyframes sync-ring-spin {
     to {
         transform: rotate(360deg);
@@ -112,7 +118,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .control-bar-container .control-bar-buttons-container .control-bar-button .sync-ring {
+    .sync-ring {
         animation-duration: 4s;
     }
 }
@@ -138,24 +144,6 @@
             .control-bar-buttons-menu-button {
                 display: flex;
             }
-
-            .control-bar-buttons-menu-container {
-                position: absolute;
-                right: 0rem;
-                bottom: 4.5rem;
-                padding: 0.5rem;
-                margin: 0.5rem;
-                gap: 0.15rem;
-                max-width: calc(var(--dynamic-viewport-width) - 1rem);
-                border-radius: var(--border-radius);
-                background-color: var(--modal-background-color);
-                box-shadow: 0 0 2.7rem var(--drop-shadow-color);
-                overflow-x: auto;
-
-                &:not(:global(.open)) {
-                    display: none;
-                }
-            }
         }
     }
 }
@@ -164,13 +152,59 @@
     .control-bar-buttons-menu-button, .control-bar-buttons-menu-container > :not(.inline-button) {
         display: none;
     }
+}
 
-    .control-bar-buttons-menu-container {
-        position: static;
+.more-sheet.sheet-root .sheet-container .sheet-content {
+    flex-basis: auto;
+}
+
+.sheet-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0 1rem 0.5rem;
+
+    @media (min-width: 600px) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .control-bar-button {
+        position: relative;
         display: flex;
-        padding: 0;
-        margin: 0;
-        background-color: transparent;
-        box-shadow: none;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        min-height: 3.5rem;
+        border-radius: var(--border-radius);
+        background-color: var(--surface-background-color);
+        color: var(--foreground-color-primary);
+        overflow-wrap: anywhere;
+
+        @media (max-width: 599px) {
+            &:last-child:nth-child(odd) {
+                grid-column: 1 / -1;
+            }
+        }
+
+        &:global(.disabled) {
+            opacity: 0.5;
+        }
+
+        &:hover, &:focus-visible {
+            background-color: var(--accent-background-color);
+            color: var(--accent-foreground-color);
+        }
+
+        .sync-ring {
+            inset: calc(50% - 1.15rem) auto auto 0.4rem;
+            width: 2.3rem;
+            height: 2.3rem;
+        }
+
+        .icon {
+            flex: none;
+            width: 1.6rem;
+            height: 1.6rem;
+        }
     }
 }
