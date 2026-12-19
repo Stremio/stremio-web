@@ -20,6 +20,33 @@ const VIDEO_SCALE_ICONS = {
     fill: 'video-scale-stretch'
 };
 
+const ButtonsMenu = ({ open, onClose, menusHidden, children }) => {
+    const compact = useMediaQuery(`(max-width: ${screenSizes.minimum})`) && !menusHidden;
+
+    React.useEffect(() => {
+        if (!compact && open) onClose();
+    }, [compact, open, onClose]);
+
+    if (!compact) {
+        return <div className={styles['control-bar-buttons-menu-container']}>{children}</div>;
+    }
+
+    return (
+        <BottomSheet className={styles['more-sheet']} ariaLabel={t('MORE')} show={open} onCloseRequest={onClose}>
+            <div className={styles['control-bar-container']}>
+                <div className={styles['control-bar-buttons-container']}>{children}</div>
+            </div>
+        </BottomSheet>
+    );
+};
+
+ButtonsMenu.propTypes = {
+    open: PropTypes.bool,
+    onClose: PropTypes.func,
+    menusHidden: PropTypes.bool,
+    children: PropTypes.node,
+};
+
 const ControlBar = React.forwardRef(({
     className,
     paused,
@@ -72,10 +99,6 @@ const ControlBar = React.forwardRef(({
 }, ref) => {
     const { chromecast } = useServices();
     const platform = usePlatform();
-    const compact = useMediaQuery(`(max-width: ${screenSizes.minimum})`) && !menusHidden;
-    React.useEffect(() => {
-        if (!compact && buttonsMenuOpen) onCloseButtonsMenu();
-    }, [compact, buttonsMenuOpen, onCloseButtonsMenu]);
     const [chromecastServiceActive, setChromecastServiceActive] = React.useState(() => chromecast.active);
     const onSubtitlesButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.subtitlesMenuClosePrevented = true;
@@ -150,72 +173,6 @@ const ControlBar = React.forwardRef(({
             chromecast.off('stateChanged', onStateChanged);
         };
     }, []);
-    const buttons = [
-        pictureInPictureSupported && {
-            icon: pictureInPicture ? 'pip-exit' : 'pip-enter',
-            label: t(pictureInPicture ? 'PLAYER_EXIT_PICTURE_IN_PICTURE' : 'PLAYER_PICTURE_IN_PICTURE'),
-            inline: true, onClick: onTogglePictureInPicture,
-        },
-        statisticsAvailable && {
-            icon: 'network', label: t('PLAYER_STATISTICS'),
-            onMouseDown: onStatisticsButtonMouseDown, onClick: onToggleStatisticsMenu,
-        },
-        {
-            icon: 'speed', label: t('PLAYER_PLAYBACK_SPEED'), disabled: playbackSpeed === null,
-            onMouseDown: onSpeedButtonMouseDown, onClick: onToggleSpeedMenu,
-        },
-        {
-            icon: 'cast', label: t('MOBILE_CAST_TO'), disabled: castButtonDisabled,
-            onMouseDown: onCastDevicesButtonMouseDown, onClick: onChromecastButtonClick,
-        },
-        {
-            icon: 'subtitles', label: t('SUBTITLES'), disabled: !subtitlesTracks?.length, busy: subtitlesLoading,
-            onMouseDown: onSubtitlesButtonMouseDown, onClick: onToggleSubtitlesMenu,
-        },
-        {
-            icon: 'audio-tracks', label: t('AUDIO_TRACKS'), disabled: !audioTracks?.length,
-            onMouseDown: onAudioButtonMouseDown, onClick: onToggleAudioMenu,
-        },
-        metaItem?.content?.videos?.length > 0 && {
-            icon: 'episodes', label: t('VIDEOS'),
-            onMouseDown: onVideosButtonMouseDown, onClick: onToggleSideDrawer,
-        },
-        {
-            icon: VIDEO_SCALE_ICONS[videoScale || 'contain'], label: compact ? `${t('VIDEO_SCALE')} ${videoScaleLabel}` : videoScaleLabel,
-            inline: true, disabled: videoScale === null, onClick: onVideoScaleChanged,
-        },
-        {
-            icon: 'more-horizontal', label: t('LIVE_TV_PLAYBACK_OPTIONS'), inline: true, disabled: !stream,
-            onMouseDown: onOptionsButtonMouseDown, onClick: onToggleOptionsMenu,
-        },
-    ].filter(Boolean).map(({ icon, label, inline, disabled, busy, onMouseDown, onClick }) => (
-        <Button
-            key={icon}
-            className={classnames(styles['control-bar-button'], { [styles['inline-button']]: inline })}
-            role={'button'}
-            title={label}
-            aria-label={label}
-            aria-busy={busy}
-            aria-disabled={disabled}
-            disabled={disabled}
-            tabIndex={compact && !disabled ? 0 : -1}
-            activateOnSpace
-            onMouseDown={onMouseDown}
-            onClick={disabled ? undefined : (event) => {
-                if (compact) onCloseButtonsMenu();
-                onClick(event);
-            }}
-        >
-            <Icon className={styles['icon']} name={icon} />
-            {compact && <span>{label}</span>}
-            {
-                busy &&
-                    <svg className={styles['sync-ring']} viewBox={'0 0 48 48'} aria-hidden={'true'}>
-                        <circle cx={'24'} cy={'24'} r={'22'} />
-                    </svg>
-            }
-        </Button>
-    ));
     const controlBar = (
         <div ref={ref} {...props} onTouchStart={props.onMouseOver} onTouchMove={props.onMouseMove} onTouchEnd={onTouchEnd} className={classnames(className, styles['control-bar-container'])}>
             <SeekBar
@@ -269,33 +226,57 @@ const ControlBar = React.forwardRef(({
                         : null
                 }
                 <div className={styles['spacing']} />
-                {
-                    compact ?
-                        <>
-                            <Button
-                                className={styles['control-bar-buttons-menu-button']}
-                                role={'button'}
-                                aria-label={t('MORE')}
-                                aria-expanded={buttonsMenuOpen}
-                                aria-haspopup={'dialog'}
-                                activateOnSpace
-                                onClick={onToggleButtonsMenu}
-                            >
-                                <Icon className={styles['icon']} name={'more-vertical'} />
+                <Button className={styles['control-bar-buttons-menu-button']} onClick={onToggleButtonsMenu}>
+                    <Icon className={styles['icon']} name={'more-vertical'} />
+                </Button>
+                <ButtonsMenu open={buttonsMenuOpen} onClose={onCloseButtonsMenu} menusHidden={menusHidden}>
+                    {
+                        pictureInPictureSupported &&
+                            <Button className={classnames(styles['control-bar-button'], styles['inline-button'])} title={t(pictureInPicture ? 'PLAYER_EXIT_PICTURE_IN_PICTURE' : 'PLAYER_PICTURE_IN_PICTURE')} tabIndex={-1} onClick={onTogglePictureInPicture}>
+                                <Icon className={styles['icon']} name={pictureInPicture ? 'pip-exit' : 'pip-enter'} />
                             </Button>
-                            <BottomSheet
-                                className={styles['more-sheet']}
-                                title={t('MORE')}
-                                show={buttonsMenuOpen}
-                                onCloseRequest={onCloseButtonsMenu}
-                                closeOnContentClick={false}
-                            >
-                                <div className={styles['sheet-actions']}>{buttons}</div>
-                            </BottomSheet>
-                        </>
-                        :
-                        <div className={styles['control-bar-buttons-menu-container']}>{buttons}</div>
-                }
+                    }
+                    {
+                        statisticsAvailable &&
+                            <Button className={styles['control-bar-button']} tabIndex={-1} onMouseDown={onStatisticsButtonMouseDown} onClick={onToggleStatisticsMenu}>
+                                <Icon className={styles['icon']} name={'network'} />
+                            </Button>
+                    }
+                    <Button className={classnames(styles['control-bar-button'], { 'disabled': playbackSpeed === null })} tabIndex={-1} onMouseDown={onSpeedButtonMouseDown} onClick={onToggleSpeedMenu}>
+                        <Icon className={styles['icon']} name={'speed'} />
+                    </Button>
+                    <Button className={classnames(styles['control-bar-button'], { 'disabled': castButtonDisabled })} tabIndex={-1} onMouseDown={onCastDevicesButtonMouseDown} onClick={onChromecastButtonClick}>
+                        <Icon className={styles['icon']} name={'cast'} />
+                    </Button>
+                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(subtitlesTracks) || subtitlesTracks.length === 0 })} tabIndex={-1} aria-busy={subtitlesLoading} onMouseDown={onSubtitlesButtonMouseDown} onClick={onToggleSubtitlesMenu}>
+                        <Icon className={styles['icon']} name={'subtitles'} />
+                        {
+                            subtitlesLoading ?
+                                <svg className={styles['sync-ring']} viewBox={'0 0 48 48'} aria-hidden={'true'}>
+                                    <circle cx={'24'} cy={'24'} r={'22'} />
+                                </svg>
+                                :
+                                null
+                        }
+                    </Button>
+                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(audioTracks) || audioTracks.length === 0 })} tabIndex={-1} onMouseDown={onAudioButtonMouseDown} onClick={onToggleAudioMenu}>
+                        <Icon className={styles['icon']} name={'audio-tracks'} />
+                    </Button>
+                    {
+                        metaItem?.content?.videos?.length > 0 ?
+                            <Button className={styles['control-bar-button']} tabIndex={-1} onMouseDown={onVideosButtonMouseDown} onClick={onToggleSideDrawer}>
+                                <Icon className={styles['icon']} name={'episodes'} />
+                            </Button>
+                            :
+                            null
+                    }
+                    <Button className={classnames(styles['control-bar-button'], styles['inline-button'], { 'disabled': videoScale === null })} title={videoScaleLabel} tabIndex={-1} onClick={onVideoScaleChanged}>
+                        <Icon className={styles['icon']} name={VIDEO_SCALE_ICONS[videoScale || 'contain']} />
+                    </Button>
+                    <Button className={classnames(styles['control-bar-button'], styles['inline-button'], { 'disabled': !stream })} tabIndex={-1} onMouseDown={onOptionsButtonMouseDown} onClick={onToggleOptionsMenu}>
+                        <Icon className={styles['icon']} name={'more-horizontal'} />
+                    </Button>
+                </ButtonsMenu>
             </div>
         </div>
     );
