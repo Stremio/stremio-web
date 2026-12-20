@@ -17,6 +17,7 @@ type Stream = {
     lastUsed?: boolean | null,
     behaviorHints?: {
         bingeGroup?: string,
+        embed?: boolean,
     },
     deepLinks?: StreamDeepLinks,
 };

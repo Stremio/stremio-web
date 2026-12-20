@@ -13,6 +13,7 @@ import ensureVideoDownloadUrl from 'stremio/common/ensureVideoDownloadUrl';
 import useRowMenu from 'stremio/common/useRowMenu';
 import { useCore } from 'stremio/core';
 import useStreamPlay from './useStreamPlay';
+import EmbedPlayer from './EmbedPlayer';
 import styles from './Stream.less';
 
 type Props = {
@@ -53,6 +54,15 @@ const Stream = ({ className, stream, playerType, streamingServer, addonName, vid
     const [seasonPending, setSeasonPending] = useState(false);
     const { href, target, download, external, play } = useStreamPlay(stream, playerType, { videoId, videoReleased, canMarkWatched, onPlay });
     const externalPlayer = stream.deepLinks?.externalPlayer;
+    const embedUrl = stream.behaviorHints?.embed !== false && typeof stream.externalUrl === 'string' && /^https?:\/\//.test(stream.externalUrl) ? stream.externalUrl : null;
+    const [embedOpen, setEmbedOpen] = useState(false);
+    const closeEmbed = useCallback(() => setEmbedOpen(false), []);
+    const playStream = useCallback(() => {
+        play();
+        if (embedUrl !== null) {
+            setEmbedOpen(true);
+        }
+    }, [play, embedUrl]);
     const name = stream.name || addonName;
     const lastUsed = stream.lastUsed === true;
     const progress = typeof stream.progress === 'number' && stream.progress > 0 ? stream.progress : null;
@@ -67,14 +77,14 @@ const Stream = ({ className, stream, playerType, streamingServer, addonName, vid
 
     const onClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
         if (!(event.nativeEvent as Event & { togglePopupPrevented?: boolean }).togglePopupPrevented) {
-            play();
+            playStream();
         }
-    }, [play]);
+    }, [playStream]);
 
     const onMenuPlay = useCallback(() => {
         closeMenu();
-        play();
-    }, [closeMenu, play]);
+        playStream();
+    }, [closeMenu, playStream]);
 
     const onCopy = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
         event.preventDefault();
@@ -138,8 +148,8 @@ const Stream = ({ className, stream, playerType, streamingServer, addonName, vid
             ref={ref}
             className={classNames(labelClassName, styles['stream'], { [styles['last-used']]: lastUsed, [styles['card']]: card })}
             title={addonName}
-            href={href ?? undefined}
-            target={target}
+            href={embedUrl === null ? href ?? undefined : undefined}
+            target={embedUrl === null ? target : undefined}
             download={download}
             data-last-used={lastUsed ? '' : undefined}
             onClick={onClick}
@@ -180,11 +190,11 @@ const Stream = ({ className, stream, playerType, streamingServer, addonName, vid
                 }
             </div>
             <div className={styles['play']} aria-hidden={'true'}>
-                <Icon className={styles['icon']} name={external ? 'open-in-browser' : 'play'} />
+                <Icon className={styles['icon']} name={external && embedUrl === null ? 'open-in-browser' : 'play'} />
             </div>
             {children}
         </Button>
-    ), [lastUsed, card, addonName, href, target, download, onClick, thumbnail, name, stream.description, progress, external, t]);
+    ), [lastUsed, card, addonName, href, target, download, onClick, thumbnail, name, stream.description, progress, external, embedUrl, t]);
 
     const renderMenu = useCallback(() => (
         <div className={styles['menu']} {...menuProps}>
@@ -197,8 +207,8 @@ const Stream = ({ className, stream, playerType, streamingServer, addonName, vid
             <Button
                 className={styles['menu-option']}
                 title={t('CTX_PLAY')}
-                href={href ?? undefined}
-                target={target}
+                href={embedUrl === null ? href ?? undefined : undefined}
+                target={embedUrl === null ? target : undefined}
                 download={download}
                 onClick={onMenuPlay}
             >
@@ -251,18 +261,26 @@ const Stream = ({ className, stream, playerType, streamingServer, addonName, vid
                     null
             }
         </div>
-    ), [menuProps, stream.description, href, target, download, onMenuPlay, externalPlayer, onCopy, stream.behaviorHints, card, season, seasonPending, downloaded, onDownload, downloadLink, onDownloadClick, onDownloadSeasonClick, t]);
+    ), [menuProps, stream.description, embedUrl, href, target, download, onMenuPlay, externalPlayer, onCopy, stream.behaviorHints, card, season, seasonPending, downloaded, onDownload, downloadLink, onDownloadClick, onDownloadSeasonClick, t]);
 
     return (
-        <Popup
-            {...labelProps}
-            className={className}
-            open={open}
-            portal={true}
-            onCloseRequest={closeMenu}
-            renderLabel={renderLabel}
-            renderMenu={renderMenu}
-        />
+        <>
+            <Popup
+                {...labelProps}
+                className={className}
+                open={open}
+                portal={true}
+                onCloseRequest={closeMenu}
+                renderLabel={renderLabel}
+                renderMenu={renderMenu}
+            />
+            {
+                embedOpen && embedUrl !== null ?
+                    <EmbedPlayer url={embedUrl} onClose={closeEmbed} />
+                    :
+                    null
+            }
+        </>
     );
 };
 
