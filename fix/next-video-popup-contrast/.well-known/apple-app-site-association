@@ -1,0 +1,37 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "9EWRZ4QP3J.com.stremio.one"
+        ],
+        "appID": "9EWRZ4QP3J.com.stremio.one",
+        "paths": [
+          "*"
+        ]
+      },
+      {
+        "appIDs": [
+          "68TZC364V3.com.stremio.pal"
+        ],
+        "appID": "68TZC364V3.com.stremio.pal",
+        "paths": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "activitycontinuation": {
+    "apps": [
+      "9EWRZ4QP3J.com.stremio.one",
+      "68TZC364V3.com.stremio.pal"
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "9EWRZ4QP3J.com.stremio.one",
+      "68TZC364V3.com.stremio.pal"
+    ]
+  }
+}

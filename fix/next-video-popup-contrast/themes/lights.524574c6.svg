@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 116">
+    <defs>
+        <radialGradient id="glow">
+            <stop stop-color="#ffbf59" stop-opacity=".65"/>
+            <stop offset=".35" stop-color="#ff7429" stop-opacity=".18"/>
+            <stop offset="1" stop-color="#ff7429" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="rind" x2=".24" y2="1">
+            <stop stop-color="#ffc061"/>
+            <stop offset=".58" stop-color="#e67627"/>
+            <stop offset="1" stop-color="#a33931"/>
+        </linearGradient>
+        <g id="lantern">
+            <circle r="37" fill="url(#glow)"/>
+            <path d="M-2-10Q1-14-4-18L1-20Q5-16 2-10" fill="#ae8749"/>
+            <path d="M0-12C-23-20-24 19-4 13Q0 15 4 13C24 19 23-20 0-12" fill="url(#rind)"/>
+            <path d="M-4-11Q-16 0-5 12M4-11Q16 0 5 12" fill="none" stroke="#923330" opacity=".48"/>
+            <path d="M-11-6-3-3-5 0-10-1ZM11-6 3-3 5 0 10-1ZM-12 2-6 4-5 6-3 6-3 4H4V6H6L7 4 12 2Q1 17-12 2" fill="#ffe997"/>
+        </g>
+        <g id="spark">
+            <circle r="14" fill="url(#glow)"/>
+            <path d="M0-6 1-1 4 0 1 1 0 6-1 1-4 0-1-1Z" fill="#ffda91"/>
+        </g>
+    </defs>
+    <g fill="none" stroke="#bca3eb" stroke-width="1" opacity=".52">
+        <path d="M0 0 121 33M0 0 83 68M0 0 32 91M0 37Q8 31 13 36 14 26 29 24 24 13 40 11 36 5 49 0M0 64Q14 53 21 60 24 43 50 41 45 23 75 20 72 7 93 0M0 92Q17 76 31 88 40 64 79 65 68 37 121 33 118 12 146 0"/>
+        <path d="M120-3Q245 71 422-4M181 24V43M257 34V62M340 24V40" stroke="#f6c171"/>
+    </g>
+    <use xlink:href="#spark" x="31" y="88"/>
+    <use xlink:href="#spark" x="79" y="65"/>
+    <use xlink:href="#spark" x="121" y="33"/>
+    <use xlink:href="#spark" x="145" y="10"/>
+    <use xlink:href="#spark" x="215" y="31"/>
+    <use xlink:href="#spark" x="301" y="30"/>
+    <use xlink:href="#spark" x="381" y="12"/>
+    <use xlink:href="#lantern" transform="translate(181 55) scale(.7)"/>
+    <use xlink:href="#lantern" transform="translate(257 77) rotate(-7)"/>
+    <use xlink:href="#lantern" transform="translate(340 52) scale(.7)"/>
+</svg>
