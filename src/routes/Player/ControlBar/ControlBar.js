@@ -13,12 +13,6 @@ const styles = require('./styles');
 const { usePlatform } = require('stremio/common');
 const { t } = require('i18next');
 
-const loadingRing = (
-    <svg className={styles['sync-ring']} viewBox={'0 0 48 48'} aria-hidden={'true'}>
-        <circle cx={'24'} cy={'24'} r={'22'} />
-    </svg>
-);
-
 const VIDEO_SCALE_ICONS = {
     contain: 'video-scale-fit',
     cover: 'video-scale-crop',
@@ -39,7 +33,6 @@ const ControlBar = React.forwardRef(({
     subtitlesTracks,
     subtitlesLoading,
     audioTracks,
-    audioTrackLoading,
     metaItem,
     nextVideo,
     stream,
@@ -228,11 +221,17 @@ const ControlBar = React.forwardRef(({
                     </Button>
                     <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(subtitlesTracks) || subtitlesTracks.length === 0 })} tabIndex={-1} aria-busy={subtitlesLoading} onMouseDown={onSubtitlesButtonMouseDown} onClick={onToggleSubtitlesMenu}>
                         <Icon className={styles['icon']} name={'subtitles'} />
-                        {subtitlesLoading && loadingRing}
+                        {
+                            subtitlesLoading ?
+                                <svg className={styles['sync-ring']} viewBox={'0 0 48 48'} aria-hidden={'true'}>
+                                    <circle cx={'24'} cy={'24'} r={'22'} />
+                                </svg>
+                                :
+                                null
+                        }
                     </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(audioTracks) || audioTracks.length === 0 })} tabIndex={-1} aria-busy={audioTrackLoading} onMouseDown={onAudioButtonMouseDown} onClick={onToggleAudioMenu}>
+                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(audioTracks) || audioTracks.length === 0 })} tabIndex={-1} onMouseDown={onAudioButtonMouseDown} onClick={onToggleAudioMenu}>
                         <Icon className={styles['icon']} name={'audio-tracks'} />
-                        {audioTrackLoading && loadingRing}
                     </Button>
                     {
                         metaItem?.content?.videos?.length > 0 ?
@@ -278,7 +277,6 @@ ControlBar.propTypes = {
     subtitlesTracks: PropTypes.array,
     subtitlesLoading: PropTypes.bool,
     audioTracks: PropTypes.array,
-    audioTrackLoading: PropTypes.bool,
     metaItem: PropTypes.object,
     nextVideo: PropTypes.object,
     stream: PropTypes.object,

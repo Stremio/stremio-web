@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { languages } from 'stremio/common';
 
 type Args = {
@@ -67,6 +67,7 @@ const useAudio = ({ player, video, settings, streamStateChanged }: Args) => {
     const trackSelectionLocked = useRef(false);
     const appliedTrack = useRef<string | null>(null);
 
+    const [loadingAudioTrackId, setLoadingAudioTrackId] = useState<string | null>(null);
     const requestedTrack = useRef<AudioTrack | null>(null);
     const { manifest, confirmedAudioTrackId, pendingAudioTrackId } = video.state;
     const supportsConfirmation = manifest?.props.includes('confirmedAudioTrackId');
@@ -143,7 +144,19 @@ const useAudio = ({ player, video, settings, streamStateChanged }: Args) => {
         video.state.stream,
     ]);
 
-    return { selectTrack, selectedAudioTrackId };
+    useEffect(() => {
+        if (!pendingAudioTrackId || requestedTrack.current?.id !== pendingAudioTrackId) {
+            return;
+        }
+
+        const timer = setTimeout(() => setLoadingAudioTrackId(pendingAudioTrackId), 300);
+        return () => {
+            clearTimeout(timer);
+            setLoadingAudioTrackId(null);
+        };
+    }, [pendingAudioTrackId, video.state.stream, manifest]);
+
+    return { selectTrack, selectedAudioTrackId, loadingAudioTrackId };
 };
 
 export default useAudio;
