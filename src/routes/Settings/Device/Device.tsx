@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDiscord, usePlatform } from 'stremio/common';
+import { usePlatform } from 'stremio/common';
 import { MultiselectMenu, Toggle } from 'stremio/components';
 import { Group, Row } from '../components';
 import useDeviceOptions from './useDeviceOptions';
@@ -16,7 +16,6 @@ const Device = ({ profile }: Props) => {
     const { t } = useTranslation();
     const platform = usePlatform();
     const { shell } = platform;
-    const discord = useDiscord();
 
     const {
         surroundSoundToggle,
@@ -27,7 +26,6 @@ const Device = ({ profile }: Props) => {
         pauseOnMinimizeToggle,
         quitOnCloseToggle,
         escExitFullscreenToggle,
-        discordRpcToggle,
         mpvConfigSelect,
     } = useDeviceOptions(profile);
 
@@ -85,12 +83,6 @@ const Device = ({ profile }: Props) => {
                         <Row rowId={'esc'} label={t('SETTINGS_FULLSCREEN_EXIT')}>
                             <Toggle aria-label={t('SETTINGS_FULLSCREEN_EXIT')} {...escExitFullscreenToggle} />
                         </Row>
-                        {
-                            discord.available &&
-                                <Row rowId={'discord'} label={t('SETTINGS_DISCORD')}>
-                                    <Toggle aria-label={t('SETTINGS_DISCORD')} {...discordRpcToggle} />
-                                </Row>
-                        }
                     </Group>
             }
         </React.Fragment>

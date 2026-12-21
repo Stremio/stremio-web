@@ -154,22 +154,6 @@ const useDeviceOptions = (profile: Profile) => {
         }
     }), [profile.settings]);
 
-    const discordRpcToggle = useMemo(() => ({
-        checked: profile.settings.discordRpcEnabled === true,
-        onClick: () => {
-            core.transport.dispatch({
-                action: 'Ctx',
-                args: {
-                    action: 'UpdateSettings',
-                    args: {
-                        ...profile.settings,
-                        discordRpcEnabled: !profile.settings.discordRpcEnabled
-                    }
-                }
-            });
-        }
-    }), [profile.settings]);
-
     return {
         surroundSoundToggle,
         audioPassthroughToggle,
@@ -179,7 +163,6 @@ const useDeviceOptions = (profile: Profile) => {
         pauseOnMinimizeToggle,
         quitOnCloseToggle,
         escExitFullscreenToggle,
-        discordRpcToggle,
         mpvConfigSelect,
     };
 };
