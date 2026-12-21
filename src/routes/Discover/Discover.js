@@ -174,24 +174,18 @@ const Discover = () => {
     }, []);
     const metaItemOnClick = React.useCallback((event) => {
         const index = Number(event.currentTarget.dataset.index);
-        const hasIndex = Number.isInteger(index);
+        if (!Number.isInteger(index)) {
+            return;
+        }
 
-        if (isMobile && hasIndex) {
-            event.preventDefault();
+        event.preventDefault();
+        if (isMobile) {
             setSelectedMetaItemIndex(index);
             openMobilePreview();
-            return;
-        }
-
-        if (!hasIndex) {
-            return;
-        }
-
-        if (event.currentTarget.dataset.index !== selectedMetaItemIndex.toString()) {
-            event.preventDefault();
+        } else {
             event.currentTarget.focus();
         }
-    }, [isMobile, selectedMetaItemIndex, openMobilePreview]);
+    }, [isMobile, openMobilePreview]);
     const onEpgProgramClick = React.useCallback((program, channel) => {
         if (!isMobile && program === selectedEpg?.program) {
             if (selectedEpg.channelHref !== null) {
@@ -280,7 +274,7 @@ const Discover = () => {
                         deepLinks={metaItem.deepLinks}
                         watched={metaItem.watched}
                         data-index={index}
-                        onClick={metaItemOnClick}
+                        onClick={isMobile || selectedMetaItemIndex !== index ? metaItemOnClick : undefined}
                     />
                 ))}
             </div>
