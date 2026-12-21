@@ -4,6 +4,12 @@ type StreamDeepLinks = {
     externalPlayer: ExternalPlayerLinks,
 };
 
+type StreamBadge = {
+    image?: string,
+    icon?: string,
+    label?: string,
+};
+
 type Stream = {
     ytId?: string,
     name: string,
@@ -13,6 +19,7 @@ type Stream = {
     url?: string,
     externalUrl?: string,
     thumbnail?: string | null,
+    badges?: StreamBadge[],
     progress?: number | null,
     lastUsed?: boolean | null,
     behaviorHints?: {
