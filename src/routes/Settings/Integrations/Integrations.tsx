@@ -2,7 +2,8 @@
 
 import React, { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { usePlatform, useToast } from 'stremio/common';
+import { useDiscord, usePlatform, useSettings, useToast } from 'stremio/common';
+import { Toggle } from 'stremio/components';
 import { Group, Row, RowButton } from '../components';
 
 type Props = {
@@ -17,6 +18,8 @@ const Integrations = ({ profile, trakt }: Props) => {
     const { t } = useTranslation();
     const platform = usePlatform();
     const toast = useToast();
+    const discord = useDiscord();
+    const [, updateSettings] = useSettings();
 
     const traktDescription = useMemo(() => {
         if (profile.auth === null) {
@@ -65,6 +68,21 @@ const Integrations = ({ profile, trakt }: Props) => {
                     onClick={onCalendarSubscribe}
                 />
             </Row>
+            {
+                discord.available &&
+                    <Row
+                        rowId={'discord'}
+                        label={t('SETTINGS_DISCORD')}
+                        description={t('SETTINGS_SCOPE_SHARED_ON_DEVICE')}
+                        icon={'share'}
+                    >
+                        <Toggle
+                            aria-label={t('SETTINGS_DISCORD')}
+                            checked={discord.enabled}
+                            onClick={() => updateSettings({ discordRpcEnabled: !discord.enabled })}
+                        />
+                    </Row>
+            }
         </Group>
     );
 };
