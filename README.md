@@ -49,8 +49,9 @@ flowchart LR
 
 The subtitle menu includes **Show subtitle release details**, off by default.
 It preserves addon-provided labels and optionally shows a supplied filename or
-release name when no label exists. Focus a detailed option to reveal its full
-name; toggling the setting does not change the selected subtitle or playback.
+release name when no label exists. The selected detailed option keeps its full
+name visible, including after a mouse click; keyboard-focused options also expand.
+Toggling the setting does not change the selected subtitle or playback.
 The preference uses Core settings and requires a Core Web build exposing
 `releaseLabel` and `subtitlesShowReleaseDetails`.
 
