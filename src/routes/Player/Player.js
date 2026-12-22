@@ -949,6 +949,7 @@ const Player = () => {
 
     useShortcut('exit', React.useCallback(() => {
         closeMenus();
+        if (buttonsMenuOpen) return;
         // When escExitFullscreen is enabled, FullscreenProvider handles the first
         // Escape press by leaving fullscreen. Only skip navigating back in that case,
         // otherwise Escape would never exit the player in windowed mode.
@@ -956,7 +957,7 @@ const Player = () => {
             return;
         }
         goBack();
-    }, [closeMenus, settings.escExitFullscreen, fullscreen, goBack]));
+    }, [closeMenus, buttonsMenuOpen, settings.escExitFullscreen, fullscreen, goBack]));
 
     React.useLayoutEffect(() => {
         if (!routeFocused) {
@@ -1245,6 +1246,7 @@ const Player = () => {
                 onToggleSideDrawer={toggleSideDrawer}
                 buttonsMenuOpen={buttonsMenuOpen}
                 onToggleButtonsMenu={toggleButtonsMenu}
+                onCloseButtonsMenu={closeButtonsMenu}
                 onMouseDown={onBarMouseDown}
                 onTouchEnd={onContainerMouseLeave}
             />
