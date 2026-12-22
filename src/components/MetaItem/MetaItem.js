@@ -11,7 +11,6 @@ const { default: Icon } = require('@stremio/stremio-icons/react');
 const { default: ActionMenu } = require('stremio/components/ActionMenu');
 const { default: Button } = require('stremio/components/Button');
 const { default: Image } = require('stremio/components/Image');
-const Multiselect = require('stremio/components/Multiselect');
 const { default: WatchedBadge } = require('stremio/components/WatchedBadge');
 const { default: DownloadedBadge } = require('stremio/components/DownloadedBadge');
 const useBinaryState = require('stremio/common/useBinaryState');
@@ -19,7 +18,7 @@ const { default: getMetaDetailsHref } = require('stremio/common/getMetaDetailsHr
 const { ICON_FOR_TYPE } = require('stremio/common/CONSTANTS');
 const styles = require('./styles');
 
-const MetaItem = React.memo(({ className, type, name, caption, poster, posterShape, posterChangeCursor, progress, newVideos, options, actionMenu, deepLinks, href: customHref, dataset, optionOnSelect, onDismissClick, onPlayClick, watched, downloaded, dimmed, live, ...props }) => {
+const MetaItem = React.memo(({ className, type, name, caption, poster, posterShape, posterChangeCursor, progress, newVideos, options, deepLinks, href: customHref, dataset, optionOnSelect, onDismissClick, onPlayClick, watched, downloaded, dimmed, live, ...props }) => {
     const { t } = useTranslation();
     const artwork = poster && typeof poster === 'object' ? poster : { src: poster, shape: posterShape, changeCursor: posterChangeCursor };
     const { navigateWithOrigin } = useNavigateWithOrigin();
@@ -74,44 +73,24 @@ const MetaItem = React.memo(({ className, type, name, caption, poster, posterSha
             name={ICON_FOR_TYPE.has(type) ? ICON_FOR_TYPE.get(type) : ICON_FOR_TYPE.get('other')}
         />
     ), [type]);
-    const renderMenuLabelContent = React.useCallback(() => (
-        <Icon className={styles['icon']} name={'more-vertical'} />
-    ), []);
     const hasOptions = Array.isArray(options) && options.length > 0;
+    React.useEffect(() => {
+        if (!hasOptions) {
+            onMenuClose();
+        }
+    }, [hasOptions, onMenuClose]);
     const onContextMenu = React.useCallback((event) => {
-        const menuLabel = hasOptions ? event.currentTarget.parentElement.querySelector(`.${styles['menu-label-container']}`) : null;
-        if (menuLabel === null || event.ctrlKey || event.shiftKey) {
+        if (!hasOptions || event.ctrlKey || event.shiftKey) {
             return;
         }
 
         event.preventDefault();
-        menuLabel.click();
-    }, [hasOptions]);
+        onMenuOpen();
+    }, [hasOptions, onMenuOpen]);
     return (
-        <div {...hoverProps} className={classnames(className, styles['meta-item-container'], styles['poster-shape-poster'], styles[`poster-shape-${artwork.shape}`], { 'active': menuOpen, 'hovered': isHovered, [styles['dimmed']]: dimmed })}>
+        <div {...hoverProps} className={classnames(className, styles['meta-item-container'], styles[`poster-shape-${artwork.shape}`] || styles['poster-shape-poster'], { 'active': hasOptions && menuOpen, 'hovered': isHovered, [styles['dimmed']]: dimmed })}>
             <Button title={name} href={href} {...filterInvalidDOMProps(props)} className={styles['meta-item-link']} onClick={metaItemOnClick} onContextMenu={onContextMenu}>
                 <div className={classnames(styles['poster-container'], { 'poster-change-cursor': artwork.changeCursor })}>
-                    {
-                        onDismissClick ?
-                            <div title={t('LIBRARY_RESUME_DISMISS')} className={styles['dismiss-icon-layer']} onClick={dismissOnClick}>
-                                <Icon className={styles['dismiss-icon']} name={'close'} />
-                                <div className={styles['dismiss-icon-backdrop']} />
-                            </div>
-                            :
-                            null
-                    }
-                    {
-                        watched ?
-                            <WatchedBadge className={styles['watched-icon-layer']} />
-                            :
-                            null
-                    }
-                    {
-                        downloaded ?
-                            <DownloadedBadge className={classnames(styles['downloaded-icon-layer'], { [styles['below-new-videos']]: newVideos > 0 })} />
-                            :
-                            null
-                    }
                     <div className={styles['poster-image-layer']}>
                         <Image
                             className={styles['poster-image']}
@@ -128,17 +107,26 @@ const MetaItem = React.memo(({ className, type, name, caption, poster, posterSha
                                 null
                         }
                     </div>
-                    {artwork.overlay}
                     {
-                        onPlayClick ?
-                            <div title={t('CONTINUE_WATCHING')} className={styles['play-icon-layer']} onClick={playOnClick}>
-                                <Icon className={styles['play-icon']} name={'play'} />
-                                <div className={styles['play-icon-outer']} />
-                                <div className={styles['play-icon-background']} />
+                        onDismissClick ?
+                            <div title={t('LIBRARY_RESUME_DISMISS')} className={styles['dismiss-icon-layer']} onClick={dismissOnClick}>
+                                <div className={styles['dismiss-icon-backdrop']} />
+                                <Icon className={styles['dismiss-icon']} name={'close'} />
                             </div>
                             :
                             null
                     }
+                    {
+                        onPlayClick ?
+                            <div title={t('CONTINUE_WATCHING')} className={styles['play-icon-layer']} onClick={playOnClick}>
+                                <div className={styles['play-icon-background']} />
+                                <div className={styles['play-icon-outer']} />
+                                <Icon className={styles['play-icon']} name={'play'} />
+                            </div>
+                            :
+                            null
+                    }
+                    {artwork.overlay}
                     {
                         progress > 0 ?
                             <div className={styles['progress-bar-layer']}>
@@ -163,6 +151,18 @@ const MetaItem = React.memo(({ className, type, name, caption, poster, posterSha
                             :
                             null
                     }
+                    {
+                        watched ?
+                            <WatchedBadge className={styles['watched-icon-layer']} />
+                            :
+                            null
+                    }
+                    {
+                        downloaded ?
+                            <DownloadedBadge className={classnames(styles['downloaded-icon-layer'], { [styles['below-new-videos']]: newVideos > 0 })} />
+                            :
+                            null
+                    }
                 </div>
                 {
                     (typeof name === 'string' && name.length > 0) || hasOptions ?
@@ -183,28 +183,18 @@ const MetaItem = React.memo(({ className, type, name, caption, poster, posterSha
             </Button>
             {
                 hasOptions ?
-                    actionMenu ?
-                        <ActionMenu
-                            className={styles['menu-label-container']}
-                            title={name}
-                            options={options}
-                            onOpen={onMenuOpen}
-                            onClose={onMenuClose}
-                            onSelect={menuOnSelect}
-                            tabIndex={-1}
-                        >
-                            <Icon className={styles['icon']} name={'more-vertical'} />
-                        </ActionMenu>
-                        :
-                        <Multiselect
-                            className={styles['menu-label-container']}
-                            renderLabelContent={renderMenuLabelContent}
-                            options={options}
-                            onOpen={onMenuOpen}
-                            onClose={onMenuClose}
-                            onSelect={menuOnSelect}
-                            tabIndex={-1}
-                        />
+                    <ActionMenu
+                        className={styles['menu-label-container']}
+                        title={name}
+                        options={options}
+                        open={menuOpen}
+                        onOpen={onMenuOpen}
+                        onClose={onMenuClose}
+                        onSelect={menuOnSelect}
+                        tabIndex={-1}
+                    >
+                        <Icon className={styles['icon']} name={'more-vertical'} />
+                    </ActionMenu>
                     :
                     null
             }
@@ -233,7 +223,6 @@ MetaItem.propTypes = {
     progress: PropTypes.number,
     newVideos: PropTypes.number,
     options: PropTypes.array,
-    actionMenu: PropTypes.bool,
     href: PropTypes.string,
     deepLinks: PropTypes.shape({
         metaDetailsVideos: PropTypes.string,
