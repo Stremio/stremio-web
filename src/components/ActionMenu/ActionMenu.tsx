@@ -42,6 +42,7 @@ const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, o
     const routeActive = useRouteActive();
     const wasOpenRef = useRef(false);
     const openedWithPointerRef = useRef(false);
+    const pointerDownRef = useRef(false);
     const [focusRingHidden, setFocusRingHidden] = useState(false);
 
     if (open && !wasOpenRef.current) {
@@ -55,6 +56,7 @@ const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, o
             setFocusRingHidden(openedWithPointerRef.current);
         } else if (!open && wasOpenRef.current) {
             setFocusRingHidden(false);
+            pointerDownRef.current = false;
         }
         wasOpenRef.current = open;
     }, [open]);
@@ -62,6 +64,21 @@ const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, o
     useEffect(() => {
         if (!routeActive && open) onClose();
     }, [routeActive, open, onClose]);
+
+    const menuOnPointerDown = useCallback(() => {
+        pointerDownRef.current = true;
+        requestAnimationFrame(() => {
+            pointerDownRef.current = false;
+        });
+    }, []);
+
+    const menuOnFocus = useCallback((event: React.FocusEvent<HTMLDivElement>) => {
+        const fromPointer = pointerDownRef.current;
+        pointerDownRef.current = false;
+        if (!fromPointer && event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
+            setFocusRingHidden(false);
+        }
+    }, []);
 
     const menuOnKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
         if (event.key === 'Tab') {
@@ -126,6 +143,8 @@ const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, o
             className={classNames(styles['menu'], { [styles['pointer-open']]: pointerOpen })}
             role={'menu'}
             aria-label={title}
+            onPointerDown={menuOnPointerDown}
+            onFocus={menuOnFocus}
             onKeyDown={menuOnKeyDown}
         >
             {options.map((option) => {
@@ -151,7 +170,7 @@ const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, o
                     <Button key={option.value} {...optionProps} onClick={optionOnClick} />;
             })}
         </div>
-    ), [pointerOpen, title, menuOnKeyDown, options, optionOnClick]);
+    ), [pointerOpen, title, menuOnPointerDown, menuOnFocus, menuOnKeyDown, options, optionOnClick]);
 
     return (
         <Popup
