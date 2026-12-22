@@ -1,0 +1,90 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.overlay {
+    display: flex;
+    justify-content: flex-end;
+
+    .backdrop {
+        position: absolute;
+        inset: 0;
+        background-color: var(--modal-backdrop-color);
+    }
+
+    .panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 42rem;
+        max-width: 100%;
+        padding: var(--safe-area-inset-top) var(--safe-area-inset-right) var(--safe-area-inset-bottom) var(--safe-area-inset-left);
+        background-color: var(--modal-background-color);
+        box-shadow: -1rem 0 3rem var(--drop-shadow-color);
+
+        .header {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1.5rem 2rem 0.75rem 1.25rem;
+
+            @media @desktop-short {
+                padding-block: 0.5rem;
+            }
+
+            .title {
+                flex: 1;
+                font-size: 1.5rem;
+                font-weight: 600;
+            }
+
+            .close {
+                flex: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 3rem;
+                height: 3rem;
+                border-radius: 50%;
+
+                .icon {
+                    width: 1.5rem;
+                    height: 1.5rem;
+                }
+
+                &:hover {
+                    background-color: var(--surface-background-color);
+                }
+            }
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .backdrop {
+            animation: fade-in 0.2s ease-out;
+        }
+
+        .panel {
+            animation: slide-in 0.22s ease-out;
+        }
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes slide-in {
+    from {
+        transform: translateX(100%);
+    }
+}
