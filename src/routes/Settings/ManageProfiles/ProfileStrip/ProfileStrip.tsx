@@ -37,7 +37,7 @@ const ProfileStrip = ({ profiles, selected, canAdd, addLocked, addLabel, onPick 
     }, [navigate, onPick]);
 
     return (
-        <nav className={styles['strip']} aria-label={t('USER_PROFILES_MANAGE_PROFILES')}>
+        <nav className={styles['strip']} aria-label={t('SETTINGS_NAV_PROFILES')}>
             {
                 profiles.map((profile) => (
                     <ProfileCard key={profile._id} profile={profile} selected={profile._id === selected} picker={!!onPick} onSelect={onSelect} />

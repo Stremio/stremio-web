@@ -51,7 +51,7 @@ const ManageProfilesContent = ({ profileId, section, onBack }: Props) => {
     }
 
     return (
-        <Page title={t('USER_PROFILES_MANAGE_PROFILES')} scope={t('SETTINGS_MANAGE_PROFILES_SCOPE')} scopeIcon={'person-outline'} onBack={onBack}>
+        <Page title={t('SETTINGS_NAV_PROFILES')} scope={t('SETTINGS_MANAGE_PROFILES_SCOPE')} scopeIcon={'person-outline'} onBack={onBack}>
             <ProfileStrip profiles={profiles} selected={id} canAdd={!atLimit || addLocked} addLocked={addLocked} />
             {
                 atLimit && !overLimit &&
@@ -73,7 +73,7 @@ const ManageProfiles = (props: Props) => {
     const { t } = useTranslation();
 
     return (
-        <Suspense fallback={<Page title={t('USER_PROFILES_MANAGE_PROFILES')} scope={t('SETTINGS_MANAGE_PROFILES_SCOPE')} scopeIcon={'person-outline'} onBack={props.onBack} />}>
+        <Suspense fallback={<Page title={t('SETTINGS_NAV_PROFILES')} scope={t('SETTINGS_MANAGE_PROFILES_SCOPE')} scopeIcon={'person-outline'} onBack={props.onBack} />}>
             {props.profileId === 'import' ? <ImportAccount target={props.section} /> : <ManageProfilesContent {...props} />}
         </Suspense>
     );
