@@ -29,7 +29,7 @@
         "@stremio/stremio-core-web": "0.71.2",
         "@stremio/stremio-icons": "5.21.0",
         "@stremio/stremio-video": "0.4.0",
-        "@stremio/themes": "2.1.0",
+        "@stremio/themes": "2.1.1",
         "bowser": "2.14.1",
         "buffer": "6.0.3",
         "bytes": "^3.1.2",

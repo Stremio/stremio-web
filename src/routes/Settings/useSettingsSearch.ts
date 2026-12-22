@@ -105,6 +105,7 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
             [PAGES.INTEGRATIONS]: [
                 row(PAGES.INTEGRATIONS, 'trakt', t('SETTINGS_TRAKT'), 'scrobble sync', traktButton),
                 row(PAGES.INTEGRATIONS, 'calendar', t('SETTINGS_SUBSCRIBE_CALENDAR'), 'ics ical episodes', t('SETTINGS_CALENDAR_SUBSCRIBE')),
+                ...(discord.available ? [row(PAGES.INTEGRATIONS, 'discord', t('SETTINGS_DISCORD'), 'rich presence rpc')] : []),
             ],
             [PAGES.DEVICE]: [
                 row(PAGES.DEVICE, 'surround', t('SETTINGS_SURROUND_SOUND'), 'audio 5.1'),
@@ -118,7 +119,6 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                     row(PAGES.DEVICE, 'quit', t('SETTINGS_QUIT_ON_CLOSE'), 'tray window'),
                     row(PAGES.DEVICE, 'esc', t('SETTINGS_FULLSCREEN_EXIT'), 'esc keyboard fullscreen'),
                 ] : []),
-                ...(shell.active && discord.available ? [row(PAGES.DEVICE, 'discord', t('SETTINGS_DISCORD'), 'rich presence rpc')] : []),
             ],
             [PAGES.STREAMING]: [
                 { terms: [`${t('SETTINGS_GROUP_STREAMING_SERVER')} url address`], label: t('SETTINGS_GROUP_STREAMING_SERVER'), page: PAGES.STREAMING, row: 'urls' },
