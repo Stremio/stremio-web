@@ -15,7 +15,7 @@ const styles = require('./styles');
 
 const formatLiveDelay = (delay) => `−${formatTime(Math.max(0, delay)).replace(/^00:/, '').replace(/^0(?=\d:)/, '')}`;
 
-const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayRequested, introOutro, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
+const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayRequested, introOutro, chapters, playbackSpeed, live, liveTiming, seekable, paused, buffering }) => {
     const { t } = useTranslation();
     const minimum = live && seekable ? liveTiming.start : 0;
     const maximum = live ? seekable ? liveTiming.end : 100 : duration;
@@ -27,6 +27,14 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
     const displayedTime = seekTime !== null ? seekTime : time;
     const behindLive = live && seekable && Number.isFinite(displayedTime) && maximum - displayedTime > liveTiming.tolerance;
     const currentTime = live && !behindLive ? maximum : displayedTime;
+
+    const chapterMarks = React.useMemo(() => chapters.map(({ time }, index) => time > minimum && (
+        <span
+            key={time + '-' + index}
+            className={styles['chapter-mark']}
+            style={{ left: `${(time - minimum) / (maximum - minimum) * 100}%` }}
+        />
+    )), [chapters, minimum, maximum]);
 
     const resetTimeDebounced = React.useCallback(debounce(() => {
         setSeekTime(null);
@@ -114,7 +122,9 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                     onComplete={onComplete}
                     onCancel={onCancel}
                     introOutro={introOutro}
-                />
+                >
+                    {chapterMarks}
+                </Slider>
                 {
                     hover !== null && seekTime === null && !disabled ?
                         ReactDOM.createPortal(
@@ -143,6 +153,7 @@ SeekBar.propTypes = {
     buffered: PropTypes.number,
     onSeekRequested: PropTypes.func,
     onPlayRequested: PropTypes.func,
+    chapters: PropTypes.array.isRequired,
     introOutro: PropTypes.shape({
         intro: PropTypes.shape({
             from: PropTypes.number,

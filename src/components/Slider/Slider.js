@@ -9,7 +9,7 @@ const useLiveRef = require('stremio/common/useLiveRef');
 const { MINIMUM_OUTRO_DURATION } = require('stremio/common/CONSTANTS');
 const styles = require('./styles');
 
-const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, onCancel, audioBoost, introOutro, stepValue }) => {
+const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, onCancel, audioBoost, introOutro, stepValue, children }) => {
     const minimum = minimumValue !== null && !isNaN(minimumValue) ? minimumValue : 0;
     const maximum = maximumValue !== null && !isNaN(maximumValue) ? maximumValue : 100;
     const currentValue = value !== null && !isNaN(value) ? Math.min(maximum, Math.max(minimum, value)) : 0;
@@ -191,6 +191,7 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
                     </div>
                     : null
             }
+            {children}
             <div className={styles['layer']}>
                 <div className={styles['thumb']} style={{ marginLeft: `calc(100% * ${thumbPosition.toFixed(3)})` }} />
             </div>
@@ -200,6 +201,7 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
 
 Slider.propTypes = {
     className: PropTypes.string,
+    children: PropTypes.node,
     value: PropTypes.number,
     buffered: PropTypes.number,
     minimumValue: PropTypes.number,

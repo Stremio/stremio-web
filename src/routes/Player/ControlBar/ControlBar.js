@@ -186,6 +186,7 @@ const ControlBar = React.forwardRef(({
                 buffered={buffered}
                 onSeekRequested={onSeekRequested}
                 introOutro={introOutro}
+                chapters={chapters}
                 playbackSpeed={playbackSpeed}
                 live={live}
                 liveTiming={liveTiming}
