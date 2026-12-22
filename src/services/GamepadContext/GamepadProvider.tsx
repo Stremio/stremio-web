@@ -164,7 +164,8 @@ const GamepadProvider = ({ enabled, onGuide, children }: GamepadProviderProps) =
                     const newlyPressed = buttonsState & ~prevButtonsState;
                     const processButton =
                         currentTime - lastButtonPressedTime.current > 250;
-                    const activeButtons = processButton ? buttonsState : newlyPressed;
+                    const repeatMask = (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 12) | (1 << 13) | (1 << 14) | (1 << 15);
+                    const activeButtons = newlyPressed | (processButton ? buttonsState & repeatMask : 0);
                     lastButtonState.current[index] = buttonsState;
 
                     if (activeButtons) {

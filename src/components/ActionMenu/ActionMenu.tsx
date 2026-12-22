@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import classNames from 'classnames';
 import { useRouteActive } from 'stremio/common/useRouteFocused';
@@ -40,27 +40,10 @@ type Props = {
 
 const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, onOpen, onClose, onSelect }: Props) => {
     const routeActive = useRouteActive();
-    const wasOpenRef = useRef(false);
-    const autoFocusRef = useRef(false);
-
-    if (open && !wasOpenRef.current) {
-        autoFocusRef.current = document.activeElement !== null && document.activeElement !== document.body;
-    }
-
-    useLayoutEffect(() => {
-        wasOpenRef.current = open;
-    }, [open]);
 
     useEffect(() => {
         if (!routeActive && open) onClose();
     }, [routeActive, open, onClose]);
-
-    const menuOnKeyDownCapture = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
-        if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-    }, []);
 
     const menuOnKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
         if (event.key === 'Tab') {
@@ -124,7 +107,6 @@ const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, o
             className={styles['menu']}
             role={'menu'}
             aria-label={title}
-            onKeyDownCapture={menuOnKeyDownCapture}
             onKeyDown={menuOnKeyDown}
         >
             {options.map((option) => {
@@ -150,13 +132,13 @@ const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, o
                     <Button key={option.value} {...optionProps} onClick={optionOnClick} />;
             })}
         </div>
-    ), [title, menuOnKeyDownCapture, menuOnKeyDown, options, optionOnClick]);
+    ), [title, menuOnKeyDown, options, optionOnClick]);
 
     return (
         <Popup
             open={open}
             portal={true}
-            autoFocus={autoFocusRef.current}
+            autoFocus={true}
             closeOnRightClick={true}
             onCloseRequest={onClose}
             renderLabel={renderLabel}

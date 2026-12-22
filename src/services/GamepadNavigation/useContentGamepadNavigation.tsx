@@ -40,22 +40,24 @@ const useContentGamepadNavigation = (
 ) => {
     const gamepad = useGamepad();
     const lastFocused = useRef<HTMLDivElement | null>(null);
-    const wasInOverlay = useRef(false);
+    const activeOverlay = useRef<HTMLElement | null>(null);
 
     useEffect(() => {
+        const syncOverlay = (scope: HTMLElement | null) => {
+            const overlay = scope !== sectionRef.current ? scope : null;
+            if (overlay !== activeOverlay.current) {
+                lastFocused.current = overlay !== null && activeOverlay.current === null
+                    ? sectionRef.current?.querySelector<HTMLDivElement>(':focus') ?? null
+                    : null;
+                activeOverlay.current = overlay;
+            }
+        };
+
         const handleGamepadNavigation = (
             direction: 'left' | 'right' | 'up' | 'down'
         ) => {
             const scope = getActiveScope(sectionRef.current);
-            const inOverlay = scope !== sectionRef.current;
-
-            if (inOverlay && !wasInOverlay.current) {
-                const focused = sectionRef.current?.querySelector<HTMLDivElement>(':focus');
-                lastFocused.current = focused ?? null;
-            } else if (!inOverlay) {
-                lastFocused.current = null;
-            }
-            wasInOverlay.current = inOverlay;
+            syncOverlay(scope);
 
             const elements = Array.from(
                 scope?.querySelectorAll<HTMLDivElement>(FOCUSABLE) || []
@@ -123,15 +125,7 @@ const useContentGamepadNavigation = (
 
         const onSelect = () => {
             const scope = getActiveScope(sectionRef.current);
-            const inOverlay = scope !== sectionRef.current;
-
-            if (inOverlay && !wasInOverlay.current) {
-                const focused = sectionRef.current?.querySelector<HTMLDivElement>(':focus');
-                lastFocused.current = focused ?? null;
-            } else if (!inOverlay) {
-                lastFocused.current = null;
-            }
-            wasInOverlay.current = inOverlay;
+            syncOverlay(scope);
 
             const elements = Array.from(
                 scope?.querySelectorAll<HTMLDivElement>(FOCUSABLE) || []
@@ -139,7 +133,8 @@ const useContentGamepadNavigation = (
             if (elements.length === 0) {
                 if (lastFocused.current) {
                     lastFocused.current.focus({ focusVisible: true });
-                    wasInOverlay.current = false;
+                    lastFocused.current = null;
+                    activeOverlay.current = null;
                 }
                 return;
             }
@@ -156,9 +151,12 @@ const useContentGamepadNavigation = (
 
                 requestAnimationFrame(() => {
                     const stillInOverlay = getActiveScope(sectionRef.current) !== sectionRef.current;
-                    if (!stillInOverlay && wasInOverlay.current && lastFocused.current) {
-                        lastFocused.current.focus({ focusVisible: true });
-                        wasInOverlay.current = false;
+                    if (!stillInOverlay && activeOverlay.current !== null) {
+                        if (lastFocused.current) {
+                            lastFocused.current.focus({ focusVisible: true });
+                            lastFocused.current = null;
+                        }
+                        activeOverlay.current = null;
                     }
                 });
             }

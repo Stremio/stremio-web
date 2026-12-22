@@ -53,6 +53,10 @@
         &:focus {
             outline-style: none;
         }
+
+        &:active:not(:global(.active)) {
+            scale: none;
+        }
     }
 
     &.poster-shape-poster {
@@ -74,8 +78,6 @@
     }
 
     &:not(:global(.active)) .meta-item-link:active {
-        scale: none;
-
         .poster-container {
             scale: 0.95;
         }

@@ -44,7 +44,7 @@ const Button = forwardRef(({ className, href, disabled, children, onLongPress, o
         const space = activateOnSpace && event.key === ' ';
         if (event.key === 'Enter' || space) {
             event.preventDefault();
-            if (space && event.repeat) return;
+            if (event.repeat) return;
             // @ts-expect-error: Property 'buttonClickPrevented' does not exist on type 'KeyboardEvent'.
             if (!event.nativeEvent.buttonClickPrevented) {
                 event.currentTarget.click();
