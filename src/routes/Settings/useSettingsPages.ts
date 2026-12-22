@@ -63,7 +63,7 @@ const useSettingsPages = () => {
                 id: 'account',
                 label: t('ACCOUNT'),
                 pages: [
-                    ...(canManageProfiles ? [{ id: PAGES.PROFILES, icon: 'person-outline-edit', label: t('USER_PROFILES_MANAGE_PROFILES'), scope: null }] : []),
+                    ...(canManageProfiles ? [{ id: PAGES.PROFILES, icon: 'person-outline-edit', label: t('SETTINGS_NAV_PROFILES'), scope: null }] : []),
                     { id: PAGES.ACCOUNT, icon: 'account', label: t('ACCOUNT'), scope: null },
                 ],
             },
