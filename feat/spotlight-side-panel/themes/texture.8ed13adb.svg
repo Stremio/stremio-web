@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 480">
+    <defs>
+        <path id="petal" d="M0 0Q-8-7 0-13L1-10 4-12Q7-6 0 0" fill="#ebbeff"/>
+        <g id="pollen" fill="#ffe1a1">
+            <circle cx="18" cy="27" r="1.4"/><circle cx="69" cy="162" r=".8"/>
+            <circle cx="101" cy="75" r="1"/><circle cx="135" cy="185" r="1.6"/>
+            <circle cx="159" cy="152" r=".8"/><circle cx="238" cy="32" r="1.1"/>
+            <circle cx="260" cy="116" r=".8"/><circle cx="301" cy="86" r="1.5"/>
+        </g>
+    </defs>
+    <g opacity=".15">
+        <use xlink:href="#pollen"/>
+        <use xlink:href="#pollen" transform="translate(637 248) rotate(180)"/>
+        <use xlink:href="#pollen" transform="translate(312 267) scale(-1 1)"/>
+        <use xlink:href="#pollen" transform="translate(322 474) scale(1 -1)"/>
+    </g>
+    <g opacity=".085">
+        <use xlink:href="#petal" transform="translate(49 99) rotate(54) scale(.7)"/>
+        <use xlink:href="#petal" transform="translate(224 213) rotate(-25)"/>
+        <use xlink:href="#petal" transform="translate(211 227) rotate(-57) scale(.46)"/>
+        <use xlink:href="#petal" transform="translate(423 80) rotate(113) scale(.82)"/>
+        <use xlink:href="#petal" transform="translate(582 285) rotate(25) scale(.9)"/>
+        <use xlink:href="#petal" transform="translate(386 394) rotate(-63) scale(.64)"/>
+        <use xlink:href="#petal" transform="translate(93 365) rotate(18) scale(.53)"/>
+    </g>
+</svg>
