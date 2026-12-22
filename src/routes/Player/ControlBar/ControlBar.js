@@ -5,18 +5,46 @@ const ReactDOM = require('react-dom');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
-const { Button } = require('stremio/components');
+const { BottomSheet, Button } = require('stremio/components');
 const { useServices } = require('stremio/services');
 const SeekBar = require('./SeekBar');
 const VolumeSlider = require('./VolumeSlider');
 const styles = require('./styles');
-const { usePlatform } = require('stremio/common');
+const screenSizes = require('stremio/common/screen-sizes.less');
+const { useMediaQuery, usePlatform } = require('stremio/common');
 const { t } = require('i18next');
 
 const VIDEO_SCALE_ICONS = {
     contain: 'video-scale-fit',
     cover: 'video-scale-crop',
     fill: 'video-scale-stretch'
+};
+
+const ButtonsMenu = ({ open, onClose, menusHidden, children }) => {
+    const compact = useMediaQuery(`(max-width: ${screenSizes.minimum})`) && !menusHidden;
+
+    React.useEffect(() => {
+        if (!compact && open) onClose();
+    }, [compact, open, onClose]);
+
+    if (!compact) {
+        return <div className={styles['control-bar-buttons-menu-container']}>{children}</div>;
+    }
+
+    return (
+        <BottomSheet className={styles['more-sheet']} ariaLabel={t('MORE')} show={open} onCloseRequest={onClose}>
+            <div className={styles['control-bar-container']}>
+                <div className={styles['control-bar-buttons-container']}>{children}</div>
+            </div>
+        </BottomSheet>
+    );
+};
+
+ButtonsMenu.propTypes = {
+    open: PropTypes.bool,
+    onClose: PropTypes.func,
+    menusHidden: PropTypes.bool,
+    children: PropTypes.node,
 };
 
 const ControlBar = React.forwardRef(({
@@ -65,6 +93,7 @@ const ControlBar = React.forwardRef(({
     container,
     buttonsMenuOpen,
     onToggleButtonsMenu,
+    onCloseButtonsMenu,
     onTouchEnd,
     ...props
 }, ref) => {
@@ -200,7 +229,7 @@ const ControlBar = React.forwardRef(({
                 <Button className={styles['control-bar-buttons-menu-button']} onClick={onToggleButtonsMenu}>
                     <Icon className={styles['icon']} name={'more-vertical'} />
                 </Button>
-                <div className={classnames(styles['control-bar-buttons-menu-container'], { 'open': buttonsMenuOpen })}>
+                <ButtonsMenu open={buttonsMenuOpen} onClose={onCloseButtonsMenu} menusHidden={menusHidden}>
                     {
                         pictureInPictureSupported &&
                             <Button className={classnames(styles['control-bar-button'], styles['inline-button'])} title={t(pictureInPicture ? 'PLAYER_EXIT_PICTURE_IN_PICTURE' : 'PLAYER_PICTURE_IN_PICTURE')} tabIndex={-1} onClick={onTogglePictureInPicture}>
@@ -247,7 +276,7 @@ const ControlBar = React.forwardRef(({
                     <Button className={classnames(styles['control-bar-button'], styles['inline-button'], { 'disabled': !stream })} tabIndex={-1} onMouseDown={onOptionsButtonMouseDown} onClick={onToggleOptionsMenu}>
                         <Icon className={styles['icon']} name={'more-horizontal'} />
                     </Button>
-                </div>
+                </ButtonsMenu>
             </div>
         </div>
     );
@@ -306,6 +335,7 @@ ControlBar.propTypes = {
     onTogglePictureInPicture: PropTypes.func,
     buttonsMenuOpen: PropTypes.bool,
     onToggleButtonsMenu: PropTypes.func,
+    onCloseButtonsMenu: PropTypes.func,
     onMouseOver: PropTypes.func,
     onMouseMove: PropTypes.func,
     onTouchEnd: PropTypes.func,

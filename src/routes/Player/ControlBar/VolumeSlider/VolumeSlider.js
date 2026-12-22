@@ -32,12 +32,15 @@ const VolumeSlider = ({ className, volume, onVolumeChangeRequested, muted }) => 
             onVolumeChangeRequested(volume);
         }
     }, [onVolumeChangeRequested]);
+    const onCancel = React.useCallback(() => {
+        resetVolumeDebounced.cancel();
+        setSlidingVolume(null);
+    }, [resetVolumeDebounced]);
     React.useLayoutEffect(() => {
         if (!routeFocused || disabled) {
-            resetVolumeDebounced.cancel();
-            setSlidingVolume(null);
+            onCancel();
         }
-    }, [routeFocused, disabled]);
+    }, [routeFocused, disabled, onCancel]);
     React.useEffect(() => {
         return () => {
             resetVolumeDebounced.cancel();
@@ -59,6 +62,7 @@ const VolumeSlider = ({ className, volume, onVolumeChangeRequested, muted }) => 
             disabled={disabled}
             onSlide={onSlide}
             onComplete={onComplete}
+            onCancel={onCancel}
             audioBoost={!!shell.active}
         />
     );

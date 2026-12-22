@@ -24,9 +24,12 @@ const useVideo = () => {
         playbackSpeed: null,
         videoScale: null,
         videoParams: null,
+        playbackInfo: null,
+        lastError: null,
         hdrInfo: null,
         audioTracks: [],
         selectedAudioTrackId: null,
+        pendingAudioTrackId: null,
         audioDelay: null,
         subtitlesTracks: [],
         selectedSubtitlesTrackId: null,
@@ -78,6 +81,7 @@ const useVideo = () => {
             type: 'command',
             commandName: 'unload',
         });
+        setState((state) => ({ ...state, lastError: null }));
     }, [dispatch]);
 
     const addExtraSubtitlesTracks = React.useCallback((tracks) => {
@@ -202,6 +206,10 @@ const useVideo = () => {
     }, [setProp]);
 
     const onError = (error) => {
+        setState((state) => ({
+            ...state,
+            lastError: { ...error, playbackInfo: state.playbackInfo }
+        }));
         events.emit('error', error);
     };
 

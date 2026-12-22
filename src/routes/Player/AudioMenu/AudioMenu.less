@@ -1,3 +1,15 @@
+@keyframes audio-track-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes audio-track-appear {
+    from {
+        opacity: 0;
+    }
+}
+
 .audio-menu {
     display: flex;
     flex-direction: row;
@@ -64,6 +76,17 @@
                         font-size: 0.9rem;
                         color: var(--color-placeholder-text);
                     }
+                }
+
+                &[aria-busy='true']::after {
+                    content: '';
+                    flex: none;
+                    width: 1rem;
+                    height: 1rem;
+                    border: 2px solid var(--action-background-color);
+                    border-right-color: transparent;
+                    border-radius: 50%;
+                    animation: audio-track-spin 1s linear infinite, audio-track-appear 0s 0.3s backwards;
                 }
 
                 .icon {
