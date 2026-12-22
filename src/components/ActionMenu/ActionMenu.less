@@ -5,25 +5,10 @@
     cursor: pointer;
 }
 
-.layer {
-    position: fixed;
-    z-index: 1;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-}
-
-.menu-container {
-    position: fixed;
+.menu {
     min-width: 9rem;
-    max-width: min(14rem, calc(var(--dynamic-viewport-width) - 1rem));
-    max-height: min(calc(3rem * 7), calc(var(--dynamic-viewport-height) - 1rem));
-    overflow-y: auto;
-    border-radius: var(--border-radius);
-    background-color: var(--modal-background-color);
-    box-shadow: var(--outer-glow);
-    cursor: auto;
+    max-width: 14rem;
+    --spatial-navigation-contain: contain;
 
     .option-container {
         display: flex;

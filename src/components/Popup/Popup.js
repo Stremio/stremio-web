@@ -31,6 +31,12 @@ const Popup = ({ open, direction, portal = false, autoFocus = false, menuClassNa
     const menuOnMouseDown = React.useCallback((event) => {
         event.nativeEvent.closePopupPrevented = true;
     }, []);
+    const portalOnMouseDown = React.useCallback((event) => {
+        event.nativeEvent.closePopupPrevented = true;
+        if (event.button === 2 && event.target === event.currentTarget && typeof onCloseRequest === 'function') {
+            onCloseRequest({ type: 'close', nativeEvent: event.nativeEvent, dataset });
+        }
+    }, [onCloseRequest, dataset]);
     const portalOnClick = (event) => {
         if (event.target === event.currentTarget && typeof onCloseRequest === 'function') {
             onCloseRequest({ type: 'close', nativeEvent: event.nativeEvent, dataset });
@@ -177,7 +183,7 @@ const Popup = ({ open, direction, portal = false, autoFocus = false, menuClassNa
     });
     return <>
         {label}
-        {portal && open && createPortal(<div ref={layerRef} className={styles['portal-layer']} onMouseDown={menuOnMouseDown} onPointerDown={menuOnMouseDown} onClick={portalOnClick} onContextMenu={props.onContextMenu}>
+        {portal && open && createPortal(<div ref={layerRef} className={styles['portal-layer']} onMouseDown={portalOnMouseDown} onPointerDown={menuOnMouseDown} onClick={portalOnClick} onContextMenu={props.onContextMenu}>
             {menu}
         </div>, labelRef.current?.closest('.modal-container, .route-container') ?? document.body)}
     </>;
