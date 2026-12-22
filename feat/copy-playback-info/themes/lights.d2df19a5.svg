@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 116">
+    <defs>
+        <linearGradient id="mint" x2=".8" y2="1">
+            <stop stop-color="#99e8bf"/>
+            <stop offset="1" stop-color="#1c776f"/>
+        </linearGradient>
+        <linearGradient id="lilac" x2=".25" y2="1">
+            <stop stop-color="#ffdfef"/>
+            <stop offset=".6" stop-color="#c493f1"/>
+            <stop offset="1" stop-color="#8f63ce"/>
+        </linearGradient>
+        <radialGradient id="halo">
+            <stop stop-color="#ffdd8e"/>
+            <stop offset=".2" stop-color="#ffb365" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#ff9e65" stop-opacity="0"/>
+        </radialGradient>
+        <g id="pollen">
+            <circle r="13" fill="url(#halo)"/>
+            <circle r="1.7" fill="#ffefb0"/>
+        </g>
+        <g id="leaf">
+            <path d="M0 0Q8-13 30-7 19 5 0 0" fill="url(#mint)"/>
+            <path d="M0 0Q10-5 24-6" fill="none" stroke="#bcf0bd" stroke-width=".7"/>
+        </g>
+        <g id="sprig">
+            <path d="M0 0Q-5 32 4 57" fill="none" stroke="#84ae89" stroke-width="1.2"/>
+            <use xlink:href="#leaf" transform="rotate(42)"/>
+            <use xlink:href="#leaf" transform="scale(-.8 .8) rotate(60)"/>
+            <g fill="url(#lilac)">
+                <path d="M-2 9Q-23 13-16 24-3 23-2 9M-2 12Q18 14 14 28 1 27-2 12"/>
+                <path d="M-2 23Q-18 25-12 37-3 36-2 23M-2 26Q14 28 11 39 1 38-2 26"/>
+                <path d="M0 36Q-12 40-7 49 1 47 0 36M1 39Q13 41 10 50 3 48 1 39"/>
+                <path d="M3 49Q-3 58 5 63 10 57 3 49"/>
+            </g>
+        </g>
+        <g id="flower">
+            <path d="M0-3C-9-13 9-13 3-1 13-10 14 5 4 3 13 10-1 15 0 4-5 16-14 5-4 2-17 1-8-10 0-3" fill="#ffdbc9"/>
+            <circle r="2.8" fill="#f3a448"/>
+        </g>
+    </defs>
+    <path d="M-8 7C66-15 114 32 220 32S365-2 454-5M60 4Q117 48 202 32M234 32Q328 46 401-5" fill="none" stroke="#dfc481" stroke-width="1.3" opacity=".8"/>
+    <use xlink:href="#leaf" transform="translate(6 3) rotate(36)"/>
+    <use xlink:href="#sprig" transform="translate(52 4) rotate(10) scale(.71)"/>
+    <use xlink:href="#leaf" transform="translate(83 9) rotate(4)"/>
+    <use xlink:href="#leaf" transform="translate(122 19) rotate(-17)"/>
+    <use xlink:href="#sprig" transform="translate(141 24) rotate(-8) scale(.55)"/>
+    <use xlink:href="#leaf" transform="translate(175 28) scale(-1 1) rotate(-13)"/>
+    <use xlink:href="#leaf" transform="translate(207 32) scale(-1 1) rotate(33)"/>
+    <use xlink:href="#leaf" transform="translate(216 32) rotate(-33)"/>
+    <use xlink:href="#sprig" transform="translate(226 32) rotate(5)"/>
+    <use xlink:href="#sprig" transform="translate(256 29) rotate(-9) scale(.67)"/>
+    <use xlink:href="#leaf" transform="translate(270 28) rotate(-19)"/>
+    <use xlink:href="#leaf" transform="translate(295 23) rotate(29)"/>
+    <use xlink:href="#leaf" transform="translate(326 15) scale(-1 1) rotate(-10)"/>
+    <use xlink:href="#sprig" transform="translate(352 9) rotate(14) scale(.74)"/>
+    <use xlink:href="#leaf" transform="translate(372 5) rotate(31) scale(.85)"/>
+    <use xlink:href="#leaf" transform="translate(405 1) rotate(22) scale(.65)"/>
+    <use xlink:href="#flower" transform="translate(70 7) scale(.76)"/>
+    <use xlink:href="#flower" transform="translate(181 30) rotate(42)"/>
+    <use xlink:href="#flower" transform="translate(195 24) scale(.62)"/>
+    <use xlink:href="#flower" transform="translate(329 16) rotate(-18) scale(.91)"/>
+    <use xlink:href="#pollen" x="31" y="24"/>
+    <use xlink:href="#pollen" x="105" y="28"/>
+    <use xlink:href="#pollen" x="202" y="54"/>
+    <use xlink:href="#pollen" x="292" y="42"/>
+    <use xlink:href="#pollen" x="378" y="25"/>
+</svg>
