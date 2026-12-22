@@ -1,0 +1,165 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/content-variables.less';
+
+:import('~stremio/components/MetaItem/styles.less') {
+    poster-image-layer: poster-image-layer;
+    poster-image: poster-image;
+}
+
+:import('~stremio/components/DownloadState/DownloadState.less') {
+    download-state: download-state;
+    download-value: value;
+}
+
+@duration: 8.5s;
+@ring: 103.67;
+
+.tile {
+    width: 13rem;
+    margin: 0 0 0.925rem -1rem;
+    pointer-events: none;
+
+    .slot {
+        border-radius: var(--border-radius);
+        overflow: visible;
+    }
+
+    .slot .poster .poster-image-layer .poster-image {
+        object-position: 33% 50%;
+    }
+
+    &.downloading .slot .poster .poster-image-layer .poster-image {
+        opacity: 0.45;
+    }
+}
+
+.compact() {
+    width: 7rem;
+    margin: 0;
+    padding: 0;
+
+    .slot {
+        background-color: var(--surface-background-color);
+    }
+
+    .caption {
+        display: none;
+    }
+}
+
+@media only screen and (min-width: (@minimum + 1px)) {
+    @container showcase (max-height: 44rem) {
+        .tile {
+            .compact();
+        }
+    }
+
+    @container showcase (max-height: 44rem) and (max-width: 54rem) {
+        .tile {
+            display: none;
+        }
+    }
+}
+
+@media @phone {
+    .tile {
+        .compact();
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tile.playing {
+        .poster {
+            transform-origin: 0 0;
+            animation: tile-fly @duration linear both, tile-appear @duration linear both;
+        }
+
+        .poster-image {
+            animation: tile-dim @duration @ease both;
+        }
+
+        .download-state {
+            animation: tile-state @duration @ease both;
+        }
+
+        .download-value {
+            animation: tile-ring @duration linear both;
+            transition: none;
+        }
+
+        .caption {
+            animation: tile-caption @duration @ease both;
+        }
+    }
+}
+
+@keyframes tile-fly {
+    0%, 43.5% {
+        transform: var(--flight);
+        animation-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
+    }
+
+    55.3%, 100% {
+        transform: none;
+    }
+}
+
+@keyframes tile-appear {
+    0%, 42.9% {
+        opacity: 0;
+    }
+
+    47%, 100% {
+        opacity: 1;
+    }
+}
+
+@keyframes tile-caption {
+    0%, 54.7% {
+        opacity: 0;
+    }
+
+    57%, 100% {
+        opacity: 1;
+    }
+}
+
+@keyframes tile-dim {
+    0%, 54.7% {
+        opacity: 0.9;
+    }
+
+    57%, 84.7% {
+        opacity: 0.45;
+    }
+
+    88.2%, 100% {
+        opacity: 0.9;
+    }
+}
+
+@keyframes tile-state {
+    0%, 54.7% {
+        opacity: 0;
+    }
+
+    57%, 85.9% {
+        opacity: 1;
+    }
+
+    88.2%, 100% {
+        opacity: 0;
+    }
+}
+
+@keyframes tile-ring {
+    0%, 57% {
+        stroke-dasharray: 0 @ring;
+    }
+
+    84.7%, 100% {
+        stroke-dasharray: @ring @ring;
+    }
+}

@@ -1,6 +1,7 @@
 // Copyright (C) 2017-2024 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/seasonal.less';
 
 .horizontal-nav-bar-container {
     display: flex;
@@ -22,6 +23,7 @@
         height: var(--horizontal-nav-bar-size);
 
         .logo {
+            content: var(--stremio-symbol, normal);
             flex: none;
             width: 2.5rem;
             height: 2.5rem;
@@ -156,6 +158,37 @@
             }
         }
     }
+
+    .button-container.offline-button-container {
+        &, .icon {
+            opacity: 1;
+        }
+    }
+}
+
+@media @desktop {
+    .horizontal-nav-bar-container .search-bar + .buttons-container:has(.offline-button-container) {
+        margin-left: -4rem;
+    }
+}
+
+@media @desktop {
+    :global(html[data-seasonal]) .horizontal-nav-bar-container:not(:has(.title)) {
+        .seasonal-lights();
+
+        &::before, &::after {
+            flex: 1 1 0;
+            align-self: stretch;
+        }
+
+        .logo-container, .back-button-container {
+            order: -1;
+        }
+
+        .buttons-container {
+            order: 1;
+        }
+    }
 }
 
 @media only screen and (max-width: @minimum) {
@@ -177,8 +210,20 @@
         .button-container {
             margin: 0 1rem;
 
-            &:not(.back-button-container):not(.menu-button-container) {
+            &:not(.back-button-container):not(.menu-button-container):not(.offline-button-container) {
                 display: none;
+            }
+        }
+
+        .offline-button-container {
+            width: 2.75rem;
+            height: 2.75rem;
+            margin: 0 -1.5rem 0 0;
+            border-radius: 50%;
+
+            .icon {
+                width: 1.5rem;
+                height: 1.5rem;
             }
         }
     }

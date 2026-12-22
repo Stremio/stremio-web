@@ -17,6 +17,7 @@ const Interface = ({ profile, spotlight }: Props) => {
     const {
         interfaceLanguageSelect,
         interfaceThemes,
+        showInterfaceThemes,
         interfaceSize,
         hideSpoilersToggle,
         gamepadSupportToggle,
@@ -29,8 +30,8 @@ const Interface = ({ profile, spotlight }: Props) => {
                     <MultiselectMenu className={'multiselect'} portal={true} {...interfaceLanguageSelect} />
                 </Row>
                 {
-                    profile.hasPremium &&
-                        <Row rowId={'theme'} label={t('THEME')} control={'wide'} supporters={true}>
+                    showInterfaceThemes &&
+                        <Row rowId={'theme'} label={t('THEME')} control={'wide'} supporters={profile.hasPremium}>
                             <MultiselectMenu className={'multiselect'} portal={true} {...interfaceThemes} />
                         </Row>
                 }

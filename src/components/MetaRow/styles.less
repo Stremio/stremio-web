@@ -2,10 +2,10 @@
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
-.visible-items(@rows, @landscape-rows) {
+.visible-items(@rows, @landscape-rows, @selector: ~".meta-item, .meta-item-placeholder") {
     .hide-from(@items, @landscape-items) {
         @{rows} {
-            .meta-item, .meta-item-placeholder {
+            @{selector} {
                 &:nth-child(n+@{items}) {
                     display: none;
                 }
@@ -13,7 +13,7 @@
         }
 
         @{landscape-rows} {
-            .meta-item, .meta-item-placeholder {
+            @{selector} {
                 &:nth-child(n+@{landscape-items}) {
                     display: none;
                 }
@@ -46,14 +46,33 @@
     }
 }
 
+.horizontal-scroll() {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 .meta-row-container {
     overflow: visible;
+
+    &:hover, &:focus-within {
+        .header-container .scroll-controls {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
 
     .header-container {
         display: flex;
         flex-direction: row;
         align-items: center;
         justify-content: flex-end;
+        gap: 0.5rem;
         padding: 0 1rem;
         margin-bottom: 0.25rem;
 
@@ -69,6 +88,43 @@
                 font-size: 1.6rem;
                 font-weight: 500;
                 color: var(--foreground-color-primary);
+            }
+        }
+
+        .scroll-controls {
+            flex: none;
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            pointer-events: none;
+
+            @media (prefers-reduced-motion: no-preference) {
+                transition: opacity 0.15s ease-out;
+            }
+
+            .scroll-button {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 50%;
+                color: var(--foreground-color-primary);
+                background-color: var(--surface-background-color);
+                opacity: 0.65;
+
+                &:hover, &:focus {
+                    opacity: 1;
+                }
+
+                &:global(.disabled) {
+                    visibility: hidden;
+                }
+
+                .icon {
+                    width: 1.4rem;
+                    height: 1.4rem;
+                }
             }
         }
 
@@ -132,6 +188,92 @@
                 flex: calc(1 / var(--landscape-shape-ratio));
             }
         }
+
+        &.scrollable {
+            .horizontal-scroll();
+            isolation: isolate;
+            --items-per-row: 10.25;
+
+            .meta-item {
+                min-width: 0;
+                flex: 0 0 calc(100% / var(--items-per-row));
+            }
+
+            @media only screen and (max-width: @large) {
+                --items-per-row: 9.25;
+
+                .poster-shape-landscape {
+                    flex-basis: calc(100% / (var(--items-per-row) - 1));
+                }
+            }
+
+            @media only screen and (max-width: @normal) {
+                --items-per-row: 8.25;
+            }
+
+            @media only screen and (max-width: @medium) {
+                --items-per-row: 7.25;
+            }
+
+            @media only screen and (max-width: @small) {
+                --items-per-row: 6.25;
+            }
+
+            @media only screen and (max-width: @xsmall) {
+                --items-per-row: 5.25;
+            }
+
+            @media only screen and (max-width: @xxsmall) {
+                --items-per-row: 4.25;
+            }
+
+            @media only screen and (min-width: (@minimum + 1px)) {
+                &.mixed-shapes {
+                    .meta-item {
+                        &.poster-shape-poster {
+                            flex-basis: calc(100% / var(--items-per-row));
+                        }
+
+                        &.poster-shape-square {
+                            flex-basis: calc((100% / var(--items-per-row) - 2rem) * var(--poster-shape-ratio) + 2rem);
+                        }
+
+                        &.poster-shape-landscape {
+                            flex-basis: calc((100% / var(--items-per-row) - 2rem) * var(--poster-shape-ratio) / var(--landscape-shape-ratio) + 2rem);
+                        }
+                    }
+                }
+            }
+        }
+
+        .loading-item {
+            padding: 1rem;
+
+            .loading-poster, &::after {
+                border-radius: var(--border-radius);
+                background-color: var(--color-placeholder-background);
+            }
+
+            .loading-poster {
+                padding-top: calc(100% * var(--poster-shape-ratio));
+            }
+
+            &.poster-shape-square .loading-poster {
+                padding-top: 100%;
+            }
+
+            &.poster-shape-landscape .loading-poster {
+                padding-top: calc(100% * var(--landscape-shape-ratio));
+            }
+
+            &::after {
+                content: '';
+                display: block;
+                width: 60%;
+                height: 1.2rem;
+                margin: 0.8rem auto 0;
+            }
+        }
     }
 }
 
@@ -140,22 +282,22 @@
         .header-container {
             padding: 0 0.5rem;
 
+            .scroll-controls {
+                display: none;
+            }
+
             .title-container {
-                margin-right: 0.5rem;
                 white-space: nowrap;
                 text-overflow: ellipsis;
             }
         }
 
         .meta-items-container {
-            overflow-x: auto;
-            overflow-y: hidden;
+            .horizontal-scroll();
             scroll-snap-type: x mandatory;
-            overscroll-behavior-x: contain;
-            scrollbar-width: none;
 
-            &::-webkit-scrollbar {
-                display: none;
+            .loading-item {
+                padding: 0.5rem;
             }
 
             .meta-item {

@@ -1,5 +1,6 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
+const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { execSync } = require('child_process');
@@ -13,6 +14,7 @@ const TerserPlugin = require('terser-webpack-plugin');
 const packageJson = require('./package.json');
 
 const COMMIT_HASH = execSync('git rev-parse HEAD').toString().trim();
+const THEME_ASSETS = path.join(path.dirname(require.resolve('@stremio/themes')), 'assets');
 
 const THREAD_LOADER = {
     loader: 'thread-loader',
@@ -38,7 +40,7 @@ module.exports = (env, argv) => ({
     devtool: argv.mode === 'production' ? 'source-map' : 'eval-source-map',
     entry: {
         main: './src/index.js',
-        worker: './node_modules/@stremio/stremio-core-web/worker.js'
+        worker: '@stremio/stremio-core-web/worker'
     },
     output: {
         path: path.join(__dirname, 'build'),
@@ -173,6 +175,14 @@ module.exports = (env, argv) => ({
                 }
             },
             {
+                test: /\.(png|svg)$/,
+                include: THEME_ASSETS,
+                type: 'asset/resource',
+                generator: {
+                    filename: 'themes/[name].[contenthash:8][ext]'
+                }
+            },
+            {
                 test: /\.wasm$/,
                 type: 'asset/resource',
                 generator: {
@@ -184,6 +194,7 @@ module.exports = (env, argv) => ({
     resolve: {
         extensions: ['.tsx', '.ts', '.js', '.json', '.less', '.wasm'],
         alias: {
+            'theme-assets': fs.existsSync(THEME_ASSETS) ? THEME_ASSETS : path.dirname(THEME_ASSETS),
             'stremio': path.resolve(__dirname, 'src'),
             'stremio-router': path.resolve(__dirname, 'src', 'router')
         }
@@ -230,9 +241,17 @@ module.exports = (env, argv) => ({
         argv.mode === 'production' &&
             new WorkboxPlugin.GenerateSW({
                 maximumFileSizeToCacheInBytes: 20000000,
+                exclude: [/\.map$/, /^manifest.*\.js$/, /^themes\//],
                 clientsClaim: true,
                 skipWaiting: false,
                 runtimeCaching: [{
+                    urlPattern: /\/themes\/[^/]+\.[a-f0-9]{8}\.(png|svg)$/,
+                    handler: 'CacheFirst',
+                    options: {
+                        cacheName: 'theme-images',
+                        expiration: { maxEntries: 20 },
+                    },
+                }, {
                     urlPattern: /^https:\/\/(?:www\.)?gravatar\.com\/avatar\//,
                     handler: 'StaleWhileRevalidate',
                     options: {

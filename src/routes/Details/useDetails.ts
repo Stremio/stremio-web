@@ -7,11 +7,13 @@ type Params = {
     type?: string,
     id?: string,
     videoId?: string,
+    offline: boolean,
+    guessStream: boolean,
 };
 
-const useDetails = ({ type, id, videoId }: Params): MetaDetails => {
+const useDetails = ({ type, id, videoId, offline, guessStream }: Params): MetaDetails => {
     const action = useMemo(() => {
-        if (typeof type !== 'string' || typeof id !== 'string') {
+        if (offline || typeof type !== 'string' || typeof id !== 'string') {
             return { action: 'Unload' };
         }
 
@@ -35,11 +37,11 @@ const useDetails = ({ type, id, videoId }: Params): MetaDetails => {
                         }
                         :
                         null,
-                    guessStream: true,
+                    guessStream,
                 },
             },
         };
-    }, [type, id, videoId]);
+    }, [type, id, videoId, offline, guessStream]);
 
     return useModelState({ model: 'meta_details', action, deps: ['streaming_server'] }) as MetaDetails;
 };

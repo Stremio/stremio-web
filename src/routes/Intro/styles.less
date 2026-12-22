@@ -1,6 +1,7 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/seasonal.less';
 
 .intro-container {
     position: relative;
@@ -334,6 +335,46 @@
             .options-container {
                 margin-bottom: 4rem;
             }
+        }
+    }
+}
+
+:global(html[data-seasonal]) .intro-container {
+    .seasonal-lights();
+
+    &::before, &::after {
+        position: fixed;
+        top: var(--safe-area-inset-top);
+        z-index: -1;
+        width: min(33%, 34rem);
+        height: var(--horizontal-nav-bar-size);
+        mask-image: none;
+    }
+
+    &::before {
+        left: 0;
+    }
+
+    &::after {
+        right: 0;
+    }
+
+    .background-container {
+        inset: 0;
+        background: var(--theme-scene) right bottom / min(46%, 50rem) auto no-repeat;
+        filter: none;
+
+        @media only screen and (max-width: @xsmall) {
+            display: none;
+        }
+    }
+
+    .logo-container {
+        display: flex;
+        background: var(--stremio-symbol) left center / auto 100% no-repeat;
+
+        .logo {
+            clip-path: inset(0 0 0 30%);
         }
     }
 }

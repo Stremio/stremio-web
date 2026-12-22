@@ -4,6 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { useProfiles, withCoreSuspender } from 'stremio/common';
+import useOnline from 'stremio/common/useOnline';
 import { Button } from 'stremio/components';
 import { HorizontalNavBar } from 'stremio/components/NavBar';
 import { useCore } from 'stremio/core';
@@ -12,14 +13,14 @@ import styles from './UserProfiles.less';
 import { useNavigate } from 'react-router';
 
 type Props = {
-    onRequestDownloads?: () => void,
     onCurrentProfileSelected?: () => void,
 };
 
-const UserProfiles = ({ onRequestDownloads, onCurrentProfileSelected }: Props) => {
+const UserProfiles = ({ onCurrentProfileSelected }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const core = useCore();
+    const online = useOnline();
     const { userProfiles, currentProfile, switchProfile } = useProfiles();
 
     const onLogout = React.useCallback(() => {
@@ -57,18 +58,13 @@ const UserProfiles = ({ onRequestDownloads, onCurrentProfileSelected }: Props) =
                             <Profile
                                 key={profile._id}
                                 {...profile}
+                                unavailable={!online && !profile.selected}
                                 onClick={onSwitchProfile}
                             />
                         );
                     })}
                 </div>
                 <div className={styles['actions']}>
-                    {onRequestDownloads ? (
-                        <Button className={styles['button']} onClick={onRequestDownloads}>
-                            <Icon className={styles['button-icon']} name={'download'} />
-                            <div className={styles['label']}>{t('DOWNLOADS')}</div>
-                        </Button>
-                    ) : null}
                     <Button className={styles['button']} title={t('LOG_OUT')} onClick={onLogout}>
                         <Icon className={styles['button-icon']} name={'exit'} />
                         <div className={styles['label']}>{t('LOG_OUT')}</div>
