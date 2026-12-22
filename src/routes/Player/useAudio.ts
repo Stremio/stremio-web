@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { languages } from 'stremio/common';
 
 type Args = {
@@ -10,6 +10,7 @@ type Args = {
             stream: unknown | null,
             audioTracks: AudioTrack[],
             selectedAudioTrackId: string | null,
+            pendingAudioTrackId: string | null,
         },
         setAudioTrack: (id: string) => void,
     },
@@ -63,6 +64,8 @@ const useAudio = ({ player, video, settings, streamStateChanged }: Args) => {
     const videoRef = useRef(video);
     const trackSelectionLocked = useRef(false);
     const appliedTrack = useRef<string | null>(null);
+    const [requestedTrack, setRequestedTrack] = useState<AudioTrack | null>(null);
+    const { selectedAudioTrackId, pendingAudioTrackId } = video.state;
 
     videoRef.current = video;
 
@@ -73,17 +76,27 @@ const useAudio = ({ player, video, settings, streamStateChanged }: Args) => {
             return;
         }
 
-        const language = normalizeLanguage(track.lang);
         trackSelectionLocked.current = true;
         appliedTrack.current = id;
         currentVideo.setAudioTrack(id);
-        streamStateChanged({ audioTrack: { id, ...(language ? { language } : {}) } });
-    }, [streamStateChanged]);
+        setRequestedTrack(track);
+    }, []);
 
     useEffect(() => {
         trackSelectionLocked.current = false;
         appliedTrack.current = null;
+        setRequestedTrack(null);
     }, [video.state.stream]);
+
+    useEffect(() => {
+        if (!requestedTrack || pendingAudioTrackId || selectedAudioTrackId !== requestedTrack.id) {
+            return;
+        }
+
+        const language = normalizeLanguage(requestedTrack.lang);
+        streamStateChanged({ audioTrack: { id: requestedTrack.id, ...(language ? { language } : {}) } });
+        setRequestedTrack(null);
+    }, [requestedTrack, pendingAudioTrackId, selectedAudioTrackId, streamStateChanged]);
 
     useEffect(() => {
         if (trackSelectionLocked.current || video.state.stream === null) {
@@ -117,7 +130,7 @@ const useAudio = ({ player, video, settings, streamStateChanged }: Args) => {
         video.state.stream,
     ]);
 
-    return selectTrack;
+    return { selectTrack, pendingAudioTrackId: requestedTrack && pendingAudioTrackId };
 };
 
 export default useAudio;
