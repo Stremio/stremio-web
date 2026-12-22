@@ -2,138 +2,95 @@
 
 @import (reference) '~stremio/routes/Board/Spotlight/variables.less';
 
-:import('~stremio/components/ModalDialog/styles.less') {
-    modal-dialog-container: modal-dialog-container;
-    modal-dialog-content: modal-dialog-content;
-    body-container: body-container;
+.picker {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    @media only screen and (max-height: @xshort) {
+        height: auto;
+    }
 }
 
-.picker {
-    .modal-dialog-container {
-        width: 60rem;
-        max-width: 80%;
+.header {
+    flex: none;
+    margin: 0 2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--surface-background-color);
+
+    @media @desktop-short {
+        padding-bottom: 0;
     }
 
-    .modal-dialog-content {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
+    .description {
+        font-size: 0.95rem;
+        line-height: 1.5;
+        text-wrap: balance;
+        color: @text-secondary;
     }
 
-    .body-container {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        padding: 0;
-
-        &:last-child {
-            margin-bottom: 0;
-        }
-    }
-
-    .header {
-        flex: none;
+    .controls {
         display: flex;
         align-items: center;
         gap: 1rem;
-        height: 4.5rem;
-        padding-right: 2rem;
+        margin: 1.25rem 0 0.75rem;
 
-        .title {
-            flex: 1;
-            min-width: 0;
-            font-size: 1.2rem;
-            font-weight: 500;
-            white-space: nowrap;
-            text-overflow: ellipsis;
+        @media @desktop-short {
+            margin: 0.5rem 0;
         }
 
-        .reset {
-            flex: none;
+        .search, .reset {
             display: flex;
             align-items: center;
-            justify-content: center;
-            height: 2.5rem;
-            padding: 0 1rem;
-            border-radius: 2.5rem;
+            min-height: 3rem;
+            padding: 0 1.25rem;
+            border-radius: 3rem;
             background-color: var(--surface-background-color);
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--foreground-color-primary);
 
-            &:hover, &:focus {
+            &:focus-within {
                 outline: var(--focus-outline-size) solid var(--foreground-color-primary);
-                background-color: transparent;
+                outline-offset: calc(-1 * var(--focus-outline-size));
             }
-
-            &:global(.disabled) {
-                opacity: 0.5;
-                pointer-events: none;
-            }
-        }
-    }
-
-    .intro {
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1.5rem;
-        padding: 0.25rem 0 0.75rem;
-
-        .description {
-            flex: 1;
-            min-width: 0;
-            margin: 0;
-            font-size: 0.95rem;
-            line-height: 1.5;
-            color: @text-secondary;
         }
 
         .search {
-            flex: none;
-            display: flex;
-            align-items: center;
-            width: 16rem;
-            height: 3rem;
-            padding: 0 1.5rem;
-            border-radius: 3rem;
-            border: var(--focus-outline-size) solid transparent;
-            background-color: var(--surface-background-color);
+            flex: 1;
+            min-width: 0;
+            gap: 0.75rem;
             cursor: text;
 
-            &:focus-within {
-                border-color: var(--foreground-color-primary);
+            .icon {
+                flex: none;
+                width: 1.25rem;
+                height: 1.25rem;
+                opacity: 0.6;
             }
 
             .input {
                 flex: 1;
                 min-width: 0;
-                margin-right: 1rem;
-                font-size: 1rem;
-                color: var(--foreground-color-primary);
 
                 &::placeholder {
                     color: var(--foreground-color-primary);
                     opacity: 0.6;
                 }
             }
+        }
 
-            .icon {
-                flex: none;
-                width: 1.5rem;
-                height: 1.5rem;
-                opacity: 0.6;
+        .reset {
+            max-width: 50%;
+            font-size: 0.9rem;
+            font-weight: 600;
+
+            &:hover {
+                outline: var(--focus-outline-size) solid var(--foreground-color-primary);
             }
         }
     }
+}
 
-    .body {
-        flex: 1 1 auto;
-        min-height: 0;
-        padding-bottom: 2rem;
-        overflow-y: auto;
-    }
+.body {
+    flex: 1 1 auto;
+    padding: 0 2rem 2rem;
+    overflow-y: auto;
 }

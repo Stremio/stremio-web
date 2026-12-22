@@ -12,6 +12,10 @@
     bottom-sheet-open: open;
 }
 
+:import('~stremio/components/SidePanel/SidePanel.less') {
+    side-panel: overlay;
+}
+
 @pill-height: 3.25rem;
 @pill-padding: 0.25rem;
 @item-height: (@pill-height - (@pill-padding * 2));
@@ -98,6 +102,11 @@
 
 ::view-transition-group(floating-nav), ::view-transition-new(floating-nav) {
     animation: none;
+}
+
+:global(html):has(.side-panel) .floating-nav {
+    visibility: hidden;
+    transition: none;
 }
 
 :global(html):has(.bottom-sheet.bottom-sheet-open) .floating-nav {
