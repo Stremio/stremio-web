@@ -8,21 +8,16 @@ import Option from './Option';
 import styles from './ChaptersMenu.less';
 
 type Props = {
-    chapters: { title: string, time: number }[],
-    playbackTime: number | null,
+    chapters: { title?: string, time: number }[],
+    playbackTime: number,
     onSelect: (time: number) => void,
-};
-
-const onChapterKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === ' ') event.stopPropagation();
 };
 
 const ChaptersMenu = ({ chapters, playbackTime, onSelect }: Props) => {
     const { t } = useTranslation();
     const [expanded, setExpanded] = useState(false);
     const activeChapterRef = useRef<HTMLDivElement>(null);
-    const currentChapter = playbackTime === null ? -1 : chapters.findIndex(({ time }, index) =>
-        time <= playbackTime && (index === chapters.length - 1 || chapters[index + 1].time > playbackTime));
+    const currentChapter = chapters.filter(({ time }) => time <= playbackTime).length - 1;
 
     useLayoutEffect(() => {
         if (expanded) activeChapterRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -30,7 +25,7 @@ const ChaptersMenu = ({ chapters, playbackTime, onSelect }: Props) => {
 
     return (
         <>
-            <Option icon={'episodes'} label={t('PLAYER_CHAPTERS')} expanded={expanded} onClick={() => setExpanded((value) => !value)} onKeyDown={onChapterKeyDown} />
+            <Option icon={'episodes'} label={t('PLAYER_CHAPTERS')} onClick={() => setExpanded((value) => !value)} />
             {expanded && (
                 <div className={styles['chapter-list']}>
                     {chapters.map(({ title, time }, index) => (
@@ -38,11 +33,8 @@ const ChaptersMenu = ({ chapters, playbackTime, onSelect }: Props) => {
                             key={time + '-' + index}
                             ref={index === currentChapter ? activeChapterRef : undefined}
                             className={styles['chapter']}
-                            role={'button'}
-                            activateOnSpace
                             aria-current={index === currentChapter ? 'true' : undefined}
                             onClick={() => onSelect(time)}
-                            onKeyDown={onChapterKeyDown}
                         >
                             <span className={styles['time']}>{formatTime(time)}</span>
                             {title && <span className={styles['title']} dir={'auto'} title={title}>{title}</span>}

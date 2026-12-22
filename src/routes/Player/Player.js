@@ -141,9 +141,7 @@ const Player = () => {
     const seekStart = livePlayback ? video.state.live?.start : 0;
     const seekEnd = livePlayback ? video.state.live?.end : video.state.duration;
     const canSeek = Number.isFinite(seekStart) && Number.isFinite(seekEnd) && seekEnd > seekStart && Number.isFinite(video.state.time);
-    const chapters = video.state.loaded && !livePlayback && canSeek ?
-        video.state.chapters.filter(({ time }) => Number.isFinite(time) && time >= seekStart && time < seekEnd)
-        : undefined;
+    const chapters = canSeek ? video.state.chapters.filter(({ time }) => time >= seekStart && time < seekEnd) : [];
     const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(false);
     const [nextVideoPopupDismissal, setNextVideoPopupDismissal] = React.useState(null);
     const nextVideoPopupDismissed = nextVideoPopupDismissal !== null && nextVideoPopupDismissal.stream === video.state.stream &&
