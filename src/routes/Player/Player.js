@@ -1169,6 +1169,7 @@ const Player = () => {
                 <OptionsMenu
                     className={classnames(styles['layer'], styles['menu-layer'])}
                     stream={player?.selected?.stream}
+                    video={video}
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={extraSubtitleTracks}
                     selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}
@@ -1349,6 +1350,7 @@ const Player = () => {
                     className={classnames(styles['layer'], styles['menu-layer'])}
                     container={pip.window?.document.body}
                     stream={player.selected?.stream}
+                    video={video}
                     playbackDevices={playbackDevices}
                     extraSubtitlesTracks={extraSubtitleTracks}
                     selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}

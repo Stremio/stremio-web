@@ -61,13 +61,16 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
         onComplete(maximum);
         if (typeof onPlayRequested === 'function') onPlayRequested();
     };
+    const onCancel = React.useCallback(() => {
+        resetTimeDebounced.cancel();
+        setSeekTime(null);
+        setHover(null);
+    }, [resetTimeDebounced]);
     React.useLayoutEffect(() => {
         if (!routeFocused || disabled) {
-            resetTimeDebounced.cancel();
-            setSeekTime(null);
-            setHover(null);
+            onCancel();
         }
-    }, [routeFocused, disabled]);
+    }, [routeFocused, disabled, onCancel]);
     React.useEffect(() => {
         return () => {
             resetTimeDebounced.cancel();
@@ -109,6 +112,7 @@ const SeekBar = ({ className, time, duration, buffered, onSeekRequested, onPlayR
                     disabled={disabled}
                     onSlide={onSlide}
                     onComplete={onComplete}
+                    onCancel={onCancel}
                     introOutro={introOutro}
                 />
                 {
