@@ -13,6 +13,7 @@ import ensureVideoDownloadUrl from 'stremio/common/ensureVideoDownloadUrl';
 import useRowMenu from 'stremio/common/useRowMenu';
 import { useCore } from 'stremio/core';
 import useStreamPlay from './useStreamPlay';
+import StreamBadge from './StreamBadge';
 import styles from './Stream.less';
 
 type Props = {
@@ -173,6 +174,14 @@ const Stream = ({ className, stream, playerType, streamingServer, addonName, vid
                         null
                 }
                 {
+                    stream.badges ?
+                        <div className={styles['badges']}>
+                            {stream.badges.map((badge, index) => <StreamBadge key={index} {...badge} />)}
+                        </div>
+                        :
+                        null
+                }
+                {
                     progress !== null ?
                         <ProgressBar className={styles['progress']} value={progress} />
                         :
@@ -184,7 +193,7 @@ const Stream = ({ className, stream, playerType, streamingServer, addonName, vid
             </div>
             {children}
         </Button>
-    ), [lastUsed, card, addonName, href, target, download, onClick, thumbnail, name, stream.description, progress, external, t]);
+    ), [lastUsed, card, addonName, href, target, download, onClick, thumbnail, name, stream.description, stream.badges, progress, external, t]);
 
     const renderMenu = useCallback(() => (
         <div className={styles['menu']} {...menuProps}>
