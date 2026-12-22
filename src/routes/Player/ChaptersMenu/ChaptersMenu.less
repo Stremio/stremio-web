@@ -1,0 +1,142 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/routes/Details/variables.less';
+
+.chapters-menu {
+    display: flex;
+    flex-direction: column;
+    width: clamp(25rem, 27.5vw, 31rem);
+    padding: 0 0.8rem 0.8rem;
+    color: var(--foreground-color-primary);
+
+    .header {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 4.75rem;
+        padding: 0 1.1rem;
+
+        h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+    }
+
+    .count, .number, .time {
+        flex: none;
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+        opacity: 0.7;
+    }
+
+    .count, .number {
+        font-size: 0.95rem;
+        opacity: 0.6;
+    }
+
+    .list {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .chapter {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-height: clamp(3.5rem, 5.9vh, 4rem);
+        padding: 0 1.1rem 0 0.85rem;
+        border-radius: var(--border-radius);
+
+        & + .chapter {
+            margin-top: 0.15rem;
+        }
+
+        &:hover, &[aria-current='true'] {
+            background-color: var(--surface-background-color);
+        }
+
+        &[aria-current='true'] {
+            background-color: color-mix(in srgb, var(--accent-background-color) 26%, transparent);
+
+            .number, .time {
+                opacity: 1;
+            }
+
+            .title {
+                font-weight: 700;
+            }
+        }
+    }
+
+    .number {
+        width: 1.7rem;
+        text-align: center;
+    }
+
+    .playing {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        height: 1.4rem;
+
+        i {
+            width: 0.2rem;
+            height: 0.55rem;
+            border-radius: 0.1rem;
+            background-color: var(--accent-background-color);
+            background-color: color-mix(in srgb, var(--accent-background-color) 60%, var(--foreground-color-primary));
+        }
+
+        i:nth-child(2) { height: 1.2rem; }
+        i:nth-child(3) { height: 0.85rem; }
+        i:last-child { height: 0.4rem; }
+    }
+
+    .title {
+        flex: 1;
+        font-size: 1.1rem;
+        font-weight: 500;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &.sheet {
+        width: 100%;
+        height: 100%;
+        padding: 1.25rem 0.85rem max(1rem, var(--safe-area-inset-bottom));
+
+        .header h2 {
+            font-size: 1.4rem;
+        }
+
+        .chapter {
+            min-height: clamp(3.5rem, 6.1vh, 4.25rem);
+        }
+    }
+
+    &.panel {
+        width: clamp(21rem, 39%, 25rem);
+        height: 100%;
+        padding: var(--safe-area-inset-top) max(0.75rem, var(--safe-area-inset-right)) max(0.5rem, var(--safe-area-inset-bottom)) 0.75rem;
+        border-top-left-radius: @panel-radius;
+        border-bottom-left-radius: @panel-radius;
+        background-color: var(--modal-background-color);
+
+        .header {
+            min-height: 4.25rem;
+        }
+
+        .chapter {
+            min-height: 3.3rem;
+            gap: 0.75rem;
+        }
+    }
+}

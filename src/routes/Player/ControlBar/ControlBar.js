@@ -77,6 +77,10 @@ const ControlBar = React.forwardRef(({
     onToggleAudioMenu,
     onToggleSpeedMenu,
     onToggleSideDrawer,
+    chapters,
+    currentChapter,
+    chaptersMenuOpen,
+    onToggleChaptersMenu,
     onToggleOptionsMenu,
     shellCastSupported,
     onToggleCastDevicesMenu,
@@ -225,6 +229,26 @@ const ControlBar = React.forwardRef(({
                         />
                         : null
                 }
+                {
+                    chapters.length > 0 && !menusHidden ?
+                        <Button
+                            className={styles['chapters-button']}
+                            role={'button'}
+                            title={t('PLAYER_CHAPTERS')}
+                            aria-label={t('PLAYER_CHAPTERS')}
+                            aria-expanded={chaptersMenuOpen}
+                            activateOnSpace
+                            onMouseDown={(event) => { event.nativeEvent.chaptersMenuClosePrevented = true; }}
+                            onKeyDown={(event) => { if (event.key === ' ') event.stopPropagation(); }}
+                            onClick={onToggleChaptersMenu}
+                        >
+                            <Icon className={styles['chapters-icon']} name={'chapters'} />
+                            <span className={styles['chapter-title']} dir={'auto'}>{chapters[currentChapter]?.title ?? t('PLAYER_CHAPTERS')}</span>
+                            <Icon className={styles['chevron']} name={chaptersMenuOpen ? 'chevron-down' : 'chevron-up'} />
+                        </Button>
+                        :
+                        null
+                }
                 <div className={styles['spacing']} />
                 <Button className={styles['control-bar-buttons-menu-button']} onClick={onToggleButtonsMenu}>
                     <Icon className={styles['icon']} name={'more-vertical'} />
@@ -328,6 +352,10 @@ ControlBar.propTypes = {
     onToggleAudioMenu: PropTypes.func,
     onToggleSpeedMenu: PropTypes.func,
     onToggleSideDrawer: PropTypes.func,
+    chapters: PropTypes.array.isRequired,
+    currentChapter: PropTypes.number.isRequired,
+    chaptersMenuOpen: PropTypes.bool,
+    onToggleChaptersMenu: PropTypes.func,
     onToggleOptionsMenu: PropTypes.func,
     shellCastSupported: PropTypes.bool,
     onToggleCastDevicesMenu: PropTypes.func,

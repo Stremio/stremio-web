@@ -25,6 +25,7 @@ const ControlBar = require('./ControlBar');
 const NextVideoPopup = require('./NextVideoPopup');
 const StatisticsMenu = require('./StatisticsMenu');
 const OptionsMenu = require('./OptionsMenu');
+const { default: ChaptersMenu } = require('./ChaptersMenu');
 const { default: CastDevicesMenu } = require('./CastDevicesMenu');
 const SubtitlesMenu = require('./SubtitlesMenu');
 const { default: LiveSyncSubtitlesModal } = require('./SubtitlesMenu/LiveSync/LiveSync');
@@ -59,8 +60,8 @@ const GAMEPAD_HANDLER_ID = 'player';
 const CAST_DEVICES_REFRESH_INTERVAL = 5000;
 const TORRENT_METADATA_TIMEOUT_MS = 5000;
 
-const SUBTITLES_SHEET_QUERY = `(orientation: portrait) and (max-width: ${screenSizes.minimum})`;
-const SUBTITLES_PANEL_QUERY = `(orientation: landscape) and (max-width: ${screenSizes.xsmall}) and (max-height: ${screenSizes['phone-landscape-size']})`;
+const MENU_SHEET_QUERY = `(orientation: portrait) and (max-width: ${screenSizes.minimum})`;
+const MENU_PANEL_QUERY = `(orientation: landscape) and (max-width: ${screenSizes.xsmall}) and (max-height: ${screenSizes['phone-landscape-size']})`;
 
 const Player = () => {
     const { stream, streamTransportUrl, metaTransportUrl, type, id, videoId } = useParams();
@@ -123,10 +124,11 @@ const Player = () => {
     }, [video.state.manifest]);
 
     const [optionsMenuOpen, , closeOptionsMenu, toggleOptionsMenu] = useBinaryState(false);
+    const [chaptersMenuOpen, , closeChaptersMenu, toggleChaptersMenu] = useBinaryState(false);
     const [subtitlesMenuOpen, , closeSubtitlesMenu, toggleSubtitlesMenu] = useBinaryState(false);
-    const subtitlesSheet = useMediaQuery(SUBTITLES_SHEET_QUERY);
-    const subtitlesPanel = useMediaQuery(SUBTITLES_PANEL_QUERY);
-    const subtitlesRaised = subtitlesSheet && subtitlesMenuOpen;
+    const menuSheet = useMediaQuery(MENU_SHEET_QUERY);
+    const menuPanel = useMediaQuery(MENU_PANEL_QUERY);
+    const videoRaised = menuSheet && (subtitlesMenuOpen || chaptersMenuOpen);
     const [liveSyncMenuOpen, openLiveSyncMenu, closeLiveSyncMenu] = useBinaryState(false);
     const [audioMenuOpen, , closeAudioMenu, toggleAudioMenu] = useBinaryState(false);
     const [speedMenuOpen, , closeSpeedMenu, toggleSpeedMenu] = useBinaryState(false);
@@ -142,7 +144,15 @@ const Player = () => {
     const seekStart = livePlayback ? video.state.live?.start : 0;
     const seekEnd = livePlayback ? video.state.live?.end : video.state.duration;
     const canSeek = Number.isFinite(seekStart) && Number.isFinite(seekEnd) && seekEnd > seekStart && Number.isFinite(video.state.time);
-    const chapters = canSeek ? video.state.chapters.filter(({ time }) => time >= seekStart && time < seekEnd) : [];
+    const chapters = React.useMemo(() => {
+        if (!canSeek) return [];
+
+        return video.state.chapters
+            .filter(({ time }) => time >= seekStart && time < seekEnd)
+            .map(({ time, title }, index) => ({ time, title: title || t('PLAYER_CHAPTER').replace('%s', String(index + 1)) }));
+    }, [canSeek, video.state.chapters, seekStart, seekEnd, t]);
+    const nextChapter = chapters.findIndex(({ time }) => time > video.state.time);
+    const currentChapter = (nextChapter === -1 ? chapters.length : nextChapter) - 1;
     const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(false);
     const [nextVideoPopupDismissal, setNextVideoPopupDismissal] = React.useState(null);
     const nextVideoPopupDismissed = nextVideoPopupDismissal !== null && nextVideoPopupDismissal.stream === video.state.stream &&
@@ -164,11 +174,12 @@ const Player = () => {
     const [buttonsMenuOpen, , closeButtonsMenu, toggleButtonsMenu] = useBinaryState(false);
 
     const menusOpen = React.useMemo(() => {
-        return optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || castDevicesMenuOpen || sideDrawerOpen || buttonsMenuOpen || nextVideoPopupOpen;
-    }, [optionsMenuOpen, subtitlesMenuOpen, liveSyncMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, castDevicesMenuOpen, sideDrawerOpen, buttonsMenuOpen, nextVideoPopupOpen]);
+        return optionsMenuOpen || chaptersMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || castDevicesMenuOpen || sideDrawerOpen || buttonsMenuOpen || nextVideoPopupOpen;
+    }, [optionsMenuOpen, chaptersMenuOpen, subtitlesMenuOpen, liveSyncMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, castDevicesMenuOpen, sideDrawerOpen, buttonsMenuOpen, nextVideoPopupOpen]);
 
     const closeMenus = React.useCallback(() => {
         closeOptionsMenu();
+        closeChaptersMenu();
         closeSubtitlesMenu();
         closeLiveSyncMenu();
         closeAudioMenu();
@@ -177,7 +188,12 @@ const Player = () => {
         closeCastDevicesMenu();
         closeSideDrawer();
         closeButtonsMenu();
-    }, []);
+    }, [closeOptionsMenu, closeChaptersMenu, closeSubtitlesMenu, closeLiveSyncMenu, closeAudioMenu, closeSpeedMenu, closeStatisticsMenu, closeCastDevicesMenu, closeSideDrawer, closeButtonsMenu]);
+
+    const onToggleChaptersMenu = React.useCallback(() => {
+        closeMenus();
+        toggleChaptersMenu();
+    }, [closeMenus, toggleChaptersMenu]);
 
     const castDevices = React.useMemo(() => {
         return playbackDevices
@@ -387,8 +403,8 @@ const Player = () => {
     });
     const onChapterSelected = React.useCallback((time) => {
         onSeekRequested(time);
-        closeOptionsMenu();
-    }, [onSeekRequested, closeOptionsMenu]);
+        closeChaptersMenu();
+    }, [onSeekRequested, closeChaptersMenu]);
     const onKeyboardSeekRequested = React.useCallback((offset) => {
         if (!canSeek) {
             return;
@@ -421,7 +437,7 @@ const Player = () => {
 
         const updateSubtitlesOffsetMinimum = () => {
             const videoHeight = videoContainerElement.getBoundingClientRect().height;
-            const controlBarHeight = overlayHidden || subtitlesRaised ? 0 : controlBarElement.getBoundingClientRect().height;
+            const controlBarHeight = overlayHidden || videoRaised ? 0 : controlBarElement.getBoundingClientRect().height;
             const offsetMinimum = videoHeight > 0 ? Math.ceil(controlBarHeight / videoHeight * 100) : 0;
             video.setSubtitlesOffsetMinimum(offsetMinimum);
         };
@@ -437,7 +453,7 @@ const Player = () => {
         resizeObserver.observe(videoContainerElement);
         resizeObserver.observe(controlBarElement);
         return () => resizeObserver.disconnect();
-    }, [overlayHidden, pip.window, subtitlesRaised, video.state.manifest, video.setSubtitlesOffsetMinimum]);
+    }, [overlayHidden, pip.window, videoRaised, video.state.manifest, video.setSubtitlesOffsetMinimum]);
 
     const onPlaybackSpeedChanged = React.useCallback((speed) => {
         video.setPlaybackSpeed(speed);
@@ -508,7 +524,10 @@ const Player = () => {
         if (!event.nativeEvent.optionsMenuClosePrevented) {
             closeOptionsMenu();
         }
-        if (!subtitlesSheet && !event.nativeEvent.subtitlesMenuClosePrevented) {
+        if (!menuSheet && !event.nativeEvent.chaptersMenuClosePrevented) {
+            closeChaptersMenu();
+        }
+        if (!menuSheet && !event.nativeEvent.subtitlesMenuClosePrevented) {
             closeSubtitlesMenu();
         }
         if (!event.nativeEvent.liveSyncMenuClosePrevented) {
@@ -528,7 +547,7 @@ const Player = () => {
         }
 
         closeSideDrawer();
-    }, [subtitlesSheet]);
+    }, [menuSheet, closeOptionsMenu, closeChaptersMenu, closeSubtitlesMenu, closeLiveSyncMenu, closeAudioMenu, closeSpeedMenu, closeStatisticsMenu, closeCastDevicesMenu, closeSideDrawer]);
 
     const onContainerMouseMove = React.useCallback(() => {
         setImmersed(false);
@@ -612,6 +631,25 @@ const Player = () => {
     }, [onSeekPrev, onSeekNext, onVolumeUp, onVolumeDown]);
 
     useContentGamepadNavigation(playerRef, GAMEPAD_HANDLER_ID);
+
+    React.useEffect(() => {
+        if (!chaptersMenuOpen || !routeFocused) return;
+
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                closeChaptersMenu();
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown, true);
+        gamepad?.on('buttonB', GAMEPAD_HANDLER_ID, closeChaptersMenu);
+        return () => {
+            window.removeEventListener('keydown', onKeyDown, true);
+            gamepad?.off('buttonB', GAMEPAD_HANDLER_ID, closeChaptersMenu);
+        };
+    }, [chaptersMenuOpen, routeFocused, gamepad, closeChaptersMenu]);
 
     React.useEffect(() => {
         gamepad?.on('buttonX', GAMEPAD_HANDLER_ID, onPlayPause);
@@ -753,6 +791,10 @@ const Player = () => {
 
         video.setPlaybackSpeed(speed);
     }, [player.streamState?.playbackSpeed, video.state.manifest, video.state.stream, video.setPlaybackSpeed]);
+
+    React.useEffect(() => {
+        if (chapters.length === 0) closeChaptersMenu();
+    }, [chapters.length, closeChaptersMenu]);
 
     React.useEffect(() => {
         if (!Array.isArray(video.state.audioTracks) || video.state.audioTracks.length === 0) {
@@ -1113,15 +1155,31 @@ const Player = () => {
         };
     }, []);
 
+    const chaptersMenu = (
+        <ChaptersMenu
+            className={menuSheet ? undefined : classnames(styles['layer'], menuPanel ? styles['side-drawer-layer'] : styles['menu-layer'], styles['chapters-layer'])}
+            sheet={menuSheet}
+            panel={menuPanel}
+            chapters={chapters}
+            current={currentChapter}
+            onSelect={onChapterSelected}
+        />
+    );
+
     return (
-        <div ref={playerRef} className={classnames(styles['player-container'], { [styles['overlayHidden']]: overlayHidden })}
+        <div
+            ref={playerRef}
+            className={classnames(styles['player-container'], {
+                [styles['overlayHidden']]: overlayHidden,
+                [styles['chapters-open']]: chaptersMenuOpen,
+            })}
             onMouseDown={onContainerMouseDown}
             onMouseMove={onContainerMouseMove}
             onMouseOver={onContainerMouseMove}
             onMouseLeave={onContainerMouseLeave}>
             <Video
                 ref={video.containerRef}
-                className={classnames(styles['layer'], styles['video-layer'], { [styles['raised']]: subtitlesRaised })}
+                className={classnames(styles['layer'], styles['video-layer'], { [styles['raised']]: videoRaised })}
                 onClick={onVideoClick}
                 onDoubleClick={onVideoDoubleClick}
             />
@@ -1244,6 +1302,10 @@ const Player = () => {
                 onUnmuteRequested={onUnmuteRequested}
                 onVolumeChangeRequested={onVolumeChangeRequested}
                 onSeekRequested={onSeekRequested}
+                chapters={chapters}
+                currentChapter={currentChapter}
+                chaptersMenuOpen={chaptersMenuOpen}
+                onToggleChaptersMenu={onToggleChaptersMenu}
                 onToggleOptionsMenu={toggleOptionsMenu}
                 shellCastSupported={shellCastSupported}
                 onToggleCastDevicesMenu={toggleCastDevicesMenu}
@@ -1270,7 +1332,7 @@ const Player = () => {
             <Indicator
                 className={classnames(styles['layer'], styles['indicator-layer'])}
                 videoState={video.state}
-                disabled={subtitlesMenuOpen || speedMenuOpen}
+                disabled={subtitlesMenuOpen || chaptersMenuOpen || speedMenuOpen}
             />
             {
                 nextVideoPopupOpen ?
@@ -1320,23 +1382,40 @@ const Player = () => {
                     selected={player.selected?.streamRequest?.path?.id}
                 />
             </Transition>
-            <Transition when={subtitlesMenuOpen && !subtitlesSheet} name={subtitlesPanel ? 'slide-left' : 'fade'}>
+            <Transition when={subtitlesMenuOpen && !menuSheet} name={menuPanel ? 'slide-left' : 'fade'}>
                 <SubtitlesMenu
-                    className={classnames(styles['layer'], subtitlesPanel ? styles['side-drawer-layer'] : styles['menu-layer'])}
-                    layout={subtitlesPanel ? 'panel' : null}
+                    className={classnames(styles['layer'], menuPanel ? styles['side-drawer-layer'] : styles['menu-layer'])}
+                    layout={menuPanel ? 'panel' : null}
                     onClose={closeSubtitlesMenu}
                     {...subtitlesMenuProps}
                 />
             </Transition>
             <BottomSheet
-                className={styles['subtitles-sheet']}
+                className={styles['menu-sheet']}
                 title={t('SUBTITLES')}
-                show={subtitlesMenuOpen && subtitlesSheet}
+                show={subtitlesMenuOpen && menuSheet}
                 onCloseRequest={closeSubtitlesMenu}
                 closeOnContentClick={false}
             >
                 <SubtitlesMenu layout={'sheet'} {...subtitlesMenuProps} />
             </BottomSheet>
+            {
+                menuSheet ?
+                    <BottomSheet
+                        className={styles['menu-sheet']}
+                        ariaLabel={t('PLAYER_CHAPTERS')}
+                        show={chaptersMenuOpen}
+                        onCloseRequest={closeChaptersMenu}
+                        closeOnContentClick={false}
+                        flush
+                    >
+                        {chaptersMenu}
+                    </BottomSheet>
+                    :
+                    <Transition when={chaptersMenuOpen} name={menuPanel ? 'slide-left' : 'fade'}>
+                        {chaptersMenu}
+                    </Transition>
+            }
             <Transition when={audioMenuOpen} name={'fade'}>
                 <AudioMenu
                     className={classnames(styles['layer'], styles['menu-layer'])}
@@ -1368,9 +1447,6 @@ const Player = () => {
                     downloadItem={downloadItem}
                     onDownload={canAddDownload && player.selected?.streamRequest && player.selected?.metaRequest ? onDownload : null}
                     onToggleDownload={toggleDownload}
-                    chapters={chapters}
-                    playbackTime={video.state.time}
-                    onChapterSelected={onChapterSelected}
                 />
             </Transition>
             <Transition when={liveSyncMenuOpen} name={'fade'}>

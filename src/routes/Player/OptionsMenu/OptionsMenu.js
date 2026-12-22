@@ -11,11 +11,10 @@ const { default: ensureVideoDownloadUrl } = require('stremio/common/ensureVideoD
 const { default: usePlayOnDevice } = require('../usePlayOnDevice');
 const Option = require('./Option');
 const { default: DownloadOption } = require('./DownloadOption');
-const { default: ChaptersMenu } = require('./ChaptersMenu');
 const { default: getPlaybackInfoText } = require('./getPlaybackInfoText');
 const styles = require('./styles');
 
-const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream, video, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId, downloadItem, onDownload, onToggleDownload, chapters, playbackTime, onChapterSelected }, ref) => {
+const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream, video, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId, downloadItem, onDownload, onToggleDownload }, ref) => {
     const { t } = useTranslation();
     const platform = usePlatform();
     const toast = useToast();
@@ -133,7 +132,6 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
 
     const optionsMenu = (
         <div ref={ref} className={classnames(className, styles['options-menu-container'])} onMouseDown={onMouseDown}>
-            {chapters?.length > 0 && <ChaptersMenu chapters={chapters} playbackTime={playbackTime} onSelect={onChapterSelected} />}
             {
                 streamingUrl || downloadUrl ?
                     <Option
@@ -211,9 +209,6 @@ OptionsMenu.propTypes = {
     downloadItem: PropTypes.object,
     onDownload: PropTypes.func,
     onToggleDownload: PropTypes.func,
-    chapters: PropTypes.array,
-    playbackTime: PropTypes.number,
-    onChapterSelected: PropTypes.func,
 };
 
 module.exports = OptionsMenu;
