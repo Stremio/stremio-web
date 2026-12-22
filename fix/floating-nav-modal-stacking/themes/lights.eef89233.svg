@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 116">
+    <defs>
+        <linearGradient id="chain">
+            <stop stop-color="#f8a282"/>
+            <stop offset=".45" stop-color="#ffdfaa"/>
+            <stop offset=".8" stop-color="#eaaa81"/>
+            <stop offset="1" stop-color="#fff5ce"/>
+        </linearGradient>
+        <linearGradient id="garnet" x2=".24" y2="1">
+            <stop stop-color="#ffc0a3"/>
+            <stop offset=".4" stop-color="#f74564"/>
+            <stop offset="1" stop-color="#980e47"/>
+        </linearGradient>
+        <radialGradient id="halo">
+            <stop stop-color="#ffb996" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#fb527a" stop-opacity="0"/>
+        </radialGradient>
+        <g id="charm">
+            <circle r="35" fill="url(#halo)"/>
+            <path d="M0 15C-6 10-16 4-16-5A8.6 8.6 0 0 1 0-9A8.6 8.6 0 0 1 16-5C16 4 6 10 0 15Z" fill="url(#garnet)" stroke="url(#chain)" stroke-linejoin="round" stroke-width="1.5"/>
+            <path d="M0-9 5-2 0 14-6-2Z" fill="#ffb7c3" opacity=".6"/>
+            <path d="M5-2 15-5Q14 5 0 14Z" fill="#a10845" opacity=".55"/>
+            <path d="M-14-6Q-12-12-5-11Q-10-10-11-5Z" fill="#fff3d4"/>
+        </g>
+        <g id="pearl">
+            <circle r="12" fill="url(#halo)"/>
+            <circle r="2.4" fill="#ffe1b7"/>
+            <circle cx="-.7" cy="-.7" r="1.1" fill="#fffbee"/>
+        </g>
+        <path id="glint" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10" fill="#ffebbc"/>
+    </defs>
+    <g fill="none" stroke="url(#chain)" stroke-width="1.1">
+        <path d="M-15-4Q94 61 199-6Q327 97 457-6"/>
+        <path d="M84-8Q241 69 380-7M204-6Q322 70 421-8" opacity=".45"/>
+        <path d="M93 28V46M263 33V49M327 45V72M392 33V49"/>
+    </g>
+    <use xlink:href="#pearl" x="14" y="11"/>
+    <use xlink:href="#pearl" x="52" y="23.5"/>
+    <use xlink:href="#pearl" x="93" y="28"/>
+    <use xlink:href="#pearl" x="135" y="22"/>
+    <use xlink:href="#pearl" x="171" y="9"/>
+    <use xlink:href="#pearl" x="231" y="16.5"/>
+    <use xlink:href="#pearl" x="263" y="33"/>
+    <use xlink:href="#pearl" x="295" y="42"/>
+    <use xlink:href="#pearl" x="327" y="45.5"/>
+    <use xlink:href="#pearl" x="359" y="42"/>
+    <use xlink:href="#pearl" x="392" y="33"/>
+    <use xlink:href="#pearl" x="425" y="16.5"/>
+    <use xlink:href="#glint" x="263" y="51"/>
+    <use xlink:href="#glint" x="392" y="51"/>
+    <use xlink:href="#charm" transform="translate(93 51) scale(.7)"/>
+    <use xlink:href="#charm" x="327" y="80"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <defs>
+        <linearGradient id="silk" x1=".26" y1="0" x2=".7" y2="1">
+            <stop stop-color="#ff908f"/>
+            <stop offset=".42" stop-color="#e33a72"/>
+            <stop offset="1" stop-color="#702278"/>
+        </linearGradient>
+        <linearGradient id="ruby" x2=".3" y2="1">
+            <stop stop-color="#ffb2a1"/>
+            <stop offset=".42" stop-color="#ff4965"/>
+            <stop offset="1" stop-color="#a10e4b"/>
+        </linearGradient>
+    </defs>
+    <path d="M116 17Q127 6 138 17L238 117Q249 128 238 139L138 239Q127 250 116 239L16 139Q5 128 16 117Z" fill="url(#silk)"/>
+    <path d="M109 90Q109 83 115 87L169 124Q175 128 169 132L115 169Q109 173 109 166Z" fill="#fff"/>
+    <g transform="translate(201 57) rotate(13)">
+        <path d="M-1 48C-15 35-52 15-48-12Q-44-35-16-29L13 5Z" fill="#8f1444" opacity=".5"/>
+        <path d="M0 39C-11 29-43 10-43-13A23 23 0 0 1 0-25A23 23 0 0 1 43-13C43 10 11 29 0 39Z" fill="url(#ruby)" stroke="#ffdfbc" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M0-24 13-6 0 35-16-4Z" fill="#ffacc2" opacity=".42"/>
+        <path d="M13-6 40-12Q36 10 0 35Z" fill="#a10845" opacity=".56"/>
+        <path d="M-37-15Q-34-31-16-30Q-29-26-31-14Z" fill="#fff1d2"/>
+    </g>
+    <path d="M153 18Q155 31 166 32Q155 33 153 46Q151 33 140 32Q151 31 153 18" fill="#fff2d6"/>
+</svg>
