@@ -14,12 +14,6 @@ type Props = Omit<React.ComponentProps<typeof Button>, 'onClick' | 'ref'> & {
     onConfirm: (event: React.MouseEvent<HTMLElement>) => void,
 };
 
-type ButtonKeyboardEvent = React.KeyboardEvent & {
-    nativeEvent: KeyboardEvent & {
-        buttonClickPrevented?: boolean,
-    },
-};
-
 type ButtonMouseEvent = React.MouseEvent & {
     nativeEvent: MouseEvent & {
         buttonBlurPrevented?: boolean,
@@ -51,17 +45,10 @@ const ConfirmButton = ({ className, disabled, confirm, question, children, onCon
     }, [disabled, pressedAt, disarm, onConfirm]);
 
     const onMouseDown = useCallback((event: ButtonMouseEvent) => {
-        if (armed && document.activeElement === ref.current) {
+        if (props.role === 'menuitem' || (armed && document.activeElement === ref.current)) {
             event.nativeEvent.buttonBlurPrevented = true;
         }
-    }, [armed]);
-
-    const onKeyDown = useCallback((event: ButtonKeyboardEvent) => {
-        if (event.repeat && event.key === 'Enter') {
-            event.preventDefault();
-            event.nativeEvent.buttonClickPrevented = true;
-        }
-    }, []);
+    }, [armed, props.role]);
 
     useEffect(() => {
         if (!armed) {
@@ -100,7 +87,6 @@ const ConfirmButton = ({ className, disabled, confirm, question, children, onCon
                 disabled={disabled}
                 onClick={onClick}
                 onMouseDown={onMouseDown}
-                onKeyDown={onKeyDown}
                 onMouseLeave={disarm}
                 onBlur={disarm}
             >

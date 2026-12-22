@@ -27,4 +27,12 @@
             opacity: 0.8;
         }
     }
+
+    &.pointer-open .option-container:focus-visible {
+        outline-style: none;
+
+        &:not(:hover) {
+            background-color: transparent;
+        }
+    }
 }

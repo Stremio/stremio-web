@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import classNames from 'classnames';
 import { useRouteActive } from 'stremio/common/useRouteFocused';
@@ -40,6 +40,24 @@ type Props = {
 
 const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, onOpen, onClose, onSelect }: Props) => {
     const routeActive = useRouteActive();
+    const wasOpenRef = useRef(false);
+    const openedWithPointerRef = useRef(false);
+    const [focusRingHidden, setFocusRingHidden] = useState(false);
+
+    if (open && !wasOpenRef.current) {
+        openedWithPointerRef.current = document.activeElement === null || document.activeElement === document.body;
+    }
+
+    const pointerOpen = open && !wasOpenRef.current ? openedWithPointerRef.current : focusRingHidden;
+
+    useLayoutEffect(() => {
+        if (open && !wasOpenRef.current) {
+            setFocusRingHidden(openedWithPointerRef.current);
+        } else if (!open && wasOpenRef.current) {
+            setFocusRingHidden(false);
+        }
+        wasOpenRef.current = open;
+    }, [open]);
 
     useEffect(() => {
         if (!routeActive && open) onClose();
@@ -66,6 +84,7 @@ const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, o
 
         if (nextIndex !== null && items.length > 0) {
             event.preventDefault();
+            setFocusRingHidden(false);
             items[nextIndex].focus();
         }
     }, [onClose]);
@@ -104,7 +123,7 @@ const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, o
 
     const renderMenu = useCallback(() => (
         <div
-            className={styles['menu']}
+            className={classNames(styles['menu'], { [styles['pointer-open']]: pointerOpen })}
             role={'menu'}
             aria-label={title}
             onKeyDown={menuOnKeyDown}
@@ -132,7 +151,7 @@ const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, o
                     <Button key={option.value} {...optionProps} onClick={optionOnClick} />;
             })}
         </div>
-    ), [title, menuOnKeyDown, options, optionOnClick]);
+    ), [pointerOpen, title, menuOnKeyDown, options, optionOnClick]);
 
     return (
         <Popup
