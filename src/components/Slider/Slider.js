@@ -9,7 +9,7 @@ const useLiveRef = require('stremio/common/useLiveRef');
 const { MINIMUM_OUTRO_DURATION } = require('stremio/common/CONSTANTS');
 const styles = require('./styles');
 
-const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, audioBoost, introOutro, stepValue }) => {
+const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabled, onSlide, onComplete, onCancel, audioBoost, introOutro, stepValue }) => {
     const minimum = minimumValue !== null && !isNaN(minimumValue) ? minimumValue : 0;
     const maximum = maximumValue !== null && !isNaN(maximumValue) ? maximumValue : 100;
     const currentValue = value !== null && !isNaN(value) ? Math.min(maximum, Math.max(minimum, value)) : 0;
@@ -17,9 +17,9 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
     const minimumValueRef = useLiveRef(minimum);
     const maximumValueRef = useLiveRef(maximum);
     const stepValueRef = useLiveRef(stepValue !== null && !isNaN(stepValue) ? stepValue : null);
-    const valueRef = useLiveRef(currentValue);
     const onSlideRef = useLiveRef(onSlide);
     const onCompleteRef = useLiveRef(onComplete);
+    const onCancelRef = useLiveRef(onCancel);
     const sliderContainerRef = React.useRef(null);
     const routeFocused = useRouteFocused();
     const [requestThumbAnimation, cancelThumbAnimation] = useAnimationFrame();
@@ -38,7 +38,8 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
     const retainThumb = React.useCallback(() => {
         const thumbWindow = sliderContainerRef.current?.ownerDocument.defaultView ?? window;
         thumbWindowRef.current = thumbWindow;
-        thumbWindow.addEventListener('blur', onBlur);
+        thumbWindow.addEventListener('blur', cancelSlide);
+        thumbWindow.addEventListener('touchcancel', cancelSlide);
         thumbWindow.addEventListener('mouseup', onMouseUp);
         thumbWindow.addEventListener('touchend', onTouchEnd);
         thumbWindow.addEventListener('mousemove', onMouseMove);
@@ -49,7 +50,8 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
     const releaseThumb = React.useCallback(() => {
         cancelThumbAnimation();
         const thumbWindow = thumbWindowRef.current;
-        thumbWindow.removeEventListener('blur', onBlur);
+        thumbWindow.removeEventListener('blur', cancelSlide);
+        thumbWindow.removeEventListener('touchcancel', cancelSlide);
         thumbWindow.removeEventListener('mouseup', onMouseUp);
         thumbWindow.removeEventListener('touchend', onTouchEnd);
         thumbWindow.removeEventListener('mousemove', onMouseMove);
@@ -62,17 +64,12 @@ const Slider = ({ className, value, buffered, minimumValue, maximumValue, disabl
             rootElement.className = classnames(classList);
         }
     }, []);
-    const onBlur = React.useCallback(() => {
-        if (typeof onSlideRef.current === 'function') {
-            onSlideRef.current(valueRef.current);
-        }
-
-        if (typeof onCompleteRef.current === 'function') {
-            onCompleteRef.current(valueRef.current);
-        }
-
+    const cancelSlide = React.useCallback(() => {
         releaseThumb();
-    }, []);
+        if (typeof onCancelRef.current === 'function') {
+            onCancelRef.current();
+        }
+    }, [releaseThumb, onCancelRef]);
     const onMouseUp = React.useCallback((event) => {
         const value = calculateValueForMouseX(event.clientX);
         if (typeof onCompleteRef.current === 'function') {
@@ -211,6 +208,7 @@ Slider.propTypes = {
     disabled: PropTypes.bool,
     onSlide: PropTypes.func,
     onComplete: PropTypes.func,
+    onCancel: PropTypes.func,
     audioBoost: PropTypes.bool,
     introOutro: PropTypes.shape({
         intro: PropTypes.shape({

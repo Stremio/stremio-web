@@ -93,6 +93,8 @@ type AudioTrack = {
     label: string,
     lang: string,
     origin: string,
+    codec?: string | null,
+    channels?: number | null,
 };
 
 type Rating = 'liked' | 'loved' | null;
