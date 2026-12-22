@@ -11,8 +11,6 @@ type Args = {
             audioTracks: AudioTrack[],
             selectedAudioTrackId: string | null,
             pendingAudioTrackId: string | null,
-            confirmedAudioTrackId: string | null,
-            manifest: { props: string[] } | null,
         },
         setAudioTrack: (id: string) => void,
     },
@@ -66,19 +64,10 @@ const useAudio = ({ player, video, settings, streamStateChanged }: Args) => {
     const videoRef = useRef(video);
     const trackSelectionLocked = useRef(false);
     const appliedTrack = useRef<string | null>(null);
-
-    const [loadingAudioTrackId, setLoadingAudioTrackId] = useState<string | null>(null);
-    const requestedTrack = useRef<AudioTrack | null>(null);
-    const { manifest, confirmedAudioTrackId, pendingAudioTrackId } = video.state;
-    const supportsConfirmation = manifest?.props.includes('confirmedAudioTrackId');
-    const selectedAudioTrackId = supportsConfirmation ? confirmedAudioTrackId : video.state.selectedAudioTrackId;
+    const [requestedTrack, setRequestedTrack] = useState<AudioTrack | null>(null);
+    const { selectedAudioTrackId, pendingAudioTrackId } = video.state;
 
     videoRef.current = video;
-
-    const rememberTrack = useCallback((track: AudioTrack) => {
-        const language = normalizeLanguage(track.lang);
-        streamStateChanged({ audioTrack: { id: track.id, ...(language ? { language } : {}) } });
-    }, [streamStateChanged]);
 
     const selectTrack = useCallback((id: string) => {
         const currentVideo = videoRef.current;
@@ -90,27 +79,24 @@ const useAudio = ({ player, video, settings, streamStateChanged }: Args) => {
         trackSelectionLocked.current = true;
         appliedTrack.current = id;
         currentVideo.setAudioTrack(id);
-        if (supportsConfirmation && (confirmedAudioTrackId !== id || pendingAudioTrackId !== null)) {
-            requestedTrack.current = track;
-        } else {
-            requestedTrack.current = null;
-            rememberTrack(track);
-        }
-    }, [supportsConfirmation, confirmedAudioTrackId, pendingAudioTrackId, rememberTrack]);
+        setRequestedTrack(track);
+    }, []);
 
     useEffect(() => {
         trackSelectionLocked.current = false;
         appliedTrack.current = null;
-        requestedTrack.current = null;
-    }, [video.state.stream, manifest]);
+        setRequestedTrack(null);
+    }, [video.state.stream]);
 
     useEffect(() => {
-        const track = requestedTrack.current;
-        if (track && confirmedAudioTrackId === track.id && pendingAudioTrackId === null) {
-            requestedTrack.current = null;
-            rememberTrack(track);
+        if (!requestedTrack || pendingAudioTrackId || selectedAudioTrackId !== requestedTrack.id) {
+            return;
         }
-    }, [confirmedAudioTrackId, pendingAudioTrackId, rememberTrack]);
+
+        const language = normalizeLanguage(requestedTrack.lang);
+        streamStateChanged({ audioTrack: { id: requestedTrack.id, ...(language ? { language } : {}) } });
+        setRequestedTrack(null);
+    }, [requestedTrack, pendingAudioTrackId, selectedAudioTrackId, streamStateChanged]);
 
     useEffect(() => {
         if (trackSelectionLocked.current || video.state.stream === null) {
@@ -144,19 +130,7 @@ const useAudio = ({ player, video, settings, streamStateChanged }: Args) => {
         video.state.stream,
     ]);
 
-    useEffect(() => {
-        if (!pendingAudioTrackId || requestedTrack.current?.id !== pendingAudioTrackId) {
-            return;
-        }
-
-        const timer = setTimeout(() => setLoadingAudioTrackId(pendingAudioTrackId), 300);
-        return () => {
-            clearTimeout(timer);
-            setLoadingAudioTrackId(null);
-        };
-    }, [pendingAudioTrackId, video.state.stream, manifest]);
-
-    return { selectTrack, selectedAudioTrackId, loadingAudioTrackId };
+    return { selectTrack, pendingAudioTrackId: requestedTrack && pendingAudioTrackId };
 };
 
 export default useAudio;

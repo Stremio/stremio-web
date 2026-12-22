@@ -43,13 +43,11 @@ const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedA
                 </div>
                 <div className={styles['list']}>
                     {
-                        audioTracks.map(({ id, label, lang }) => (
+                        audioTracks.map(({ id, label, lang }, index) => (
                             <Button
-                                key={id}
-                                role={'button'}
-                                aria-pressed={selectedAudioTrackId === id}
-                                aria-busy={pendingAudioTrackId === id}
+                                key={index}
                                 title={label}
+                                aria-busy={pendingAudioTrackId === id}
                                 className={classNames(styles['option'], { 'selected': selectedAudioTrackId === id })}
                                 data-id={id}
                                 onClick={onAudioTrackClick}

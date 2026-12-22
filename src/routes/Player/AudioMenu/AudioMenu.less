@@ -4,6 +4,12 @@
     }
 }
 
+@keyframes audio-track-appear {
+    from {
+        opacity: 0;
+    }
+}
+
 .audio-menu {
     display: flex;
     flex-direction: row;
@@ -80,10 +86,7 @@
                     border: 2px solid var(--action-background-color);
                     border-right-color: transparent;
                     border-radius: 50%;
-
-                    @media (prefers-reduced-motion: no-preference) {
-                        animation: audio-track-spin 1s linear infinite;
-                    }
+                    animation: audio-track-spin 1s linear infinite, audio-track-appear 0s 0.3s backwards;
                 }
 
                 .icon {

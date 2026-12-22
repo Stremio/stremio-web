@@ -28,7 +28,6 @@ const useVideo = () => {
         audioTracks: [],
         selectedAudioTrackId: null,
         pendingAudioTrackId: null,
-        confirmedAudioTrackId: null,
         audioDelay: null,
         subtitlesTracks: [],
         selectedSubtitlesTrackId: null,
@@ -233,8 +232,6 @@ const useVideo = () => {
     const onImplementationChanged = (manifest) => {
         setState((state) => ({
             ...state,
-            pendingAudioTrackId: null,
-            confirmedAudioTrackId: null,
             manifest,
             live: null,
         }));
