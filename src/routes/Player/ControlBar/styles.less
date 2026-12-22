@@ -138,24 +138,6 @@
             .control-bar-buttons-menu-button {
                 display: flex;
             }
-
-            .control-bar-buttons-menu-container {
-                position: absolute;
-                right: 0rem;
-                bottom: 4.5rem;
-                padding: 0.5rem;
-                margin: 0.5rem;
-                gap: 0.15rem;
-                max-width: calc(var(--dynamic-viewport-width) - 1rem);
-                border-radius: var(--border-radius);
-                background-color: var(--modal-background-color);
-                box-shadow: 0 0 2.7rem var(--drop-shadow-color);
-                overflow-x: auto;
-
-                &:not(:global(.open)) {
-                    display: none;
-                }
-            }
         }
     }
 }
@@ -164,13 +146,20 @@
     .control-bar-buttons-menu-button, .control-bar-buttons-menu-container > :not(.inline-button) {
         display: none;
     }
+}
 
-    .control-bar-buttons-menu-container {
-        position: static;
-        display: flex;
-        padding: 0;
-        margin: 0;
-        background-color: transparent;
-        box-shadow: none;
+.more-sheet .control-bar-container .control-bar-buttons-container {
+    display: block;
+    padding: 2rem 0 0;
+    text-align: center;
+    text-wrap: balance;
+
+    .control-bar-button {
+        display: inline-flex;
+        margin: 0 0.4rem;
+
+        .icon {
+            color: var(--foreground-color-primary);
+        }
     }
 }

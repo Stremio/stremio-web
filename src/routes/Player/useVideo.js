@@ -30,6 +30,7 @@ const useVideo = () => {
         hdrInfo: null,
         audioTracks: [],
         selectedAudioTrackId: null,
+        pendingAudioTrackId: null,
         audioDelay: null,
         subtitlesTracks: [],
         selectedSubtitlesTrackId: null,

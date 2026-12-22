@@ -100,6 +100,7 @@ const Player = () => {
     const discordTimestamps = React.useRef(EMPTY_DISCORD_TIMESTAMPS);
 
     const [seeking, setSeeking] = React.useState(false);
+    const [seekPending, setSeekPending] = React.useState(false);
 
     const [casting, setCasting] = React.useState(() => {
         return services.chromecast.active && services.chromecast.transport.getCastState() === cast.framework.CastState.CONNECTED;
@@ -223,7 +224,7 @@ const Player = () => {
     const pip = usePictureInPicture({ video, shell: platform.shell, error, onWindowOpened: closeMenus });
     const routeFocused = useRouteFocused() || pip.focused;
 
-    const onAudioTrackSelected = useAudio({
+    const { selectTrack: onAudioTrackSelected, pendingAudioTrackId } = useAudio({
         player,
         video,
         settings,
@@ -367,6 +368,7 @@ const Player = () => {
         }
         const target = Math.max(seekStart, Math.min(seekEnd, time));
         video.setTime(target);
+        setSeekPending(true);
         seek(target, video.state.duration, video.state.manifest?.name);
     }, [canSeek, seekStart, seekEnd, video.state.duration, video.state.manifest]);
     const {
@@ -396,8 +398,15 @@ const Player = () => {
         seekByKeyboard(offset);
     }, [canSeek, seekByKeyboard]);
     const overlayHidden = React.useMemo(() => {
-        return keyboardSeekTime === null && immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen;
-    }, [keyboardSeekTime, immersed, casting, video.state.paused, menusOpen]);
+        return keyboardSeekTime === null && !(seekPending && video.state.buffering) && immersed && !casting &&
+            video.state.paused !== null && !video.state.paused && !menusOpen;
+    }, [keyboardSeekTime, seekPending, video.state.buffering, immersed, casting, video.state.paused, menusOpen]);
+
+    React.useEffect(() => {
+        if (!video.state.buffering) {
+            setSeekPending(false);
+        }
+    }, [video.state.buffering]);
 
     React.useEffect(() => {
         if (!video.state.manifest?.props.includes('subtitlesOffsetMinimum')) {
@@ -957,6 +966,7 @@ const Player = () => {
 
     useShortcut('exit', React.useCallback(() => {
         closeMenus();
+        if (buttonsMenuOpen) return;
         // When escExitFullscreen is enabled, FullscreenProvider handles the first
         // Escape press by leaving fullscreen. Only skip navigating back in that case,
         // otherwise Escape would never exit the player in windowed mode.
@@ -964,7 +974,7 @@ const Player = () => {
             return;
         }
         goBack();
-    }, [closeMenus, settings.escExitFullscreen, fullscreen, goBack]));
+    }, [closeMenus, buttonsMenuOpen, settings.escExitFullscreen, fullscreen, goBack]));
 
     React.useLayoutEffect(() => {
         if (!routeFocused) {
@@ -1253,6 +1263,7 @@ const Player = () => {
                 onToggleSideDrawer={toggleSideDrawer}
                 buttonsMenuOpen={buttonsMenuOpen}
                 onToggleButtonsMenu={toggleButtonsMenu}
+                onCloseButtonsMenu={closeButtonsMenu}
                 onMouseDown={onBarMouseDown}
                 onTouchEnd={onContainerMouseLeave}
             />
@@ -1331,6 +1342,7 @@ const Player = () => {
                     className={classnames(styles['layer'], styles['menu-layer'])}
                     audioTracks={video.state.audioTracks}
                     selectedAudioTrackId={video.state.selectedAudioTrackId}
+                    pendingAudioTrackId={pendingAudioTrackId}
                     onAudioTrackSelected={onAudioTrackSelected}
                     audioOutput={audioOutput}
                     audioDelay={audioDelay}
