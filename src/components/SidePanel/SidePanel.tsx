@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useCallback, useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Modal, useModalsContainer } from 'stremio-router';
@@ -22,33 +22,54 @@ const SidePanel = ({ title, children, onCloseRequest }: Props) => {
     const gamepad = useGamepad();
     const modalsContainer = useModalsContainer();
     const modalRef = useRef<HTMLElement>(null);
+    const backdropRef = useRef<HTMLDivElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+
+    const close = useCallback(() => {
+        const slide = panelRef.current?.getAnimations?.()[0];
+        if (!slide) {
+            onCloseRequest();
+            return;
+        }
+        if (slide.onfinish) return;
+
+        const finish = () => {
+            slide.onfinish = null;
+            slide.oncancel = null;
+            onCloseRequest();
+        };
+        slide.onfinish = finish;
+        slide.oncancel = finish;
+        slide.reverse();
+        backdropRef.current?.getAnimations?.()[0]?.reverse();
+    }, [onCloseRequest]);
 
     useEffect(() => {
         if (!routeFocused) return;
 
-        const close = () => {
+        const closeTopPanel = () => {
             if (modalsContainer.lastElementChild?.previousElementSibling === modalRef.current) {
-                onCloseRequest();
+                close();
             }
         };
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.code === 'Escape') close();
+            if (event.code === 'Escape') closeTopPanel();
         };
 
         window.addEventListener('keydown', onKeyDown);
-        gamepad?.on('buttonB', titleId, close);
+        gamepad?.on('buttonB', titleId, closeTopPanel);
         return () => {
             window.removeEventListener('keydown', onKeyDown);
-            gamepad?.off('buttonB', titleId, close);
+            gamepad?.off('buttonB', titleId, closeTopPanel);
         };
-    }, [routeFocused, modalsContainer, gamepad, titleId, onCloseRequest]);
+    }, [routeFocused, modalsContainer, gamepad, titleId, close]);
 
     return (
         <Modal ref={modalRef} className={styles['overlay']} autoFocus>
-            <div className={styles['backdrop']} onClick={onCloseRequest} />
-            <div className={styles['panel']} role={'dialog'} aria-modal={'true'} aria-labelledby={titleId}>
+            <div ref={backdropRef} className={styles['backdrop']} onClick={close} />
+            <div ref={panelRef} className={styles['panel']} role={'dialog'} aria-modal={'true'} aria-labelledby={titleId}>
                 <div className={styles['header']}>
-                    <Button className={styles['close']} role={'button'} aria-label={t('BUTTON_CLOSE')} activateOnSpace onClick={onCloseRequest}>
+                    <Button className={styles['close']} role={'button'} aria-label={t('BUTTON_CLOSE')} activateOnSpace onClick={close}>
                         <Icon className={styles['icon']} name={'chevron-back'} />
                     </Button>
                     <h2 className={styles['title']} id={titleId}>{title}</h2>
