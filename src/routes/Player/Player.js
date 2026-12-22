@@ -100,6 +100,7 @@ const Player = () => {
     const discordTimestamps = React.useRef(EMPTY_DISCORD_TIMESTAMPS);
 
     const [seeking, setSeeking] = React.useState(false);
+    const [seekPending, setSeekPending] = React.useState(false);
 
     const [casting, setCasting] = React.useState(() => {
         return services.chromecast.active && services.chromecast.transport.getCastState() === cast.framework.CastState.CONNECTED;
@@ -366,6 +367,7 @@ const Player = () => {
         }
         const target = Math.max(seekStart, Math.min(seekEnd, time));
         video.setTime(target);
+        setSeekPending(true);
         seek(target, video.state.duration, video.state.manifest?.name);
     }, [canSeek, seekStart, seekEnd, video.state.duration, video.state.manifest]);
     const {
@@ -391,8 +393,15 @@ const Player = () => {
         seekByKeyboard(offset);
     }, [canSeek, seekByKeyboard]);
     const overlayHidden = React.useMemo(() => {
-        return keyboardSeekTime === null && immersed && !casting && video.state.paused !== null && !video.state.paused && !menusOpen;
-    }, [keyboardSeekTime, immersed, casting, video.state.paused, menusOpen]);
+        return keyboardSeekTime === null && !(seekPending && video.state.buffering) && immersed && !casting &&
+            video.state.paused !== null && !video.state.paused && !menusOpen;
+    }, [keyboardSeekTime, seekPending, video.state.buffering, immersed, casting, video.state.paused, menusOpen]);
+
+    React.useEffect(() => {
+        if (!video.state.buffering) {
+            setSeekPending(false);
+        }
+    }, [video.state.buffering]);
 
     React.useEffect(() => {
         if (!video.state.manifest?.props.includes('subtitlesOffsetMinimum')) {
