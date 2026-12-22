@@ -11,6 +11,7 @@ import styles from './AudioMenu.less';
 type Props = {
     className: string,
     selectedAudioTrackId: string | null,
+    pendingAudioTrackId: string | null,
     audioTracks: AudioTrack[],
     onAudioTrackSelected: (id: string) => void,
     audioOutput: string | null,
@@ -18,7 +19,7 @@ type Props = {
     onAudioDelayChanged: (delay: number) => void,
 };
 
-const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedAudioTrackId, audioTracks, onAudioTrackSelected, audioOutput, audioDelay, onAudioDelayChanged }: Props, ref) => {
+const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedAudioTrackId, pendingAudioTrackId, audioTracks, onAudioTrackSelected, audioOutput, audioDelay, onAudioDelayChanged }: Props, ref) => {
     const { t } = useTranslation();
 
     const onAudioTrackClick = useCallback(({ currentTarget }: MouseEvent) => {
@@ -47,6 +48,7 @@ const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedA
                             <Button
                                 key={index}
                                 title={label}
+                                aria-busy={pendingAudioTrackId === id}
                                 className={classNames(styles['option'], { 'selected': selectedAudioTrackId === id })}
                                 data-id={id}
                                 onClick={onAudioTrackClick}
