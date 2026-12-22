@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import ModalDialog from 'stremio/components/ModalDialog';
+import SidePanel from 'stremio/components/SidePanel';
 import Button from 'stremio/components/Button';
 import TextInput from 'stremio/components/TextInput';
 import CatalogGroups from './CatalogGroups';
@@ -28,36 +28,43 @@ type Props = {
 const CatalogPicker = ({ catalogs, empty, picks, isDefault, nudge, onToggle, onRemove, onReset, onClose }: Props) => {
     const { t } = useTranslation();
     const [query, setQuery] = useState('');
-    const headerRef = useInitialFocus(true, empty || catalogs.length > 0);
+    const pickerRef = useInitialFocus(true, catalogs.length > 0);
 
     return (
-        <ModalDialog className={styles['picker']} onCloseRequest={onClose}>
-            <div ref={headerRef} className={styles['header']}>
-                <div className={styles['title']}>{t('SETTINGS_SPOTLIGHT_CATALOGS_TITLE')}</div>
-                <Button className={styles['reset']} disabled={isDefault} onClick={onReset}>
-                    {t('SETTINGS_SPOTLIGHT_USE_DEFAULT')}
-                </Button>
-            </div>
+        <SidePanel title={t('SETTINGS_SPOTLIGHT_CATALOGS_TITLE')} onCloseRequest={onClose}>
             {
                 empty ?
                     <CatalogsEmpty />
                     :
-                    <React.Fragment>
-                        <div className={styles['intro']}>
+                    <div ref={pickerRef} className={styles['picker']}>
+                        <div className={styles['header']}>
                             <p className={styles['description']}>{t('SETTINGS_SPOTLIGHT_CATALOGS_DESCRIPTION')}</p>
-                            <label className={styles['search']}>
-                                <TextInput
-                                    className={styles['input']}
-                                    type={'search'}
-                                    value={query}
-                                    placeholder={t('SETTINGS_SPOTLIGHT_SEARCH')}
-                                    aria-label={t('SETTINGS_SPOTLIGHT_SEARCH')}
-                                    onChange={(event) => setQuery(event.target.value)}
-                                />
-                                <Icon className={styles['icon']} name={'search'} />
-                            </label>
+                            <div className={styles['controls']}>
+                                <label className={styles['search']}>
+                                    <Icon className={styles['icon']} name={'search'} />
+                                    <TextInput
+                                        className={styles['input']}
+                                        type={'search'}
+                                        value={query}
+                                        placeholder={t('SETTINGS_SPOTLIGHT_SEARCH')}
+                                        aria-label={t('SETTINGS_SPOTLIGHT_SEARCH')}
+                                        onChange={(event) => setQuery(event.target.value)}
+                                    />
+                                </label>
+                                <Button
+                                    className={styles['reset']}
+                                    role={'button'}
+                                    disabled={isDefault}
+                                    aria-disabled={isDefault}
+                                    tabIndex={isDefault ? undefined : 0}
+                                    activateOnSpace
+                                    onClick={isDefault ? undefined : onReset}
+                                >
+                                    {t('SETTINGS_SPOTLIGHT_USE_DEFAULT')}
+                                </Button>
+                            </div>
+                            <CatalogTray picks={picks} nudge={nudge} onRemove={onRemove} />
                         </div>
-                        <CatalogTray picks={picks} nudge={nudge} onRemove={onRemove} />
                         <CatalogGroups
                             className={styles['body']}
                             catalogs={catalogs}
@@ -65,9 +72,9 @@ const CatalogPicker = ({ catalogs, empty, picks, isDefault, nudge, onToggle, onR
                             full={picks.length >= MAX_CATALOGS}
                             onToggle={onToggle}
                         />
-                    </React.Fragment>
+                    </div>
             }
-        </ModalDialog>
+        </SidePanel>
     );
 };
 

@@ -30,7 +30,7 @@ const ImportAccount = ({ target: initialTarget }: Props) => {
             <Page
                 title={t('SETTINGS_IMPORT_ACCOUNT')}
                 scope={flow.lead}
-                back={importing ? undefined : { href: `#/settings/manage-profiles/${backId}`, label: t('USER_PROFILES_MANAGE_PROFILES') }}
+                back={importing ? undefined : { href: `#/settings/manage-profiles/${backId}`, label: t('SETTINGS_NAV_PROFILES') }}
             >
                 {
                     flow.step === 'target' &&
