@@ -5,6 +5,7 @@ import { languages } from 'stremio/common';
 import { Button } from 'stremio/components';
 import Stepper from '../Stepper';
 import { DELAY_STEP_MS } from '../delay';
+import withFormat from './withFormat';
 import styles from './AudioMenu.less';
 
 type Props = {
@@ -43,7 +44,7 @@ const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedA
                 </div>
                 <div className={styles['list']}>
                     {
-                        audioTracks.map(({ id, label, lang }, index) => (
+                        audioTracks.map(withFormat).map(({ id, label, lang }, index) => (
                             <Button
                                 key={index}
                                 title={label}
