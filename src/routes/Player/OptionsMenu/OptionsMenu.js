@@ -12,9 +12,10 @@ const { default: usePlayOnDevice } = require('../usePlayOnDevice');
 const Option = require('./Option');
 const { default: DownloadOption } = require('./DownloadOption');
 const { default: ChaptersMenu } = require('./ChaptersMenu');
+const { default: getPlaybackInfoText } = require('./getPlaybackInfoText');
 const styles = require('./styles');
 
-const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId, downloadItem, onDownload, onToggleDownload, chapters, playbackTime, onChapterSelected }, ref) => {
+const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream, video, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId, downloadItem, onDownload, onToggleDownload, chapters, playbackTime, onChapterSelected }, ref) => {
     const { t } = useTranslation();
     const platform = usePlatform();
     const toast = useToast();
@@ -103,6 +104,25 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
         }
     }, [magnetUrl, ownerWindow]);
 
+    const onCopyPlaybackInfoButtonClick = React.useCallback(() => {
+        ownerWindow.navigator.clipboard.writeText(getPlaybackInfoText(platform, streamingServer, stream, video))
+            .then(() => {
+                toast.show({
+                    type: 'success',
+                    title: t('PLAYER_COPY_PLAYBACK_INFO_SUCCESS'),
+                    timeout: 3000
+                });
+            })
+            .catch((e) => {
+                console.error(e);
+                toast.show({
+                    type: 'error',
+                    title: t('PLAYER_COPY_PLAYBACK_INFO_ERROR'),
+                    timeout: 3000
+                });
+            });
+    }, [platform, streamingServer, stream, video, ownerWindow]);
+
     const onDownloadSubtitlesClick = React.useCallback(() => {
         subtitlesTrackUrl && platform.openExternal(subtitlesTrackUrl);
     }, [subtitlesTrackUrl]);
@@ -170,6 +190,11 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
                     />
                 ))
             }
+            <Option
+                icon={'details'}
+                label={t('CTX_COPY_PLAYBACK_INFO')}
+                onClick={onCopyPlaybackInfoButtonClick}
+            />
         </div>
     );
     return container ? ReactDOM.createPortal(optionsMenu, container) : optionsMenu;
@@ -179,6 +204,7 @@ OptionsMenu.propTypes = {
     className: PropTypes.string,
     container: PropTypes.object,
     stream: PropTypes.object,
+    video: PropTypes.object,
     playbackDevices: PropTypes.array,
     extraSubtitlesTracks: PropTypes.array,
     selectedExtraSubtitlesTrackId: PropTypes.string,
