@@ -20,11 +20,13 @@ const getActiveScope = (fallback: HTMLDivElement | null): HTMLElement | null => 
 
     const modals = document.querySelectorAll<HTMLElement>('.modals-container');
     for (const modal of modals) {
-        if (modal.children.length > 0) return modal;
+        if (modal.children.length > 0) {
+            return modal.querySelector<HTMLElement>('[class*="portal-layer"]') ?? modal;
+        }
     }
 
-    const portalDropdown = fallback?.closest('.route-container')?.querySelector<HTMLElement>(`[class*="portal-layer"] ${OPEN_DROPDOWN}`);
-    if (portalDropdown) return portalDropdown;
+    const portalLayer = fallback?.closest('.route-container')?.querySelector<HTMLElement>('[class*="portal-layer"]');
+    if (portalLayer) return portalLayer;
 
     const dropdown = fallback?.querySelector<HTMLElement>(OPEN_DROPDOWN);
     if (dropdown) return dropdown;
@@ -49,7 +51,9 @@ const useContentGamepadNavigation = (
 
             if (inOverlay && !wasInOverlay.current) {
                 const focused = sectionRef.current?.querySelector<HTMLDivElement>(':focus');
-                if (focused) lastFocused.current = focused;
+                lastFocused.current = focused ?? null;
+            } else if (!inOverlay) {
+                lastFocused.current = null;
             }
             wasInOverlay.current = inOverlay;
 
@@ -123,7 +127,9 @@ const useContentGamepadNavigation = (
 
             if (inOverlay && !wasInOverlay.current) {
                 const focused = sectionRef.current?.querySelector<HTMLDivElement>(':focus');
-                if (focused) lastFocused.current = focused;
+                lastFocused.current = focused ?? null;
+            } else if (!inOverlay) {
+                lastFocused.current = null;
             }
             wasInOverlay.current = inOverlay;
 

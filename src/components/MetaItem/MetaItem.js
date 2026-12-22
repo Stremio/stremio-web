@@ -74,11 +74,6 @@ const MetaItem = React.memo(({ className, type, name, caption, poster, posterSha
         />
     ), [type]);
     const hasOptions = Array.isArray(options) && options.length > 0;
-    React.useEffect(() => {
-        if (!hasOptions) {
-            onMenuClose();
-        }
-    }, [hasOptions, onMenuClose]);
     const onContextMenu = React.useCallback((event) => {
         if (!hasOptions || event.ctrlKey || event.shiftKey) {
             return;
@@ -88,7 +83,7 @@ const MetaItem = React.memo(({ className, type, name, caption, poster, posterSha
         onMenuOpen();
     }, [hasOptions, onMenuOpen]);
     return (
-        <div {...hoverProps} className={classnames(className, styles['meta-item-container'], styles[`poster-shape-${artwork.shape}`] || styles['poster-shape-poster'], { 'active': hasOptions && menuOpen, 'hovered': isHovered, [styles['dimmed']]: dimmed })}>
+        <div {...hoverProps} className={classnames(className, styles['meta-item-container'], styles[`poster-shape-${artwork.shape}`] || styles['poster-shape-poster'], { 'active': menuOpen, 'hovered': isHovered, [styles['dimmed']]: dimmed })}>
             <Button title={name} href={href} {...filterInvalidDOMProps(props)} className={styles['meta-item-link']} onClick={metaItemOnClick} onContextMenu={onContextMenu}>
                 <div className={classnames(styles['poster-container'], { 'poster-change-cursor': artwork.changeCursor })}>
                     <div className={styles['poster-image-layer']}>
@@ -107,6 +102,7 @@ const MetaItem = React.memo(({ className, type, name, caption, poster, posterSha
                                 null
                         }
                     </div>
+                    {artwork.overlay}
                     {
                         onDismissClick ?
                             <div title={t('LIBRARY_RESUME_DISMISS')} className={styles['dismiss-icon-layer']} onClick={dismissOnClick}>
@@ -126,7 +122,6 @@ const MetaItem = React.memo(({ className, type, name, caption, poster, posterSha
                             :
                             null
                     }
-                    {artwork.overlay}
                     {
                         progress > 0 ?
                             <div className={styles['progress-bar-layer']}>
@@ -166,7 +161,7 @@ const MetaItem = React.memo(({ className, type, name, caption, poster, posterSha
                 </div>
                 {
                     (typeof name === 'string' && name.length > 0) || hasOptions ?
-                        <div className={classnames(styles['title-bar-container'], { [styles['has-menu']]: hasOptions, [styles['has-caption']]: typeof caption === 'string' && caption.length > 0 })}>
+                        <div className={classnames(styles['title-bar-container'], { [styles['has-caption']]: typeof caption === 'string' && caption.length > 0 })}>
                             <div className={styles['title-label']}>
                                 {typeof name === 'string' && name.length > 0 ? name : ''}
                             </div>

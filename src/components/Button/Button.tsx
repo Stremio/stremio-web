@@ -25,6 +25,7 @@ type Props = {
     onMouseUp?: (event: React.MouseEvent) => void,
     onMouseEnter?: (event: React.MouseEvent) => void,
     onMouseLeave?: (event: React.MouseEvent) => void,
+    onBlur?: (event: React.FocusEvent) => void,
     onLongPress?: () => void,
     onClick?: (event: React.MouseEvent<HTMLDivElement>) => void,
     onDoubleClick?: () => void,

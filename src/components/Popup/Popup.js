@@ -7,6 +7,7 @@ const classnames = require('classnames');
 const FocusLock = require('react-focus-lock').default;
 const { useRouteActive } = require('stremio/common/useRouteFocused');
 const { getInterfaceRect } = require('stremio/common/interfaceScale');
+const { useGamepad } = require('stremio/services/GamepadContext');
 const styles = require('./styles');
 
 const getAnchorElement = (element) => {
@@ -22,8 +23,10 @@ const getAnchorElement = (element) => {
     return getAnchorElement(element.parentElement);
 };
 
-const Popup = ({ open, direction, portal = false, autoFocus = false, menuClassName, renderLabel, renderMenu, dataset, onCloseRequest, ...props }) => {
+const Popup = ({ open, direction, portal = false, autoFocus = false, closeOnRightClick = false, menuClassName, renderLabel, renderMenu, dataset, onCloseRequest, ...props }) => {
     const routeActive = useRouteActive();
+    const gamepad = useGamepad();
+    const gamepadId = React.useId();
     const labelRef = React.useRef(null);
     const menuRef = React.useRef(null);
     const layerRef = React.useRef(null);
@@ -33,10 +36,10 @@ const Popup = ({ open, direction, portal = false, autoFocus = false, menuClassNa
     }, []);
     const portalOnMouseDown = React.useCallback((event) => {
         event.nativeEvent.closePopupPrevented = true;
-        if (event.button === 2 && event.target === event.currentTarget && typeof onCloseRequest === 'function') {
+        if (closeOnRightClick && event.button === 2 && event.target === event.currentTarget && typeof onCloseRequest === 'function') {
             onCloseRequest({ type: 'close', nativeEvent: event.nativeEvent, dataset });
         }
-    }, [onCloseRequest, dataset]);
+    }, [closeOnRightClick, onCloseRequest, dataset]);
     const portalOnClick = (event) => {
         if (event.target === event.currentTarget && typeof onCloseRequest === 'function') {
             onCloseRequest({ type: 'close', nativeEvent: event.nativeEvent, dataset });
@@ -75,12 +78,19 @@ const Popup = ({ open, direction, portal = false, autoFocus = false, menuClassNa
         window.addEventListener('keydown', onCloseEvent, portal);
         window.addEventListener('mousedown', onCloseEvent);
         window.addEventListener('pointerdown', onCloseEvent);
+        const onButtonB = () => {
+            if (typeof onCloseRequest === 'function') {
+                onCloseRequest({ type: 'close', nativeEvent: null, dataset });
+            }
+        };
+        gamepad?.on('buttonB', gamepadId, onButtonB);
         return () => {
             window.removeEventListener('keydown', onCloseEvent, portal);
             window.removeEventListener('mousedown', onCloseEvent);
             window.removeEventListener('pointerdown', onCloseEvent);
+            gamepad?.off('buttonB', gamepadId, onButtonB);
         };
-    }, [routeActive, open, onCloseRequest, dataset, portal]);
+    }, [routeActive, open, onCloseRequest, dataset, portal, gamepad, gamepadId]);
     React.useLayoutEffect(() => {
         if (open && !portal) {
             const autoDirection = [];
@@ -139,14 +149,19 @@ const Popup = ({ open, direction, portal = false, autoFocus = false, menuClassNa
             menu.style.maxWidth = `${right - left}px`;
             const width = getInterfaceRect(menu).width;
             const height = menu.scrollHeight;
-            const below = Math.max(0, bottom - anchor.bottom - 4);
-            const above = Math.max(0, anchor.top - top - 4);
+            const maxHeight = Math.max(0, bottom - top);
+            const anchorTop = Math.max(top, Math.min(anchor.top, bottom));
+            const anchorBottom = Math.max(top, Math.min(anchor.bottom, bottom));
+            const below = Math.max(0, bottom - anchorBottom - 4);
+            const above = Math.max(0, anchorTop - top - 4);
             const opensBelow = height <= below || (height > above && below >= above);
-            const available = opensBelow ? below : above;
-            const menuTop = opensBelow ? anchor.bottom + 4 : anchor.top - 4 - Math.min(height, available);
+            const available = Math.min(maxHeight, opensBelow ? below : above) || maxHeight;
+            const renderedHeight = Math.min(height, available);
+            const preferredTop = opensBelow ? anchorBottom + 4 : anchorTop - 4 - renderedHeight;
+            const menuTop = Math.max(top, Math.min(preferredTop, bottom - renderedHeight));
             const menuLeft = anchor.left + width <= right ? anchor.left : anchor.right - width;
             menu.style.maxHeight = `${available}px`;
-            menu.style.top = `${Math.max(top, menuTop) - bounds.top}px`;
+            menu.style.top = `${menuTop - bounds.top}px`;
             menu.style.left = `${Math.max(left, Math.min(menuLeft, right - width)) - bounds.left}px`;
             menu.style.visibility = 'visible';
         };
@@ -195,6 +210,7 @@ Popup.propTypes = {
     direction: PropTypes.oneOf(['top-left', 'bottom-left', 'top-right', 'bottom-right']),
     portal: PropTypes.bool,
     autoFocus: PropTypes.bool,
+    closeOnRightClick: PropTypes.bool,
     menuClassName: PropTypes.string,
     renderLabel: PropTypes.func.isRequired,
     renderMenu: PropTypes.func.isRequired,
