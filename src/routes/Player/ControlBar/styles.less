@@ -2,12 +2,6 @@
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
-:import('~stremio/components/BottomSheet/BottomSheet.less') {
-    sheet-root: bottom-sheet;
-    sheet-container: container;
-    sheet-content: content;
-}
-
 .control-bar-container {
     padding: 0 2rem;
 
@@ -154,12 +148,18 @@
     }
 }
 
-.more-sheet.sheet-root .sheet-container .sheet-content {
-    flex-basis: auto;
-}
-
 .more-sheet .control-bar-container .control-bar-buttons-container {
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: 2rem 1rem 0;
+    display: block;
+    padding: 2rem 0 0;
+    text-align: center;
+    text-wrap: balance;
+
+    .control-bar-button {
+        display: inline-flex;
+        margin: 0 0.4rem;
+
+        .icon {
+            color: var(--foreground-color-primary);
+        }
+    }
 }
