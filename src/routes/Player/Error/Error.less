@@ -1,0 +1,25 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+.hint {
+    margin-top: 0.6rem;
+    color: color-mix(in srgb, var(--player-foreground-color) 80%, transparent);
+    font-size: var(--hint-size, 1.15rem);
+    line-height: var(--hint-line, 1.7rem);
+    text-wrap: balance;
+}
+
+.playlist {
+    --button-fill: var(--action-background-color);
+    --button-text: var(--action-foreground-color);
+    --button-padding: 0 1.75rem 0 1.5rem;
+
+    svg {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    @media (hover: hover) {
+        &:hover { filter: brightness(1.1); }
+    }
+}

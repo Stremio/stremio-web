@@ -84,7 +84,7 @@ const useCastDevice = (streamingUrl: string | null, session: StreamingServer['ca
         }
     }, [streamingUrl, stop, playingOnExternalDevice]);
 
-    return { castToDevice, stopBeforeLocalPlay, isCasting };
+    return { castToDevice, stopBeforeLocalPlay, stop, isCasting };
 };
 
 export default useCastDevice;

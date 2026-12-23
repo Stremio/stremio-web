@@ -59,7 +59,7 @@ const useStatistics = (player: Player, streamingServer: StreamingServer, interva
     }, [active, core.transport, fileIdx, infoHash, intervalMs]);
 
     return {
-        available: Boolean(infoHash) && (!matches || streamingServer.statistics?.type !== 'Err'),
+        available: Boolean(infoHash) && streamingServer.statistics?.type !== 'Err',
         infoHash,
         peers: statistics?.peers ?? 0,
         speed: statistics ? Number((statistics.downloadSpeed / 1000 / 1000).toFixed(2)) : 0,

@@ -28,6 +28,8 @@
     --step-height: 3.25rem;
     --reset-size: 3.15rem;
     --line-height: 3.15rem;
+    --segment-height: 2.75rem;
+    --preset-height: 3.15rem;
 }
 
 .panel {
@@ -81,6 +83,7 @@
         --header-height: 4rem;
         --header-padding: 0.75rem 4.25rem 0 1.5rem;
         --docked-height: 100%;
+        --list-top: 0.5rem;
 
         top: 0;
         bottom: 0;
@@ -169,6 +172,31 @@
             background-color: var(--overlay-hover);
             color: var(--foreground-color-primary);
         }
+    }
+}
+
+.panel-header() {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex: none;
+    min-height: var(--header-height, 4.25rem);
+    padding: var(--header-padding, 0.5rem 1.5rem 0);
+    font-size: 1.15rem;
+    line-height: 1.6rem;
+    font-weight: 600;
+}
+
+.panel-segments() {
+    [role="tablist"] [role="tab"] {
+        flex: 1 0 0;
+        min-width: max-content;
+        height: var(--segment-height, 2.5rem);
+        padding: 0 0.5rem;
+
+        > div { font-size: 1rem; }
+        > svg { width: 1.25rem; height: 1.25rem; }
     }
 }
 

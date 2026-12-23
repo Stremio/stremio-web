@@ -29,6 +29,7 @@ type Props = {
     pip: ReturnType<typeof usePictureInPicture>,
     seek: ReturnType<typeof useSeek>,
     menusHidden: boolean,
+    centered: boolean,
     subtitlesLoading: boolean,
     onPlay: () => void,
     onPause: () => void,
@@ -117,7 +118,7 @@ const ChapterButton = ({ video, panels }: Pick<Props, 'video' | 'panels'>) => {
 };
 
 const ControlBar = forwardRef<HTMLDivElement, Props>(({
-    player, video, panels, cast, pip, seek, menusHidden, subtitlesLoading, onPlay, onPause, onNext, onSkip, onPointerDown,
+    player, video, panels, cast, pip, seek, menusHidden, centered, subtitlesLoading, onPlay, onPause, onNext, onSkip, onPointerDown,
 }, ref) => {
     const { t } = useTranslation();
     const { shell } = usePlatform();
@@ -183,7 +184,7 @@ const ControlBar = forwardRef<HTMLDivElement, Props>(({
 
     return (
         <React.Fragment>
-            {landscape && <div className={styles['cluster']} onPointerDown={onPointerDown}>{transport}</div>}
+            {landscape && !centered && <div className={styles['cluster']} onPointerDown={onPointerDown}>{transport}</div>}
             <div className={classNames(styles['bar'], styles[surfaceMode])} ref={ref} onPointerDown={onPointerDown}>
                 {portrait && chapter}
                 {timeline}
@@ -195,7 +196,7 @@ const ControlBar = forwardRef<HTMLDivElement, Props>(({
                     </div>
                 }
                 <div className={styles['buttons']}>
-                    {desktop && play}
+                    {(desktop || (landscape && centered && paused !== null)) && play}
                     {landscape && mute}
                     {!portrait && next}
                     {desktop && mute}

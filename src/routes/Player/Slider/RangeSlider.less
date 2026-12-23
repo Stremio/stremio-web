@@ -104,22 +104,21 @@
 
 .thin {
     .rail {
+        height: 2.5rem;
+        background-color: transparent;
+    }
+
+    .rail::after, .handle::before { display: none; }
+
+    .rail::before, .fill {
+        inset: calc(50% - 0.2rem) 0;
+        width: 100%;
         height: 0.4rem;
-        background-color: var(--overlay-strong);
+        border-radius: 0.4rem;
     }
 
-    .rail::before, .handle::before {
-        display: none;
-    }
-
-    .handle::after {
-        box-shadow: 0 0 0 1px var(--overlay-strong);
-    }
-
-    .fill, .track {
-        inset: 0;
-        border-radius: inherit;
-    }
+    .rail::before { background-color: var(--overlay-strong); }
+    .track { inset: 0; }
 
     .notch {
         position: absolute;
@@ -128,8 +127,12 @@
         height: 0.35rem;
         border-radius: 1px;
         background-color: var(--text-secondary);
-        transform: translate(-50%, -50%);
+        transform: translateX(-50%);
     }
+}
+
+:global(html[data-color-scheme="light"]) .thin .handle::after {
+    background-color: var(--accent-background-color);
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -9,13 +9,14 @@ const { default: useRouteFocused, useRouteActive } = require('stremio/common/use
 const { default: useDownloads } = require('stremio/common/useDownloads');
 const { useProfile, useFullscreen, useToast, useStreamingServer, withCoreSuspender, usePlatform } = require('stremio/common');
 const { useGoBack } = require('stremio-router');
-const { Button, ContextMenu } = require('stremio/components');
+const { ContextMenu } = require('stremio/components');
 const { default: PlayerNavBar } = require('stremio/components/FloatingNavBar/PlayerNavBar');
 const { default: Buffering } = require('./Buffering');
-const Error = require('./Error');
+const { default: Error } = require('./Error');
+const { default: CastOverlay } = require('./CastOverlay');
+const { default: PipOverlay } = require('./PipOverlay');
 const { default: ControlBar, NavActions } = require('./ControlBar');
 const { default: Tooltip } = require('./ControlBar/Tooltip');
-const { default: formatTime } = require('./ControlBar/SeekBar/formatTime');
 const { default: useControls } = require('./useControls');
 const { default: useShortcuts } = require('./useShortcuts');
 const { default: useTouchGestures } = require('./useTouchGestures');
@@ -23,12 +24,11 @@ const { default: OSD } = require('./OSD');
 const { default: Prompts } = require('./Prompts');
 const { default: Panel } = require('./Panel');
 const { default: usePanels } = require('./usePanels');
-const StatisticsMenu = require('./StatisticsMenu');
-const OptionsMenu = require('./OptionsMenu');
-const { default: CastDevicesMenu } = require('./CastDevicesMenu');
+const { default: More, Actions } = require('./More');
+const { default: Cast } = require('./Cast');
+const { default: Speed } = require('./Speed');
 const { default: Subtitles } = require('./Subtitles');
 const { default: Audio } = require('./Audio');
-const SpeedMenu = require('./SpeedMenu');
 const { default: SideDrawer } = require('./SideDrawer');
 const { default: usePlayer } = require('./usePlayer');
 const { default: usePlayerSettings } = require('./usePlayerSettings');
@@ -87,8 +87,7 @@ const Player = () => {
     const toast = useToast();
 
     const playerRef = React.useRef(null);
-    const bufferingRef = React.useRef();
-    const errorRef = React.useRef();
+    const centerRef = React.useRef(null);
 
     const [fullscreen, , , toggleFullscreen, , setVideoElement] = useFullscreen();
     React.useEffect(() => {
@@ -132,15 +131,8 @@ const Player = () => {
     const { seeking, seekingRef, cancelKeyboardSeek } = seek;
 
     const cast = useCast(player, video, streamingServer, panel?.id === 'cast');
-    const { casting, playbackDevices, castDevices, castDevicesLoading, playingOnExternalDevice, castToDevice, stopBeforeLocalPlay } = cast;
+    const { casting, playbackDevices, playingOnExternalDevice, stopBeforeLocalPlay } = cast;
     const downloads = useDownloads(true);
-    const { add: addDownload, canAdd: canAddDownload, itemsByVideoId, toggle: toggleDownload } = downloads;
-    const downloadItem = player.selected?.streamRequest?.path ? itemsByVideoId.get(player.selected.streamRequest.path.id) ?? null : null;
-    const onDownload = React.useCallback(() => {
-        if (player.selected?.streamRequest && player.selected?.metaRequest) {
-            addDownload(player.selected.stream, player.selected.streamRequest, player.selected.metaRequest);
-        }
-    }, [player.selected, addDownload]);
     const statisticsInterval = videoLoading ? 1000 : (panel?.id === 'more' ? 2000 : null);
     const statistics = useStatistics(player, streamingServer, error ? null : statisticsInterval);
     const statisticsMenuAvailable = statistics.available;
@@ -186,7 +178,7 @@ const Player = () => {
         settings,
         streamingServer,
         forceTranscoding,
-        casting,
+        casting: cast.browserCasting,
         playingOnExternalDevice,
         streamSubtitles,
         seeking,
@@ -194,11 +186,6 @@ const Player = () => {
         setError,
     });
     useDiscordActivity(player, video, streamingServer.selected?.transportUrl);
-
-    const onCastDeviceSelected = (deviceId) => {
-        castToDevice(deviceId);
-        closePanel();
-    };
 
     const hold = usePlaybackSpeedHold(shortcutsEnabled, video.state.stream, video.state.playbackSpeed, setPlaybackSpeed);
     const controls = useControls({
@@ -225,13 +212,15 @@ const Player = () => {
         streamStateChanged({ playbackSpeed: speed });
     }, [setPlaybackSpeed, streamStateChanged]);
 
-    const onVideoScaleChanged = React.useCallback(() => {
-        const currentScale = video.state.videoScale || 'contain';
-        const currentIndex = VIDEO_SCALES.indexOf(currentScale);
-        const nextScale = VIDEO_SCALES[(currentIndex + 1) % VIDEO_SCALES.length];
-        setVideoScale(nextScale);
-        streamStateChanged({ videoScale: nextScale });
-    }, [video.state.videoScale, setVideoScale, streamStateChanged]);
+    const onVideoScaleChanged = React.useCallback((scale) => {
+        setVideoScale(scale);
+        streamStateChanged({ videoScale: scale });
+    }, [setVideoScale, streamStateChanged]);
+
+    const cycleScale = () => {
+        const index = VIDEO_SCALES.indexOf(video.state.videoScale);
+        onVideoScaleChanged(VIDEO_SCALES[(index + 1) % VIDEO_SCALES.length]);
+    };
 
     const gestures = useTouchGestures({
         video, seek, hold, mobile: surfaceMode !== 'desktop', enabled: shortcutsEnabled, dismissedPointer,
@@ -242,7 +231,7 @@ const Player = () => {
         focused: routeFocused, enabled: shortcutsEnabled, hasSubtitles: allSubtitleTracks.length > 0,
         swatchOpen: styling.swatchOpen, closeSwatch: styling.closeSwatch,
         statisticsAvailable: statisticsMenuAvailable, wake: controls.wake, goBack, togglePlayback,
-        onNext: onNextVideoRequested, onSpeed: onPlaybackSpeedChanged, onScale: onVideoScaleChanged,
+        onNext: onNextVideoRequested, onSpeed: onPlaybackSpeedChanged, onScale: cycleScale,
     });
 
     React.useEffect(() => {
@@ -285,20 +274,15 @@ const Player = () => {
         [styles['menuing']]: contextMenuOpen,
         [styles['tapping']]: gestures.tap !== null,
     });
-    const options = (
-        <OptionsMenu
-            ownerWindow={pip.window ?? window}
-            stream={player.selected?.stream ?? null}
-            video={video}
-            playbackDevices={playbackDevices}
-            extraSubtitlesTracks={extraSubtitleTracks}
-            selectedExtraSubtitlesTrackId={video.state.selectedExtraSubtitlesTrackId}
-            downloadItem={downloadItem}
-            onDownload={canAddDownload && player.selected?.streamRequest && player.selected?.metaRequest ? onDownload : null}
-            onToggleDownload={toggleDownload}
-        />
-    );
-    const closeFromButton = (event) => closePanel(event?.detail === 0);
+    const actions = { selected: player.selected, video, server: streamingServer, playbackDevices, extraSubtitleTracks, downloads };
+    const mobilePip = surfaceMode !== 'desktop' && pip.supported ? {
+        active: pip.active,
+        toggle: () => {
+            closePanel();
+            pip.toggle();
+        },
+    } : undefined;
+
     const renderPanel = () => {
         switch (panel?.id) {
             case 'subtitles':
@@ -327,31 +311,16 @@ const Player = () => {
                     />
                 );
             case 'speed':
-                return <SpeedMenu playbackSpeed={video.state.playbackSpeed} onPlaybackSpeedChanged={onPlaybackSpeedChanged} />;
+                return <Speed speed={video.state.playbackSpeed} onChange={onPlaybackSpeedChanged} />;
             case 'cast':
-                return <CastDevicesMenu devices={castDevices} loading={castDevicesLoading} onDeviceSelected={onCastDeviceSelected} />;
+                return <Cast cast={cast} onClose={closePanel} />;
             case 'drawer':
-                if (panel.tab === 'chapters') {
-                    return video.state.chapters.map(({ time, title }, index) => (
-                        <Button key={time} className={styles['chapter']} role={'button'} onClick={() => {
-                            seek.commitSeek(time);
-                            closePanel();
-                        }}>
-                            {formatTime(time)} {title ?? t('PLAYER_CHAPTER').replace('%s', String(index + 1))}
-                        </Button>
-                    ));
-                }
-                return (
-                    <SideDrawer
-                        metaItem={metaItemContent}
-                        seriesInfo={player.seriesInfo}
-                        isEpg={isEpg}
-                        closeSideDrawer={surfaceMode === 'side' ? undefined : closeFromButton}
-                        selected={player.selected?.streamRequest?.path?.id}
-                    />
-                );
+                return <SideDrawer tab={panel.tab} panels={panels} player={player} video={video} onSeek={seek.commitSeek} />;
             case 'more':
-                return panel.statsExpanded ? <StatisticsMenu {...statistics} /> : options;
+                return (
+                    <More {...actions} pip={mobilePip} statistics={statistics} statsExpanded={panel.statsExpanded}
+                        onToggleStats={() => openPanel({ id: 'more', statsExpanded: !panel.statsExpanded })} onScale={onVideoScaleChanged} />
+                );
             default:
                 return null;
         }
@@ -360,11 +329,23 @@ const Player = () => {
         subtitles: t('SUBTITLES'),
         speed: t('PLAYBACK_SPEED'),
         audio: t('AUDIO'),
-        cast: t('MOBILE_CAST_TO'),
+        cast: t('CAST'),
         drawer: panel?.tab === 'chapters' ? t('PLAYER_CHAPTERS') : metaItemContent?.name,
-        more: panel?.statsExpanded ? t('PLAYER_STATISTICS') : t('MORE'),
+        more: t('MORE'),
     };
     const variants = { subtitles: 'wide', drawer: 'drawer' };
+
+    let center = null;
+    if (pip.window) {
+        center = <PipOverlay onExit={pip.toggle} />;
+    } else if (error) {
+        center = <Error error={error} stream={video.state.stream} serverUnavailable={isTorrent && streamingServerOffline} />;
+    } else if (cast.deviceName !== null) {
+        center = <CastOverlay deviceName={cast.deviceName} onDisconnect={cast.disconnect} />;
+    } else if (videoLoading) {
+        center = <Buffering logo={metaItemContent?.logo} progress={statistics.progress}
+            statistics={loadingStatisticsEnabled && statisticsMenuAvailable ? statistics : null} />;
+    }
 
     return (
         <div ref={playerRef} className={playerClassName}>
@@ -373,48 +354,20 @@ const Player = () => {
                 className={classnames(styles['layer'], styles['video-layer'], { [styles['raised']]: raised, [styles['shifted']]: shifted })}
                 {...gestures.stage}
             />
-            {
-                !video.state.loaded ?
-                    <div className={classnames(styles['layer'], styles['background-layer'])}>
-                        <img className={styles['image']} src={metaItemContent?.background} />
-                    </div>
-                    :
-                    null
+            {!video.state.loaded && metaItemContent?.background && !pip.window &&
+                <img className={classnames(styles['layer'], styles['background'])} src={metaItemContent.background} alt={''} />
             }
-            {
-                videoLoading && !error ?
-                    <Buffering
-                        ref={bufferingRef}
-                        className={classnames(styles['layer'], styles['buffering-layer'])}
-                        logo={metaItemContent?.logo}
-                        progress={statistics.progress}
-                        statistics={loadingStatisticsEnabled && statisticsMenuAvailable && statistics.infoHash !== null ? statistics : null}
-                    />
-                    :
-                    null
-            }
-            {
-                error !== null ?
-                    <Error
-                        ref={errorRef}
-                        className={classnames(styles['layer'], styles['error-layer'])}
-                        stream={video.state.stream}
-                        {...error}
-                        message={isTorrent && streamingServerOffline
-                            ? t('SETTINGS_SERVER_UNAVAILABLE')
-                            : t('PLAYER_VIDEO_ERROR_' + error.code, { defaultValue: error.message })}
-                    />
-                    :
-                    null
+            {center &&
+                <div ref={centerRef} className={classnames(styles['center'], { [styles['opaque']]: error || cast.browserCasting })}>
+                    {center}
+                </div>
             }
             <div className={styles['scrim']} />
-            <ContextMenu
-                on={pip.window === null ? [containerRef, bufferingRef, errorRef] : [bufferingRef, errorRef]}
-                onOpenChange={setContextMenuOpen}
-                autoClose
-            >
-                {options}
-            </ContextMenu>
+            {surfaceMode === 'desktop' && !pip.window && !casting &&
+                <ContextMenu on={[containerRef, centerRef]} onOpenChange={setContextMenuOpen} autoClose>
+                    <Actions {...actions} contextMenu />
+                </ContextMenu>
+            }
             <PlayerNavBar
                 className={styles['nav-bar-layer']}
                 title={metaItemContent?.name || player.title || ''}
@@ -448,6 +401,7 @@ const Player = () => {
                 cast={cast}
                 pip={pip}
                 menusHidden={pip.window !== null}
+                centered={center !== null}
                 subtitlesLoading={subtitlesLoading}
                 onPlay={onPlayRequested}
                 onPause={onPauseRequested}
@@ -457,7 +411,7 @@ const Player = () => {
             />
             <OSD state={video.state} boost={platform.shell.active} tap={gestures.tap} onTapEnd={gestures.clearTap} hidden={contextMenuOpen || panel?.id === 'subtitles' || panel?.id === 'speed'} />
             <Prompts player={player} settings={settings} video={video} surfaceMode={surfaceMode}
-                hidden={menusOpen || pip.window !== null} onNext={onNextVideoRequested} onSeek={seek.commitSeek} />
+                hidden={menusOpen || center !== null} onNext={onNextVideoRequested} onSeek={seek.commitSeek} />
             <Panel
                 open={panel !== null}
                 surfaceMode={surfaceMode}

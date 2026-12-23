@@ -12,11 +12,17 @@ import type { VideoController } from './useVideo';
 declare const cast: {
     framework: {
         CastState: { CONNECTED: string },
-        CastContextEventType: { CAST_STATE_CHANGED: string },
+        CastContextEventType: { CAST_STATE_CHANGED: string, SESSION_STATE_CHANGED: string },
     },
 };
 
 const CAST_DEVICES_REFRESH_INTERVAL = 5000;
+
+const getBrowserDevice = ({ active, transport }: ReturnType<typeof useServices>['chromecast']): string | null => {
+    if (!active || transport.getCastState() !== cast.framework.CastState.CONNECTED) return null;
+    const device = transport.getCastDevice();
+    return device ? device.friendlyName || 'Chromecast' : null;
+};
 
 const useCast = (player: Player, video: VideoController, server: StreamingServer, menuOpen: boolean) => {
     const core = useCore();
@@ -26,16 +32,24 @@ const useCast = (player: Player, video: VideoController, server: StreamingServer
     const { setPaused } = video;
     const playingOnExternalDevice = useRef(false);
     const { streamingUrl } = usePlayOnDevice(player.selected?.stream ?? null);
-    const { castToDevice, stopBeforeLocalPlay, isCasting } = useCastDevice(streamingUrl, server.casting, video, playingOnExternalDevice);
+    const { castToDevice, stopBeforeLocalPlay, stop, isCasting } = useCastDevice(streamingUrl, server.casting, video, playingOnExternalDevice);
     const [searching, setSearching] = useState(false);
     const [browserAvailable, setBrowserAvailable] = useState<boolean>(chromecast.active);
-    const [casting, setCasting] = useState<boolean>(() => chromecast.active && chromecast.transport.getCastState() === cast.framework.CastState.CONNECTED);
+    const [browserDevice, setBrowserDevice] = useState(() => getBrowserDevice(chromecast));
 
     const devices = server.playbackDevices;
     const playbackDevices = useMemo(() => devices?.type === 'Ready' ? devices.content : [], [devices]);
     const castDevices = useMemo(() => playbackDevices
         .filter(({ type }) => type === 'chromecast' || type === 'tv')
         .sort((a, b) => a.type === b.type ? 0 : a.type === 'chromecast' ? -1 : 1), [playbackDevices]);
+
+    const activeDeviceId = shell.active && server.casting?.status.type === 'Playing' ? server.casting.device : null;
+    const shellDevice = castDevices.find(({ id }) => id === activeDeviceId);
+    const deviceName = shellDevice?.name ?? activeDeviceId ?? browserDevice;
+    const disconnect = () => {
+        if (activeDeviceId !== null) stop();
+        else if (browserDevice && chromecast.active) chromecast.transport.endCurrentSession(true);
+    };
 
     useEffect(() => {
         if (!menuOpen || !shell.active || !active) return;
@@ -63,15 +77,19 @@ const useCast = (player: Player, video: VideoController, server: StreamingServer
 
     useEffect(() => {
         if (!browserAvailable || !chromecast.active) {
-            setCasting(false);
+            setBrowserDevice(null);
             return;
         }
         const { transport } = chromecast;
-        const event = cast.framework.CastContextEventType.CAST_STATE_CHANGED;
-        const update = () => setCasting(transport.getCastState() === cast.framework.CastState.CONNECTED);
-        transport.on(event, update);
+        const { CAST_STATE_CHANGED, SESSION_STATE_CHANGED } = cast.framework.CastContextEventType;
+        const update = () => setBrowserDevice(getBrowserDevice(chromecast));
+        transport.on(CAST_STATE_CHANGED, update);
+        transport.on(SESSION_STATE_CHANGED, update);
         update();
-        return () => transport.off(event, update);
+        return () => {
+            transport.off(CAST_STATE_CHANGED, update);
+            transport.off(SESSION_STATE_CHANGED, update);
+        };
     }, [browserAvailable, chromecast]);
 
     const requestCastSession = useCallback(() => {
@@ -94,7 +112,11 @@ const useCast = (player: Player, video: VideoController, server: StreamingServer
     }, [video.state.stream, isCasting]);
 
     return {
-        casting,
+        casting: deviceName !== null,
+        browserCasting: browserDevice !== null,
+        deviceName,
+        activeDeviceId,
+        disconnect,
         castDevices,
         castDevicesLoading: shell.active && (searching || devices?.type === 'Loading'),
         shellCastSupported: shell.active && streamingUrl !== null,

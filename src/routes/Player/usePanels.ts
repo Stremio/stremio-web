@@ -20,7 +20,8 @@ type Options = {
 
 const getDrawerTab = (player: Player): DrawerTab => {
     if (player.live) return 'schedule';
-    return player.seriesInfo ? 'episodes' : 'info';
+    const hasVideos = player.metaItem?.type === 'Ready' && player.metaItem.content.videos.length > 0;
+    return player.seriesInfo || hasVideos ? 'episodes' : 'info';
 };
 
 export const validatePanel = (panel: Panel, player: Player, state: VideoState, hasPremium: boolean): Panel => {
@@ -42,7 +43,9 @@ export const validatePanel = (panel: Panel, player: Player, state: VideoState, h
             return panel.tab === 'info' || panel.tab === tab ? panel : { id: 'drawer', tab };
         }
         case 'more':
-            if (panel.statsExpanded && (player.stream?.type !== 'Ready' || !player.stream.content.infoHash)) return null;
+            if (panel.statsExpanded && (player.stream?.type !== 'Ready' || !player.stream.content.infoHash)) {
+                return { id: 'more', statsExpanded: false };
+            }
             return panel;
         default:
             return null;
@@ -92,18 +95,18 @@ const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options)
     const openPanel = useCallback((next: NonNullable<Panel>, button?: HTMLElement) => {
         restoreFocus.current = false;
         const root = pipWindow?.document.body ?? playerRef.current;
-        if (root && !panelRef.current?.contains(button ?? null)) {
-            const id = next.id === 'more' && next.statsExpanded ? 'statistics' : next.id;
-            const target = root.querySelector<HTMLElement>(`[data-panel-trigger="${id}"]`);
+        if (root && (button || next.id !== effectivePanel?.id) && !panelRef.current?.contains(button ?? null)) {
+            const target = root.querySelector<HTMLElement>(`[data-panel-trigger="${next.id}"]`);
             trigger.current = button ?? target ?? root.querySelector<HTMLElement>('[data-panel-trigger="more"]');
         }
         setPanel(next);
-    }, [pipWindow, playerRef]);
+    }, [effectivePanel?.id, pipWindow, playerRef]);
 
     const togglePanel = useCallback((next: NonNullable<Panel>, button?: HTMLElement) => {
-        if (next.id === effectivePanel?.id &&
-            !(next.id === 'drawer' && effectivePanel.id === 'drawer' && next.tab !== effectivePanel.tab) &&
-            !(next.id === 'more' && effectivePanel.id === 'more' && next.statsExpanded !== effectivePanel.statsExpanded)) {
+        const switchDrawer = next.id === 'drawer' && effectivePanel?.id === 'drawer' &&
+            (next.tab === 'chapters') !== (effectivePanel.tab === 'chapters');
+        const expandStats = next.id === 'more' && effectivePanel?.id === 'more' && next.statsExpanded && !effectivePanel.statsExpanded;
+        if (next.id === effectivePanel?.id && !switchDrawer && !expandStats) {
             closePanel(!button);
         } else {
             openPanel(next, button);
