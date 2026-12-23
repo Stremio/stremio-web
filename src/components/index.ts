@@ -21,7 +21,6 @@ import MetaItem from './MetaItem';
 import MetaPreview from './MetaPreview';
 import MetaRow from './MetaRow';
 import ModalDialog from './ModalDialog';
-import Multiselect from './Multiselect';
 import MultiselectMenu from './MultiselectMenu';
 import { HorizontalNavBar, VerticalNavBar } from './NavBar';
 import NumberInput from './NumberInput';
@@ -68,7 +67,6 @@ export {
     MetaPreview,
     MetaRow,
     ModalDialog,
-    Multiselect,
     MultiselectMenu,
     HorizontalNavBar,
     VerticalNavBar,

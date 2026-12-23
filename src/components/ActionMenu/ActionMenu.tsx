@@ -1,14 +1,13 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import classNames from 'classnames';
-import { getInterfaceRect, getInterfaceScale } from 'stremio/common/interfaceScale';
+import { useRouteActive } from 'stremio/common/useRouteFocused';
+import Button from 'stremio/components/Button';
 import ConfirmButton from 'stremio/components/ConfirmButton';
+import Popup from 'stremio/components/Popup';
 import styles from './ActionMenu.less';
-
-const VIEWPORT_PADDING = 8;
-const HIDDEN_MENU_STYLE: React.CSSProperties = { visibility: 'hidden' };
 
 type Option = {
     label: string,
@@ -31,94 +30,65 @@ type Props = {
     className?: string,
     title?: string,
     tabIndex?: number,
+    open: boolean,
     options: Option[],
     children: React.ReactNode,
-    onOpen?: () => void,
-    onClose?: () => void,
+    onOpen: () => void,
+    onClose: () => void,
     onSelect: (event: ActionMenuSelectEvent) => void,
 };
 
-type Position = {
-    top: number,
-    left: number,
-};
+const ActionMenu = ({ className, title, tabIndex = 0, open, options, children, onOpen, onClose, onSelect }: Props) => {
+    const routeActive = useRouteActive();
+    const wasOpenRef = useRef(false);
+    const openedWithPointerRef = useRef(false);
+    const pointerDownRef = useRef(false);
+    const [focusRingHidden, setFocusRingHidden] = useState(false);
 
-const ActionMenu = ({ className, title, tabIndex, options, children, onOpen, onClose, onSelect }: Props) => {
-    const triggerRef = useRef<HTMLButtonElement>(null);
-    const menuRef = useRef<HTMLDivElement>(null);
-    const [open, setOpen] = useState(false);
-    const [position, setPosition] = useState<Position | null>(null);
+    if (open && !wasOpenRef.current) {
+        openedWithPointerRef.current = document.activeElement === null || document.activeElement === document.body;
+    }
 
-    const openMenu = useCallback(() => {
-        setOpen(true);
-        onOpen?.();
-    }, [onOpen]);
-
-    const closeMenu = useCallback(() => {
-        setOpen(false);
-        setPosition(null);
-        onClose?.();
-    }, [onClose]);
-
-    const closeMenuAndRestoreFocus = useCallback(() => {
-        closeMenu();
-        triggerRef.current?.focus();
-    }, [closeMenu]);
+    const pointerOpen = open && !wasOpenRef.current ? openedWithPointerRef.current : focusRingHidden;
 
     useLayoutEffect(() => {
-        if (!open || !triggerRef.current || !menuRef.current) return;
-
-        const triggerRect = getInterfaceRect(triggerRef.current);
-        const menuRect = getInterfaceRect(menuRef.current);
-        const viewportWidth = window.innerWidth / getInterfaceScale();
-        const viewportHeight = window.innerHeight / getInterfaceScale();
-        const maxTop = viewportHeight - menuRect.height - VIEWPORT_PADDING;
-        const maxLeft = viewportWidth - menuRect.width - VIEWPORT_PADDING;
-        const preferredTop = triggerRect.bottom + menuRect.height <= viewportHeight - VIEWPORT_PADDING
-            ? triggerRect.bottom
-            : triggerRect.top - menuRect.height;
-        const preferredLeft = triggerRect.left + menuRect.width <= viewportWidth - VIEWPORT_PADDING
-            ? triggerRect.left
-            : triggerRect.right - menuRect.width;
-
-        setPosition({
-            top: Math.max(VIEWPORT_PADDING, Math.min(preferredTop, maxTop)),
-            left: Math.max(VIEWPORT_PADDING, Math.min(preferredLeft, maxLeft))
-        });
+        if (open && !wasOpenRef.current) {
+            setFocusRingHidden(openedWithPointerRef.current);
+        } else if (!open && wasOpenRef.current) {
+            setFocusRingHidden(false);
+            pointerDownRef.current = false;
+        }
+        wasOpenRef.current = open;
     }, [open]);
 
-    useLayoutEffect(() => {
-        if (position) {
-            menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
-        }
-    }, [position]);
+    useEffect(() => {
+        if (!routeActive && open) onClose();
+    }, [routeActive, open, onClose]);
 
-    const layerOnClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
-        if (event.target === event.currentTarget) {
-            closeMenuAndRestoreFocus();
-        }
-    }, [closeMenuAndRestoreFocus]);
+    const menuOnPointerDown = useCallback(() => {
+        pointerDownRef.current = true;
+        requestAnimationFrame(() => {
+            pointerDownRef.current = false;
+        });
+    }, []);
 
-    const layerOnMouseDown = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
-        if (event.button === 2 && event.target === event.currentTarget) {
-            closeMenu();
+    const menuOnFocus = useCallback((event: React.FocusEvent<HTMLDivElement>) => {
+        const fromPointer = pointerDownRef.current;
+        pointerDownRef.current = false;
+        if (!fromPointer && event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
+            setFocusRingHidden(false);
         }
-    }, [closeMenu]);
+    }, []);
 
     const menuOnKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === 'Escape') {
-            event.preventDefault();
-            closeMenuAndRestoreFocus();
-            return;
-        }
-
         if (event.key === 'Tab') {
-            closeMenuAndRestoreFocus();
+            event.preventDefault();
+            onClose();
             return;
         }
 
-        const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
-        const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+        const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+        const currentIndex = items.indexOf(document.activeElement as HTMLElement);
         const nextIndex = event.key === 'ArrowDown'
             ? (currentIndex + 1) % items.length
             : event.key === 'ArrowUp'
@@ -131,76 +101,87 @@ const ActionMenu = ({ className, title, tabIndex, options, children, onOpen, onC
 
         if (nextIndex !== null && items.length > 0) {
             event.preventDefault();
+            setFocusRingHidden(false);
             items[nextIndex].focus();
         }
-    }, [closeMenuAndRestoreFocus]);
+    }, [onClose]);
 
     const optionOnClick = useCallback((event: React.MouseEvent<HTMLElement>) => {
         const value = event.currentTarget.dataset.value;
         if (typeof value !== 'string') return;
 
-        closeMenuAndRestoreFocus();
-        onSelect({
-            type: 'select',
-            value,
-            reactEvent: event,
-            nativeEvent: event.nativeEvent
+        flushSync(onClose);
+        Promise.resolve().then(() => {
+            onSelect({
+                type: 'select',
+                value,
+                reactEvent: event,
+                nativeEvent: event.nativeEvent,
+            });
         });
-    }, [closeMenuAndRestoreFocus, onSelect]);
+    }, [onClose, onSelect]);
 
-    const portalContainer = triggerRef.current?.closest('.route-container') ?? document.body;
+    const renderLabel = useCallback(({ ref }: { ref: React.Ref<HTMLDivElement> }) => (
+        <Button
+            ref={ref}
+            role={'button'}
+            className={classNames(styles['trigger'], className, { 'active': open })}
+            title={title}
+            aria-label={title}
+            aria-haspopup={'menu'}
+            aria-expanded={open}
+            tabIndex={tabIndex}
+            activateOnSpace={true}
+            onClick={onOpen}
+        >
+            {children}
+        </Button>
+    ), [className, open, title, tabIndex, onOpen, children]);
+
+    const renderMenu = useCallback(() => (
+        <div
+            className={classNames(styles['menu'], { [styles['pointer-open']]: pointerOpen })}
+            role={'menu'}
+            aria-label={title}
+            onPointerDown={menuOnPointerDown}
+            onFocus={menuOnFocus}
+            onKeyDown={menuOnKeyDown}
+        >
+            {options.map((option) => {
+                const optionProps = {
+                    className: styles['option-container'],
+                    title: option.title ?? option.label,
+                    'data-value': option.value,
+                    role: 'menuitem' as const,
+                    activateOnSpace: true,
+                    children: <span className={styles['label']}>{option.label}</span>,
+                };
+
+                return option.confirm !== undefined ?
+                    <ConfirmButton
+                        key={option.value}
+                        {...optionProps}
+                        title={undefined}
+                        confirm={option.confirm.label}
+                        question={option.confirm.question}
+                        onConfirm={optionOnClick}
+                    />
+                    :
+                    <Button key={option.value} {...optionProps} onClick={optionOnClick} />;
+            })}
+        </div>
+    ), [pointerOpen, title, menuOnPointerDown, menuOnFocus, menuOnKeyDown, options, optionOnClick]);
 
     return (
-        <React.Fragment>
-            <button
-                ref={triggerRef}
-                type={'button'}
-                className={classNames(styles['trigger'], className, { 'active': open })}
-                title={title}
-                aria-label={title}
-                aria-haspopup={'menu'}
-                aria-expanded={open}
-                tabIndex={tabIndex}
-                onClick={openMenu}
-            >
-                {children}
-            </button>
-            {
-                open ?
-                    createPortal(
-                        <div className={styles['layer']} onClick={layerOnClick} onMouseDown={layerOnMouseDown}>
-                            <div
-                                ref={menuRef}
-                                className={styles['menu-container']}
-                                style={position ?? HIDDEN_MENU_STYLE}
-                                role={'menu'}
-                                aria-label={title}
-                                onKeyDown={menuOnKeyDown}
-                            >
-                                {options.map((option) => {
-                                    const props = {
-                                        type: 'button',
-                                        className: styles['option-container'],
-                                        title: option.title ?? option.label,
-                                        'data-value': option.value,
-                                        role: 'menuitem',
-                                        tabIndex: -1,
-                                        children: <span className={styles['label']}>{option.label}</span>,
-                                    } as const;
-
-                                    return option.confirm !== undefined ?
-                                        <ConfirmButton key={option.value} {...props} title={undefined} component={'button'} confirm={option.confirm.label} question={option.confirm.question} onConfirm={optionOnClick} />
-                                        :
-                                        <button key={option.value} {...props} onClick={optionOnClick} />;
-                                })}
-                            </div>
-                        </div>,
-                        portalContainer
-                    )
-                    :
-                    null
-            }
-        </React.Fragment>
+        <Popup
+            open={open}
+            portal={true}
+            autoFocus={true}
+            closeOnRightClick={true}
+            onCloseRequest={onClose}
+            renderLabel={renderLabel}
+            renderMenu={renderMenu}
+        />
     );
 };
 

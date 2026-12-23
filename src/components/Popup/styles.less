@@ -1,5 +1,7 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
+@import (reference) '~stremio/common/screen-sizes.less';
+
 .label-container {
     // IOS specific 
     // prevents showing the default context-menu when long pressing an anchor in safari.
@@ -59,8 +61,18 @@
 .portal-layer {
     position: fixed;
     inset: 0;
-    z-index: 2;
+    z-index: 15;
     padding: max(0.5rem, var(--safe-area-inset-top)) max(0.5rem, var(--safe-area-inset-right)) max(0.5rem, var(--safe-area-inset-bottom)) max(0.5rem, var(--safe-area-inset-left));
+}
+
+@media only screen and (max-width: @minimum) {
+    :global(.route-container) > .portal-layer {
+        padding-bottom: calc(var(--vertical-nav-bar-size) + var(--safe-area-inset-bottom));
+    }
+
+    :global(html[data-nav-style="minimalistic"]) :global(.route-container) > .portal-layer {
+        padding-bottom: calc(5.25rem + var(--safe-area-inset-bottom));
+    }
 }
 
 .portal-menu {
