@@ -26,8 +26,7 @@
     flex: none;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 1.75rem 1rem 0.75rem 1.5rem;
+    padding: 1.75rem 1.5rem 0.75rem;
 
     h2 {
         font-size: 1.25rem;
@@ -41,24 +40,20 @@
     height: 1.25rem;
 }
 
-.close, .copy {
+.copy {
     flex: none;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 50%;
+    border-radius: var(--border-radius);
     color: var(--foreground-color-secondary);
 
     &:hover {
         color: var(--foreground-color-primary);
         background-color: @overlay-hover;
     }
-}
-
-.close {
-    margin-block: -0.5rem;
 }
 
 .picker {

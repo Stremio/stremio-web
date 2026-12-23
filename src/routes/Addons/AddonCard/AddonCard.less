@@ -31,6 +31,11 @@
         max-width: 22rem;
         overflow: visible;
         border-radius: inherit;
+        transition: none;
+
+        &:active:not(:global(.active)) {
+            scale: none;
+        }
 
         &::after {
             content: '';
@@ -131,6 +136,7 @@
 
     .acts {
         position: relative;
+        z-index: 1;
         grid-area: acts;
         align-self: center;
         display: flex;
@@ -161,7 +167,6 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 2.75rem;
         transition: background-color 0.15s @ease, color 0.15s @ease;
 
         &:hover, &:global(.active) {
@@ -173,6 +178,7 @@
     .icon-button {
         width: 2.75rem;
         height: 2.75rem;
+        border-radius: var(--border-radius);
         color: var(--foreground-color-secondary);
 
         &:focus-visible {
@@ -195,6 +201,7 @@
         gap: 0.5rem;
         padding: 0 1.25rem;
         margin-right: 0.25rem;
+        border-radius: 2.75rem;
         background-color: var(--surface-background-color);
         font-size: 0.9375rem;
         font-weight: 600;
@@ -308,7 +315,16 @@
 }
 
 @media only screen and (max-width: @minimum) and (orientation: portrait) {
-    .card .desc {
-        min-height: 0;
+    .card {
+        .face {
+            position: absolute;
+            inset: 0;
+            width: auto;
+            max-width: none;
+        }
+
+        .desc {
+            min-height: 0;
+        }
     }
 }

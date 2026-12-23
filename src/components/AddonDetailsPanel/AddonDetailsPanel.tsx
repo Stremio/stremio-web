@@ -2,14 +2,12 @@
 
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Icon from '@stremio/stremio-icons/react';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import useRouteFocused, { useRouteActive } from 'stremio/common/useRouteFocused';
 import screenSizes from 'stremio/common/screen-sizes.less';
 import { useGamepad } from 'stremio/services/GamepadContext';
 import SidePanel from 'stremio/components/SidePanel';
 import BottomSheet from 'stremio/components/BottomSheet';
-import Button from 'stremio/components/Button';
 import AddAddonForm from './AddAddonForm';
 import AddonDetailsContent from './AddonDetailsContent';
 import AddonDetailsView, { type ViewProps, Loading } from './AddonDetailsView';
@@ -137,9 +135,6 @@ const AddonDetailsPanel = ({
                 <div ref={setSheet} className={styles['sheet']} {...(!open && { inert: '' })}>
                     <div className={styles['heading']}>
                         <h2>{title}</h2>
-                        <Button className={styles['close']} role={'button'} aria-label={t('BUTTON_CLOSE')} activateOnSpace onClick={onCloseRequest}>
-                            <Icon className={styles['icon']} name={'close'} />
-                        </Button>
                     </div>
                     {renderContent()}
                 </div>

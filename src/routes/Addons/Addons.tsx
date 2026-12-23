@@ -61,7 +61,7 @@ const Addons = () => {
     const searchUrl = parseAddonUrl(search);
     const query = search.trim().toLowerCase();
     const isLocked = Boolean(profile.addonsLocked || currentProfile?.canManageAddons === false);
-    const installedMap = useMemo(() => new Map(profile.addons.map((addon) => [addon.transportUrl, addon])), [profile.addons]);
+    const installedMap = useMemo(() => new Map(profile.addons.map((addon) => [normalizeAddonUrl(addon.transportUrl), addon])), [profile.addons]);
     const { addons, loading, error } = getCatalog(params, installed, remote);
     const visible = useMemo(() => addons.filter((addon) => matchesSearch(addon, query)), [addons, query]);
 
@@ -176,7 +176,7 @@ const Addons = () => {
                     <AddonCard
                         key={addon.transportUrl}
                         addon={addon}
-                        localAddon={installedMap.get(addon.transportUrl) ?? null}
+                        localAddon={installedMap.get(normalizeAddonUrl(addon.transportUrl)) ?? null}
                         installedTab={!transportUrl}
                         officialTab={catalogId === 'official'}
                         isLocked={isLocked}
