@@ -3,7 +3,8 @@
 import React, { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, TextInput } from 'stremio/components';
-import useAddonDetails from 'stremio/components/AddonDetailsModal/useAddonDetails';
+import useAddonDetails from 'stremio/components/AddonDetailsPanel/useAddonDetails';
+import { normalizeAddonUrl } from 'stremio/components/AddonDetailsPanel/addonUrl';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
 import styles from './Add.less';
@@ -26,17 +27,16 @@ const AddAddonItem = ({ onCancel, onAddUrl }: Props) => {
     }, []);
 
     const onSubmit = useCallback(() => {
-        if (inputValue.trim()) {
-            setTransportUrl(inputValue.trim());
-        }
+        setTransportUrl(normalizeAddonUrl(inputValue));
     }, [inputValue]);
 
     useEffect(() => {
-        if (transportUrl && addonDetails.remoteAddon?.content?.type === 'Ready') {
-            const addon = addonDetails.remoteAddon.content.content as Addon;
-            onAddUrl(addon);
+        const { remoteAddon } = addonDetails;
+        if (transportUrl && remoteAddon?.content.type === 'Ready' &&
+            normalizeAddonUrl(remoteAddon.content.content.transportUrl) === normalizeAddonUrl(transportUrl)) {
+            onAddUrl(remoteAddon.content.content);
         }
-    }, [transportUrl, addonDetails.remoteAddon, onAddUrl]);
+    }, [transportUrl, addonDetails, onAddUrl]);
 
     return (
         <div className={classNames(styles['add-item'], styles['item'])}>

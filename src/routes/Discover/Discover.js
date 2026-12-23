@@ -13,7 +13,7 @@ const screenSizes = require('stremio/common/screen-sizes.less');
 const { default: getMetaDetailsHref } = require('stremio/common/getMetaDetailsHref');
 const { useRouteActive } = require('stremio/common/useRouteFocused');
 const { useNavigateWithOrigin } = require('stremio-router');
-const { AddonDetailsModal, Button, DelayedRenderer, Image, MainNavBars, MetaItem, MetaPreview, ModalDialog, MultiselectMenu } = require('stremio/components');
+const { AddonDetailsPanel, Button, DelayedRenderer, Image, MainNavBars, MetaItem, MetaPreview, ModalDialog, MultiselectMenu } = require('stremio/components');
 const { default: MetaPreviewSheet } = require('stremio/components/MetaPreviewSheet');
 const useDiscover = require('./useDiscover');
 const useSelectableInputs = require('./useSelectableInputs');
@@ -55,6 +55,7 @@ const Discover = () => {
     const selectedTypeOption = selectInputs[0].options.find(({ value }) => value === selectInputs[0].value);
     const selectedCatalogOption = selectInputs[1].options.find(({ value }) => value === selectInputs[1].value);
     const activeFilterCount = selectInputs.filter(({ active }) => active).length;
+    const addonOpenerRef = React.useRef(null);
     const [addonModalOpen, openAddonModal, closeAddonModal] = useBinaryState(false);
     const [mobilePreviewOpen, openMobilePreview, closeMobilePreview] = useBinaryState(false);
     const [selectedMetaItemIndex, setSelectedMetaItemIndex] = React.useState(0);
@@ -337,10 +338,11 @@ const Discover = () => {
 
     React.useEffect(() => {
         if (!routeActive) {
+            closeAddonModal();
             closeFilters();
             closeMobilePreview();
         }
-    }, [routeActive, closeFilters, closeMobilePreview]);
+    }, [routeActive, closeAddonModal, closeFilters, closeMobilePreview]);
     const pendingHrefRef = React.useRef(null);
     const onMobileShowClick = React.useCallback((event) => {
         event.preventDefault();
@@ -431,7 +433,7 @@ const Discover = () => {
                         discover.catalog !== null && !discover.catalog.installed ?
                             <div className={styles['missing-addon-warning-container']}>
                                 <div className={styles['warning-label']}>{t('ERR_ADDON_NOT_INSTALLED')}</div>
-                                <Button className={styles['install-button']} title={t('INSTALL_ADDON')} onClick={openAddonModal}>
+                                <Button className={styles['install-button']} title={t('INSTALL_ADDON')} ref={addonOpenerRef} onClick={openAddonModal}>
                                     <div className={styles['label']}>{t('ADDON_INSTALL')}</div>
                                 </Button>
                             </div>
@@ -483,12 +485,12 @@ const Discover = () => {
                     :
                     null
             }
-            {
-                addonModalOpen && discover.selected !== null ?
-                    <AddonDetailsModal transportUrl={discover.selected.request.base} onCloseRequest={closeAddonModal} />
-                    :
-                    null
-            }
+            <AddonDetailsPanel
+                open={routeActive && addonModalOpen && discover.selected !== null}
+                openerRef={addonOpenerRef}
+                transportUrl={discover.selected?.request.base ?? null}
+                onCloseRequest={closeAddonModal}
+            />
         </MainNavBars>
     );
 };

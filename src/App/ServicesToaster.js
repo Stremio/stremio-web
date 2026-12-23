@@ -24,6 +24,15 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
     React.useEffect(() => {
         const onCoreEvent = (name, data) => {
             switch (name) {
+                case 'AddonInstalled': {
+                    if (data?.transport_url?.startsWith('https://www.strem.io/trakt/addon')) break;
+                    toast.show({
+                        type: 'success',
+                        title: t('ADDON_INSTALLED_MSG'),
+                        timeout: 4000
+                    });
+                    break;
+                }
                 case 'AddonUpgraded': {
                     toast.show({
                         type: 'success',

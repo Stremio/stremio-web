@@ -8,9 +8,9 @@ const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useCore } = require('stremio/core');
 const { usePlatform, useBinaryState, withCoreSuspender } = require('stremio/common');
-const { AddonDetailsModal, Button, Image, MainNavBars, ModalDialog, SearchBar, SharePrompt, TextInput, MultiselectMenu } = require('stremio/components');
+const { AddonDetailsPanel, Button, Image, MainNavBars, ModalDialog, SearchBar, SharePrompt, TextInput, MultiselectMenu } = require('stremio/components');
 const useToast = require('stremio/common/Toast/useToast');
-const receivesWatchActivity = require('stremio/components/AddonDetailsModal/receivesWatchActivity');
+const { default: receivesWatchActivity } = require('stremio/components/AddonDetailsPanel/receivesWatchActivity');
 const Addon = require('./Addon');
 const { useProfiles } = require('stremio/common/useProfiles');
 const useInstalledAddons = require('./useInstalledAddons');
@@ -40,6 +40,7 @@ const Addons = () => {
     const selectInputs = useSelectableInputs(installedAddons, remoteAddons);
     const [filtersModalOpen, openFiltersModal, closeFiltersModal] = useBinaryState(false);
     const [addAddonModalOpen, openAddAddonModal, closeAddAddonModal] = useBinaryState(false);
+    const addonOpenerRef = React.useRef(null);
     const addAddonUrlInputRef = React.useRef(null);
     const addAddonOnSubmit = React.useCallback(() => {
         if (addAddonUrlInputRef.current !== null) {
@@ -86,6 +87,7 @@ const Addons = () => {
     }, []);
     const onAddonInstall = React.useCallback((event) => {
         if (receivesWatchActivity(event.dataset.addon.manifest)) {
+            addonOpenerRef.current = event.reactEvent.currentTarget;
             setAddonDetailsTransportUrl(event.dataset.addon.transportUrl);
             return;
         }
@@ -110,6 +112,7 @@ const Addons = () => {
         platform.openExternal(event.dataset.addon.transportUrl.replace('manifest.json', 'configure'));
     }, []);
     const onAddonOpen = React.useCallback((event) => {
+        addonOpenerRef.current = event.reactEvent.currentTarget;
         setAddonDetailsTransportUrl(event.dataset.addon.transportUrl);
     }, [setAddonDetailsTransportUrl]);
     const closeAddonDetails = React.useCallback(() => {
@@ -153,7 +156,10 @@ const Addons = () => {
                         />
                     ))}
                     <div className={styles['spacing']} />
-                    <Button className={styles['add-button-container']} title={t('ADD_ADDON')} onClick={openAddAddonModal}>
+                    <Button className={styles['add-button-container']} title={t('ADD_ADDON')} onClick={(event) => {
+                        addonOpenerRef.current = event.currentTarget;
+                        openAddAddonModal();
+                    }}>
                         <Icon className={styles['icon']} name={'add'} />
                         <div className={styles['add-button-label']}>{t('ADD_ADDON')}</div>
                     </Button>
@@ -318,15 +324,12 @@ const Addons = () => {
                     :
                     null
             }
-            {
-                typeof addonDetailsTransportUrl === 'string' ?
-                    <AddonDetailsModal
-                        transportUrl={addonDetailsTransportUrl}
-                        onCloseRequest={closeAddonDetails}
-                    />
-                    :
-                    null
-            }
+            <AddonDetailsPanel
+                open={typeof addonDetailsTransportUrl === 'string'}
+                transportUrl={addonDetailsTransportUrl}
+                openerRef={addonOpenerRef}
+                onCloseRequest={closeAddonDetails}
+            />
         </MainNavBars>
     );
 };
