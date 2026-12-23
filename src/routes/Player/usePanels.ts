@@ -53,7 +53,6 @@ const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options)
     const active = useRouteActive();
     const sheet = useMediaQuery(PORTRAIT);
     const side = useMediaQuery(LANDSCAPE);
-    const compact = useMediaQuery(`(max-width: ${screenSizes.minimum})`) && !pipWindow;
     let surfaceMode: SurfaceMode = 'desktop';
     if (!pipWindow && sheet) surfaceMode = 'sheet';
     if (!pipWindow && side) surfaceMode = 'side';
@@ -103,6 +102,7 @@ const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options)
 
     const togglePanel = useCallback((next: NonNullable<Panel>, button?: HTMLElement) => {
         if (next.id === effectivePanel?.id &&
+            !(next.id === 'drawer' && effectivePanel.id === 'drawer' && next.tab !== effectivePanel.tab) &&
             !(next.id === 'more' && effectivePanel.id === 'more' && next.statsExpanded !== effectivePanel.statsExpanded)) {
             closePanel(!button);
         } else {
@@ -132,7 +132,6 @@ const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options)
         panel: effectivePanel,
         panelRef,
         surfaceMode,
-        compact,
         drawerTab: getDrawerTab(player),
         openPanel,
         togglePanel,

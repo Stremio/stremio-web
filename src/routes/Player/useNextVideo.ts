@@ -14,10 +14,9 @@ type Options = Pick<PlayerController, 'player' | 'ended' | 'nextVideo'> & {
     id?: string,
     bingeWatching: boolean,
     cancelKeyboardSeek: () => void,
-    closeIntroOutroPopup: () => void,
 };
 
-const useNextVideo = ({ player, events, ended, nextVideo, downloads, id, bingeWatching, cancelKeyboardSeek, closeIntroOutroPopup }: Options) => {
+const useNextVideo = ({ player, events, ended, nextVideo, downloads, id, bingeWatching, cancelKeyboardSeek }: Options) => {
     const navigate = useNavigate();
     const goBack = useGoBack();
     const online = useOnline();
@@ -32,11 +31,10 @@ const useNextVideo = ({ player, events, ended, nextVideo, downloads, id, bingeWa
 
     const onNextVideoRequested = useCallback(() => {
         if (isEpg || !upcoming) return;
-        closeIntroOutroPopup();
         cancelKeyboardSeek();
         nextVideo();
         handleNextVideoNavigation(upcoming.deepLinks);
-    }, [isEpg, upcoming, closeIntroOutroPopup, cancelKeyboardSeek, nextVideo, handleNextVideoNavigation]);
+    }, [isEpg, upcoming, cancelKeyboardSeek, nextVideo, handleNextVideoNavigation]);
 
     useEffect(() => {
         const onEnded = () => {

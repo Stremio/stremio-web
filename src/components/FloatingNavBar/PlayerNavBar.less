@@ -2,92 +2,161 @@
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
-@button-size: 4rem;
-@button-radius: 0.75rem;
-@nav-top: 1rem;
-
 .player-nav {
     display: flex;
     align-items: center;
-    padding: calc(var(--safe-area-inset-top) + @nav-top) 1.5rem 0;
+    gap: 0.25rem;
+    padding: calc(var(--safe-area-inset-top) + 1rem) var(--gutter) 0;
+    color: var(--player-foreground-color);
+    overflow: visible;
 }
 
-.player-button {
+.player-control() {
+    position: relative;
+    flex: none;
+    width: var(--control-size, 4rem);
+    height: var(--control-size, 4rem);
     display: flex;
     align-items: center;
     justify-content: center;
-    width: @button-size;
-    height: @button-size;
-    border-radius: @button-radius;
-    cursor: pointer;
-    flex-shrink: 0;
-    opacity: 0.7;
+    border-radius: var(--border-radius);
+    overflow: visible;
+    color: var(--player-foreground-color);
+    transition: background-color 0.15s ease;
 
-    @media (pointer: fine) {
+    > svg:first-child {
+        width: var(--control-icon, 2.2rem);
+        height: var(--control-icon, 2.2rem);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--player-solid-color);
+        outline-offset: -2px;
+    }
+
+    &[aria-expanded="true"], &[aria-pressed="true"] {
+        background-color: color-mix(in srgb, var(--player-foreground-color) 17%, transparent);
+    }
+
+    @media (hover: hover) {
         &:hover {
-            opacity: 1;
-            background: var(--surface-background-color);
+            background-color: color-mix(in srgb, var(--player-foreground-color) 11%, transparent);
+        }
+
+        &[aria-expanded="true"]:hover, &[aria-pressed="true"]:hover {
+            background-color: color-mix(in srgb, var(--player-foreground-color) 22%, transparent);
+        }
+    }
+
+    @media (hover: none) {
+        &:active {
+            background-color: color-mix(in srgb, var(--player-foreground-color) 13%, transparent);
         }
     }
 }
 
-.player-icon {
-    width: 2.2rem;
-    height: 2.2rem;
-    color: var(--player-foreground-color);
-    pointer-events: none;
+.button {
+    .player-control();
 }
 
-.player-title-container {
-    display: flex;
-    align-items: center;
-    height: @button-size;
-    padding: 0 0.5rem;
+.titles {
     flex: 1;
     min-width: 0;
+    padding: 0 1rem 0 0.25rem;
+    overflow: visible;
 }
 
-.player-title {
-    min-width: 0;
-    overflow: hidden;
-    font-size: 1.1rem;
-    font-weight: 500;
-    color: var(--player-foreground-color);
-    opacity: 0.9;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.player-actions {
+.title {
     display: flex;
     align-items: center;
-    margin-left: auto;
-    flex-shrink: 0;
+    gap: 0.75rem;
+    height: 1.6rem;
+    font-size: 1.2rem;
+    line-height: 1.6rem;
+    font-weight: 600;
+    overflow: visible;
+
+    > span:first-child {
+        min-width: 0;
+        font-size: inherit;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &:last-child .hdr {
+        --tooltip-gap: 1.625rem;
+    }
 }
 
-.player-hdr {
+.hdr {
+    --tooltip-gap: 2.325rem;
+    position: relative;
     display: flex;
-    flex-shrink: 0;
-    margin-left: 0.45rem;
-    opacity: 0.5;
+    flex: none;
+    overflow: visible;
+
+    > svg {
+        width: 1.6rem;
+        height: 1.6rem;
+    }
 }
 
-.player-hdr-icon {
-    width: 1.5rem;
-    height: 1.5rem;
-    transform: translateY(0.04rem);
-    color: var(--player-foreground-color);
+.subtitle {
+    font-size: 1rem;
+    line-height: 1.4rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .player-clock {
-    display: flex;
-    align-items: center;
-    height: @button-size;
-    padding: 0 0.5rem;
+    flex: none;
+    padding: 0 0.75rem;
     font-size: 1.1rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    color: var(--player-foreground-color);
-    opacity: 0.9;
     white-space: nowrap;
+}
+
+@media (orientation: portrait) and (max-width: @minimum), @phone-landscape {
+    .player-nav {
+        gap: 0;
+        padding: var(--safe-area-inset-top) 0.7rem 0 0.1rem;
+    }
+
+    .titles {
+        padding: 0 0.5rem 0 0;
+    }
+
+    .title {
+        height: 1.5rem;
+        gap: 0.5rem;
+        font-size: 1.1rem;
+        line-height: 1.5rem;
+    }
+
+    .subtitle {
+        font-size: 0.95rem;
+        line-height: 1.35rem;
+    }
+
+    .hdr > svg {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .player-clock {
+        padding: 0 0.25rem;
+        font-size: 1rem;
+    }
+}
+
+@media @phone-landscape {
+    .player-nav {
+        padding: max(0.5rem, var(--safe-area-inset-top)) calc(var(--gutter) - 1.1rem) 0 calc(var(--gutter) - 1.4rem);
+    }
+
+    .titles {
+        padding-left: 0.5rem;
+    }
 }
