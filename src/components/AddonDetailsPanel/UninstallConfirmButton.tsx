@@ -9,12 +9,13 @@ import styles from 'stremio/components/ConfirmButton/ConfirmButton.less';
 type Props = {
     className: string,
     label: string,
+    ariaLabel?: string,
     onConfirm: () => void,
 };
 
 const isGamepadPressed = () => Array.from(navigator.getGamepads?.() ?? []).some((pad) => pad?.buttons[0]?.pressed);
 
-const UninstallConfirmButton = ({ className, label, onConfirm }: Props) => {
+const UninstallConfirmButton = ({ className, label, ariaLabel, onConfirm }: Props) => {
     const { t } = useTranslation();
     const ref = useRef<HTMLDivElement>(null);
     const held = useRef(false);
@@ -73,7 +74,7 @@ const UninstallConfirmButton = ({ className, label, onConfirm }: Props) => {
                 role={'button'}
                 activateOnSpace
                 className={classNames(className, styles['confirm-button'], { armed })}
-                aria-label={prompt ?? label}
+                aria-label={prompt ?? ariaLabel ?? label}
                 onClick={onClick}
                 onMouseLeave={disarm}
                 onKeyDown={(event) => {

@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
@@ -114,6 +114,14 @@ const Addons = () => {
         return () => window.clearTimeout(timer);
     }, [highlight]);
 
+    const getFallbackFocus = useCallback((url?: string | null) => {
+        const cards = Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-addon-url]') ?? []);
+        const matching = cards.find((card) => card.dataset.addonUrl === url);
+        if (matching) return matching;
+        const top = Math.max(listRef.current?.getBoundingClientRect().top ?? 0, pageRef.current?.getBoundingClientRect().top ?? 0);
+        return cards.find((card) => card.getBoundingClientRect().bottom > top) ??
+            pageRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? searchRef.current;
+    }, []);
     const openCard = (url: string, opener: HTMLElement) => {
         openerRef.current = opener;
         openedCard.current = url;
@@ -195,6 +203,7 @@ const Addons = () => {
                 <Toolbar
                     inputs={inputs}
                     portrait={portrait}
+                    isLocked={isLocked}
                     search={search}
                     searchRef={searchRef}
                     onSearch={setSearch}
@@ -214,6 +223,7 @@ const Addons = () => {
                 initialUrl={rawUrl ?? addUrl ?? ''}
                 initialError={invalidUrl}
                 openerRef={openerRef}
+                getFallbackFocus={getFallbackFocus}
                 onOpenUrl={setTransportUrl}
                 onEditUrl={(url) => {
                     setAddUrl(url);

@@ -10,6 +10,7 @@ import styles from './Toolbar.less';
 type Props = {
     inputs: ReturnType<typeof useSelectableInputs>,
     portrait: boolean,
+    isLocked: boolean,
     search: string,
     searchRef: React.RefObject<HTMLInputElement>,
     onSearch: (query: string) => void,
@@ -18,7 +19,7 @@ type Props = {
     onAdd: (event: React.MouseEvent<HTMLDivElement>) => void,
 };
 
-const Toolbar = ({ inputs, portrait, search, searchRef, onSearch, onClear, onSubmit, onAdd }: Props) => {
+const Toolbar = ({ inputs, portrait, isLocked, search, searchRef, onSearch, onClear, onSubmit, onAdd }: Props) => {
     const { t } = useTranslation();
     const onCatalogKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -74,7 +75,17 @@ const Toolbar = ({ inputs, portrait, search, searchRef, onSearch, onClear, onSub
         </label>
     );
     const add = (
-        <Button className={styles['add']} role={'button'} aria-haspopup={'dialog'} activateOnSpace onClick={onAdd}>
+        <Button
+            className={styles['add']}
+            role={'button'}
+            aria-haspopup={'dialog'}
+            activateOnSpace
+            disabled={isLocked}
+            aria-disabled={isLocked}
+            tabIndex={isLocked ? undefined : 0}
+            data-gamepad-skip={isLocked || undefined}
+            onClick={isLocked ? undefined : onAdd}
+        >
             <Icon className={styles['icon']} name={'add'} />
             {t('ADD_ADDON')}
         </Button>

@@ -273,7 +273,6 @@
         }
 
         .desc {
-            min-height: 0;
             margin-top: 0.2rem;
         }
 
@@ -295,5 +294,21 @@
                 inset: -0.35rem 0;
             }
         }
+    }
+}
+
+@media @desktop, only screen and (min-width: (@minimum + 1px)) and (max-height: @phone-landscape-size) {
+    .card:nth-child(even) .face {
+        max-width: 32rem;
+
+        @media (max-width: @xsmall) {
+            justify-self: start;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) and (orientation: portrait) {
+    .card .desc {
+        min-height: 0;
     }
 }

@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useCore } from 'stremio/core';
 import useModelState from 'stremio/common/useModelState';
 import type { AddonParams } from './addonUtils';
@@ -17,10 +17,15 @@ const useRemoteAddons = ({ type, transportUrl, catalogId }: AddonParams) => {
     }, [type, transportUrl, catalogId]);
 
     const remote: RemoteAddons = useModelState({ model: 'remote_addons', action, deps: ['ctx'] });
+    const pendingRetry = useRef<typeof action | null>(null);
+    const failed = remote.catalog?.content.type === 'Err';
+
     const retry = () => {
-        if (action.action === 'Load' && remote.catalog?.content.type === 'Err') {
-            core.transport.dispatch(action, 'remote_addons');
-        }
+        if (action.action !== 'Load' || !failed || pendingRetry.current === action) return;
+        pendingRetry.current = action;
+        core.transport.dispatch(action, 'remote_addons').finally(() => {
+            if (pendingRetry.current === action) pendingRetry.current = null;
+        });
     };
     return { remote, retry };
 };

@@ -118,7 +118,15 @@ const AddonCard = ({ addon, localAddon, installedTab, officialTab, isLocked, sel
 
     return (
         <div ref={card} className={classNames(styles['card'], { [styles['selected']]: selected, [styles['hit']]: highlight })}>
-            <Button className={styles['face']} role={'button'} aria-label={name} aria-haspopup={'dialog'} activateOnSpace onClick={open} />
+            <Button
+                className={styles['face']}
+                role={'button'}
+                data-addon-url={transportUrl}
+                aria-label={name}
+                aria-haspopup={'dialog'}
+                activateOnSpace
+                onClick={open}
+            />
             <AddonLogo className={styles['tile']} logo={manifest.logo} />
             <div className={styles['who']}>
                 <span className={styles['name']}>{name}</span>

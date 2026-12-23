@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
 import Button from 'stremio/components/Button';
+import useMediaQuery from 'stremio/common/useMediaQuery';
 import useTranslate from 'stremio/common/useTranslate';
 import { formatResources } from './addonUrl';
 import receivesWatchActivity from './receivesWatchActivity';
@@ -76,12 +77,13 @@ const CheckButton = ({ label, checked, change }: Check & { label: string }) => (
     </Button>
 );
 
-const ActionButton = ({ label, disabled, onClick }: { label: string, disabled: boolean, onClick: () => void }) => (
+const ActionButton = ({ label, ariaLabel, disabled, onClick }: { label: string, ariaLabel?: string, disabled: boolean, onClick: () => void }) => (
     <Button
         className={classNames(styles['pill'], styles['action'])}
         role={'button'}
         activateOnSpace
         disabled={disabled}
+        aria-label={ariaLabel}
         aria-disabled={disabled}
         tabIndex={disabled ? -1 : 0}
         data-gamepad-skip={disabled || undefined}
@@ -118,6 +120,7 @@ const DetailsBody = ({ children }: React.PropsWithChildren) => {
 const AddonDetailsView = (view: ViewProps) => {
     const { t } = useTranslation();
     const translate = useTranslate();
+    const landscape = useMediaQuery(styles.phoneLandscape);
 
     if (view.state === 'loading') return <Loading transportUrl={view.transportUrl} />;
     if (view.state === 'error') {
@@ -252,13 +255,15 @@ const AddonDetailsView = (view: ViewProps) => {
                     {uninstall &&
                         <UninstallConfirmButton
                             className={styles['pill']}
-                            label={all ? t('ADDON_UNINSTALL_ALL_PROFILES') : t('ADDON_UNINSTALL')}
+                            label={all && !landscape ? t('ADDON_UNINSTALL_ALL_PROFILES') : t('ADDON_UNINSTALL')}
+                            ariaLabel={all ? t('ADDON_UNINSTALL_ALL_PROFILES') : undefined}
                             onConfirm={uninstall}
                         />
                     }
                     {install &&
                         <ActionButton
-                            label={all ? t('ADDON_INSTALL_ALL_PROFILES') : t('ADDON_INSTALL')}
+                            label={all && !landscape ? t('ADDON_INSTALL_ALL_PROFILES') : t('ADDON_INSTALL')}
+                            ariaLabel={all ? t('ADDON_INSTALL_ALL_PROFILES') : undefined}
                             disabled={view.disabled}
                             onClick={install}
                         />

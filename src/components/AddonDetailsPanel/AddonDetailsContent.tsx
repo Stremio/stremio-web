@@ -12,7 +12,7 @@ import useAddonDetails, { loadAddonDetails } from './useAddonDetails';
 import { getConfigureUrl, normalizeAddonUrl } from './addonUrl';
 import useCopyAddonLink from './useCopyAddonLink';
 import receivesWatchActivity from './receivesWatchActivity';
-import AddonDetailsView, { type ViewProps, Loading } from './AddonDetailsView';
+import type { ViewProps } from './AddonDetailsView';
 
 type Props = {
     transportUrl: string,
@@ -118,7 +118,8 @@ const AddonDetailsContent = ({ transportUrl, onSnapshot, onEditUrl, onInstall, o
             update: (canUpgradeAddon || upgraded) && !isProtected && !addonsLocked ? {
                 from: previousVersion ?? localAddon.manifest.version, upgraded, upgrade,
             } : undefined,
-            trust: requiresTrust && !addonsLocked ? { checked: watchActivityTrusted, change: setWatchActivityTrusted } : undefined,
+            trust: (requiresTrust || (upgraded && watchActivityTrusted)) && !addonsLocked ?
+                { checked: watchActivityTrusted, change: setWatchActivityTrusted } : undefined,
             profiles: canApplyForAll ? { checked: all, change: setApplyForAll } : undefined,
         };
     };
@@ -126,7 +127,7 @@ const AddonDetailsContent = ({ transportUrl, onSnapshot, onEditUrl, onInstall, o
     const view = getView();
     useLayoutEffect(() => onSnapshot(view), [onSnapshot, view]);
 
-    return <AddonDetailsView {...view} />;
+    return null;
 };
 
-export default withCoreSuspender(AddonDetailsContent, Loading);
+export default React.memo(withCoreSuspender(AddonDetailsContent));

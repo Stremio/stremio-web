@@ -13,9 +13,9 @@ const AddonPlaceholder = ({ className, compact }: { className: string, compact: 
             {Array.from({ length: compact ? 6 : 10 }, (_, index) => (
                 <div key={index} className={classNames(card['card'], styles['placeholder'])}>
                     <i className={styles['tile']} />
-                    <i className={styles['name']} />
-                    <i className={styles['meta']} />
-                    <i className={styles['desc']} />
+                    <div className={card['who']}><span className={card['name']}><i className={styles['name']} /></span></div>
+                    <div className={card['meta']}><span><i className={styles['meta']} /></span></div>
+                    <div className={card['desc']}><i className={styles['desc']} /></div>
                     <i className={styles['acts']} />
                 </div>
             ))}

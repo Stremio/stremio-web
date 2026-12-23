@@ -13,6 +13,8 @@ const useSelectableInputs = (installed: InstalledAddons, remote: RemoteAddons, i
     const catalogs = [...installed.selectable.catalogs, ...remote.selectable.catalogs];
     const types = installed.selected ? installed.selectable.types : remote.selectable.types;
     const all = compact ? t('TYPE_ALL') : t('ADDON_ALL_TYPES', { defaultValue: 'All types' });
+    const typeLabel = (type?: string | null) => !type || type === 'all' ? all : translate.stringWithPrefix(type, 'TYPE_');
+    const selectedType = installed.selected ? installed.selected.request.type : remote.selected?.request.path.type;
     const allTypes = types.find(({ type }) => type === null || type === 'all');
     const community = remote.selectable.catalogs.find(({ name }) => name.toLowerCase() === 'community');
 
@@ -27,9 +29,10 @@ const useSelectableInputs = (installed: InstalledAddons, remote: RemoteAddons, i
             onSelect,
         },
         type: {
+            title: typeLabel(selectedType),
             options: types.map(({ type, deepLinks }) => ({
                 value: deepLinks.addons,
-                label: type === null || type === 'all' ? all : translate.stringWithPrefix(type, 'TYPE_'),
+                label: typeLabel(type),
             })),
             value: types.find(({ selected }) => selected)?.deepLinks.addons,
             onSelect,

@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import useMediaQuery from 'stremio/common/useMediaQuery';
@@ -13,6 +13,7 @@ import Button from 'stremio/components/Button';
 import AddAddonForm from './AddAddonForm';
 import AddonDetailsContent from './AddonDetailsContent';
 import AddonDetailsView, { type ViewProps, Loading } from './AddonDetailsView';
+import { normalizeAddonUrl } from './addonUrl';
 import styles from './AddonDetailsPanel.less';
 
 const PORTRAIT_SHEET_QUERY = `(max-width: ${screenSizes.minimum}) and (orientation: portrait)`;
@@ -24,6 +25,7 @@ type Props = {
     initialUrl?: string,
     initialError?: boolean,
     openerRef: React.RefObject<HTMLElement>,
+    getFallbackFocus?: (url?: string | null) => HTMLElement | null,
     onOpenUrl?: (url: string) => void,
     onEditUrl?: (url: string) => void,
     onInstall?: (url: string) => void,
@@ -32,7 +34,7 @@ type Props = {
 
 const AddonDetailsPanel = ({
     open, mode = 'details', transportUrl, initialUrl = '', initialError = false,
-    openerRef, onOpenUrl, onEditUrl, onInstall, onCloseRequest,
+    openerRef, getFallbackFocus, onOpenUrl, onEditUrl, onInstall, onCloseRequest,
 }: Props) => {
     const { t } = useTranslation();
     const isPortraitSheet = useMediaQuery(PORTRAIT_SHEET_QUERY);
@@ -42,40 +44,34 @@ const AddonDetailsPanel = ({
     const id = useId();
     const [urlDraft, setUrlDraft] = useState(initialUrl);
     const [invalid, setInvalid] = useState(initialError);
-    const [resolvedTitle, setResolvedTitle] = useState<string>();
-    const snapshot = useRef<ViewProps | null>(null);
-    const lastOpen = useRef<{ mode: Props['mode'], title: string, transportUrl: Props['transportUrl'] } | null>(null);
+    const [snapshot, setSnapshot] = useState<ViewProps | null>(null);
+    const lastOpen = useRef<Pick<Props, 'mode' | 'transportUrl'> | null>(null);
     const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-    const scrollTop = useRef(0);
-
-    const onSnapshot = useCallback((view: ViewProps) => {
-        snapshot.current = view;
-        setResolvedTitle(view.title);
-    }, []);
-
-    const onExited = useCallback(() => {
-        snapshot.current = null;
-        setResolvedTitle(undefined);
-    }, []);
 
     useLayoutEffect(() => {
         if (open || sheet || !lastOpen.current) return;
+        const url = lastOpen.current.transportUrl;
         lastOpen.current = null;
-        if (!isPortraitSheet) onExited();
+        setSnapshot(null);
         const opener = openerRef.current;
-        if (!routeActive || !opener) return;
+        if (!routeActive) return;
+        const focusFallback = () => getFallbackFocus?.(url)?.focus({ preventScroll: true });
         const frame = requestAnimationFrame(() => {
-            if (opener.isConnected) opener.focus({ preventScroll: true });
+            if (!opener?.isConnected) return focusFallback();
+            opener.focus({ preventScroll: true });
         });
         return () => cancelAnimationFrame(frame);
-    }, [open, sheet, isPortraitSheet, onExited, openerRef, routeActive]);
+    }, [open, sheet, openerRef, getFallbackFocus, routeActive]);
 
     useLayoutEffect(() => {
         if (!open) return;
-        setUrlDraft(initialUrl);
-        setInvalid(initialError);
-        scrollTop.current = 0;
+        if (mode === 'add') {
+            setUrlDraft(initialUrl);
+            setInvalid(initialError);
+        }
+        if (mode === 'add' || lastOpen.current?.transportUrl !== transportUrl) setSnapshot(null);
+        lastOpen.current = { mode, transportUrl };
     }, [open, mode, initialUrl, initialError, transportUrl]);
 
     useEffect(() => {
@@ -107,18 +103,8 @@ const AddonDetailsPanel = ({
 
     const currentMode = open ? mode : lastOpen.current?.mode;
     const url = open ? transportUrl : lastOpen.current?.transportUrl;
-    const detailsTitle = snapshot.current?.transportUrl === url && resolvedTitle ? resolvedTitle : t('ADDON_ADDON');
-    const liveTitle = currentMode === 'add' ? t('ADD_ADDON') : detailsTitle;
-    const title = open ? liveTitle : lastOpen.current?.title ?? liveTitle;
-
-    useLayoutEffect(() => {
-        if (open) {
-            lastOpen.current = { mode, title, transportUrl };
-        } else if (sheet) {
-            const body = sheet.querySelector<HTMLElement>(`.${styles['body']}`);
-            if (body) body.scrollTop = scrollTop.current;
-        }
-    }, [open, mode, title, transportUrl, sheet]);
+    const view = snapshot && normalizeAddonUrl(snapshot.transportUrl) === normalizeAddonUrl(url) ? snapshot : null;
+    const title = currentMode === 'add' ? t('ADD_ADDON') : view?.title ?? t('ADDON_ADDON');
 
     const renderContent = () => {
         if (currentMode === 'add' && onOpenUrl) {
@@ -135,27 +121,10 @@ const AddonDetailsPanel = ({
                 />
             );
         }
-        if (!open || !url) {
-            if (snapshot.current) return <AddonDetailsView {...snapshot.current} />;
-            return <Loading transportUrl={url ?? undefined} />;
-        }
-        return (
-            <AddonDetailsContent
-                key={url}
-                transportUrl={url}
-                onSnapshot={onSnapshot}
-                onEditUrl={onEditUrl}
-                onInstall={onInstall}
-                onCloseRequest={onCloseRequest}
-            />
-        );
+        return view ? <AddonDetailsView {...view} /> : <Loading transportUrl={url ?? undefined} />;
     };
 
-    if (!isPortraitSheet) {
-        return open ? <SidePanel title={title} onCloseRequest={onCloseRequest}>{renderContent()}</SidePanel> : null;
-    }
-
-    return (
+    const panel = isPortraitSheet ? (
         <BottomSheet
             show={open}
             flush
@@ -163,17 +132,9 @@ const AddonDetailsPanel = ({
             closeOnContentClick={false}
             closeOnOrientationChange={false}
             onCloseRequest={onCloseRequest}
-            onExited={onExited}
         >
             <div>
-                <div
-                    ref={setSheet}
-                    className={styles['sheet']}
-                    {...(!open && { inert: '' })}
-                    onScrollCapture={(event) => {
-                        if (open) scrollTop.current = (event.target as HTMLElement).scrollTop;
-                    }}
-                >
+                <div ref={setSheet} className={styles['sheet']} {...(!open && { inert: '' })}>
                     <div className={styles['heading']}>
                         <h2>{title}</h2>
                         <Button className={styles['close']} role={'button'} aria-label={t('BUTTON_CLOSE')} activateOnSpace onClick={onCloseRequest}>
@@ -184,6 +145,22 @@ const AddonDetailsPanel = ({
                 </div>
             </div>
         </BottomSheet>
+    ) : open && <SidePanel title={title} onCloseRequest={onCloseRequest}>{renderContent()}</SidePanel>;
+
+    return (
+        <>
+            {open && mode === 'details' && transportUrl &&
+                <AddonDetailsContent
+                    key={transportUrl}
+                    transportUrl={transportUrl}
+                    onSnapshot={setSnapshot}
+                    onEditUrl={onEditUrl}
+                    onInstall={onInstall}
+                    onCloseRequest={onCloseRequest}
+                />
+            }
+            {panel}
+        </>
     );
 };
 

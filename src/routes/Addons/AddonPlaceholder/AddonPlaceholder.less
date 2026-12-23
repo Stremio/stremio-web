@@ -7,6 +7,8 @@
     pointer-events: none;
 
     i {
+        display: inline-block;
+        vertical-align: middle;
         max-width: 100%;
         border-radius: var(--border-radius);
         background-color: @overlay-hover;
@@ -19,24 +21,20 @@
     }
 
     .name {
-        grid-area: who;
         width: 9rem;
         height: 1.1rem;
-        margin-block: 0.25rem;
     }
 
     .meta {
-        grid-area: meta;
         width: 13rem;
         height: 0.8rem;
-        margin: 0.35rem 0 0.3rem;
     }
 
     .desc {
-        grid-area: desc;
+        display: block;
         width: 80%;
         height: 0.8rem;
-        margin: 0.75rem 0 1.7rem;
+        margin: 0.3rem 0 1.7rem;
     }
 
     .acts {
@@ -57,10 +55,6 @@
 
         .name {
             width: 8rem;
-        }
-
-        .desc {
-            margin: 0.5rem 0 1.95rem;
         }
     }
 }

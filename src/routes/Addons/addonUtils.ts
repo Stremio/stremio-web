@@ -1,5 +1,9 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
+import { normalizeAddonUrl } from 'stremio/components/AddonDetailsPanel/addonUrl';
+
+const EMPTY: Addon[] = [];
+
 export type AddonParams = {
     type?: string,
     transportUrl?: string,
@@ -19,14 +23,14 @@ export const getCatalog = (params: AddonParams, installed: InstalledAddons, remo
 
     const request = remote.selected?.request;
     const content = remote.catalog?.content;
-    if (!request || request.base !== params.transportUrl || request.path.id !== params.catalogId ||
+    if (!request || normalizeAddonUrl(request.base) !== normalizeAddonUrl(params.transportUrl) || request.path.id !== params.catalogId ||
         request.path.type !== params.type || !content || content.type === 'Loading') {
-        return { addons: [], loading: true, error: null };
+        return { addons: EMPTY, loading: true, error: null };
     }
     if (content.type === 'Err') {
         const error = content.content;
         const message = typeof error === 'string' ? error : error.content?.message;
-        return { addons: [], loading: false, error: error === 'EmptyContent' ? null : message };
+        return { addons: EMPTY, loading: false, error: error === 'EmptyContent' ? null : message };
     }
     return { addons: content.content, loading: false, error: null };
 };
