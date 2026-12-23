@@ -107,7 +107,6 @@ const TitleItem = ({ id, title, own, selecting, selected, onToggle, onToggleSele
             role={selecting ? 'button' : undefined}
             aria-pressed={selecting ? selected : undefined}
             options={selecting ? [] : options}
-            actionMenu={true}
             optionOnSelect={optionOnSelect}
             onPlayClick={!selecting && resume !== null ? onPlayClick : undefined}
             onClick={onClick}
