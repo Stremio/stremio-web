@@ -8,16 +8,17 @@ import styles from './CastOverlay.less';
 
 type Props = {
     deviceName: string,
+    retry: boolean,
     onDisconnect: () => void,
 };
 
-const CastOverlay = ({ deviceName, onDisconnect }: Props) => {
+const CastOverlay = ({ deviceName, retry, onDisconnect }: Props) => {
     const { t } = useTranslation();
 
     return (
         <React.Fragment>
-            <Icon name={'cast-connected'} />
-            <span className={styles['label']}>{t('CASTING_TO')}</span>
+            <Icon name={retry ? 'cast' : 'cast-connected'} />
+            <span className={styles['label']}>{t(retry ? 'ERROR' : 'CASTING_TO')}</span>
             <h3>{deviceName}</h3>
             <Button role={'button'} onClick={onDisconnect}>{t('MOBILE_DISCONNECT')}</Button>
         </React.Fragment>

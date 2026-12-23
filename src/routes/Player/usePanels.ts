@@ -77,15 +77,27 @@ const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options)
         setPanel(null);
     }, []);
 
+    useLayoutEffect(() => {
+        if (!pipWindow) return;
+        closePanel();
+        const onWindowClosed = () => closePanel(trigger.current?.ownerDocument === pipWindow.document);
+        pipWindow.addEventListener('pagehide', onWindowClosed);
+        return () => pipWindow.removeEventListener('pagehide', onWindowClosed);
+    }, [closePanel, pipWindow]);
+
     const restoreTrigger = useCallback(() => {
         if (!restoreFocus.current) return;
         restoreFocus.current = false;
+        const root = pipWindow?.document.body ?? playerRef.current;
         const button = trigger.current;
-        if (button?.isConnected) button.focus({ preventScroll: true });
-    }, []);
+        const target = button && root?.contains(button) ? button :
+            root?.querySelector<HTMLElement>(`[data-panel-trigger="${button?.dataset.panelTrigger ?? 'more'}"]`);
+        trigger.current = target ?? null;
+        target?.focus({ preventScroll: true });
+    }, [pipWindow, playerRef]);
 
     useLayoutEffect(() => {
-        if (!open && surfaceMode !== 'sheet') restoreTrigger();
+        if (!open && (surfaceMode !== 'sheet' || trigger.current?.ownerDocument !== document)) restoreTrigger();
     }, [open, restoreTrigger, surfaceMode]);
 
     const onSheetExited = useCallback(() => {

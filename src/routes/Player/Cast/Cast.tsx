@@ -14,10 +14,10 @@ type Props = {
 
 const Cast = ({ cast, onClose }: Props) => {
     const { t } = useTranslation();
-    const { castDevices: devices, castDevicesLoading: loading, activeDeviceId, castToDevice, disconnect } = cast;
+    const { castDevices: devices, castDevicesLoading: loading, activeDeviceId, retryDeviceId, castToDevice, disconnect } = cast;
 
     const select = (id: string) => {
-        if (id === activeDeviceId) disconnect();
+        if (id === activeDeviceId || id === retryDeviceId) disconnect();
         else castToDevice(id);
         onClose();
     };
@@ -34,11 +34,12 @@ const Cast = ({ cast, onClose }: Props) => {
                     {devices.map(({ id, type, name }) => {
                         const active = id === activeDeviceId;
                         const icon = type === 'tv' ? 'series-outline' : 'cast';
+                        const protocol = type === 'tv' ? 'DLNA' : 'Chromecast';
                         return (
                             <Button key={id} role={'button'} className={styles['device']} aria-pressed={active} onClick={() => select(id)}>
                                 <Icon name={active ? 'cast-connected' : icon} />
                                 <span>{name}</span>
-                                <small>{type === 'tv' ? 'DLNA' : 'Chromecast'}</small>
+                                <small>{id === retryDeviceId ? t('MOBILE_DISCONNECT') : protocol}</small>
                             </Button>
                         );
                     })}

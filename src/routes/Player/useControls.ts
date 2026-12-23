@@ -12,12 +12,13 @@ type Options = {
     pipWindow: Window | null,
     surfaceMode: SurfaceMode,
     menusOpen: boolean,
+    nextVisible: boolean,
     raised: boolean,
     casting: boolean,
     seeking: boolean,
 };
 
-const useControls = ({ playerRef, video, pipWindow, surfaceMode, menusOpen, raised, casting, seeking }: Options) => {
+const useControls = ({ playerRef, video, pipWindow, surfaceMode, menusOpen, nextVisible, raised, casting, seeking }: Options) => {
     const active = useRouteActive();
     const [immersed, setImmersed] = useState(false);
     const barPressed = useRef(false);
@@ -26,15 +27,16 @@ const useControls = ({ playerRef, video, pipWindow, surfaceMode, menusOpen, rais
     const owner = pipWindow ?? window;
     const timer = useRef<number>();
     const mobile = surfaceMode !== 'desktop';
-    const overlayHidden = (mobile && menusOpen) || (!menusOpen && !casting && !seeking && immersed && (mobile || paused === false));
+    const chromeInert = mobile && (menusOpen || nextVisible);
+    const overlayHidden = chromeInert || (!menusOpen && !casting && !seeking && immersed && (mobile || paused === false));
 
     const wake = useCallback(() => {
         owner.clearTimeout(timer.current);
         setImmersed(false);
-        if (!barPressed.current && !menusOpen && paused === false && active) {
+        if (!barPressed.current && !chromeInert && !menusOpen && paused === false && active) {
             timer.current = owner.setTimeout(() => setImmersed(true), 3000);
         }
-    }, [active, menusOpen, owner, paused]);
+    }, [active, chromeInert, menusOpen, owner, paused]);
 
     const toggle = () => {
         if (overlayHidden) wake();
@@ -105,7 +107,7 @@ const useControls = ({ playerRef, video, pipWindow, surfaceMode, menusOpen, rais
         return () => observer.disconnect();
     }, [active, containerRef, manifest, overlayHidden, owner, raised, setSubtitlesOffsetMinimum, surfaceMode]);
 
-    return { overlayHidden, controlBarRef, onBarPointerDown, wake, toggle };
+    return { overlayHidden, chromeInert, controlBarRef, onBarPointerDown, wake, toggle };
 };
 
 export default useControls;

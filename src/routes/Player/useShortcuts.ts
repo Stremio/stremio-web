@@ -26,6 +26,7 @@ type Options = {
     pipWindow: Window | null,
     focused: boolean,
     enabled: boolean,
+    contextMenuOpen: boolean,
     hasSubtitles: boolean,
     statisticsAvailable: boolean,
     swatchOpen?: boolean,
@@ -53,7 +54,7 @@ const useShortcuts = (options: Options) => {
     const { shell } = usePlatform();
     const latest: MutableRefObject<Options> = useLiveRef(options);
     const details = useRef<{ timer: number, held: boolean, original: typeof panels.panel } | null>(null);
-    useContentGamepadNavigation(playerRef, HANDLER);
+    useContentGamepadNavigation(panels.panel && panels.surfaceMode === 'side' ? panels.panelRef : playerRef, HANDLER);
 
     const changeVolume = useCallback((direction: number, wheel = false) => {
         const { video } = latest.current;
@@ -64,9 +65,11 @@ const useShortcuts = (options: Options) => {
     }, [latest, shell.active]);
 
     const seekBy = useCallback((direction: number, combo: number) => {
-        const { settings, seek, wake } = latest.current;
+        const { settings, seek, wake, panels, video, pipWindow } = latest.current;
+        const offset = direction * (combo === 1 ? settings.seekShortTimeDuration : settings.seekTimeDuration);
         wake();
-        seek.seekByKeyboard(direction * (combo === 1 ? settings.seekShortTimeDuration : settings.seekTimeDuration));
+        seek.seekByKeyboard(offset);
+        if (panels.surfaceMode === 'desktop' && !pipWindow) video.events.emit('keyboardSeek', offset / 1000);
     }, [latest]);
 
     useShortcut('seekForward', useCallback((combo) => seekBy(1, combo), [seekBy]), enabled && seek.canSeek);
@@ -83,7 +86,9 @@ const useShortcuts = (options: Options) => {
     useShortcut('speed', useCallback((combo) => {
         const { video, onSpeed } = latest.current;
         const speed = video.state.playbackSpeed;
-        if (speed !== null) onSpeed(Math.max(0.1, Math.min(4, speed + (combo === 0 ? -0.25 : 0.25))));
+        if (speed === null) return;
+        const next = speed + (combo === 0 ? -0.25 : 0.25);
+        onSpeed(Math.max(0.25, Math.min(4, Math.round(next / 0.25) * 0.25)));
     }, [latest]), enabled);
     useShortcut('videoScale', onScale, enabled && video.state.videoScale !== null);
     useShortcut('playNext', useCallback(() => {
@@ -210,6 +215,10 @@ const useShortcuts = (options: Options) => {
         const onBack = () => {
             if (releaseFrame !== null) return;
             waitForRelease();
+            if (latest.current.contextMenuOpen) {
+                window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', cancelable: true }));
+                return;
+            }
             backRef.current();
         };
         const onPlay = () => {

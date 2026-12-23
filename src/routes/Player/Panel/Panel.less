@@ -52,10 +52,9 @@
     }
 
     &.desktop {
-        right: calc(var(--gutter) + var(--safe-area-inset-right));
+        right: var(--panel-inset);
         bottom: calc(7.75rem + var(--safe-area-inset-bottom));
-        width: var(--default-panel-width);
-        max-width: calc(100% - 2 * var(--gutter) - var(--safe-area-inset-left) - var(--safe-area-inset-right));
+        width: var(--panel-width);
         max-height: calc(100% - 13rem - var(--safe-area-inset-bottom));
         border-radius: var(--panel-radius);
         background-color: var(--overlay-background-color);
@@ -63,17 +62,16 @@
         backdrop-filter: var(--glass);
 
         &.wide {
-            width: var(--subtitles-panel-width);
             height: 32rem;
         }
 
         &.drawer {
-            width: var(--drawer-width);
             top: calc(8.25rem + var(--safe-area-inset-top));
         }
 
         &.pip {
             right: 1rem;
+            width: var(--panel-preferred-width);
             max-width: calc(100% - 2rem);
             max-height: calc(100% - 8.75rem);
         }

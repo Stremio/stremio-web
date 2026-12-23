@@ -18,6 +18,7 @@ type Props = {
     video: VideoController,
     surfaceMode: SurfaceMode,
     hidden: boolean,
+    onNextVisibleChange: (visible: boolean) => void,
     onNext: () => void,
     onSeek: (time: number) => void,
 };
@@ -39,7 +40,7 @@ const Countdown = ({ clock, start, end }: { clock: PlaybackClock, start: number,
     return <i ref={ref} className={styles['countdown']} />;
 };
 
-const Prompts = ({ player, settings, video, surfaceMode, hidden, onNext, onSeek }: Props) => {
+const Prompts = ({ player, settings, video, surfaceMode, hidden, onNextVisibleChange, onNext, onSeek }: Props) => {
     const { t } = useTranslation();
     const { clock, state: { stream, duration } } = video;
     const { seriesInfo, introOutro, live } = player;
@@ -71,6 +72,9 @@ const Prompts = ({ player, settings, video, surfaceMode, hidden, onNext, onSeek 
         if (!dismissed && inOutro && (!settings.bingeWatching || !upcoming)) return 'outro';
         return null;
     });
+
+    const nextVisible = !hidden && prompt === 'next';
+    useLayoutEffect(() => onNextVisibleChange(nextVisible), [nextVisible, onNextVisibleChange]);
 
     if (hidden || !prompt) return null;
     const dismiss = () => {

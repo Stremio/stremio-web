@@ -37,17 +37,25 @@ const useCast = (player: Player, video: VideoController, server: StreamingServer
     const [browserAvailable, setBrowserAvailable] = useState<boolean>(chromecast.active);
     const [browserDevice, setBrowserDevice] = useState(() => getBrowserDevice(chromecast));
 
+    const session = shell.active ? server.casting : null;
+    const activeDeviceId = session?.status.type === 'Playing' ? session.device : null;
+    const retryDeviceId = session?.status.type === 'Err' ? session.device : null;
     const devices = server.playbackDevices;
     const playbackDevices = useMemo(() => devices?.type === 'Ready' ? devices.content : [], [devices]);
-    const castDevices = useMemo(() => playbackDevices
-        .filter(({ type }) => type === 'chromecast' || type === 'tv')
-        .sort((a, b) => a.type === b.type ? 0 : a.type === 'chromecast' ? -1 : 1), [playbackDevices]);
+    const castDevices = useMemo(() => {
+        const devices = playbackDevices.filter(({ type }) => type === 'chromecast' || type === 'tv');
+        devices.sort((a, b) => a.type === b.type ? 0 : a.type === 'chromecast' ? -1 : 1);
+        if (retryDeviceId !== null && !devices.some(({ id }) => id === retryDeviceId)) {
+            devices.unshift({ id: retryDeviceId, name: retryDeviceId, type: 'unknown' });
+        }
+        return devices;
+    }, [playbackDevices, retryDeviceId]);
 
-    const activeDeviceId = shell.active && server.casting?.status.type === 'Playing' ? server.casting.device : null;
-    const shellDevice = castDevices.find(({ id }) => id === activeDeviceId);
-    const deviceName = shellDevice?.name ?? activeDeviceId ?? browserDevice;
+    const shellDeviceId = activeDeviceId ?? retryDeviceId;
+    const shellDevice = castDevices.find(({ id }) => id === shellDeviceId);
+    const deviceName = shellDevice?.name ?? shellDeviceId ?? browserDevice;
     const disconnect = () => {
-        if (activeDeviceId !== null) stop();
+        if (shellDeviceId !== null) stop();
         else if (browserDevice && chromecast.active) chromecast.transport.endCurrentSession(true);
     };
 
@@ -112,10 +120,11 @@ const useCast = (player: Player, video: VideoController, server: StreamingServer
     }, [video.state.stream, isCasting]);
 
     return {
-        casting: deviceName !== null,
+        casting: activeDeviceId !== null || browserDevice !== null,
         browserCasting: browserDevice !== null,
         deviceName,
         activeDeviceId,
+        retryDeviceId,
         disconnect,
         castDevices,
         castDevicesLoading: shell.active && (searching || devices?.type === 'Loading'),

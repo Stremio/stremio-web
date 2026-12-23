@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveRef, usePlatform, useToast } from 'stremio/common';
@@ -21,14 +21,13 @@ type Options = Pick<PlayerController, 'player' | 'timeChanged' | 'pausedChanged'
     casting: boolean,
     playingOnExternalDevice: RefObject<boolean>,
     streamSubtitles: SubtitleTrack[],
-    seeking: boolean,
     seekingRef: RefObject<boolean>,
     setError: (error: VideoError | null) => void,
 };
 
 const usePlayback = ({
     player, video, settings, streamingServer, forceTranscoding, casting, playingOnExternalDevice,
-    streamSubtitles, seeking, seekingRef, timeChanged, pausedChanged, videoParamsChanged, setError,
+    streamSubtitles, seekingRef, timeChanged, pausedChanged, videoParamsChanged, setError,
 }: Options) => {
     const { t } = useTranslation();
     const toast = useToast();
@@ -72,18 +71,24 @@ const usePlayback = ({
     }, [events, setError, t, toast]);
 
     useEffect(() => {
-        if (seeking) return;
-        return subscribeTime(clock, (time) => {
-            if (!seekingRef.current) timeChanged(time, duration, manifest?.name);
+        return subscribeTime(clock, () => {
+            if (!seekingRef.current) timeChanged(clock.getProgressTime(), duration, manifest?.name);
         });
-    }, [clock, duration, manifest, seeking, seekingRef, timeChanged]);
+    }, [clock, duration, manifest, seekingRef, timeChanged]);
 
     const loadOptions = useLiveRef({ settings, player, platform, chromecast, timedOut });
+    const previousLoad = useRef<{ selected: Player['selected'], casting: boolean, position?: number | null }>({ selected, casting });
     useEffect(() => {
+        const previous = previousLoad.current;
+        let position = previous.position;
+        if (previous.selected !== selected) position = null;
+        else if (previous.casting !== casting) position = clock.getSnapshot().time ?? position;
+        previousLoad.current = { selected, casting, position };
         setError(null);
         unload();
         if (!selected || source?.type !== 'Ready' || serverLoading || waitingForTorrentEpisode) return;
 
+        previousLoad.current.position = null;
         const { settings, player, platform, chromecast, timedOut } = loadOptions.current;
         const { shell } = platform;
         const { libraryItem } = player;
@@ -92,7 +97,7 @@ const usePlayback = ({
         load({
             stream: { ...source.content, subtitles: streamSubtitles },
             autoplay: true,
-            time: resume ? libraryItem.state.timeOffset : 0,
+            time: position ?? (resume ? libraryItem.state.timeOffset : 0),
             forceTranscoding: forceTranscoding || casting,
             maxAudioChannels: settings.surroundSound ? 32 : 2,
             audioPassthrough: shell.capabilities.audioPassthrough ? settings.audioPassthrough : undefined,
@@ -108,7 +113,7 @@ const usePlayback = ({
             chromecastTransport: chromecast.active ? chromecast.transport : null,
             shellTransport: shell.active ? shell : null,
         });
-    }, [baseUrl, casting, forceTranscoding, load, loadOptions, selected, serverLoading, setError, source, streamSubtitles, transportUrl, unload, waitingForTorrentEpisode]);
+    }, [baseUrl, casting, clock, forceTranscoding, load, loadOptions, selected, serverLoading, setError, source, streamSubtitles, transportUrl, unload, waitingForTorrentEpisode]);
 
     useEffect(() => {
         if (playingOnExternalDevice.current && paused === false) {

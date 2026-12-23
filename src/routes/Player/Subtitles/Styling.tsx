@@ -132,7 +132,7 @@ const Styling = ({ styling, ass, surfaceMode }: Props) => {
                                         setSwatch(key);
                                     }}>
                                     {sample(settings[key])}
-                                    <span>{t(COLORS[key]).replace(/ Color$/, '')}</span>
+                                    <span>{t(COLORS[key])}</span>
                                 </Button>
                             ))}
                         </div>

@@ -25,9 +25,13 @@ type Props = {
 
 const indexCues = (cues: SubtitleCue[]) => {
     let lastEnd = -Infinity;
+    const occurrences = new Map<string, number>();
     return cues.slice().sort((a, b) => a.startTime - b.startTime).map(({ startTime, endTime, text }) => {
         lastEnd = Math.max(lastEnd, endTime);
-        return { startTime, endTime, lastEnd, text: text.replace(/<[^>]*>/g, '') };
+        const identity = `${startTime}:${endTime}:${text}`;
+        const occurrence = occurrences.get(identity) ?? 0;
+        occurrences.set(identity, occurrence + 1);
+        return { id: `${identity}:${occurrence}`, startTime, endTime, lastEnd, text: text.replace(/<[^>]*>/g, '') };
     });
 };
 
@@ -139,8 +143,8 @@ const LiveSync = ({ clock, preview, delay, onDelayChanged, onBack, surfaceMode }
             </label>
             <div className={styles['list']} ref={list}>
                 {!lines.length && <p>{t('SEARCH_NO_RESULTS')}</p>}
-                {lines.map(({ text, startTime }, i) => (
-                    <SubtitleLine key={`${startTime}:${i}`} index={i} startTime={startTime} text={text}
+                {lines.map(({ id, text, startTime }, i) => (
+                    <SubtitleLine key={id} index={i} startTime={startTime} text={text}
                         selected={chosen === startTime} active={active.includes(i)} match={match === i}
                         query={query} onSelect={onSelect} onRef={onRef} />
                 ))}

@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { usePlatform } from 'stremio/common';
-import type { VideoState } from './types';
+import type { VideoController } from './useVideo';
 
 const useMediaSession = (
-    videoState: VideoState,
+    { state: videoState, setTime }: VideoController,
     player: Player,
     fullscreen: boolean,
     onPlayRequested: () => void,
@@ -124,7 +124,10 @@ const useMediaSession = (
             }
             if (action === 'play') onPlayRequested();
             if (action === 'pause') onPauseRequested();
-            if (action === 'next-track') onNextVideoRequested();
+            if (action === 'next-track' && player.live === null && player.nextVideo) {
+                setTime(0);
+                onNextVideoRequested();
+            }
         };
 
         on('media.status', onMediaStatus);
@@ -134,7 +137,7 @@ const useMediaSession = (
             off('media.status', onMediaStatus);
             off('media-key', onMediaKey);
         };
-    }, [on, off, videoState.paused, onPlayRequested, onPauseRequested, onNextVideoRequested]);
+    }, [on, off, videoState.paused, player.live, player.nextVideo, setTime, onPlayRequested, onPauseRequested, onNextVideoRequested]);
 };
 
 export default useMediaSession;

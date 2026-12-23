@@ -6,11 +6,11 @@ import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
 import { VolumeTrack, volumeIcon } from '../ControlBar/VolumeSlider';
 import { formatRate } from '../ControlBar/SeekBar/formatTime';
-import type { VideoState } from '../types';
+import type { VideoController } from '../useVideo';
 import styles from './OSD.less';
 
 type Props = {
-    state: VideoState,
+    video: VideoController,
     boost: boolean,
     tap: { seconds: number } | null,
     onTapEnd: () => void,
@@ -24,10 +24,16 @@ const scales = {
     fill: ['video-scale-stretch', 'PLAYER_SCALE_STRETCH'],
 };
 
-const OSD = ({ state, boost, tap, onTapEnd, hidden }: Props) => {
+const OSD = ({ video: { state, events }, boost, tap, onTapEnd, hidden }: Props) => {
     const { t } = useTranslation();
     const previous = useRef(state);
-    const [change, setChange] = useState<{ key: typeof keys[number] } | null>(null);
+    const [change, setChange] = useState<{ key: typeof keys[number] } | { key: 'seek', seconds: number } | null>(null);
+
+    useEffect(() => {
+        const onSeek = (seconds: number) => setChange({ key: 'seek', seconds });
+        events.on('keyboardSeek', onSeek);
+        return () => { events.off('keyboardSeek', onSeek); };
+    }, [events]);
 
     useEffect(() => {
         const prev = previous.current;
@@ -56,9 +62,10 @@ const OSD = ({ state, boost, tap, onTapEnd, hidden }: Props) => {
     let label;
     let track;
     const { volume, muted, playbackSpeed, videoScale } = state;
-    if (tap) {
-        icon = tap.seconds > 0 ? 'skip-forward' : 'skip-back';
-        value = `${tap.seconds > 0 ? '+' : '−'}${Math.abs(tap.seconds)}s`;
+    const seek = tap ?? (change?.key === 'seek' ? change : null);
+    if (seek) {
+        icon = seek.seconds > 0 ? 'skip-forward' : 'skip-back';
+        value = `${seek.seconds > 0 ? '+' : '−'}${Math.abs(seek.seconds)}s`;
     } else if (change?.key === 'volume' || change?.key === 'muted') {
         icon = volumeIcon(volume, muted);
         value = `${Math.round(muted ? 0 : volume ?? 0)}%`;

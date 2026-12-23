@@ -18,12 +18,10 @@ export const getSeekRange = ({ time, live }: ClockSnapshot, duration: number | n
 const useSeek = (video: VideoController, seek: PlayerController['seek'], isEpg: boolean) => {
     const { clock, events, setTime } = video;
     const { buffering, duration, manifest } = video.state;
-    const [seeking, setSeekingState] = useState(false);
     const seekingRef = useRef(false);
     const [seekPending, setSeekPending] = useState(false);
     const setSeeking = useCallback((active: boolean) => {
         seekingRef.current = active;
-        setSeekingState(active);
     }, []);
 
     const getRange = useCallback(() => getSeekRange(clock.getSnapshot(), duration, isEpg), [clock, duration, isEpg]);
@@ -35,13 +33,14 @@ const useSeek = (video: VideoController, seek: PlayerController['seek'], isEpg: 
             const range = getRange();
             if (!range || !Number.isFinite(time)) return;
             const target = Math.max(range.start, Math.min(range.end, time));
+            clock.setSeekTarget(target);
             setTime(target);
             seek(target, duration, manifest?.name);
             setSeekPending(true);
         } finally {
             setSeeking(false);
         }
-    }, [duration, getRange, manifest, seek, setSeeking, setTime]);
+    }, [clock, duration, getRange, manifest, seek, setSeeking, setTime]);
 
     const keyboard = useKeyboardSeek({ getRange, onSeek: commitSeek, setSeeking });
     const { cancel } = keyboard;
@@ -69,7 +68,6 @@ const useSeek = (video: VideoController, seek: PlayerController['seek'], isEpg: 
 
     return {
         canSeek,
-        seeking,
         seekingRef,
         seekPending,
         commitSeek: keyboard.seekTo,

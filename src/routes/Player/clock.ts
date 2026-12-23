@@ -7,6 +7,7 @@ const empty: ClockSnapshot = { time: null, buffered: null, live: null };
 
 export const createClock = () => {
     let snapshot = empty;
+    let seekTarget: number | null = null;
     let pending = false;
     const listeners = new Set<() => void>();
 
@@ -22,6 +23,7 @@ export const createClock = () => {
     };
 
     const update = (patch: Partial<ClockSnapshot>) => {
+        if (patch.time !== undefined) seekTarget = null;
         const { time = snapshot.time, buffered = snapshot.buffered, live = snapshot.live } = patch;
         if (Object.is(time, snapshot.time) && Object.is(buffered, snapshot.buffered) &&
             (live === null) === (snapshot.live === null) &&
@@ -38,7 +40,12 @@ export const createClock = () => {
         }
     };
 
-    return { getSnapshot: () => snapshot, subscribe, update, reset: () => update(empty), flush };
+    return {
+        getSnapshot: () => snapshot,
+        setSeekTarget: (time: number) => { seekTarget = time; },
+        getProgressTime: () => seekTarget ?? snapshot.time,
+        subscribe, update, reset: () => update(empty), flush,
+    };
 };
 
 export const useClock = <T extends number | string | boolean | null | ClockSnapshot>(

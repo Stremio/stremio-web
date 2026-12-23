@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
@@ -54,6 +54,12 @@ import styles from './Player.less';
 
 const VIDEO_SCALES: VideoScale[] = ['contain', 'cover', 'fill'];
 
+const streamErrorMessage = (error: LoadableError | { message: string }) => {
+    if (typeof error === 'string') return error;
+    if ('message' in error) return error.message;
+    return error.content.message;
+};
+
 const getVariant = (panel: PanelState) => {
     if (panel?.id === 'subtitles') return 'wide';
     if (panel?.id === 'drawer') return 'drawer';
@@ -80,7 +86,8 @@ const Player = () => {
     const downloads = useDownloads(true);
     const video = useVideo();
     const { state, containerRef, setPlaybackSpeed, setVideoScale, setPaused } = video;
-    const [error, setError] = useState<VideoError | null>(null);
+    const [videoError, setError] = useState<VideoError | null>(null);
+    const error = player.stream?.type === 'Err' ? streamErrorMessage(player.stream.content) || t('PLAYER_PLAYBACK_ERROR') : videoError;
     const playerRef = useRef<HTMLDivElement>(null);
     const centerRef = useRef<HTMLDivElement>(null);
     const [fullscreen, , , toggleFullscreen, , setVideoElement] = useFullscreen();
@@ -89,16 +96,12 @@ const Player = () => {
         return () => setVideoElement(null);
     }, [state.manifest, containerRef, setVideoElement]);
 
-    const closeOnOpen = useRef<() => void>();
-    const onWindowOpened = useCallback(() => closeOnOpen.current?.(), []);
-    const pip = usePictureInPicture({ video, shell, error, onWindowOpened });
+    const pip = usePictureInPicture({ video, shell, error });
     const panels = usePanels({ playerRef, pipWindow: pip.window, player, state, hasPremium });
     const { panel, surfaceMode, openPanel, closePanel } = panels;
-    useLayoutEffect(() => {
-        closeOnOpen.current = closePanel;
-    }, [closePanel]);
 
     const [contextMenuOpen, setContextMenuOpen] = useState(false);
+    const [nextVisible, setNextVisible] = useState(false);
     const active = useRouteActive();
     const focused = useRouteFocused() || (active && pip.focused);
     const menusOpen = panel !== null || contextMenuOpen;
@@ -110,7 +113,7 @@ const Player = () => {
     }, []);
 
     const seek = useSeek(video, controller.seek, live !== null);
-    const { seeking, seekingRef, cancelKeyboardSeek } = seek;
+    const { seekingRef, cancelKeyboardSeek } = seek;
     const cast = useCast(player, video, server, panel?.id === 'cast');
     const { casting, playingOnExternalDevice, stopBeforeLocalPlay } = cast;
     const loading = state.buffering || !state.loaded;
@@ -126,7 +129,7 @@ const Player = () => {
     });
     usePlayback({
         ...controller, video, settings, streamingServer: server, forceTranscoding: query.has('forceTranscoding'),
-        casting: cast.browserCasting, playingOnExternalDevice, streamSubtitles: subtitles.streamSubtitles, seeking, seekingRef, setError,
+        casting: cast.browserCasting, playingOnExternalDevice, streamSubtitles: subtitles.streamSubtitles, seekingRef, setError,
     });
     useDiscordActivity(player, video, server.selected?.transportUrl);
 
@@ -142,7 +145,7 @@ const Player = () => {
         if (state.paused) onPlay();
         else onPause();
     };
-    useMediaSession(state, player, fullscreen, onPlay, onPause, onNext);
+    useMediaSession(video, player, fullscreen, onPlay, onPause, onNext);
 
     const onSpeed = (playbackSpeed: number) => {
         setPlaybackSpeed(playbackSpeed);
@@ -158,7 +161,7 @@ const Player = () => {
     }, [onScale, state.videoScale]);
 
     const controls = useControls({
-        playerRef, video, pipWindow: pip.window, surfaceMode, menusOpen, raised, casting,
+        playerRef, video, pipWindow: pip.window, surfaceMode, menusOpen, nextVisible, raised, casting,
         seeking: seek.keyboardSeekTime !== null || (seek.seekPending && state.buffering === true),
     });
     const hold = usePlaybackSpeedHold(shortcutsEnabled, state.stream, state.playbackSpeed, setPlaybackSpeed);
@@ -167,7 +170,7 @@ const Player = () => {
         toggleControls: controls.toggle, togglePlayback, toggleFullscreen,
     });
     useShortcuts({
-        playerRef, settings, player, video, seek, panels, hold, pipWindow: pip.window, focused, enabled: shortcutsEnabled,
+        playerRef, settings, player, video, seek, panels, hold, pipWindow: pip.window, focused, enabled: shortcutsEnabled, contextMenuOpen,
         hasSubtitles: subtitles.allSubtitleTracks.length > 0, swatchOpen: styling.swatchOpen, closeSwatch: styling.closeSwatch,
         statisticsAvailable: statistics.available, wake: controls.wake, goBack, togglePlayback, onNext, onSpeed, onScale: cycleScale,
     });
@@ -228,12 +231,14 @@ const Player = () => {
         center = <Error error={error} stream={state.stream ?? selected?.stream ?? null}
             serverUnavailable={!!torrent && server.settings?.type === 'Err'} />;
     } else if (cast.deviceName !== null) {
-        center = <CastOverlay deviceName={cast.deviceName} onDisconnect={cast.disconnect} />;
+        center = <CastOverlay deviceName={cast.deviceName} retry={cast.retryDeviceId !== null} onDisconnect={cast.disconnect} />;
     } else if (loading) {
         center = <Buffering logo={meta?.logo} progress={statistics.progress}
-            statistics={settings.playerLoadingStatistics && statistics.available ? statistics : null} />;
+            statistics={settings.playerLoadingStatistics && statistics.available && !statistics.failed ? statistics : null} />;
     }
 
+    const centered = center !== null;
+    const contextTargets = useMemo(() => centered ? [containerRef, centerRef] : [containerRef], [centered, containerRef]);
     let subtitle = live?.currentProgram?.title ?? undefined;
     if (!live && seriesInfo) {
         const episode = meta?.videos.find((item) => item.id === videoId);
@@ -265,27 +270,29 @@ const Player = () => {
             }
             <div className={styles['scrim']} />
             {surfaceMode === 'desktop' && !pip.window && !casting &&
-                <ContextMenu on={[containerRef, centerRef]} onOpenChange={setContextMenuOpen} autoClose>
+                <ContextMenu on={contextTargets} onOpenChange={setContextMenuOpen} autoClose>
                     <Actions {...actions} contextMenu />
                 </ContextMenu>
             }
-            <PlayerNavBar className={styles['nav']} title={meta?.name || player.title || ''} subtitle={subtitle}
-                hdrInfo={state.hdrInfo} showClock={settings.showClockInPlayer} onBack={goBack} onPointerDown={controls.onBarPointerDown}
-                actions={<NavActions panels={panels} cast={cast} pip={pip} />}
-                tooltip={(text, align) => <Tooltip placement={'bottom'} align={align}>{text}</Tooltip>} />
+            <div className={styles['chrome']} {...(controls.chromeInert && { inert: '' })}>
+                <PlayerNavBar className={styles['nav']} title={meta?.name || player.title || ''} subtitle={subtitle}
+                    hdrInfo={state.hdrInfo} showClock={settings.showClockInPlayer} onBack={goBack} onPointerDown={controls.onBarPointerDown}
+                    actions={<NavActions panels={panels} cast={cast} pip={pip} />}
+                    tooltip={(text, align) => <Tooltip placement={'bottom'} align={align}>{text}</Tooltip>} />
+                <ControlBar key={pip.window ? 'pip' : 'page'} ref={controls.controlBarRef} player={player} video={video} seek={seek}
+                    panels={panels} cast={cast} pip={pip} menusHidden={pip.window !== null} centered={centered}
+                    subtitlesLoading={subtitles.subtitlesLoading} onPlay={onPlay} onPause={onPause} onNext={onNext}
+                    onSkip={gestures.skip} onPointerDown={controls.onBarPointerDown} />
+            </div>
             {pip.window &&
                 <PictureInPictureWindow className={classNames(root, hidden)} pictureInPictureWindow={pip.window}
                     videoClassName={classNames(styles['layer'], videoStyles['video-container'])}
                     videoRef={containerRef} onVideoClick={gestures.stage.onClick} />
             }
-            <ControlBar key={pip.window ? 'pip' : 'page'} ref={controls.controlBarRef} player={player} video={video} seek={seek}
-                panels={panels} cast={cast} pip={pip} menusHidden={pip.window !== null} centered={center !== null}
-                subtitlesLoading={subtitles.subtitlesLoading} onPlay={onPlay} onPause={onPause} onNext={onNext}
-                onSkip={gestures.skip} onPointerDown={controls.onBarPointerDown} />
-            <OSD state={state} boost={shell.active} tap={gestures.tap} onTapEnd={gestures.clearTap}
+            <OSD video={video} boost={shell.active} tap={gestures.tap} onTapEnd={gestures.clearTap}
                 hidden={contextMenuOpen || panel?.id === 'subtitles' || panel?.id === 'speed'} />
             <Prompts player={player} settings={settings} video={video} surfaceMode={surfaceMode}
-                hidden={menusOpen || center !== null} onNext={onNext} onSeek={seek.commitSeek} />
+                hidden={menusOpen || centered} onNextVisibleChange={setNextVisible} onNext={onNext} onSeek={seek.commitSeek} />
             <Panel open={panel !== null} surfaceMode={surfaceMode} panelRef={panels.panelRef} variant={variant}
                 ariaLabel={panel ? labels[panel.id] : undefined} container={pip.window?.document.body}
                 onClose={closePanel} onExited={panels.onSheetExited} onSheetHeightChange={onSheetHeightChange}>

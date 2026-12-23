@@ -23,9 +23,9 @@
     --z-chrome: 6;
     --z-drop: 7;
     --side-panel-width: min(396px, 70%);
-    --default-panel-width: 25rem;
-    --subtitles-panel-width: 43rem;
-    --drawer-width: 27.5rem;
+    --panel-inset: calc(var(--gutter) + var(--safe-area-inset-right));
+    --panel-preferred-width: 25rem;
+    --panel-width: min(var(--panel-preferred-width), calc(70% - var(--panel-inset)));
     --panel-space: 0px;
     --stage-top: 0px;
     --stage-right: 0px;
@@ -42,15 +42,15 @@
     }
 
     &.beside {
-        --panel-space: min(70%, calc(var(--panel-width, var(--default-panel-width)) + var(--gutter) + var(--safe-area-inset-right)));
+        --panel-space: calc(var(--panel-width) + var(--panel-inset));
     }
 
     &.wide {
-        --panel-width: var(--subtitles-panel-width);
+        --panel-preferred-width: 43rem;
     }
 
     &.drawer {
-        --panel-width: var(--drawer-width);
+        --panel-preferred-width: 27.5rem;
         --side-panel-width: min(430px, 70%);
     }
 
@@ -107,7 +107,7 @@
     .layer, .center {
         position: absolute;
         inset: var(--stage-top) var(--stage-right) var(--stage-bottom) 0;
-        transition: top 0.25s ease-out, right 0.25s ease-out, bottom 0.25s ease-out, padding-right 0.28s @ease;
+        transition: top 0.25s ease-out, right 0.25s ease-out, bottom 0.25s ease-out;
     }
 
     .layer { z-index: var(--z-video); }
@@ -136,12 +136,15 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 0 calc(var(--panel-space) + 2rem) 0 2rem;
+    --center-padding: min(2rem, 3%);
+    padding: 0 calc(var(--panel-space) + var(--center-padding)) 0 var(--center-padding);
     color: var(--player-foreground-color);
     text-align: center;
     background-color: color-mix(in srgb, var(--player-background-color) 66%, transparent);
 
     &.opaque { background-color: var(--player-background-color); }
+
+    > * { max-width: 100%; }
 
     > svg {
         flex: none;
@@ -165,7 +168,6 @@
         justify-content: center;
         gap: 0.6rem;
         min-height: 3.5rem;
-        max-width: 100%;
         margin-top: 2rem;
         padding: var(--button-padding, 0 1.5rem);
         border-radius: 1.75rem;
@@ -216,6 +218,12 @@
     width: 2.5rem;
     height: 2.5rem;
     margin-bottom: 0.6rem;
+}
+
+.chrome {
+    display: contents;
+
+    &[inert] { visibility: hidden; }
 }
 
 .nav {

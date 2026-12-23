@@ -20,14 +20,13 @@ type Options = {
     video: Video,
     shell: Shell,
     error: unknown,
-    onWindowOpened: () => void,
 };
 
 const getDocumentPictureInPicture = () => {
     return (window as Window & { documentPictureInPicture?: DocumentPictureInPicture }).documentPictureInPicture;
 };
 
-const usePictureInPicture = ({ video, shell, error, onWindowOpened }: Options) => {
+const usePictureInPicture = ({ video, shell, error }: Options) => {
     const { active: shellActive, capabilities: shellCapabilities, send: shellSend, on: shellOn, off: shellOff } = shell;
     const setVideoPictureInPicture = video.setPictureInPicture;
     const [shellPictureInPicture, setShellPictureInPicture] = useState(false);
@@ -86,7 +85,6 @@ const usePictureInPicture = ({ video, shell, error, onWindowOpened }: Options) =
             return;
         }
 
-        onWindowOpened();
         const onFocus = () => setFocused(true);
         const onBlur = () => setFocused(false);
         setFocused(pictureInPictureWindow.document.hasFocus());
@@ -98,7 +96,7 @@ const usePictureInPicture = ({ video, shell, error, onWindowOpened }: Options) =
             setFocused(false);
             pictureInPictureWindow.close();
         };
-    }, [pictureInPictureWindow, onWindowOpened]);
+    }, [pictureInPictureWindow]);
 
     useEffect(() => {
         if (!shellSupported) {

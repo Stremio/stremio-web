@@ -34,14 +34,14 @@ const More = ({ statistics, statsExpanded, onToggleStats, onScale, ...actions }:
     const { t } = useTranslation();
     const copy = useCopy();
     const { state } = actions.video;
-    const label = t('VIDEO_SCALE').replace(/:$/, '');
+    const label = t('VIDEO_SCALE').replace(/\s*[:：]\s*$/, '');
     const scales = useMemo(() => [
         { value: 'contain', label: t('PLAYER_SCALE_FIT'), icon: 'video-scale-fit' },
         { value: 'cover', label: t('PLAYER_SCALE_CROP'), icon: 'video-scale-crop' },
         { value: 'fill', label: t('PLAYER_SCALE_STRETCH'), icon: 'video-scale-stretch' },
     ], [t]);
-    const { available, peers, speed, completed, infoHash } = statistics;
-    const speedLabel = `${speed} ${t('MB_S')}`;
+    const { failed, peers, speed, completed, infoHash } = statistics;
+    const speedLabel = failed ? '—' : `${speed} ${t('MB_S')}`;
     const percent = completed === null ? null : Math.max(0, Math.min(100, completed));
     const details = statsExpanded && getStreamDetails(state);
 
@@ -56,18 +56,18 @@ const More = ({ statistics, statsExpanded, onToggleStats, onScale, ...actions }:
                             onSelect={(value) => onScale(value as VideoScale)} />
                     </div>
                 }
-                {available && infoHash &&
+                {infoHash &&
                     <div className={styles['statistics']}>
                         <Button role={'button'} className={styles['trigger']} aria-expanded={statsExpanded} onClick={onToggleStats}>
                             <Icon name={'network'} />
                             <span>{t('PLAYER_STATISTICS')}</span>
-                            {!statsExpanded && <small>{`${peers} ${t('PLAYER_PEERS')} · ${speedLabel}`}</small>}
+                            {!statsExpanded && <small>{failed ? t('ERROR') : `${peers} ${t('PLAYER_PEERS')} · ${speedLabel}`}</small>}
                             <Icon className={styles['chevron']} name={'chevron-down'} />
                         </Button>
                         {statsExpanded &&
                             <div className={styles['details']}>
                                 <div className={styles['values']}>
-                                    <div><span>{t('PLAYER_PEERS')}</span><b>{peers}</b></div>
+                                    <div><span>{t('PLAYER_PEERS')}</span><b>{failed ? '—' : peers}</b></div>
                                     <div><span>{t('PLAYER_SPEED')}</span><b>{speedLabel}</b></div>
                                     <div><span>{t('PLAYER_COMPLETED')}</span><b>{percent === null ? '—' : `${percent}%`}</b></div>
                                 </div>

@@ -28,7 +28,7 @@ type Props = Content & {
 const Panel = ({ open, surfaceMode, panelRef, container, onClose, onExited, onSheetHeightChange, ...content }: Props) => {
     const { t } = useTranslation();
     const last = useRef<Content | null>(null);
-    const [sheet, setSheet] = useState<HTMLElement | null>(null);
+    const [element, setElement] = useState<HTMLDivElement | null>(null);
     const { children, variant = 'default', ariaLabel } = open ? content : last.current ?? content;
 
     useLayoutEffect(() => {
@@ -38,10 +38,16 @@ const Panel = ({ open, surfaceMode, panelRef, container, onClose, onExited, onSh
     const setContent = useCallback((element: HTMLDivElement | null) => {
         panelRef.current = element;
         if (!element) last.current = null;
-        if (surfaceMode === 'sheet') setSheet(element?.closest<HTMLElement>('[role="dialog"]') ?? null);
-    }, [panelRef, surfaceMode]);
+        setElement(element);
+    }, [panelRef]);
 
     useLayoutEffect(() => {
+        if (!open || surfaceMode !== 'side' || !element || element.contains(element.ownerDocument.activeElement)) return;
+        element.querySelector<HTMLElement>('[tabindex="0"]:not([data-gamepad-skip])')?.focus({ preventScroll: true });
+    }, [element, open, surfaceMode]);
+
+    useLayoutEffect(() => {
+        const sheet = surfaceMode === 'sheet' ? element?.closest<HTMLElement>('[role="dialog"]') : null;
         if (!sheet || !onSheetHeightChange) return;
         const measure = () => onSheetHeightChange(sheet.offsetHeight);
         measure();
@@ -54,7 +60,7 @@ const Panel = ({ open, surfaceMode, panelRef, container, onClose, onExited, onSh
         const observer = new ResizeObserver(measure);
         observer.observe(sheet);
         return () => observer.disconnect();
-    }, [sheet, onSheetHeightChange]);
+    }, [element, surfaceMode, onSheetHeightChange]);
 
     const handleExited = () => {
         last.current = null;
@@ -83,6 +89,7 @@ const Panel = ({ open, surfaceMode, panelRef, container, onClose, onExited, onSh
                 className={classNames(styles['panel'], styles[surfaceMode], styles[variant], { [styles['pip']]: container })}
                 role={'dialog'}
                 aria-label={ariaLabel}
+                {...(!open && { inert: '' })}
             >
                 <div ref={setContent} className={styles['content']}>
                     {surfaceMode === 'side' &&

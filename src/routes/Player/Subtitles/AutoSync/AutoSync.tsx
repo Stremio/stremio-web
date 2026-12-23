@@ -30,7 +30,9 @@ const AutoSync = ({ state, onClick, alternative, onSelect }: Props) => {
     }
 
     const success = state === 'synced' || state === 'in-sync';
-    const icon = success ? 'checkmark' : state === 'error' ? 'reset' : 'rotate';
+    let icon = 'rotate';
+    if (success) icon = 'checkmark';
+    if (state === 'error') icon = 'reset';
     return (
         <SyncButton label={t(LABELS[state])} icon={state === 'no-match' ? undefined : icon}
             accent={state === 'idle' || state === 'error' || state === 'syncing'} success={success}
