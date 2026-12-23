@@ -154,7 +154,6 @@ const AddonDetailsView = (view: ViewProps) => {
 
     return (
         <div className={styles['picker']}>
-            {manifest.background && <div className={styles['hero']}><img src={manifest.background} alt={''} /></div>}
             <DetailsBody>
                 <div className={styles['identity']}>
                     <AddonLogo logo={manifest.logo} />

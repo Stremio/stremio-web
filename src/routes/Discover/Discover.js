@@ -55,7 +55,6 @@ const Discover = () => {
     const selectedTypeOption = selectInputs[0].options.find(({ value }) => value === selectInputs[0].value);
     const selectedCatalogOption = selectInputs[1].options.find(({ value }) => value === selectInputs[1].value);
     const activeFilterCount = selectInputs.filter(({ active }) => active).length;
-    const addonOpenerRef = React.useRef(null);
     const [addonModalOpen, openAddonModal, closeAddonModal] = useBinaryState(false);
     const [mobilePreviewOpen, openMobilePreview, closeMobilePreview] = useBinaryState(false);
     const [selectedMetaItemIndex, setSelectedMetaItemIndex] = React.useState(0);
@@ -433,7 +432,7 @@ const Discover = () => {
                         discover.catalog !== null && !discover.catalog.installed ?
                             <div className={styles['missing-addon-warning-container']}>
                                 <div className={styles['warning-label']}>{t('ERR_ADDON_NOT_INSTALLED')}</div>
-                                <Button className={styles['install-button']} title={t('INSTALL_ADDON')} ref={addonOpenerRef} onClick={openAddonModal}>
+                                <Button className={styles['install-button']} title={t('INSTALL_ADDON')} onClick={openAddonModal}>
                                     <div className={styles['label']}>{t('ADDON_INSTALL')}</div>
                                 </Button>
                             </div>
@@ -487,7 +486,6 @@ const Discover = () => {
             }
             <AddonDetailsPanel
                 open={routeActive && addonModalOpen && discover.selected !== null}
-                openerRef={addonOpenerRef}
                 transportUrl={discover.selected?.request.base ?? null}
                 onCloseRequest={closeAddonModal}
             />

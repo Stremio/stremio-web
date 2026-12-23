@@ -52,7 +52,6 @@ const Addons = () => {
     const pageRef = useRef<HTMLDivElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
-    const openerRef = useRef<HTMLElement | null>(null);
     const openedCard = useRef<string | null>(null);
     const installedFromUrlRef = useRef<string | null>(null);
 
@@ -122,8 +121,7 @@ const Addons = () => {
         return cards.find((card) => card.getBoundingClientRect().bottom > top) ??
             pageRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? searchRef.current;
     }, []);
-    const openCard = (url: string, opener: HTMLElement) => {
-        openerRef.current = opener;
+    const openCard = (url: string) => {
         openedCard.current = url;
         setTransportUrl(url);
     };
@@ -137,7 +135,6 @@ const Addons = () => {
     };
     const openSearchUrl = () => {
         if (!searchUrl) return;
-        openerRef.current = searchRef.current;
         setSearch('');
         setTransportUrl(searchUrl);
     };
@@ -209,10 +206,7 @@ const Addons = () => {
                     onSearch={setSearch}
                     onClear={clearSearch}
                     onSubmit={searchUrl ? openSearchUrl : undefined}
-                    onAdd={(event) => {
-                        openerRef.current = event.currentTarget;
-                        setAddUrl('');
-                    }}
+                    onAdd={() => setAddUrl('')}
                 />
                 <div className={styles['list']} ref={listRef} onScroll={onScroll}>{renderList()}</div>
             </div>
@@ -222,7 +216,6 @@ const Addons = () => {
                 transportUrl={detailsUrl}
                 initialUrl={rawUrl ?? addUrl ?? ''}
                 initialError={invalidUrl}
-                openerRef={openerRef}
                 getFallbackFocus={getFallbackFocus}
                 onOpenUrl={setTransportUrl}
                 onEditUrl={(url) => {

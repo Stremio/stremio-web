@@ -22,7 +22,6 @@ type Props = {
     transportUrl?: string | null,
     initialUrl?: string,
     initialError?: boolean,
-    openerRef: React.RefObject<HTMLElement>,
     getFallbackFocus?: (url?: string | null) => HTMLElement | null,
     onOpenUrl?: (url: string) => void,
     onEditUrl?: (url: string) => void,
@@ -32,7 +31,7 @@ type Props = {
 
 const AddonDetailsPanel = ({
     open, mode = 'details', transportUrl, initialUrl = '', initialError = false,
-    openerRef, getFallbackFocus, onOpenUrl, onEditUrl, onInstall, onCloseRequest,
+    getFallbackFocus, onOpenUrl, onEditUrl, onInstall, onCloseRequest,
 }: Props) => {
     const { t } = useTranslation();
     const isPortraitSheet = useMediaQuery(PORTRAIT_SHEET_QUERY);
@@ -43,24 +42,61 @@ const AddonDetailsPanel = ({
     const [urlDraft, setUrlDraft] = useState(initialUrl);
     const [invalid, setInvalid] = useState(initialError);
     const [snapshot, setSnapshot] = useState<ViewProps | null>(null);
+    const [failedBackground, setFailedBackground] = useState<string>();
     const lastOpen = useRef<Pick<Props, 'mode' | 'transportUrl'> | null>(null);
+    const wasOpen = useRef(false);
+    const focusedOpener = useRef<HTMLElement | null>(null);
+    const closedByPointer = useRef(false);
     const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+
+    if (open && !wasOpen.current) {
+        const active = document.activeElement;
+        focusedOpener.current = active instanceof HTMLElement && active !== document.body && active !== document.documentElement
+            ? active
+            : null;
+        closedByPointer.current = false;
+    }
+    wasOpen.current = open;
+
+    useEffect(() => {
+        if (!open) return;
+        const onPointerDown = () => {
+            closedByPointer.current = true;
+        };
+        const onKeyDown = () => {
+            closedByPointer.current = false;
+        };
+        const onClick = (event: MouseEvent) => {
+            if (event.detail === 0) closedByPointer.current = false;
+        };
+        window.addEventListener('pointerdown', onPointerDown, true);
+        window.addEventListener('keydown', onKeyDown, true);
+        window.addEventListener('click', onClick, true);
+        return () => {
+            window.removeEventListener('pointerdown', onPointerDown, true);
+            window.removeEventListener('keydown', onKeyDown, true);
+            window.removeEventListener('click', onClick, true);
+        };
+    }, [open]);
 
     useLayoutEffect(() => {
         if (open || sheet || !lastOpen.current) return;
         const url = lastOpen.current.transportUrl;
         lastOpen.current = null;
         setSnapshot(null);
-        const opener = openerRef.current;
-        if (!routeActive) return;
+        const opener = focusedOpener.current;
+        const pointerClose = closedByPointer.current;
+        focusedOpener.current = null;
+        closedByPointer.current = false;
+        if (!routeActive || !opener || pointerClose) return;
         const focusFallback = () => getFallbackFocus?.(url)?.focus({ preventScroll: true });
         const frame = requestAnimationFrame(() => {
-            if (!opener?.isConnected) return focusFallback();
+            if (!opener.isConnected) return focusFallback();
             opener.focus({ preventScroll: true });
         });
         return () => cancelAnimationFrame(frame);
-    }, [open, sheet, openerRef, getFallbackFocus, routeActive]);
+    }, [open, sheet, getFallbackFocus, routeActive]);
 
     useLayoutEffect(() => {
         if (!open) return;
@@ -103,6 +139,12 @@ const AddonDetailsPanel = ({
     const url = open ? transportUrl : lastOpen.current?.transportUrl;
     const view = snapshot && normalizeAddonUrl(snapshot.transportUrl) === normalizeAddonUrl(url) ? snapshot : null;
     const title = currentMode === 'add' ? t('ADD_ADDON') : view?.title ?? t('ADDON_ADDON');
+    const background = currentMode === 'details' && view?.state === 'ready' ? view.addon.manifest.background : undefined;
+    const hero = typeof background === 'string' && background.length > 0 && background !== failedBackground ? (
+        <div className={styles['hero']}>
+            <img src={background} alt={''} onError={() => setFailedBackground(background)} />
+        </div>
+    ) : null;
 
     const renderContent = () => {
         if (currentMode === 'add' && onOpenUrl) {
@@ -133,6 +175,7 @@ const AddonDetailsPanel = ({
         >
             <div>
                 <div ref={setSheet} className={styles['sheet']} {...(!open && { inert: '' })}>
+                    {hero}
                     <div className={styles['heading']}>
                         <h2>{title}</h2>
                     </div>
@@ -140,7 +183,7 @@ const AddonDetailsPanel = ({
                 </div>
             </div>
         </BottomSheet>
-    ) : open && <SidePanel title={title} onCloseRequest={onCloseRequest}>{renderContent()}</SidePanel>;
+    ) : open && <SidePanel title={title} background={hero} onCloseRequest={onCloseRequest}>{renderContent()}</SidePanel>;
 
     return (
         <>

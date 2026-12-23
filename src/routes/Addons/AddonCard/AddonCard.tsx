@@ -22,7 +22,7 @@ type Props = {
     isLocked: boolean,
     selected: boolean,
     highlight: boolean,
-    onOpen: (url: string, opener: HTMLElement) => void,
+    onOpen: (url: string) => void,
 };
 
 type MenuProps = Pick<React.ComponentProps<typeof ActionMenu>, 'options' | 'onSelect'> & { copied: boolean };
@@ -71,11 +71,11 @@ const AddonCard = ({ addon, localAddon, installedTab, officialTab, isLocked, sel
         if (highlight) card.current?.scrollIntoView({ block: 'nearest' });
     }, [highlight]);
 
-    const open = (event: React.MouseEvent<HTMLDivElement>) => onOpen(transportUrl, event.currentTarget);
+    const open = () => onOpen(transportUrl);
     const configure = () => platform.openExternal(getConfigureUrl(addon.transportUrl));
-    const install = (event: React.MouseEvent<HTMLDivElement>) => {
+    const install = () => {
         if (isLocked || isInstalled || configurationRequired) return;
-        if (watchActivity) return open(event);
+        if (watchActivity) return open();
         core.transport.dispatch({ action: 'Ctx', args: { action: 'InstallAddon', args: addon } });
     };
     const options = [];

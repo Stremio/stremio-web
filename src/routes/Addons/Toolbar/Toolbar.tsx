@@ -16,7 +16,7 @@ type Props = {
     onSearch: (query: string) => void,
     onClear: () => void,
     onSubmit?: () => void,
-    onAdd: (event: React.MouseEvent<HTMLDivElement>) => void,
+    onAdd: () => void,
 };
 
 const Toolbar = ({ inputs, portrait, isLocked, search, searchRef, onSearch, onClear, onSubmit, onAdd }: Props) => {
