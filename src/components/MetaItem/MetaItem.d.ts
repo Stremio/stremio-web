@@ -18,7 +18,6 @@ type Props = React.HTMLAttributes<HTMLElement> & {
     progress?: number,
     newVideos?: number,
     options?: React.ComponentProps<typeof ActionMenu>['options'],
-    actionMenu?: boolean,
     href?: string | null,
     deepLinks?: MetaItemDeepLinks | null,
     optionOnSelect?: (event: { value: string }) => void,

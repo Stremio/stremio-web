@@ -2,7 +2,7 @@ import React from 'react';
 
 type PopupCloseEvent = {
     type: 'close',
-    nativeEvent: Event,
+    nativeEvent: Event | null,
     dataset?: Record<string, unknown>,
 };
 
@@ -18,6 +18,7 @@ type PopupProps = {
     direction?: 'top-left' | 'bottom-left' | 'top-right' | 'bottom-right',
     portal?: boolean,
     autoFocus?: boolean,
+    closeOnRightClick?: boolean,
     menuClassName?: string,
     dataset?: Record<string, unknown>,
     renderLabel: (props: PopupLabelProps) => React.ReactNode,

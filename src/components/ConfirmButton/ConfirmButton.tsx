@@ -9,19 +9,18 @@ const DOUBLE_PRESS = 500;
 const TIMEOUT = 5000;
 
 type Props = Omit<React.ComponentProps<typeof Button>, 'onClick' | 'ref'> & {
-    component?: React.ElementType,
     confirm: string,
     question: string,
     onConfirm: (event: React.MouseEvent<HTMLElement>) => void,
 };
 
-type ButtonKeyboardEvent = React.KeyboardEvent & {
-    nativeEvent: KeyboardEvent & {
-        buttonClickPrevented?: boolean,
+type ButtonMouseEvent = React.MouseEvent & {
+    nativeEvent: MouseEvent & {
+        buttonBlurPrevented?: boolean,
     },
 };
 
-const ConfirmButton = ({ component: Component = Button, className, disabled, confirm, question, children, onConfirm, ...props }: Props) => {
+const ConfirmButton = ({ className, disabled, confirm, question, children, onConfirm, ...props }: Props) => {
     const ref = useRef<HTMLElement>(null);
     const [pressedAt, setPressedAt] = useState<number | null>(null);
     const armed = pressedAt !== null;
@@ -45,12 +44,11 @@ const ConfirmButton = ({ component: Component = Button, className, disabled, con
         }
     }, [disabled, pressedAt, disarm, onConfirm]);
 
-    const onKeyDown = useCallback((event: ButtonKeyboardEvent) => {
-        if (event.repeat && event.key === 'Enter') {
-            event.preventDefault();
-            event.nativeEvent.buttonClickPrevented = true;
+    const onMouseDown = useCallback((event: ButtonMouseEvent) => {
+        if (props.role === 'menuitem' || (armed && document.activeElement === ref.current)) {
+            event.nativeEvent.buttonBlurPrevented = true;
         }
-    }, []);
+    }, [armed, props.role]);
 
     useEffect(() => {
         if (!armed) {
@@ -80,7 +78,7 @@ const ConfirmButton = ({ component: Component = Button, className, disabled, con
 
     return (
         <>
-            <Component
+            <Button
                 role={'button'}
                 {...props}
                 {...(armed ? { 'aria-label': prompt } : {})}
@@ -88,7 +86,7 @@ const ConfirmButton = ({ component: Component = Button, className, disabled, con
                 className={classNames(className, styles['confirm-button'], { 'armed': armed })}
                 disabled={disabled}
                 onClick={onClick}
-                onKeyDown={onKeyDown}
+                onMouseDown={onMouseDown}
                 onMouseLeave={disarm}
                 onBlur={disarm}
             >
@@ -96,7 +94,7 @@ const ConfirmButton = ({ component: Component = Button, className, disabled, con
                     <span className={styles['rest']}>{children}</span>
                     <span className={styles['confirm']}>{confirm}</span>
                 </span>
-            </Component>
+            </Button>
             <span className={styles['status']} role={'status'}>{prompt}</span>
         </>
     );
