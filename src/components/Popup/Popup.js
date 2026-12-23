@@ -152,12 +152,12 @@ const Popup = ({ open, direction, portal = false, autoFocus = false, closeOnRigh
             const maxHeight = Math.max(0, bottom - top);
             const anchorTop = Math.max(top, Math.min(anchor.top, bottom));
             const anchorBottom = Math.max(top, Math.min(anchor.bottom, bottom));
-            const below = Math.max(0, bottom - anchorBottom - 4);
-            const above = Math.max(0, anchorTop - top - 4);
+            const below = Math.max(0, bottom - anchorBottom - 6);
+            const above = Math.max(0, anchorTop - top - 6);
             const opensBelow = height <= below || (height > above && below >= above);
             const available = Math.min(maxHeight, opensBelow ? below : above) || maxHeight;
             const renderedHeight = Math.min(height, available);
-            const preferredTop = opensBelow ? anchorBottom + 4 : anchorTop - 4 - renderedHeight;
+            const preferredTop = opensBelow ? anchorBottom + 6 : anchorTop - 6 - renderedHeight;
             const menuTop = Math.max(top, Math.min(preferredTop, bottom - renderedHeight));
             const menuLeft = anchor.left + width <= right ? anchor.left : anchor.right - width;
             menu.style.maxHeight = `${available}px`;
