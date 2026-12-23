@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <defs>
+        <linearGradient id="sapphire" x1=".35" y1="0" x2=".6" y2="1">
+            <stop stop-color="#8682ff"/>
+            <stop offset=".45" stop-color="#4551c2"/>
+            <stop offset="1" stop-color="#142d72"/>
+        </linearGradient>
+        <linearGradient id="champagne" x2=".45" y2="1">
+            <stop stop-color="#fff6ce"/>
+            <stop offset=".48" stop-color="#ffdc8d"/>
+            <stop offset=".72" stop-color="#edaf62"/>
+            <stop offset="1" stop-color="#fff0b0"/>
+        </linearGradient>
+    </defs>
+    <path d="M116 11Q128-1 140 11L245 116Q257 128 245 140L140 245Q128 257 116 245L11 140Q-1 128 11 116Z" fill="url(#sapphire)"/>
+    <path d="M44 172 14 142Q-1 128 14 113L113 14Q128-1 143 14L168 39" stroke="#babaff" fill="none" stroke-width="3" opacity=".7"/>
+    <path d="M102 92Q102 81 111 87L165 124Q171 128 165 132L111 169Q102 175 102 164Z" fill="url(#champagne)"/>
+    <path d="M30 154C-14 239 174 181 208 67 195 175 25 245 17 187Q15 174 30 154Z" fill="url(#champagne)"/>
+    <path d="M90 208Q167 193 204 118 174 193 90 208" fill="#ffedb9"/>
+    <path d="M207 19C210 49 213 54 238 58 213 62 210 66 207 97 204 66 200 62 176 58 200 54 204 49 207 19Z" fill="url(#champagne)"/>
+    <path d="M207 36Q207 58 225 58 207 58 207 80 207 58 189 58 207 58 207 36" fill="#fffce1"/>
+    <path d="M175 15 178 26 188 29 178 32 175 43 172 32 162 29 172 26ZM161 60 163 68 170 70 163 72 161 80 159 72 152 70 159 68Z" fill="#ffe2a0"/>
+</svg>
