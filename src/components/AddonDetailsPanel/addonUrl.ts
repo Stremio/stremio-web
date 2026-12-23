@@ -27,11 +27,11 @@ export const formatResources = (manifest: AddonManifest, t: TFunction) => {
     const resources = Array.isArray(manifest.resources) ? manifest.resources : [];
     const names = new Set(resources.map((resource) => typeof resource === 'string' ? resource : resource?.name));
     const labels = [];
-    if (names.has('catalog') || manifest.catalogs?.length) labels.push(t('ADDON_CATALOGS_LABEL', { defaultValue: 'Catalogs' }));
+    if (names.has('catalog') || manifest.catalogs?.length) labels.push(t('ADDON_CATALOGS_LABEL'));
     if (names.has('meta')) labels.push(t('METADATA'));
     if (names.has('stream')) labels.push(t('STREAMS'));
     if (names.has('subtitles')) labels.push(t('SUBTITLES'));
-    if (receivesWatchActivity(manifest)) labels.push(t('ADDON_WATCH_ACTIVITY', { defaultValue: 'Watch activity' }));
+    if (receivesWatchActivity(manifest)) labels.push(t('ADDON_WATCH_ACTIVITY'));
     return labels.join(', ');
 };
 

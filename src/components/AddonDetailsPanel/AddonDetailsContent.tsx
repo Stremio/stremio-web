@@ -106,8 +106,7 @@ const AddonDetailsContent = ({ transportUrl, onSnapshot, onEditUrl, onInstall, o
         const official = Boolean(localAddon?.flags?.official || remoteAddon?.flags?.official);
         return {
             state: 'ready',
-            title: official ? t('ADDON_OFFICIAL_LABEL', { defaultValue: 'Official addon' }) :
-                t('ADDON_COMMUNITY_LABEL', { defaultValue: 'Community addon' }),
+            title: official ? t('ADDON_OFFICIAL_LABEL') : t('ADDON_COMMUNITY_LABEL'),
             transportUrl: addon.transportUrl, addon, official, isProtected, copied, copy, disabled, all,
             version: localAddon?.manifest.version ?? addon.manifest.version,
             protectedInstalled: Boolean(localAddon && isProtected),

@@ -12,7 +12,7 @@ const useSelectableInputs = (installed: InstalledAddons, remote: RemoteAddons, i
     const onSelect = (value: string) => navigate(toPath(value));
     const catalogs = [...installed.selectable.catalogs, ...remote.selectable.catalogs];
     const types = installed.selected ? installed.selectable.types : remote.selectable.types;
-    const all = compact ? t('TYPE_ALL') : t('ADDON_ALL_TYPES', { defaultValue: 'All types' });
+    const all = compact ? t('TYPE_ALL') : t('ADDON_ALL_TYPES');
     const typeLabel = (type?: string | null) => !type || type === 'all' ? all : translate.stringWithPrefix(type, 'TYPE_');
     const selectedType = installed.selected ? installed.selected.request.type : remote.selected?.request.path.type;
     const allTypes = types.find(({ type }) => type === null || type === 'all');

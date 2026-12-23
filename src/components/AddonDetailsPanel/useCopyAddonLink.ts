@@ -21,7 +21,7 @@ const useCopyAddonLink = (transportUrl: string) => {
         setCopiedAt(Date.now());
         toast.show({
             type: 'success',
-            title: t('ADDON_LINK_COPIED', { defaultValue: 'Copied to clipboard' }),
+            title: t('ADDON_LINK_COPIED'),
             timeout: 3000,
         });
     };

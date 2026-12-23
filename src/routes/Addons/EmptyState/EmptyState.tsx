@@ -20,27 +20,27 @@ const EmptyState = ({ installed, filtered, searching, error, onRetry, onClear, o
     const { t } = useTranslation();
     const getMessage = () => {
         if (error) return {
-            title: t('ADDON_UNAVAILABLE', { defaultValue: 'Addons are not available' }),
+            title: t('ADDON_UNAVAILABLE'),
             label: t('TRY_AGAIN'),
             onClick: onRetry,
         };
         if (searching) return {
             title: t('SEARCH_NO_RESULTS'),
-            label: t('ADDON_CLEAR_SEARCH', { defaultValue: 'Clear search' }),
+            label: t('ADDON_CLEAR_SEARCH'),
             onClick: onClear,
         };
         if (filtered) return {
-            title: t('NO_ADDONS_FOR_TYPE'),
-            label: t('ADDON_SHOW_ALL_TYPES', { defaultValue: 'Show all types' }),
+            title: installed ? t('NO_ADDONS_FOR_TYPE') : t('ADDON_EMPTY_TYPE'),
+            label: t('ADDON_SHOW_ALL_TYPES'),
             onClick: onShowAll,
         };
         if (installed) return {
             title: t('NO_ADDONS'),
-            label: t('ADDON_BROWSE_COMMUNITY', { defaultValue: 'Browse Community Addons' }),
+            label: t('ADDON_BROWSE_COMMUNITY'),
             onClick: onBrowse,
         };
         return {
-            title: t('ADDON_EMPTY_CATALOG', { defaultValue: 'No addons in this catalog' }),
+            title: t('ADDON_EMPTY_CATALOG'),
             label: t('TRY_AGAIN'),
             onClick: onRetry,
         };

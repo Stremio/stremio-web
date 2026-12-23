@@ -150,7 +150,7 @@ const AddonDetailsView = (view: ViewProps) => {
     const { addon: { manifest }, update, trust, profiles, all, configure, install, uninstall } = view;
     const resources = formatResources(manifest, t);
     const version = (value: string) => t('ADDON_VERSION_SHORT', { version: value });
-    const copyLabel = t('ADDON_COPY_LINK', { defaultValue: 'Copy link' });
+    const copyLabel = t('ADDON_COPY_LINK');
 
     return (
         <div className={styles['picker']}>
@@ -169,10 +169,10 @@ const AddonDetailsView = (view: ViewProps) => {
                 {update &&
                     <div className={styles['upgrade']}>
                         <div>
-                            <b>{update.upgraded ? t('ADDON_UPGRADED_MSG') : t('ADDON_UPGRADE_AVAILABLE', { defaultValue: 'Upgrade available' })}</b>
+                            <b>{update.upgraded ? t('ADDON_UPGRADED_MSG') : t('ADDON_UPGRADE_AVAILABLE')}</b>
                             <div className={styles['versions']}>
                                 {update.from === manifest.version ?
-                                    t('ADDON_MANIFEST_UPDATED', { defaultValue: 'Manifest updated' })
+                                    t('ADDON_MANIFEST_UPDATED')
                                     :
                                     <>
                                         {version(update.from)}
@@ -183,7 +183,7 @@ const AddonDetailsView = (view: ViewProps) => {
                             </div>
                         </div>
                         <ActionButton
-                            label={update.upgraded ? t('ADDON_UPGRADED', { defaultValue: 'Upgraded' }) : t('ADDON_UPGRADE')}
+                            label={update.upgraded ? t('ADDON_UPGRADED') : t('ADDON_UPGRADE')}
                             disabled={update.upgraded || view.disabled}
                             onClick={update.upgrade}
                         />
@@ -205,7 +205,7 @@ const AddonDetailsView = (view: ViewProps) => {
                     }
                     {resources &&
                         <div className={styles['row']}>
-                            <dt>{t('ADDON_PROVIDES_LABEL', { defaultValue: 'Provides' })}</dt>
+                            <dt>{t('ADDON_PROVIDES_LABEL')}</dt>
                             <dd>{resources}</dd>
                         </div>
                     }
@@ -238,7 +238,7 @@ const AddonDetailsView = (view: ViewProps) => {
                     {view.protectedInstalled &&
                         <span className={styles['protected']}>
                             <Icon className={styles['icon']} name={'lock'} />
-                            {t('ADDON_PROTECTED_LABEL', { defaultValue: 'Protected addon' })}
+                            {t('ADDON_PROTECTED_LABEL')}
                         </span>
                     }
                     {configure &&

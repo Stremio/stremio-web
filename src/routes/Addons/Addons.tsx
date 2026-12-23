@@ -148,7 +148,7 @@ const Addons = () => {
                 <Button className={styles['shortcut']} role={'button'} aria-haspopup={'dialog'} activateOnSpace onClick={openSearchUrl}>
                     <span className={styles['tile']}><Icon className={styles['icon']} name={'link'} /></span>
                     <span className={styles['text']}>
-                        <b>{t('ADDON_INSTALL_FROM_URL', { defaultValue: 'Install addon from URL' })}</b>
+                        <b>{t('ADDON_INSTALL_FROM_URL')}</b>
                         <span className={styles['url']}>{searchUrl}</span>
                     </span>
                     <Icon className={styles['arrow']} name={'chevron-forward'} />

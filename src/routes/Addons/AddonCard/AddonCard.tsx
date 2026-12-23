@@ -87,7 +87,7 @@ const AddonCard = ({ addon, localAddon, installedTab, officialTab, isLocked, sel
     const name = manifest.name || manifest.id;
     const metadata = manifest.types.map((type) => translate.stringWithPrefix(type, 'TYPE_')).join(', ');
     const official = !officialTab && (localAddon?.flags?.official || addon.flags?.official);
-    const copyLabel = t('ADDON_COPY_LINK', { defaultValue: 'Copy link' });
+    const copyLabel = t('ADDON_COPY_LINK');
 
     useLayoutEffect(() => {
         if (highlight) card.current?.scrollIntoView({ block: 'nearest' });
@@ -137,7 +137,7 @@ const AddonCard = ({ addon, localAddon, installedTab, officialTab, isLocked, sel
                 {watchActivity &&
                     <span className={styles['watch']}>
                         <Icon className={styles['icon']} name={'eye'} />
-                        {t('ADDON_WATCH_ACTIVITY', { defaultValue: 'Watch activity' })}
+                        {t('ADDON_WATCH_ACTIVITY')}
                     </span>
                 }
             </div>
