@@ -1,0 +1,144 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+.range {
+    flex: 1;
+    min-width: 0;
+    overflow: visible;
+
+    &.stepped {
+        padding-top: 1.45rem;
+    }
+}
+
+.rail {
+    position: relative;
+    height: 1.7rem;
+    border-radius: 1.7rem;
+    background-color: var(--overlay-hover);
+    overflow: visible;
+    cursor: pointer;
+    touch-action: none;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: -0.7rem 0;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--foreground-color-primary);
+        outline-offset: 2px;
+    }
+}
+
+.track, .fill, .handle {
+    position: absolute;
+    inset: 0 0.85rem;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.fill {
+    background-color: var(--accent-background-color);
+    transform-origin: left center;
+}
+
+.handle {
+    inset: 0;
+
+    &::before, &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        width: 1.7rem;
+        height: 1.7rem;
+        background-color: var(--accent-background-color);
+    }
+
+    &::after {
+        width: 1.2rem;
+        height: 1.2rem;
+        background-color: var(--player-solid-color);
+    }
+}
+
+.rail::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 1.7rem;
+    height: 100%;
+    border-radius: 50%;
+    background-color: var(--accent-background-color);
+}
+
+.step {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    overflow: visible;
+    background-color: color-mix(in srgb, var(--foreground-color-primary) 34%, transparent);
+
+    span {
+        position: absolute;
+        top: -2.15rem;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-size: 0.8rem;
+        line-height: 1.2rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    &[data-current="true"] span {
+        color: var(--foreground-color-primary);
+        font-weight: 600;
+    }
+}
+
+.thin {
+    .rail {
+        height: 2.5rem;
+        background-color: transparent;
+    }
+
+    .rail::after, .handle::before { display: none; }
+
+    .rail::before, .fill {
+        inset: calc(50% - 0.2rem) 0;
+        width: 100%;
+        height: 0.4rem;
+        border-radius: 0.4rem;
+    }
+
+    .rail::before { background-color: var(--overlay-strong); }
+    .track { inset: 0; }
+
+    .notch {
+        position: absolute;
+        top: calc(50% + 0.75rem);
+        width: 2px;
+        height: 0.35rem;
+        border-radius: 1px;
+        background-color: var(--text-secondary);
+        transform: translateX(-50%);
+    }
+}
+
+:global(html[data-color-scheme="light"]) .thin .handle::after {
+    background-color: var(--accent-background-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .stepped .rail:not([data-dragging]) {
+        .fill, .handle {
+            transition: transform 0.18s var(--spring);
+        }
+    }
+}

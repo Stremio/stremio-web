@@ -1,8 +1,11 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
 import { useEffect, useMemo, useRef } from 'react';
 import { usePlatform } from 'stremio/common';
+import type { VideoController } from './useVideo';
 
 const useMediaSession = (
-    videoState: VideoState,
+    { state: videoState, setTime }: VideoController,
     player: Player,
     fullscreen: boolean,
     onPlayRequested: () => void,
@@ -10,6 +13,7 @@ const useMediaSession = (
     onNextVideoRequested: () => void,
 ) => {
     const { shell } = usePlatform();
+    const { active: shellActive, send: shellSend, on, off } = shell;
 
     useEffect(() => {
         if (!('audioSession' in navigator)) return;
@@ -27,8 +31,8 @@ const useMediaSession = (
             navigator.mediaSession.playbackState = playbackState;
         }
 
-        if (shell.active) {
-            shell.send('media.status', {
+        if (shellActive) {
+            shellSend('media.status', {
                 paused: !videoState.loaded || !!videoState.paused,
             });
         }
@@ -38,9 +42,8 @@ const useMediaSession = (
                 navigator.mediaSession.playbackState = 'none';
             }
         };
-    }, [videoState.paused, videoState.loaded]);
+    }, [videoState.paused, videoState.loaded, shellActive, shellSend]);
 
-    const { active: shellActive, send: shellSend } = shell;
     useEffect(() => {
         return () => {
             if (shellActive) {
@@ -84,14 +87,14 @@ const useMediaSession = (
             });
         }
 
-        if (shell.active) {
-            shell.send('media.metadata', {
+        if (shellActive) {
+            shellSend('media.metadata', {
                 title,
                 artist,
                 artUrl: imageUrl,
             });
         }
-    }, [metadata, loaded]);
+    }, [metadata, loaded, shellActive, shellSend]);
 
     // Callbacks
     useEffect(() => {
@@ -114,12 +117,27 @@ const useMediaSession = (
             paused ? onPauseRequested() : onPlayRequested();
         };
 
-        shell.on('media.status', onMediaStatus);
+        const onMediaKey = (action: string) => {
+            if (action === 'play-pause' && videoState.paused !== null) {
+                if (videoState.paused) onPlayRequested();
+                else onPauseRequested();
+            }
+            if (action === 'play') onPlayRequested();
+            if (action === 'pause') onPauseRequested();
+            if (action === 'next-track' && player.live === null && player.nextVideo) {
+                setTime(0);
+                onNextVideoRequested();
+            }
+        };
+
+        on('media.status', onMediaStatus);
+        on('media-key', onMediaKey);
 
         return () => {
-            shell.off('media.status', onMediaStatus);
+            off('media.status', onMediaStatus);
+            off('media-key', onMediaKey);
         };
-    }, [shell, onPlayRequested, onPauseRequested]);
+    }, [on, off, videoState.paused, player.live, player.nextVideo, setTime, onPlayRequested, onPauseRequested, onNextVideoRequested]);
 };
 
 export default useMediaSession;

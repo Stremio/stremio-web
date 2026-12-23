@@ -15,7 +15,7 @@ import styles from './SideDrawer.less';
 
 type Props = {
     videos: Video[],
-    season: number,
+    season: number | null,
     selected: string | undefined,
 };
 

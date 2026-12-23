@@ -1,0 +1,320 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/content-variables.less';
+
+.player {
+    --panel-radius: 1.5rem;
+    --card-radius: 1rem;
+    --gutter: 2rem;
+    --spring: cubic-bezier(0.33, 1, 0.68, 1);
+    --glass: blur(16px) saturate(1.2) brightness(0.46);
+    --player-background-color: black;
+    --player-solid-color: rgb(from var(--player-foreground-color) r g b);
+    --pill-background: var(--overlay-background-color);
+    --live-color: @live-color;
+    --text-secondary: @text-secondary;
+    --overlay-hover: @overlay-hover;
+    --overlay-strong: @overlay-strong;
+    --z-video: 1;
+    --z-center: 2;
+    --z-scrim: 3;
+    --z-prompts: 4;
+    --z-panel: 5;
+    --z-chrome: 6;
+    --z-drop: 7;
+    --side-panel-width: min(396px, 70%);
+    --panel-inset: calc(var(--gutter) + var(--safe-area-inset-right));
+    --panel-preferred-width: 25rem;
+    --panel-width: min(var(--panel-preferred-width), calc(70% - var(--panel-inset)));
+    --panel-space: 0px;
+    --stage-top: 0px;
+    --stage-right: 0px;
+    --stage-bottom: 0px;
+
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100%;
+    background-color: var(--player-background-color);
+
+    @supports not (color: rgb(from white r g b)) {
+        --player-solid-color: var(--player-foreground-color);
+    }
+
+    &.beside {
+        --panel-space: calc(var(--panel-width) + var(--panel-inset));
+    }
+
+    &.wide {
+        --panel-preferred-width: 43rem;
+    }
+
+    &.drawer {
+        --panel-preferred-width: 27.5rem;
+        --side-panel-width: min(430px, 70%);
+    }
+
+    &.raised {
+        --stage-top: var(--safe-area-inset-top);
+        --stage-bottom: var(--sheet-height, 0px);
+
+        .center > svg { display: none; }
+    }
+
+    &.shifted {
+        --stage-right: var(--side-panel-width);
+    }
+
+    &.night {
+        --glass: blur(16px) saturate(1.1) brightness(0.26);
+    }
+
+    &.overlay-hidden {
+        --chrome-opacity: 0;
+        --chrome-events: none;
+        cursor: none;
+    }
+
+    &.tapping {
+        --transport-opacity: 0;
+        --transport-events: none;
+    }
+
+    &.menuing {
+        --tooltip-opacity: 0;
+    }
+
+    &.side, &.sheet {
+        --control-size: 3.5rem;
+        --control-icon: 1.95rem;
+        --pill-background: color-mix(in srgb, var(--modal-background-color) 88%, transparent);
+        --gutter: 1.5rem;
+
+        .video-layer {
+            touch-action: manipulation;
+        }
+    }
+
+    &.side {
+        --gutter: max(3.4rem, var(--safe-area-inset-left), var(--safe-area-inset-right));
+
+        .nav {
+            left: 0;
+            right: 0;
+        }
+    }
+
+    .layer, .center {
+        position: absolute;
+        inset: var(--stage-top) var(--stage-right) var(--stage-bottom) 0;
+        transition: top 0.25s ease-out, right 0.25s ease-out, bottom 0.25s ease-out;
+    }
+
+    .layer { z-index: var(--z-video); }
+
+    .video-layer > div > div[style*="pointer-events: none"][style*="text-align: center"] {
+        margin-right: var(--panel-space);
+        transition: margin-right 0.28s @ease;
+    }
+
+    .background {
+        width: calc(100% - var(--stage-right));
+        height: calc(100% - var(--stage-top) - var(--stage-bottom));
+        object-fit: cover;
+        pointer-events: none;
+        transition: top 0.25s ease-out, width 0.25s ease-out, height 0.25s ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .layer, .center, .background { transition: none; }
+    }
+}
+
+.center {
+    z-index: var(--z-center);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    --center-padding: min(2rem, 3%);
+    padding: 0 calc(var(--panel-space) + var(--center-padding)) 0 var(--center-padding);
+    color: var(--player-foreground-color);
+    text-align: center;
+    background-color: color-mix(in srgb, var(--player-background-color) 66%, transparent);
+
+    &.opaque { background-color: var(--player-background-color); }
+
+    > * { max-width: 100%; }
+
+    > svg {
+        flex: none;
+        width: 4rem;
+        height: 4rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.9;
+    }
+
+    h3 {
+        font-size: 2rem;
+        line-height: 2.6rem;
+        font-weight: 500;
+        max-height: 3.9em;
+    }
+
+    [role="button"] {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        min-height: 3.5rem;
+        margin-top: 2rem;
+        padding: var(--button-padding, 0 1.5rem);
+        border-radius: 1.75rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--button-text, var(--player-solid-color));
+        background-color: var(--button-fill, color-mix(in srgb, var(--player-foreground-color) 13%, transparent));
+        transition: background-color 0.15s ease;
+
+        &:focus-visible {
+            outline: 2px solid var(--player-solid-color);
+            outline-offset: -2px;
+        }
+
+        @media (hover: hover) {
+            &:hover { background-color: var(--button-fill, color-mix(in srgb, var(--player-foreground-color) 20%, transparent)); }
+        }
+    }
+}
+
+.sheet .center, .side .center {
+    --loading-width: 13rem;
+    --loading-gap: 1.25rem;
+    --loading-margin: 1.25rem;
+    --loading-size: 0.95rem;
+    --hint-size: 1rem;
+    --hint-line: 1.5rem;
+
+    > svg {
+        width: 3rem;
+        height: 3rem;
+        margin-bottom: 0.9rem;
+    }
+
+    h3 {
+        font-size: 1.5rem;
+        line-height: 2rem;
+    }
+
+    [role="button"] {
+        min-height: 3.15rem;
+        margin-top: 1.25rem;
+        font-size: 1rem;
+    }
+}
+
+.side .center > svg {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.6rem;
+}
+
+.chrome {
+    display: contents;
+
+    &[inert] { visibility: hidden; }
+}
+
+.nav {
+    position: absolute;
+    top: 0;
+    left: var(--safe-area-inset-left);
+    right: var(--safe-area-inset-right);
+    z-index: var(--z-chrome);
+    opacity: var(--chrome-opacity, 1);
+    pointer-events: var(--chrome-events, auto);
+    transition: opacity 0.2s;
+}
+
+.scrim {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-scrim);
+    opacity: var(--chrome-opacity, 1);
+    pointer-events: none;
+    transition: opacity 0.2s;
+
+    &::before, &::after {
+        position: absolute;
+        content: "";
+        left: 0;
+        right: 0;
+    }
+
+    &::before {
+        top: 0;
+        height: 14rem;
+        background: linear-gradient(to bottom,
+            color-mix(in srgb, var(--player-background-color) 82%, transparent) 0%,
+            color-mix(in srgb, var(--player-background-color) 73.8%, transparent) 12%,
+            color-mix(in srgb, var(--player-background-color) 60.7%, transparent) 25%,
+            color-mix(in srgb, var(--player-background-color) 45.9%, transparent) 38%,
+            color-mix(in srgb, var(--player-background-color) 32%, transparent) 50%,
+            color-mix(in srgb, var(--player-background-color) 20.5%, transparent) 62%,
+            color-mix(in srgb, var(--player-background-color) 11.1%, transparent) 74%,
+            color-mix(in srgb, var(--player-background-color) 4.1%, transparent) 86%,
+            color-mix(in srgb, var(--player-background-color) 1.1%, transparent) 94%,
+            color-mix(in srgb, var(--player-background-color) 0%, transparent) 100%);
+    }
+
+    &::after {
+        bottom: 0;
+        height: 18.5rem;
+        background: linear-gradient(to top,
+            color-mix(in srgb, var(--player-background-color) 88%, transparent) 0%,
+            color-mix(in srgb, var(--player-background-color) 79.2%, transparent) 12%,
+            color-mix(in srgb, var(--player-background-color) 65.1%, transparent) 25%,
+            color-mix(in srgb, var(--player-background-color) 49.3%, transparent) 38%,
+            color-mix(in srgb, var(--player-background-color) 34.3%, transparent) 50%,
+            color-mix(in srgb, var(--player-background-color) 22%, transparent) 62%,
+            color-mix(in srgb, var(--player-background-color) 11.9%, transparent) 74%,
+            color-mix(in srgb, var(--player-background-color) 4.4%, transparent) 86%,
+            color-mix(in srgb, var(--player-background-color) 1.2%, transparent) 94%,
+            color-mix(in srgb, var(--player-background-color) 0%, transparent) 100%);
+    }
+}
+
+.sheet.fit .scrim { display: none; }
+
+.sheet .scrim {
+    background-color: color-mix(in srgb, var(--player-background-color) 28%, transparent);
+
+    &::before { height: 17rem; }
+
+    &::after {
+        height: 42rem;
+        background: linear-gradient(to top,
+            color-mix(in srgb, var(--player-background-color) 92%, transparent) 0%,
+            color-mix(in srgb, var(--player-background-color) 82.8%, transparent) 12%,
+            color-mix(in srgb, var(--player-background-color) 68.1%, transparent) 25%,
+            color-mix(in srgb, var(--player-background-color) 51.5%, transparent) 38%,
+            color-mix(in srgb, var(--player-background-color) 35.9%, transparent) 50%,
+            color-mix(in srgb, var(--player-background-color) 23%, transparent) 62%,
+            color-mix(in srgb, var(--player-background-color) 12.4%, transparent) 74%,
+            color-mix(in srgb, var(--player-background-color) 4.6%, transparent) 86%,
+            color-mix(in srgb, var(--player-background-color) 1.3%, transparent) 94%,
+            color-mix(in srgb, var(--player-background-color) 0%, transparent) 100%);
+    }
+}
+
+.side .scrim {
+    background-color: color-mix(in srgb, var(--player-background-color) 24%, transparent);
+
+    &::before { height: 10rem; }
+    &::after { height: 13rem; }
+}
+
+:global(html[data-color-scheme="light"]) .player {
+    --glass: blur(24px) saturate(0.5) contrast(0.28) brightness(1.85);
+}

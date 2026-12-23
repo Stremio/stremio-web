@@ -44,15 +44,17 @@ const PictureInPictureWindow = ({ className, videoClassName, pictureInPictureWin
 
     useEffect(() => {
         const forwardKeyboardEvent = (event: KeyboardEvent) => {
+            const target = event.target as HTMLElement | null;
+            if (event.defaultPrevented || target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
             if (FORWARDED_KEYS.includes(event.code) && !document.dispatchEvent(new KeyboardEvent(event.type, event))) {
                 event.preventDefault();
             }
         };
-        pictureInPictureWindow.addEventListener('keydown', forwardKeyboardEvent, true);
-        pictureInPictureWindow.addEventListener('keyup', forwardKeyboardEvent, true);
+        pictureInPictureWindow.addEventListener('keydown', forwardKeyboardEvent);
+        pictureInPictureWindow.addEventListener('keyup', forwardKeyboardEvent);
         return () => {
-            pictureInPictureWindow.removeEventListener('keydown', forwardKeyboardEvent, true);
-            pictureInPictureWindow.removeEventListener('keyup', forwardKeyboardEvent, true);
+            pictureInPictureWindow.removeEventListener('keydown', forwardKeyboardEvent);
+            pictureInPictureWindow.removeEventListener('keyup', forwardKeyboardEvent);
         };
     }, [pictureInPictureWindow]);
 

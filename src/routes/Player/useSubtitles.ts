@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CONSTANTS, getKeyboardShortcutKey, languages, useFileDropListener, useInterval, useShortcut, useTimeout, useToast } from 'stremio/common';
+import { CONSTANTS, getKeyboardShortcutKey, useFileDropListener, useLiveRef, useShortcut, useToast } from 'stremio/common';
 import {
     getDelayStepMultiplier,
     snapDelay,
@@ -12,7 +12,6 @@ import {
 } from './delay';
 import {
     findBestTrack,
-    formatOffset,
     getAutoSyncState,
     getDelay,
     getOffset,
@@ -27,89 +26,20 @@ import type {
     UseSubtitlesArgs,
     UseSubtitlesResult,
 } from './useSubtitles.types';
+import {
+    buildCandidates,
+    findCandidateRank,
+    findSubtitlesAddon,
+    findTrackById,
+    formatSyncedMessage,
+    isOpenSubtitles,
+    normalizeLanguage,
+    providesSubtitles,
+    resolveBestCandidate,
+    withFallbackLabels,
+} from './subtitleTracks';
 
-const OPEN_SUBTITLES_ADDON_ID = 'org.stremio.opensubtitlesv3';
 const EXTERNAL_SUBTITLE_LOAD_ERROR = 70;
-
-const withFallbackLabels = (tracks?: SubtitleTrack[] | null): SubtitleTrack[] => {
-    if (!Array.isArray(tracks)) {
-        return [];
-    }
-
-    return tracks.map((track) => ({
-        ...track,
-        label: track.label || track.url || '',
-    }));
-};
-
-const findSubtitlesAddon = (addons: Addon[], trackId: string) => {
-    return addons.find((addon) => trackId.startsWith(`${addon.transportUrl}_`));
-};
-
-const isOpenSubtitles = (addon: Addon) => {
-    return addon.manifest.id === OPEN_SUBTITLES_ADDON_ID && addon.flags.official;
-};
-
-const providesSubtitles = (addon: Addon) => {
-    return addon.manifest.resources?.some((resource) => {
-        return (typeof resource === 'string' ? resource : resource.name) === 'subtitles';
-    }) ?? false;
-};
-
-const formatSyncedMessage = (track: SubtitleTrack) => {
-    const language = track.local && track.label ? track.label : languages.label(track.lang);
-    const offset = getOffset(track);
-
-    return offset ? `${language} · ${formatOffset(offset)}` : language;
-};
-
-const getLiveSyncState = (loading: boolean, previewAvailable: boolean): LiveSyncState => {
-    if (loading) {
-        return 'preparing';
-    }
-
-    return previewAvailable ? 'ready' : 'disabled';
-};
-
-const findTrackById = (tracks: SubtitleTrack[], id?: string | null) => {
-    if (!id) {
-        return undefined;
-    }
-
-    return tracks.find((track) => track.id === id);
-};
-
-const normalizeLanguage = (language?: string | null) => {
-    if (!language) {
-        return undefined;
-    }
-
-    const value = language.trim();
-    const normalized = languages.find(value) ?? languages.find(value.toLowerCase());
-
-    return normalized?.code;
-};
-
-const findTrackByLanguage = (tracks: SubtitleTrack[], language?: string | null) => {
-    const languageCode = normalizeLanguage(language);
-    if (!languageCode) {
-        return undefined;
-    }
-
-    return tracks.find((track) => normalizeLanguage(track.lang) === languageCode);
-};
-
-type SubtitleCandidate = {
-    source: SubtitleSource,
-    id?: string,
-    language?: string,
-};
-
-type ResolvedSubtitleCandidate = {
-    source: SubtitleSource,
-    rank: number,
-    track: SubtitleTrack,
-};
 
 type SubtitleDelayHold = {
     direction: number,
@@ -120,104 +50,12 @@ type SubtitleDelayHold = {
     value: number,
 };
 
-const candidateMatchesTrack = (
-    candidate: SubtitleCandidate,
-    source: SubtitleSource,
-    track: SubtitleTrack,
-) => {
-    if (candidate.source !== source || (candidate.id && candidate.id !== track.id)) {
-        return false;
+const getLiveSyncState = (loading: boolean, previewAvailable: boolean): LiveSyncState => {
+    if (loading) {
+        return 'preparing';
     }
 
-    return !candidate.language || normalizeLanguage(track.lang) === candidate.language;
-};
-
-const resolveCandidate = (
-    candidate: SubtitleCandidate,
-    subtitlesTracks: SubtitleTrack[],
-    extraSubtitlesTracks: SubtitleTrack[],
-) => {
-    const tracks = candidate.source === 'embedded' ? subtitlesTracks : extraSubtitlesTracks;
-    const track = candidate.id ?
-        findTrackById(tracks, candidate.id)
-        :
-        findTrackByLanguage(tracks, candidate.language);
-
-    return track && (!candidate.language || normalizeLanguage(track.lang) === candidate.language) ?
-        track
-        :
-        undefined;
-};
-
-const buildCandidates = (
-    savedTrack: SubtitlesTrackState | null | undefined,
-    subtitlesEnabled: boolean | undefined,
-    globalLanguage: string | null,
-    secondaryLanguage: string | null,
-) => {
-    const candidates: SubtitleCandidate[] = [];
-    const languagesOrder: string[] = [];
-    const savedLanguage = normalizeLanguage(savedTrack?.language);
-    const savedSource: SubtitleSource | undefined = savedTrack ?
-        (savedTrack.embedded ? 'embedded' : 'external')
-        :
-        undefined;
-    const sources: SubtitleSource[] = savedSource === 'external' ?
-        ['external', 'embedded']
-        :
-        ['embedded', 'external'];
-
-    const addLanguage = (language?: string) => {
-        if (language && !languagesOrder.includes(language)) {
-            languagesOrder.push(language);
-        }
-    };
-
-    if (savedSource && savedTrack?.id) {
-        candidates.push({
-            source: savedSource,
-            id: savedTrack.id,
-            ...(savedLanguage ? { language: savedLanguage } : {}),
-        });
-    }
-
-    addLanguage(savedLanguage);
-    addLanguage(normalizeLanguage(globalLanguage));
-    addLanguage(normalizeLanguage(secondaryLanguage));
-    if (subtitlesEnabled) {
-        addLanguage(normalizeLanguage(CONSTANTS.DEFAULT_SUBTITLES_LANGUAGE));
-    }
-
-    // Keep language ahead of source so the selected language can cross source types.
-    languagesOrder.forEach((language) => {
-        sources.forEach((source) => candidates.push({ source, language }));
-    });
-
-    return candidates;
-};
-
-const resolveBestCandidate = (
-    candidates: SubtitleCandidate[],
-    subtitlesTracks: SubtitleTrack[],
-    extraSubtitlesTracks: SubtitleTrack[],
-): ResolvedSubtitleCandidate | undefined => {
-    for (let rank = 0; rank < candidates.length; rank++) {
-        const candidate = candidates[rank];
-        const track = resolveCandidate(candidate, subtitlesTracks, extraSubtitlesTracks);
-        if (track) {
-            return { source: candidate.source, rank, track };
-        }
-    }
-
-    return undefined;
-};
-
-const findCandidateRank = (
-    candidates: SubtitleCandidate[],
-    source: SubtitleSource,
-    track: SubtitleTrack,
-) => {
-    return candidates.findIndex((candidate) => candidateMatchesTrack(candidate, source, track));
+    return previewAvailable ? 'ready' : 'disabled';
 };
 
 const useSubtitles = ({
@@ -228,19 +66,12 @@ const useSubtitles = ({
     hasPremium,
     streamStateChanged,
     syncSubtitles,
-    menusOpen,
-    routeFocused,
-    closeMenus,
-    closeSubtitlesMenu,
-    toggleSubtitlesMenu,
-    closeButtonsMenu,
-    openLiveSyncMenu,
+    shortcutsEnabled,
 }: UseSubtitlesArgs): UseSubtitlesResult => {
     const { t } = useTranslation();
-    const { setSubtitlesDelay, setSubtitlesSize, setSubtitlesOffset } = video;
+    const { addExtraSubtitlesTracks, setSubtitlesDelay } = video;
     const toast = useToast();
     const videoRef = useRef(video);
-    const settingsRef = useRef(settings);
     const trackSelectionLocked = useRef(false);
     const appliedTrack = useRef<{ id: string, source: SubtitleSource } | null>(null);
     const [readyStream, setReadyStream] = useState<unknown | null>(null);
@@ -253,11 +84,9 @@ const useSubtitles = ({
         0;
     const manualDelayRef = useRef(manualDelay);
     const subtitleDelayHold = useRef<SubtitleDelayHold | null>(null);
-    const subtitleDelayInterval = useInterval(DELAY_REPEAT_INTERVAL_MS);
-    const subtitleDelayTimeout = useTimeout(DELAY_REPEAT_DELAY_MS);
+    const subtitleDelayTimer = useRef<number>();
 
     videoRef.current = video;
-    settingsRef.current = settings;
 
     useEffect(() => {
         if (video.state.stream !== null &&
@@ -308,12 +137,8 @@ const useSubtitles = ({
     const selectedExtraTrack = useMemo(() => {
         return findTrackById(extraSubtitleTracks, video.state.selectedExtraSubtitlesTrackId);
     }, [extraSubtitleTracks, video.state.selectedExtraSubtitlesTrackId]);
-    const selectedSubtitleLanguage = useMemo(() => {
-        const selectedTrack = selectedExtraTrack ??
-            findTrackById(video.state.subtitlesTracks, video.state.selectedSubtitlesTrackId);
-
-        return normalizeLanguage(selectedTrack?.lang);
-    }, [selectedExtraTrack, video.state.selectedSubtitlesTrackId, video.state.subtitlesTracks]);
+    const selectedTrack = selectedExtraTrack ?? findTrackById(video.state.subtitlesTracks, video.state.selectedSubtitlesTrackId);
+    const selectedSubtitleLanguage = normalizeLanguage(selectedTrack?.lang);
     // the outcome is announced by a toast, so only report each run once
     const reportedRequestId = useRef(status === 'loading' ? null : requestId);
     const autoSyncSelectedId = useRef<string | null>(null);
@@ -350,23 +175,10 @@ const useSubtitles = ({
     const liveSync = hasPremium ?
         getLiveSyncState(
             loadingExtraSubtitleId !== null,
-            typeof video.state.selectedExtraSubtitlesTrackId === 'string' && video.state.extraSubtitlesPreview.length > 0,
+            typeof video.state.selectedExtraSubtitlesTrackId === 'string' && video.state.extraSubtitlesPreviewAvailable,
         )
         :
         null;
-    const hasTracks = allTracks.length > 0;
-    const applySubtitleStyle = useCallback(() => {
-        const currentSettings = settingsRef.current;
-        const currentVideo = videoRef.current;
-
-        currentVideo.setSubtitlesSize(currentSettings.subtitlesSize);
-        currentVideo.setSubtitlesOffset(currentSettings.subtitlesOffset);
-        currentVideo.setSubtitlesTextColor(currentSettings.subtitlesTextColor);
-        currentVideo.setSubtitlesBackgroundColor(currentSettings.subtitlesBackgroundColor);
-        currentVideo.setSubtitlesOutlineColor(currentSettings.subtitlesOutlineColor);
-        currentVideo.setSubtitlesBold(currentSettings.subtitlesBold);
-    }, []);
-
     const rememberTrack = useCallback((track: SubtitleTrack, embedded: boolean) => {
         streamStateChanged({
             subtitleTrack: {
@@ -439,17 +251,17 @@ const useSubtitles = ({
         changeDelay(delay - autoSyncOffset);
     }, [autoSyncOffset, changeDelay]);
 
+    const latestDelay = useLiveRef(changeEffectiveDelay);
     const finishSubtitleDelayHold = useCallback((applyStep: boolean) => {
         const hold = subtitleDelayHold.current;
-        subtitleDelayInterval.cancel();
-        subtitleDelayTimeout.cancel();
+        window.clearTimeout(subtitleDelayTimer.current);
         subtitleDelayHold.current = null;
 
         if (applyStep && hold && !hold.repeated) {
             const delay = hold.value + hold.direction * DELAY_STEP_MS;
-            changeEffectiveDelay(snapDelay(delay, hold.direction));
+            latestDelay.current(snapDelay(delay, hold.direction));
         }
-    }, [changeEffectiveDelay]);
+    }, [latestDelay]);
 
     const startSubtitleDelayHold = useCallback((combo: number, _key: string, repeat: boolean, id: string) => {
         if (repeat || subtitleDelayHold.current) return;
@@ -464,7 +276,7 @@ const useSubtitles = ({
         };
         subtitleDelayHold.current = hold;
 
-        subtitleDelayTimeout.start(() => subtitleDelayInterval.start(() => {
+        const update = () => {
             if (subtitleDelayHold.current !== hold) return;
             if (videoRef.current.state.stream !== hold.stream) {
                 finishSubtitleDelayHold(false);
@@ -475,9 +287,11 @@ const useSubtitles = ({
             const multiplier = getDelayStepMultiplier(performance.now() - hold.startedAt);
             const delay = hold.value + hold.direction * DELAY_STEP_MS * multiplier;
             hold.value = snapDelay(delay, hold.direction);
-            changeEffectiveDelay(hold.value);
-        }));
-    }, [changeEffectiveDelay, finishSubtitleDelayHold]);
+            latestDelay.current(hold.value);
+            subtitleDelayTimer.current = window.setTimeout(update, DELAY_REPEAT_INTERVAL_MS);
+        };
+        subtitleDelayTimer.current = window.setTimeout(update, DELAY_REPEAT_DELAY_MS);
+    }, [finishSubtitleDelayHold, latestDelay]);
 
     useEffect(() => {
         const onKeyUp = (event: KeyboardEvent) => {
@@ -487,37 +301,19 @@ const useSubtitles = ({
             }
         };
 
+        const cancel = () => finishSubtitleDelayHold(false);
         document.addEventListener('keyup', onKeyUp);
-        return () => document.removeEventListener('keyup', onKeyUp);
+        window.addEventListener('blur', cancel);
+        return () => {
+            document.removeEventListener('keyup', onKeyUp);
+            window.removeEventListener('blur', cancel);
+            cancel();
+        };
     }, [finishSubtitleDelayHold]);
 
     useEffect(() => {
-        if (menusOpen || !routeFocused) finishSubtitleDelayHold(false);
-    }, [finishSubtitleDelayHold, menusOpen, routeFocused]);
-
-    const changeSize = useCallback((size: number) => {
-        setSubtitlesSize(size);
-        streamStateChanged({ subtitleSize: size });
-    }, [streamStateChanged, setSubtitlesSize]);
-
-    const updateSize = useCallback((delta: number) => {
-        const sizes = CONSTANTS.SUBTITLES_SIZES as number[];
-        const sizeIndex = sizes.indexOf(video.state.subtitlesSize ?? -1);
-        const nextIndex = Math.max(0, Math.min(sizes.length - 1, sizeIndex + delta));
-
-        changeSize(sizes[nextIndex]);
-    }, [changeSize, video.state.subtitlesSize]);
-
-    const changeOffset = useCallback((offset: number) => {
-        setSubtitlesOffset(offset);
-        streamStateChanged({ subtitleOffset: offset });
-    }, [streamStateChanged, setSubtitlesOffset]);
-
-    const openLiveSync = useCallback(() => {
-        closeSubtitlesMenu();
-        closeButtonsMenu();
-        openLiveSyncMenu();
-    }, [closeButtonsMenu, closeSubtitlesMenu, openLiveSyncMenu]);
+        if (!shortcutsEnabled) finishSubtitleDelayHold(false);
+    }, [finishSubtitleDelayHold, shortcutsEnabled]);
 
     const startAutoSync = useCallback(() => {
         const args: SupporterSubtitlesAutoSyncArgs = {
@@ -548,9 +344,9 @@ const useSubtitles = ({
 
     useEffect(() => {
         if (video.state.stream !== null) {
-            video.addExtraSubtitlesTracks(externalSubtitles);
+            addExtraSubtitlesTracks(externalSubtitles);
         }
-    }, [externalSubtitles, video.state.stream]);
+    }, [addExtraSubtitlesTracks, externalSubtitles, video.state.stream]);
 
     useEffect(() => {
         trackSelectionLocked.current = false;
@@ -657,33 +453,11 @@ const useSubtitles = ({
     ]);
 
     useEffect(() => {
-        if (video.state.stream === null) {
-            return;
-        }
-
-        const size = player.streamState?.subtitleSize;
-        if (typeof size === 'number') {
-            setSubtitlesSize(size);
-        }
-
-        const offset = player.streamState?.subtitleOffset;
-        if (typeof offset === 'number') {
-            setSubtitlesOffset(offset);
-        }
-    }, [player.streamState, video.state.stream, setSubtitlesDelay, setSubtitlesSize, setSubtitlesOffset]);
-
-    useEffect(() => {
         manualDelayRef.current = manualDelay;
         if (video.state.stream !== null && selectedExtraTrack !== undefined) {
             videoRef.current.setSubtitlesDelay(getDelay(manualDelay, selectedExtraTrack));
         }
     }, [manualDelay, selectedExtraTrack, video.state.stream]);
-
-    useEffect(() => {
-        if (!hasTracks) {
-            closeSubtitlesMenu();
-        }
-    }, [closeSubtitlesMenu, hasTracks]);
 
     useEffect(() => {
         if (status === 'idle' || status === 'loading' || requestId === reportedRequestId.current) return;
@@ -775,22 +549,16 @@ const useSubtitles = ({
         video.events.on('extraSubtitlesTrackLoaded', onExtraSubtitlesTrackLoaded);
         video.events.on('extraSubtitlesTrackAdded', onExtraSubtitlesTrackAdded);
         video.events.on('error', onSubtitleLoadError);
-        video.events.on('implementationChanged', applySubtitleStyle);
 
         return () => {
             video.events.off('subtitlesTrackLoaded', onSubtitlesTrackLoaded);
             video.events.off('extraSubtitlesTrackLoaded', onExtraSubtitlesTrackLoaded);
             video.events.off('extraSubtitlesTrackAdded', onExtraSubtitlesTrackAdded);
             video.events.off('error', onSubtitleLoadError);
-            video.events.off('implementationChanged', applySubtitleStyle);
         };
-    }, [applySubtitleStyle, setExtraSubtitlesTrack, t, toast, video.events]);
+    }, [setExtraSubtitlesTrack, t, toast, video.events]);
 
-    useShortcut('subtitlesDelay', startSubtitleDelayHold, !menusOpen);
-
-    useShortcut('subtitlesSize', useCallback((combo) => {
-        combo === 1 ? updateSize(1) : updateSize(-1);
-    }, [updateSize]), !menusOpen);
+    useShortcut('subtitlesDelay', startSubtitleDelayHold, shortcutsEnabled);
 
     useShortcut('toggleSubtitles', useCallback(() => {
         const subtitlesEnabled = video.state.selectedSubtitlesTrackId !== null ||
@@ -830,92 +598,25 @@ const useSubtitles = ({
         video.state.selectedExtraSubtitlesTrackId,
         video.state.selectedSubtitlesTrackId,
         video.state.subtitlesTracks,
-    ]), !menusOpen);
+    ]), shortcutsEnabled);
 
-    useShortcut('subtitlesMenu', useCallback(() => {
-        closeMenus();
-        if (hasTracks) {
-            toggleSubtitlesMenu();
-        }
-    }, [closeMenus, hasTracks, toggleSubtitlesMenu]));
-
-    const menuProps = useMemo(() => ({
-        subtitlesLanguage: settings.subtitlesLanguage,
-        secondarySubtitlesLanguage: settings.secondarySubtitlesLanguage,
-        subtitlesHideOtherLangs: settings.subtitlesHideOtherLangs,
-        interfaceLanguage: settings.interfaceLanguage,
-        subtitlesTracks: video.state.subtitlesTracks,
-        selectedSubtitlesTrackId: video.state.selectedSubtitlesTrackId,
-        subtitlesOffset: video.state.subtitlesOffset,
-        subtitlesSize: video.state.subtitlesSize,
-        extraSubtitlesTracks: extraSubtitleTracks,
-        selectedExtraSubtitlesTrackId: video.state.selectedExtraSubtitlesTrackId,
-        extraSubtitlesOffset: video.state.extraSubtitlesOffset,
-        extraSubtitlesDelay: video.state.selectedExtraSubtitlesTrackId === null ? null : effectiveDelay,
-        extraSubtitlesSize: video.state.extraSubtitlesSize,
-        assSubtitlesStylingActive: video.state.assSubtitlesStylingActive,
-        liveSync,
-        onSubtitlesTrackSelected: selectEmbeddedTrack,
-        onExtraSubtitlesTrackSelected: selectExtraTrack,
-        onSubtitlesOffsetChanged: changeOffset,
-        onSubtitlesSizeChanged: changeSize,
-        onExtraSubtitlesOffsetChanged: changeOffset,
-        onExtraSubtitlesDelayChanged: changeEffectiveDelay,
-        onExtraSubtitlesSizeChanged: changeSize,
-        onOpenLiveSync: openLiveSync,
-        autoSync: canSync ?
-            {
-                state: autoSyncState,
-                onClick: startAutoSync,
-            }
-            :
-            null,
-    }), [
-        canSync,
-        autoSyncState,
-        changeEffectiveDelay,
-        changeOffset,
-        changeSize,
-        effectiveDelay,
-        extraSubtitleTracks,
-        openLiveSync,
-        selectEmbeddedTrack,
-        selectExtraTrack,
-        settings.interfaceLanguage,
-        settings.subtitlesLanguage,
-        settings.secondarySubtitlesLanguage,
-        settings.subtitlesHideOtherLangs,
-        liveSync,
-        startAutoSync,
-        video.state.extraSubtitlesOffset,
-        video.state.extraSubtitlesSize,
-        video.state.assSubtitlesStylingActive,
-        video.state.selectedExtraSubtitlesTrackId,
-        video.state.selectedSubtitlesTrackId,
-        video.state.subtitlesOffset,
-        video.state.subtitlesSize,
-        video.state.subtitlesTracks,
-    ]);
-
-    const liveSyncMenuProps = useMemo(() => ({
-        subtitles: video.state.extraSubtitlesPreview,
-        videoTime: video.state.time ?? 0,
-        delay: effectiveDelay,
-        onDelayChanged: changeEffectiveDelay,
-    }), [
-        changeEffectiveDelay,
-        effectiveDelay,
-        video.state.extraSubtitlesPreview,
-        video.state.time,
-    ]);
+    const selectTrack = useCallback((track: SubtitleTrack | null) => {
+        if (!track) disableSubtitles();
+        else if (video.state.subtitlesTracks.includes(track)) selectEmbeddedTrack(track);
+        else selectExtraTrack(track);
+    }, [disableSubtitles, selectEmbeddedTrack, selectExtraTrack, video.state.subtitlesTracks]);
 
     return {
         streamSubtitles,
         allSubtitleTracks: allTracks,
         extraSubtitleTracks,
-        selectedExtraSubtitleTrackId: video.state.selectedExtraSubtitlesTrackId,
-        subtitlesMenuProps: menuProps,
-        liveSyncMenuProps,
+        selectedTrack,
+        selectTrack,
+        delay: effectiveDelay,
+        changeDelay: changeEffectiveDelay,
+        autoSync: canSync ? { state: autoSyncState, onClick: startAutoSync } : null,
+        alternativeTrack: canSync && autoSyncState === 'no-match' && status === 'ready' ? findBestTrack(extraSubtitleTracks) : undefined,
+        liveSync,
         subtitlesLoading: loadingExtraSubtitleId !== null || autoSyncState === 'syncing',
     };
 };

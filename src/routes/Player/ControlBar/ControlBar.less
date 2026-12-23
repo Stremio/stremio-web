@@ -1,0 +1,197 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/components/FloatingNavBar/PlayerNavBar.less';
+
+.bar, .cluster {
+    position: absolute;
+    z-index: var(--z-chrome);
+    color: var(--player-foreground-color);
+    overflow: visible;
+    transition: opacity 0.2s;
+    opacity: var(--chrome-opacity, 1);
+    pointer-events: var(--chrome-events, auto);
+
+    [role="button"]:focus-visible {
+        outline: 2px solid var(--player-solid-color);
+        outline-offset: -2px;
+    }
+}
+
+.bar {
+    left: var(--safe-area-inset-left);
+    right: var(--safe-area-inset-right);
+    bottom: 0;
+    padding: 0 var(--gutter) calc(0.5rem + var(--safe-area-inset-bottom));
+}
+
+.buttons, .transport, .cluster, .compact {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    overflow: visible;
+}
+
+.button {
+    .player-control();
+}
+
+.rate {
+    font-size: 1.1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.enabled::after {
+    content: "";
+    position: absolute;
+    bottom: 0.35rem;
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background-color: var(--player-solid-color);
+}
+
+.sync-ring {
+    position: absolute;
+    inset: 0.4rem;
+    width: calc(100% - 0.8rem);
+    height: calc(100% - 0.8rem);
+    fill: none;
+    stroke: var(--accent-background-color);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 42 140;
+    animation: spin 1.4s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.spacer {
+    flex: 1;
+}
+
+.chapter {
+    .player-control();
+    flex: 0 1 auto;
+    min-width: 0;
+    width: fit-content;
+    max-width: 23rem;
+    height: 3.25rem;
+    gap: 0.5rem;
+    padding: 0 0.85rem;
+
+    > span:first-child {
+        min-width: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 1.05rem;
+        font-weight: 500;
+    }
+
+    > svg {
+        flex: none;
+        width: 0.9rem;
+        height: 0.9rem;
+        opacity: 0.7;
+    }
+}
+
+.sheet, .side {
+    padding-bottom: calc(var(--safe-area-inset-bottom) + 0.1rem);
+
+    .chapter {
+        height: 3.15rem;
+    }
+}
+
+.sheet {
+    padding-inline: 0;
+
+    .chapter {
+        max-width: 20rem;
+        margin-left: 0.65rem;
+    }
+
+    .transport, .buttons {
+        justify-content: space-between;
+        padding: 0 0.7rem;
+    }
+
+    .transport {
+        margin: 0.6rem 0 0.75rem;
+    }
+
+    .placeholder {
+        width: var(--control-size);
+    }
+}
+
+.side {
+    left: 0;
+    right: 0;
+
+    .buttons {
+        gap: 0;
+        margin: -0.25rem -1.1rem 0 -0.8rem;
+    }
+}
+
+.cluster {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -52%);
+    gap: 3.25rem;
+    pointer-events: none;
+}
+
+.cluster, .transport {
+    .button {
+        pointer-events: var(--chrome-events, auto);
+    }
+
+    .play, .skip {
+        opacity: var(--transport-opacity, 1);
+        pointer-events: var(--transport-events, var(--chrome-events, auto));
+        transition: opacity 0.2s ease-out, background-color 0.15s ease;
+    }
+
+    .play {
+        --control-size: 5rem;
+        --control-icon: 3.5rem;
+    }
+
+    .skip {
+        --control-icon: 2.3rem;
+    }
+}
+
+.compact {
+    --control-size: 3rem;
+    --control-icon: 1.7rem;
+    padding: 0 0.5rem 0.5rem;
+
+    &::before {
+        position: absolute;
+        content: "";
+        inset: -3.5rem 0 0;
+        z-index: -1;
+        background: linear-gradient(transparent, var(--player-background-color));
+        pointer-events: none;
+    }
+}
+
+@media (max-width: 800px) {
+    .desktop {
+        --control-size: clamp(2.5rem, 6vw, 4rem);
+        --control-icon: min(4vw, 2.2rem);
+        padding-inline: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sync-ring {
+        animation: none;
+    }
+}

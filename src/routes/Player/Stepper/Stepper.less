@@ -1,47 +1,72 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+.controls, .stepper {
+    flex: none;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+}
+
+.controls {
+    gap: 0.5rem;
+}
+
 .stepper {
-    &:global(.disabled) {
-        .header {
-            color: var(--foreground-color-primary);
-        }
+    height: var(--step-height, 3rem);
+    padding: 0.25rem;
+    border-radius: 3rem;
+    background-color: var(--overlay-hover);
+    touch-action: manipulation;
 
-        .content {
-            opacity: 0.4;
-        }
+    output {
+        min-width: 4.25rem;
+        text-align: center;
+        font-size: 1.05rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+}
+
+.button, .reset {
+    position: relative;
+    flex: none;
+    width: calc(var(--step-height, 3rem) - 0.5rem);
+    height: calc(var(--step-height, 3rem) - 0.5rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background-color 0.15s ease;
+    touch-action: none;
+
+    svg {
+        width: 1.2rem;
+        height: 1.2rem;
     }
 
-    .header {
-        margin-bottom: 0.5rem;
-        color: var(--foreground-color-primary);
-        opacity: 0.6;
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--overlay-strong);
+        }
+    }
+}
+
+.reset {
+    order: var(--reset-order, 0);
+    width: var(--reset-size, 2.5rem);
+    height: var(--reset-size, 2.5rem);
+    border-radius: var(--border-radius);
+    color: var(--text-secondary);
+
+    svg {
+        width: 1.4rem;
+        height: 1.4rem;
     }
 
-    .content {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        border-radius: 3.5rem;
-        background: var(--surface-background-color);
-
-        .button {
-            flex: none;
-            width: 3.5rem;
-            height: 3.5rem;
-            padding: 1rem;
-            border-radius: 100%;
-            background-color: var(--surface-background-color);
-
-            .icon {
-                display: block;
-                width: 100%;
-                height: 100%;
-                color: var(--foreground-color-primary);
-            }
-        }
-
-        .value {
-            flex: 1;
-            font-weight: 500;
-            text-align: center;
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--overlay-hover);
             color: var(--foreground-color-primary);
         }
     }

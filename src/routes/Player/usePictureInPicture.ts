@@ -20,14 +20,13 @@ type Options = {
     video: Video,
     shell: Shell,
     error: unknown,
-    onWindowOpened: () => void,
 };
 
 const getDocumentPictureInPicture = () => {
     return (window as Window & { documentPictureInPicture?: DocumentPictureInPicture }).documentPictureInPicture;
 };
 
-const usePictureInPicture = ({ video, shell, error, onWindowOpened }: Options) => {
+const usePictureInPicture = ({ video, shell, error }: Options) => {
     const { active: shellActive, capabilities: shellCapabilities, send: shellSend, on: shellOn, off: shellOff } = shell;
     const setVideoPictureInPicture = video.setPictureInPicture;
     const [shellPictureInPicture, setShellPictureInPicture] = useState(false);
@@ -54,7 +53,10 @@ const usePictureInPicture = ({ video, shell, error, onWindowOpened }: Options) =
                 document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
                     newWindow.document.head.appendChild(node.cloneNode(true));
                 });
-                newWindow.document.documentElement.style.cssText = document.documentElement.style.cssText;
+                const root = newWindow.document.documentElement;
+                root.style.cssText = document.documentElement.style.cssText;
+                root.dataset.colorScheme = document.documentElement.dataset.colorScheme;
+                root.toggleAttribute('data-seasonal', document.documentElement.hasAttribute('data-seasonal'));
                 newWindow.addEventListener('pagehide', () => {
                     setPictureInPictureWindow((currentWindow) => currentWindow === newWindow ? null : currentWindow);
                 });
@@ -83,7 +85,6 @@ const usePictureInPicture = ({ video, shell, error, onWindowOpened }: Options) =
             return;
         }
 
-        onWindowOpened();
         const onFocus = () => setFocused(true);
         const onBlur = () => setFocused(false);
         setFocused(pictureInPictureWindow.document.hasFocus());
@@ -95,7 +96,7 @@ const usePictureInPicture = ({ video, shell, error, onWindowOpened }: Options) =
             setFocused(false);
             pictureInPictureWindow.close();
         };
-    }, [pictureInPictureWindow, onWindowOpened]);
+    }, [pictureInPictureWindow]);
 
     useEffect(() => {
         if (!shellSupported) {

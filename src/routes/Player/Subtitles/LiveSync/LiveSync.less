@@ -1,0 +1,158 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '../../Panel/Panel.less';
+
+.live {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+
+    header {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: var(--header-height, 4.25rem);
+        padding: 0.75rem 1rem 0 0.75rem;
+    }
+
+    h2 {
+        flex: 1;
+        min-width: 0;
+        font-size: 1.15rem;
+        line-height: 1.6rem;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    p {
+        flex: none;
+        padding: 0 1.5rem 0.75rem;
+        font-size: 1rem;
+        line-height: 1.45rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-wrap: balance;
+    }
+
+    label {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        height: 3rem;
+        margin: 0 1rem 0.25rem;
+        padding: 0 1.1rem;
+        border-radius: 3rem;
+        background-color: var(--overlay-hover);
+        cursor: text;
+        color: var(--text-secondary);
+
+        &:focus-within { box-shadow: inset 0 0 0 2px var(--foreground-color-primary); }
+
+        svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        span {
+            flex: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        font-size: 1.05rem;
+        font-weight: 500;
+        color: var(--foreground-color-primary);
+
+        &::placeholder {
+            color: var(--text-secondary);
+            opacity: 1;
+        }
+    }
+
+    &.sheet header { padding: 0 1rem 0.25rem 0.5rem; }
+    &.side header { padding: 0.75rem 4rem 0 0.5rem; }
+    &.sheet p, &.side p {
+        padding-top: 0.25rem;
+        font-size: 0.95rem;
+    }
+    &.side p { padding-block: 0.6rem; }
+}
+
+.back {
+    flex: none;
+    width: var(--reset-size, 3rem);
+    height: var(--reset-size, 3rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius);
+    color: var(--text-secondary);
+
+    svg {
+        width: 1.6rem;
+        height: 1.6rem;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--overlay-hover);
+            color: var(--foreground-color-primary);
+        }
+    }
+}
+
+.list {
+    .fade-list();
+    position: relative;
+    flex: 1;
+    padding-inline: 0.5rem;
+}
+
+.line {
+    flex: none;
+    width: 100%;
+    min-height: var(--line-height, 3rem);
+    padding: 0.7rem 1rem;
+    border-radius: var(--border-radius);
+    font-size: 1.05rem;
+    line-height: 1.55rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &[aria-current="true"], &.match {
+        color: var(--foreground-color-primary);
+        background-color: var(--overlay-hover);
+    }
+
+    mark {
+        border-radius: 0.2rem;
+        background-color: color-mix(in srgb, var(--accent-background-color) 62%, transparent);
+        color: inherit;
+        font: inherit;
+    }
+
+    &.chosen {
+        background-color: var(--action-background-color);
+        color: var(--action-foreground-color);
+    }
+
+    @media (hover: hover) {
+        &:not(.chosen):hover {
+            background-color: var(--hover);
+            color: var(--foreground-color-primary);
+        }
+    }
+}

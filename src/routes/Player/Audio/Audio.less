@@ -1,0 +1,48 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '../Panel/Panel.less';
+
+.audio {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    min-height: 0;
+    height: var(--docked-height, auto);
+}
+
+.header {
+    .panel-header();
+}
+
+.list {
+    .scroll-list();
+    padding: 0 0.5rem 0.5rem;
+    flex: 1 1 auto;
+}
+
+.track {
+    .track-row();
+
+    &[aria-busy="true"]::after {
+        display: block;
+        right: calc(14px - 0.35rem);
+        width: 1.2rem;
+        height: 1.2rem;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        background-color: transparent;
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation: spin 0.8s linear infinite;
+        }
+    }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.delay {
+    .delay-card();
+    justify-content: space-between;
+}

@@ -4,23 +4,9 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { MutableRefObject } from 'react';
 import { useCore } from 'stremio/core';
 import { useToast } from 'stremio/common';
+import type { VideoController } from './useVideo';
 
-type Track = { id: string, url?: string | null, fallbackUrl?: string | null };
-
-type Video = {
-    state: {
-        paused: boolean | null,
-        time: number | null,
-        subtitlesTracks: Track[],
-        selectedSubtitlesTrackId: string | null,
-        extraSubtitlesTracks: Track[],
-        selectedExtraSubtitlesTrackId: string | null,
-        extraSubtitlesDelay: number | null,
-    },
-    setPaused: (paused: boolean) => void,
-};
-
-const useCastDevice = (streamingUrl: string | null, session: StreamingServer['casting'], video: Video, playingOnExternalDevice: MutableRefObject<boolean>) => {
+const useCastDevice = (streamingUrl: string | null, session: StreamingServer['casting'], video: VideoController, playingOnExternalDevice: MutableRefObject<boolean>) => {
     const core = useCore();
     const toast = useToast();
     const { setPaused } = video;
@@ -44,7 +30,7 @@ const useCastDevice = (streamingUrl: string | null, session: StreamingServer['ca
             action: 'StreamingServer',
             args: {
                 action: 'CastToDevice',
-                args: { device, source: streamingUrl, time: Math.max(0, Math.round(video.state.time ?? 0)), subtitles }
+                args: { device, source: streamingUrl, time: Math.max(0, Math.round(video.clock.getSnapshot().time ?? 0)), subtitles }
             }
         });
     };
@@ -57,14 +43,16 @@ const useCastDevice = (streamingUrl: string | null, session: StreamingServer['ca
     }, [stop]);
     const isCasting = useCallback(() => intent.current !== null, []);
 
+    const sessionId = session?.id;
+    const sessionDevice = session?.device;
     useEffect(() => {
-        if (session && intent.current && session.device === intent.current.device) {
+        if (sessionId !== undefined && intent.current && sessionDevice === intent.current.device) {
             core.transport.dispatch({
                 action: 'StreamingServer',
-                args: { action: 'SetCastingSubtitles', args: { id: session.id, subtitles } }
+                args: { action: 'SetCastingSubtitles', args: { id: sessionId, subtitles } }
             });
         }
-    }, [session?.id, subtitles]);
+    }, [core.transport, sessionId, sessionDevice, subtitles]);
 
     useEffect(() => {
         const onEvent = (name: string) => {
@@ -96,7 +84,7 @@ const useCastDevice = (streamingUrl: string | null, session: StreamingServer['ca
         }
     }, [streamingUrl, stop, playingOnExternalDevice]);
 
-    return { castToDevice, stopBeforeLocalPlay, isCasting };
+    return { castToDevice, stopBeforeLocalPlay, stop, isCasting };
 };
 
 export default useCastDevice;

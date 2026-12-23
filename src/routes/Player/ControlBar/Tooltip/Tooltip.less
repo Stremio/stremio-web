@@ -1,0 +1,60 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+.tooltip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 2.5rem);
+    z-index: 4;
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--border-radius);
+    background-color: var(--overlay-background-color);
+    -webkit-backdrop-filter: var(--glass);
+    backdrop-filter: var(--glass);
+    color: var(--foreground-color-primary);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-align: center;
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s;
+
+    &.bottom {
+        bottom: auto;
+        top: calc(100% + var(--tooltip-gap, 0.5rem));
+    }
+
+    &.end {
+        left: auto;
+        right: 0;
+        transform: none;
+    }
+
+    &.start {
+        left: 0;
+        transform: none;
+    }
+}
+
+@media (hover: hover) {
+    :hover > .tooltip {
+        opacity: var(--tooltip-opacity, 1);
+        transition-delay: 0.4s;
+    }
+
+    :focus-visible > .tooltip, [data-dragging] > .tooltip {
+        opacity: var(--tooltip-opacity, 1);
+    }
+
+    [aria-expanded="true"] > .tooltip {
+        display: none;
+    }
+}
+
+@media (hover: none) {
+    .tooltip {
+        display: none;
+    }
+}
