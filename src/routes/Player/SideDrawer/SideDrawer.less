@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-@import (reference) '~stremio/routes/Details/variables.less';
+@import (reference) '~stremio/common/screen-sizes.less';
 
 :import('~stremio/components/MetaPreview/MetaPreview.less') {
     preview-description: description;
@@ -12,23 +12,13 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
-    width: @panel-width;
-    max-width: 100%;
-    height: var(--dynamic-viewport-height);
+    height: 100%;
     padding: @padding;
-    padding-top: calc(@padding + var(--safe-area-inset-top));
-    padding-right: max(@padding, var(--safe-area-inset-right));
-    padding-bottom: max(@padding, var(--safe-area-inset-bottom));
-    border-top-left-radius: @panel-radius;
-    border-bottom-left-radius: @panel-radius;
-    background-color: @panel-background;
-    backdrop-filter: blur(8px) saturate(1.2);
     color: var(--foreground-color-primary);
-    transition: transform 0.3s ease-in-out;
 
     .close-button {
         position: absolute;
-        top: calc(1.3rem + var(--safe-area-inset-top));
+        top: 1.3rem;
         right: 1.3rem;
         padding: 0.5rem;
         background-color: transparent;
@@ -93,31 +83,8 @@
     }
 }
 
-@media @desktop {
-    .side-drawer {
-        height: calc(var(--dynamic-viewport-height) - @panel-gap * 2);
-        margin: @panel-gap @panel-gap @panel-gap 0;
-        border-radius: @panel-radius;
-
-        &:global(.slide-left-enter):not(:global(.slide-left-active)), &:global(.slide-left-exit) {
-            transform: translateX(calc(100% + @panel-gap));
-        }
-    }
-}
-
-@media @phone-portrait {
-    .side-drawer {
-        width: var(--dynamic-viewport-width);
-    }
-}
-
 @media @phone-landscape {
     .side-drawer {
-        width: calc(var(--dynamic-viewport-width) / 2);
-        height: var(--dynamic-viewport-height);
-        margin: 0;
-        border-radius: @panel-radius 0 0 @panel-radius;
-
         .info {
             max-height: calc(var(--dynamic-viewport-height) * 0.4);
         }
@@ -127,9 +94,6 @@
 @media screen and (max-width: @xxsmall) {
     .side-drawer {
         padding: calc(@padding / 2);
-        padding-top: calc(@padding / 2 + var(--safe-area-inset-top));
-        padding-right: max(calc(@padding / 2), var(--safe-area-inset-right));
-        padding-bottom: max(calc(@padding / 2), var(--safe-area-inset-bottom));
 
         .info {
             padding: calc(@padding / 2);

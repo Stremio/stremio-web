@@ -1,0 +1,145 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
+import { useMediaQuery } from 'stremio/common';
+import { useRouteActive } from 'stremio/common/useRouteFocused';
+import screenSizes from 'stremio/common/screen-sizes.less';
+import type { DrawerTab, Panel, SurfaceMode, VideoState } from './types';
+
+const PORTRAIT = `(orientation: portrait) and (max-width: ${screenSizes.minimum})`;
+const LANDSCAPE = `(orientation: landscape) and (max-width: ${screenSizes.xsmall}) and (max-height: ${screenSizes['phone-landscape-size']})`;
+
+type Options = {
+    playerRef: RefObject<HTMLElement>,
+    pipWindow: Window | null,
+    player: Player,
+    state: VideoState,
+    hasPremium: boolean,
+};
+
+const getDrawerTab = (player: Player): DrawerTab => {
+    if (player.live) return 'schedule';
+    return player.seriesInfo ? 'episodes' : 'info';
+};
+
+export const validatePanel = (panel: Panel, player: Player, state: VideoState, hasPremium: boolean): Panel => {
+    switch (panel?.id) {
+        case 'subtitles':
+            if (panel.view === 'liveSync' && hasPremium && typeof state.selectedExtraSubtitlesTrackId === 'string') return panel;
+            if (!state.subtitlesTracks.length && !state.extraSubtitlesTracks.length) return null;
+            return panel.view === 'liveSync' ? { id: 'subtitles', view: 'tracks' } : panel;
+        case 'audio':
+            return state.audioTracks.length ? panel : null;
+        case 'speed':
+            return state.playbackSpeed === null ? null : panel;
+        case 'cast':
+            return player.selected?.stream.deepLinks?.externalPlayer?.streaming ? panel : null;
+        case 'drawer': {
+            if (panel.tab === 'chapters' && state.chapters.length && !player.live) return panel;
+            if (player.metaItem?.type !== 'Ready') return null;
+            const tab = getDrawerTab(player);
+            return panel.tab === 'info' || panel.tab === tab ? panel : { id: 'drawer', tab };
+        }
+        case 'more':
+            if (panel.statsExpanded && (player.stream?.type !== 'Ready' || !player.stream.content.infoHash)) return null;
+            return panel;
+        default:
+            return null;
+    }
+};
+
+const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options) => {
+    const active = useRouteActive();
+    const sheet = useMediaQuery(PORTRAIT);
+    const side = useMediaQuery(LANDSCAPE);
+    const compact = useMediaQuery(`(max-width: ${screenSizes.minimum})`) && !pipWindow;
+    let surfaceMode: SurfaceMode = 'desktop';
+    if (!pipWindow && sheet) surfaceMode = 'sheet';
+    if (!pipWindow && side) surfaceMode = 'side';
+
+    const [panel, setPanel] = useState<Panel>(null);
+    const panelRef = useRef<HTMLDivElement | null>(null);
+    const trigger = useRef<HTMLElement | null>(null);
+    const restoreFocus = useRef(false);
+    const dismissedPointer = useRef(false);
+    const effectivePanel = active ? validatePanel(panel, player, state, hasPremium) : null;
+    const open = effectivePanel !== null;
+
+    useLayoutEffect(() => {
+        if (panel !== effectivePanel) setPanel(effectivePanel);
+    }, [effectivePanel, panel]);
+
+    const closePanel = useCallback((restore = false) => {
+        restoreFocus.current = restore;
+        setPanel(null);
+    }, []);
+
+    const restoreTrigger = useCallback(() => {
+        if (!restoreFocus.current) return;
+        restoreFocus.current = false;
+        const button = trigger.current;
+        if (button?.isConnected) button.focus({ preventScroll: true });
+    }, []);
+
+    useLayoutEffect(() => {
+        if (!open && surfaceMode !== 'sheet') restoreTrigger();
+    }, [open, restoreTrigger, surfaceMode]);
+
+    const onSheetExited = useCallback(() => {
+        if (restoreFocus.current) window.requestAnimationFrame(restoreTrigger);
+    }, [restoreTrigger]);
+
+    const openPanel = useCallback((next: NonNullable<Panel>, button?: HTMLElement) => {
+        restoreFocus.current = false;
+        const root = pipWindow?.document.body ?? playerRef.current;
+        if (root && !panelRef.current?.contains(button ?? null)) {
+            const id = next.id === 'more' && next.statsExpanded ? 'statistics' : next.id;
+            const target = root.querySelector<HTMLElement>(`[data-panel-trigger="${id}"]`);
+            trigger.current = button ?? target ?? root.querySelector<HTMLElement>('[data-panel-trigger="more"]');
+        }
+        setPanel(next);
+    }, [pipWindow, playerRef]);
+
+    const togglePanel = useCallback((next: NonNullable<Panel>, button?: HTMLElement) => {
+        if (next.id === effectivePanel?.id &&
+            !(next.id === 'more' && effectivePanel.id === 'more' && next.statsExpanded !== effectivePanel.statsExpanded)) {
+            closePanel(!button);
+        } else {
+            openPanel(next, button);
+        }
+    }, [closePanel, effectivePanel, openPanel]);
+
+    useEffect(() => {
+        const root = pipWindow?.document.body ?? playerRef.current;
+        if (!root || !active) return;
+
+        const onPointerDown = (event: PointerEvent) => {
+            dismissedPointer.current = false;
+            const target = event.target as Element | null;
+            if (!open || !target || !root.contains(target) || panelRef.current?.contains(target) ||
+                target.closest?.('[data-panel-trigger]')) return;
+
+            dismissedPointer.current = true;
+            closePanel();
+        };
+        const ownerDocument = root.ownerDocument;
+        ownerDocument.addEventListener('pointerdown', onPointerDown, true);
+        return () => ownerDocument.removeEventListener('pointerdown', onPointerDown, true);
+    }, [active, closePanel, open, pipWindow, playerRef]);
+
+    return {
+        panel: effectivePanel,
+        panelRef,
+        surfaceMode,
+        compact,
+        drawerTab: getDrawerTab(player),
+        openPanel,
+        togglePanel,
+        closePanel,
+        onSheetExited,
+        dismissedPointer,
+    };
+};
+
+export default usePanels;

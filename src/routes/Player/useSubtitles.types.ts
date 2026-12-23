@@ -30,13 +30,7 @@ export type UseSubtitlesArgs = {
     hasPremium: boolean,
     streamStateChanged: (state: Partial<StreamState>) => void,
     syncSubtitles: (args: SupporterSubtitlesAutoSyncArgs) => void,
-    menusOpen: boolean,
-    routeFocused: boolean,
-    closeMenus: () => void,
-    closeSubtitlesMenu: () => void,
-    toggleSubtitlesMenu: () => void,
-    closeButtonsMenu: () => void,
-    openLiveSyncMenu: () => void,
+    shortcutsEnabled: boolean,
 };
 
 export type SyncStatus = 'idle' | 'loading' | 'ready' | 'no_evidence' | 'error';
@@ -73,7 +67,6 @@ type SubtitlesMenuProps = {
     onExtraSubtitlesOffsetChanged: (offset: number) => void,
     onExtraSubtitlesDelayChanged: (delay: number) => void,
     onExtraSubtitlesSizeChanged: (size: number) => void,
-    onOpenLiveSync: () => void,
     autoSync: AutoSyncMenuProps | null,
 };
 

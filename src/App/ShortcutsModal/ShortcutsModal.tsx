@@ -1,4 +1,4 @@
-// Copyright (C) 2017-2023 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -26,7 +26,7 @@ const ShortcutsModal = ({ onClose }: Props) => {
     }, [onClose]);
 
     return createPortal((
-        <div className={styles['shortcuts-modal']}>
+        <div className={styles['shortcuts-modal']} data-shortcuts-modal>
             <div className={styles['backdrop']} onClick={onClose} />
 
             <div className={styles['container']}>

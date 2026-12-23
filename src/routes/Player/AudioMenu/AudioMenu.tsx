@@ -1,3 +1,5 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
 import React, { forwardRef, memo, MouseEvent, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
@@ -9,7 +11,7 @@ import withFormat from './withFormat';
 import styles from './AudioMenu.less';
 
 type Props = {
-    className: string,
+    className?: string,
     selectedAudioTrackId: string | null,
     pendingAudioTrackId: string | null,
     audioTracks: AudioTrack[],
@@ -31,13 +33,8 @@ const AudioMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, selectedA
         onAudioDelayChanged(Math.round(seconds * 1000));
     }, [onAudioDelayChanged]);
 
-    const onMouseDown = (event: MouseEvent) => {
-        // @ts-expect-error: Property 'audioMenuClosePrevented' does not exist on type 'MouseEvent'.
-        event.nativeEvent.audioMenuClosePrevented = true;
-    };
-
     return (
-        <div ref={ref} className={classNames(className, styles['audio-menu'])} onMouseDown={onMouseDown}>
+        <div ref={ref} className={classNames(className, styles['audio-menu'])}>
             <div className={styles['container']}>
                 <div className={styles['header']}>
                     { t('AUDIO_TRACKS') }

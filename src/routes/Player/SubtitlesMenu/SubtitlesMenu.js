@@ -1,4 +1,4 @@
-// Copyright (C) 2017-2023 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
 const React = require('react');
 const PropTypes = require('prop-types');
@@ -94,9 +94,6 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
         return sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin)
             .sort((a, b) => getSyncRank(a) - getSyncRank(b));
     }, [allSubtitles, selectedSubtitlesLanguage]);
-    const onMouseDown = React.useCallback((event) => {
-        event.nativeEvent.subtitlesMenuClosePrevented = true;
-    }, []);
     const subtitlesLanguageOnSelect = React.useCallback((selectedLang) => {
         const tracks = allSubtitles.filter(({ lang }) => lang === selectedLang);
         const track = sortByValues(tracks, ORIGIN_PRIORITIES, ({ origin }) => origin)
@@ -184,6 +181,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
     }, [props.selectedSubtitlesTrackId, props.selectedExtraSubtitlesTrackId, props.subtitlesOffset, props.extraSubtitlesOffset, props.onSubtitlesOffsetChanged, props.onExtraSubtitlesOffsetChanged]);
     const variants = subtitlesTracksForLanguage.map((track) => (
         <SubtitleVariant
+            onContextMenuChange={props.onContextMenuChange}
             key={track.id}
             track={track}
             selected={props.selectedSubtitlesTrackId === track.id || props.selectedExtraSubtitlesTrackId === track.id}
@@ -250,7 +248,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
     );
     if (compact) {
         return (
-            <div ref={ref} className={classnames(props.className, styles['subtitles-menu-compact'], styles[props.layout])} onMouseDown={onMouseDown}>
+            <div ref={ref} className={classnames(props.className, styles['subtitles-menu-compact'], styles[props.layout])}>
                 <div className={styles['languages-row']}>
                     <HorizontalScroll className={styles['languages-chips']}>
                         <Chip
@@ -305,7 +303,7 @@ const SubtitlesMenu = React.memo(React.forwardRef((props, ref) => {
         );
     }
     return (
-        <div ref={ref} className={classnames(props.className, styles['subtitles-menu-container'])} onMouseDown={onMouseDown}>
+        <div ref={ref} className={classnames(props.className, styles['subtitles-menu-container'])}>
             <div className={styles['languages-container']}>
                 <div className={styles['languages-header']}>{t('PLAYER_SUBTITLES_LANGUAGES')}</div>
                 <div className={styles['languages-list']}>
@@ -413,6 +411,7 @@ SubtitlesMenu.propTypes = {
     onExtraSubtitlesDelayChanged: PropTypes.func,
     onExtraSubtitlesSizeChanged: PropTypes.func,
     onOpenLiveSync: PropTypes.func,
+    onContextMenuChange: PropTypes.func,
     onClose: PropTypes.func,
     autoSync: PropTypes.shape({
         state: PropTypes.oneOf(['preparing', 'idle', 'syncing', 'synced', 'in-sync', 'no-match', 'error']).isRequired,

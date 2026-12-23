@@ -16,13 +16,14 @@ type Props = {
     delay: number | null,
     success: boolean,
     compact?: boolean,
+    onContextMenuChange: (open: boolean) => void,
     onSelect: (track: SubtitleTrack) => void,
 };
 
 const hasValidLabel = (label?: string | null): label is string => typeof label === 'string' && label.length > 0 && !label.startsWith('http');
 const ASS_BADGE = 'ASS';
 
-const SubtitleVariant = ({ track, selected, delay, success, compact = false, onSelect }: Props) => {
+const SubtitleVariant = ({ track, selected, delay, success, compact = false, onContextMenuChange, onSelect }: Props) => {
     const { t } = useTranslation();
     const toast = useToast();
     const buttonRef = useRef<HTMLElement>(null);
@@ -91,7 +92,7 @@ const SubtitleVariant = ({ track, selected, delay, success, compact = false, onS
             }
             {selected ? <div className={styles['icon']} /> : null}
             {!track.embedded &&
-                <ContextMenu on={triggers} autoClose={true} lock={'bottom'}>
+                <ContextMenu onOpenChange={onContextMenuChange} on={triggers} autoClose={true} lock={'bottom'}>
                     {downloadUrl ?
                         <Button
                             className={styles['context-menu-option']}

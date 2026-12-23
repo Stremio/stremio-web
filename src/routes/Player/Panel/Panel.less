@@ -1,0 +1,115 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+:import('~stremio/components/BottomSheet/BottomSheet.less') {
+    sheet-open: open;
+    sheet-backdrop: backdrop;
+    sheet-container: container;
+    sheet-heading: heading;
+    sheet-content: content;
+}
+
+.panel {
+    position: absolute;
+    overflow: hidden;
+    z-index: var(--z-panel);
+    display: flex;
+    flex-direction: column;
+    color: var(--foreground-color-primary);
+    transition: opacity 0.22s var(--spring), transform 0.22s var(--spring);
+
+    &:global(.player-panel-enter):not(:global(.player-panel-active)), &:global(.player-panel-exit) {
+        opacity: 0;
+        transform: translateY(0.5rem);
+        pointer-events: none;
+
+        &.side, &.drawer {
+            transform: translateX(1rem);
+        }
+    }
+
+    &.desktop {
+        right: calc(var(--gutter) + var(--safe-area-inset-right));
+        bottom: calc(7.75rem + var(--safe-area-inset-bottom));
+        width: 25rem;
+        max-width: calc(100% - 2 * var(--gutter) - var(--safe-area-inset-left) - var(--safe-area-inset-right));
+        max-height: calc(100% - 13rem - var(--safe-area-inset-bottom));
+        border-radius: var(--panel-radius);
+        background-color: var(--overlay-background-color);
+        -webkit-backdrop-filter: var(--glass);
+        backdrop-filter: var(--glass);
+
+        &.wide {
+            width: 43rem;
+            height: 32rem;
+        }
+
+        &.drawer {
+            top: calc(8.25rem + var(--safe-area-inset-top));
+            width: 27.5rem;
+        }
+
+        &.pip {
+            right: 1rem;
+            max-width: calc(100% - 2rem);
+            max-height: calc(100% - 8.75rem);
+        }
+    }
+
+    &.side {
+        top: 0;
+        bottom: 0;
+        right: 0;
+        width: var(--side-panel-width);
+        padding: var(--safe-area-inset-top) var(--safe-area-inset-right) var(--safe-area-inset-bottom) 0;
+        border-radius: var(--panel-radius) 0 0 var(--panel-radius);
+        background-color: var(--modal-background-color);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition-duration: 1ms;
+    }
+}
+
+.content {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--foreground-color-primary);
+}
+
+.sheet {
+    &.sheet-open .sheet-backdrop {
+        opacity: 0;
+    }
+
+    &.wide .sheet-container {
+        gap: 0;
+    }
+
+    .sheet-container {
+        max-height: min(540px, calc(100% - var(--horizontal-nav-bar-size)));
+        background-color: var(--modal-background-color);
+
+        .sheet-heading + .sheet-content {
+            padding-top: 0;
+        }
+    }
+
+    &.wide .sheet-container, &.drawer .sheet-container {
+        height: 540px;
+    }
+
+    .sheet-container .sheet-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        padding-top: 1.75rem;
+        border-radius: 0;
+    }
+
+    .content {
+        height: 100%;
+    }
+}

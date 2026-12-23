@@ -1,4 +1,4 @@
-// Copyright (C) 2017-2023 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
@@ -6,20 +6,13 @@
     active-slider-within: active-slider-within;
 }
 
-:import('~stremio/components/BottomSheet/BottomSheet.less') {
-    sheet-open: open;
-    sheet-backdrop: backdrop;
-    sheet-container: container;
-}
-
 @background-color: rgba(0, 0, 0, 1);
-@subtitles-sheet-height: 64%;
 
 html:not(.active-slider-within) {
     .player-container.overlayHidden {
         cursor: none;
 
-        .nav-bar-layer:not(:focus-within), .control-bar-layer, .menu-layer, .side-drawer-button-layer {
+        .nav-bar-layer:not(:focus-within), .control-bar-layer:not(:focus-within), .menu-layer, .side-drawer-button-layer:not(:focus-within) {
             opacity: 0;
             transition: opacity 200ms;
         }
@@ -27,11 +20,27 @@ html:not(.active-slider-within) {
 }
 
 .player-container {
+    --panel-radius: 1.5rem;
+    --gutter: 2rem;
+    --spring: cubic-bezier(0.33, 1, 0.68, 1);
+    --glass: blur(16px) saturate(1.2) brightness(0.46);
+    --z-panel: 5;
+    --side-panel-width: min(396px, 70%);
+
     position: relative;
+    isolation: isolate;
     z-index: 0;
     width: 100%;
     height: 100%;
     background-color: @background-color;
+
+    &.drawer {
+        --side-panel-width: min(430px, 70%);
+    }
+
+    &.night {
+        --glass: blur(16px) saturate(1.1) brightness(0.26);
+    }
 
     .layer {
         position: absolute;
@@ -42,10 +51,14 @@ html:not(.active-slider-within) {
         z-index: 0;
 
         &.video-layer {
-            transition: bottom 0.25s ease-out;
+            transition: bottom 0.25s ease-out, right 0.28s var(--spring);
 
             &.raised {
-                bottom: @subtitles-sheet-height;
+                bottom: var(--sheet-height, 0px);
+            }
+
+            &.shifted {
+                right: var(--side-panel-width);
             }
         }
 
@@ -137,24 +150,11 @@ html:not(.active-slider-within) {
             backdrop-filter: blur(15px);
             overflow: auto;
         }
-
-        &.side-drawer-layer {
-            bottom: 0;
-            right: 0;
-            left: initial;
-            bottom: initial;
-        }
     }
 }
 
-.subtitles-sheet {
-    &.sheet-open .sheet-backdrop {
-        opacity: 0;
-    }
-
-    .sheet-container {
-        height: @subtitles-sheet-height;
-    }
+:global(html[data-color-scheme="light"]) .player-container {
+    --glass: blur(24px) saturate(0.5) contrast(0.28) brightness(1.85);
 }
 
 @media screen and (max-width: @xsmall) {

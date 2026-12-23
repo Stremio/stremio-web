@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { forwardRef, memo, MouseEvent } from 'react';
+import React, { forwardRef, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import Option from '../OptionsMenu/Option';
@@ -12,7 +12,7 @@ type CastDevice = {
 };
 
 type Props = {
-    className: string,
+    className?: string,
     devices: CastDevice[],
     loading: boolean,
     onDeviceSelected: (deviceId: string) => void,
@@ -21,13 +21,8 @@ type Props = {
 const CastDevicesMenu = memo(forwardRef<HTMLDivElement, Props>(({ className, devices, loading, onDeviceSelected }, ref) => {
     const { t } = useTranslation();
 
-    const onMouseDown = React.useCallback((event: MouseEvent) => {
-        // @ts-expect-error: Property 'castDevicesMenuClosePrevented' does not exist on type 'MouseEvent'.
-        event.nativeEvent.castDevicesMenuClosePrevented = true;
-    }, []);
-
     return (
-        <div ref={ref} className={classNames(className, styles['cast-devices-menu-container'])} onMouseDown={onMouseDown}>
+        <div ref={ref} className={classNames(className, styles['cast-devices-menu-container'])}>
             {
                 devices.length > 0 ?
                     devices.map(({ id, name }) => (

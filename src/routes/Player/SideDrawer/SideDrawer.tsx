@@ -4,7 +4,7 @@ import React, { useMemo, forwardRef, memo } from 'react';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
 import { CONSTANTS } from 'stremio/common';
-import { MetaPreview } from 'stremio/components';
+import { Button, MetaPreview } from 'stremio/components';
 import Episodes from './Episodes';
 import Schedule from './Schedule';
 import styles from './SideDrawer.less';
@@ -26,15 +26,11 @@ const SideDrawer = memo(forwardRef<HTMLDivElement, Props>(({ seriesInfo, classNa
             metaItem.links;
     }, [metaItem.links, seriesInfo]);
 
-    const onMouseDown = (event: React.MouseEvent) => {
-        event.stopPropagation();
-    };
-
     return (
-        <div ref={ref} className={classNames(styles['side-drawer'], className)} onMouseDown={onMouseDown}>
-            <div className={styles['close-button']} onClick={closeSideDrawer}>
+        <div ref={ref} className={classNames(styles['side-drawer'], className)}>
+            <Button className={styles['close-button']} onClick={closeSideDrawer}>
                 <Icon className={styles['icon']} name={'chevron-forward'} />
-            </div>
+            </Button>
             {
                 isEpg ?
                     <Schedule metaItem={metaItem} />

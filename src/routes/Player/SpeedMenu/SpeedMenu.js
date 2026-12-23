@@ -1,4 +1,4 @@
-// Copyright (C) 2017-2023 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
 const React = require('react');
 const PropTypes = require('prop-types');
@@ -12,9 +12,6 @@ const RATES = [0.5, 1, 1.25, 1.5, 1.75, 2, 4];
 
 const SpeedMenu = React.memo(React.forwardRef(({ className, playbackSpeed, onPlaybackSpeedChanged }, ref) => {
     const { t } = useTranslation();
-    const onMouseDown = React.useCallback((event) => {
-        event.nativeEvent.speedMenuClosePrevented = true;
-    }, []);
     const onSpeedChanged = React.useCallback((value) => {
         if (typeof onPlaybackSpeedChanged === 'function') {
             onPlaybackSpeedChanged(value);
@@ -25,7 +22,7 @@ const SpeedMenu = React.memo(React.forwardRef(({ className, playbackSpeed, onPla
     }, [onSpeedChanged]);
 
     return (
-        <div ref={ref} className={classnames(className, styles['speed-menu-container'])} onMouseDown={onMouseDown}>
+        <div ref={ref} className={classnames(className, styles['speed-menu-container'])}>
             <div className={styles['title']}>
                 { t('PLAYBACK_SPEED') }
             </div>

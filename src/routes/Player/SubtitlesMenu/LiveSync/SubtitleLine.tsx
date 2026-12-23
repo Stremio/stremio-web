@@ -1,4 +1,6 @@
-import React, { MouseEvent, useCallback, useEffect, useRef } from 'react';
+// Copyright (C) 2017-2026 Smart code 203358507
+
+import React, { useCallback, useEffect, useRef } from 'react';
 import classnames from 'classnames';
 import { Button } from 'stremio/components';
 import type { Subtitle } from './types';
@@ -8,11 +10,10 @@ import styles from './LiveSync.less';
 type Props = Subtitle & {
     index: number;
     onSelect: (startTime: number) => void;
-    onMouseDown: (event: MouseEvent) => void;
     onLineRef: (index: number, el: HTMLDivElement | null, isCurrent: boolean, isMatch: boolean) => void;
 };
 
-const SubtitleLine = ({ index, startTime, text, isCurrent, selected, match, currentMatch, onSelect, onMouseDown, onLineRef }: Props) => {
+const SubtitleLine = ({ index, startTime, text, isCurrent, selected, match, currentMatch, onSelect, onLineRef }: Props) => {
     const elRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -33,7 +34,6 @@ const SubtitleLine = ({ index, startTime, text, isCurrent, selected, match, curr
                 [styles['current-match']]: currentMatch,
             })}
             onClick={onClick}
-            onMouseDown={onMouseDown}
         >
             {stripHTML(text)}
         </Button>

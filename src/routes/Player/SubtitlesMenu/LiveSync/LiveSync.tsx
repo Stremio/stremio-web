@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { forwardRef, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, MouseEvent } from 'react';
+import React, { forwardRef, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
@@ -23,11 +23,6 @@ type Props = {
     delay: number;
     onDelayChanged: (value: number) => void;
     onClose: () => void;
-};
-
-const preventMenuClose = (event: MouseEvent) => {
-    // @ts-expect-error: custom property used by Player to prevent menu close on outside click
-    event.nativeEvent.liveSyncMenuClosePrevented = true;
 };
 
 const scrollToCenter = (container: HTMLDivElement, el: HTMLDivElement, behavior: ScrollBehavior = 'smooth') => {
@@ -57,7 +52,7 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
     const enrichedSubtitles = useMemo(() => {
         const subtitleTime = videoTime - delay;
 
-        return subtitles?.map((line, index) => ({
+        return subtitles.map((line, index) => ({
             ...line,
             isCurrent: line.startTime <= subtitleTime && line.endTime >= subtitleTime,
             selected: selectedStartTime === line.startTime,
@@ -153,7 +148,7 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
 
     return (
         <div ref={ref} className={classNames(className, styles['live-sync-overlay'])}>
-            <div className={styles['panel']} onMouseDown={preventMenuClose}>
+            <div className={styles['panel']}>
                 <div className={styles['header']}>
                     <div className={styles['heading']}>
                         <div className={styles['title']}>{t('SUBTITLES_LIVE_SYNC')}</div>
@@ -197,13 +192,13 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
                     </label>
                 </div>
                 <div ref={subtitlesContainerRef} className={styles['subtitles-container']}>
-                    {enrichedSubtitles?.map((line, index) => (
+                    {subtitles.length === 0 && <div role={'status'}>{t('SEARCH_NO_RESULTS')}</div>}
+                    {enrichedSubtitles.map((line, index) => (
                         <SubtitleLine
                             key={line.startTime}
                             index={index}
                             {...line}
                             onSelect={handleLineSelect}
-                            onMouseDown={preventMenuClose}
                             onLineRef={handleLineRef}
                         />
                     ))}

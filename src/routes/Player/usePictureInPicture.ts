@@ -54,7 +54,10 @@ const usePictureInPicture = ({ video, shell, error, onWindowOpened }: Options) =
                 document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
                     newWindow.document.head.appendChild(node.cloneNode(true));
                 });
-                newWindow.document.documentElement.style.cssText = document.documentElement.style.cssText;
+                const root = newWindow.document.documentElement;
+                root.style.cssText = document.documentElement.style.cssText;
+                root.dataset.colorScheme = document.documentElement.dataset.colorScheme;
+                root.toggleAttribute('data-seasonal', document.documentElement.hasAttribute('data-seasonal'));
                 newWindow.addEventListener('pagehide', () => {
                     setPictureInPictureWindow((currentWindow) => currentWindow === newWindow ? null : currentWindow);
                 });

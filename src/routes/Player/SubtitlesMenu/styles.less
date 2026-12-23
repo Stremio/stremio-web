@@ -1,13 +1,11 @@
-// Copyright (C) 2017-2023 Smart code 203358507
-
-@import (reference) '~stremio/routes/Details/variables.less';
+// Copyright (C) 2017-2026 Smart code 203358507
 
 :import('~stremio/components/Chips/Chip/Chip.less') {
     chip-button: button;
 }
 
 .subtitles-menu-container {
-    height: 25rem;
+    height: 100%;
     display: flex;
     flex-direction: row;
 
@@ -67,11 +65,11 @@
     }
 
     .languages-container {
-        width: 16rem;
+        width: 28%;
     }
 
     .variants-container {
-        width: 16rem;
+        width: 28%;
 
         .no-variants-container {
             flex: 1;
@@ -87,7 +85,7 @@
     }
 
     .subtitles-settings-container {
-        width: 24rem;
+        width: 44%;
 
         .sync-actions {
             display: flex;
@@ -197,15 +195,7 @@
     }
 
     &.panel {
-        width: 25.75rem;
-        max-width: 100%;
         padding: 1rem;
-        padding-top: calc(1rem + var(--safe-area-inset-top));
-        padding-right: max(1rem, var(--safe-area-inset-right));
-        padding-bottom: max(1rem, var(--safe-area-inset-bottom));
-        border-top-left-radius: @panel-radius;
-        border-bottom-left-radius: @panel-radius;
-        background-color: var(--modal-background-color);
 
         .languages-chips {
             gap: 0.5rem;

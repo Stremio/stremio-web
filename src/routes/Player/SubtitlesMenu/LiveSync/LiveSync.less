@@ -1,34 +1,16 @@
-@import (reference) '~@stremio/stremio-colors/less/stremio-colors.less';
+// Copyright (C) 2017-2026 Smart code 203358507
+
 @import (reference) '~stremio/common/screen-sizes.less';
 
 .live-sync-overlay {
-    z-index: 99;
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 3rem 2rem 0;
-    pointer-events: none;
+    height: 100%;
 
     .panel {
-        z-index: 1;
-        width: 50%;
-        max-width: 40rem;
-        max-height: 55%;
+        height: 100%;
         display: flex;
         flex-direction: column;
         gap: 1rem;
         padding: 1.5rem;
-        border-radius: var(--border-radius);
-        background-color: var(--modal-background-color);
-        box-shadow: var(--outer-glow);
-        backdrop-filter: blur(15px);
-        overflow: hidden;
-        pointer-events: all;
 
         .header {
             flex: none;
@@ -229,7 +211,7 @@
             &.active {
                 background-color: var(--surface-background-color);
                 font-weight: 600;
-                color: @color-secondaryvariant1-light4;
+                color: var(--foreground-color-primary);
             }
         }
     }
@@ -237,12 +219,7 @@
 
 @media screen and (max-width: @xxsmall) {
     .live-sync-overlay {
-        padding: 1.5rem 1rem 0;
-
         .panel {
-            width: 90%;
-            max-width: none;
-            max-height: 70%;
             gap: 0.75rem;
             padding: 1rem;
 
@@ -263,33 +240,9 @@
     }
 }
 
-@media @phone-portrait {
-    .live-sync-overlay {
-        align-items: flex-start;
-        padding: 1rem 0.5rem 0;
-
-        .panel {
-            width: 100%;
-            max-height: 80%;
-            padding: 1.25rem 1rem calc(1rem + var(--safe-area-inset-bottom));
-            border-radius: var(--border-radius);
-        }
-    }
-}
-
 @media @phone-landscape {
     .live-sync-overlay {
-        align-items: flex-start;
-        padding: 1rem 0 0;
-
         .panel {
-            width: 65%;
-            max-width: none;
-            max-height: 65%;
-            gap: 0.75rem;
-            padding: 1rem;
-            border-radius: var(--border-radius);
-
             .header {
                 .heading {
                     .title {
@@ -314,7 +267,7 @@
 
                 .search-container {
                     flex: 1;
-                    min-width: 10rem;
+                    min-width: 0;
                 }
             }
 

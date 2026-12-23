@@ -1,4 +1,4 @@
-// Copyright (C) 2017-2023 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
 const React = require('react');
 const { useTranslation } = require('react-i18next');
@@ -11,10 +11,6 @@ const styles = require('./styles.less');
 const StatisticsMenu = React.memo(React.forwardRef(({ className, peers, speed, completed, infoHash }, ref) => {
     const { t } = useTranslation();
     const toast = useToast();
-
-    const onMouseDown = React.useCallback((event) => {
-        event.nativeEvent.statisticsMenuClosePrevented = true;
-    }, []);
 
     const onInfoHashClick = React.useCallback(() => {
         navigator.clipboard.writeText(infoHash)
@@ -31,7 +27,7 @@ const StatisticsMenu = React.memo(React.forwardRef(({ className, peers, speed, c
     }, [infoHash, t, toast]);
 
     return (
-        <div ref={ref} className={classNames(className, styles['statistics-menu-container'])} onMouseDown={onMouseDown}>
+        <div ref={ref} className={classNames(className, styles['statistics-menu-container'])}>
             <div className={styles['title']}>
                 {t('PLAYER_STATISTICS')}
             </div>

@@ -5,46 +5,12 @@ const ReactDOM = require('react-dom');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
-const { BottomSheet, Button } = require('stremio/components');
+const { Button } = require('stremio/components');
 const SeekBar = require('./SeekBar');
 const VolumeSlider = require('./VolumeSlider');
 const styles = require('./styles');
-const screenSizes = require('stremio/common/screen-sizes.less');
-const { useMediaQuery, usePlatform } = require('stremio/common');
+const { usePlatform } = require('stremio/common');
 const { t } = require('i18next');
-
-const VIDEO_SCALE_ICONS = {
-    contain: 'video-scale-fit',
-    cover: 'video-scale-crop',
-    fill: 'video-scale-stretch'
-};
-
-const ButtonsMenu = ({ open, onClose, menusHidden, children }) => {
-    const compact = useMediaQuery(`(max-width: ${screenSizes.minimum})`) && !menusHidden;
-
-    React.useEffect(() => {
-        if (!compact && open) onClose();
-    }, [compact, open, onClose]);
-
-    if (!compact) {
-        return <div className={styles['control-bar-buttons-menu-container']}>{children}</div>;
-    }
-
-    return (
-        <BottomSheet className={styles['more-sheet']} ariaLabel={t('MORE')} show={open} onCloseRequest={onClose}>
-            <div className={styles['control-bar-container']}>
-                <div className={styles['control-bar-buttons-container']}>{children}</div>
-            </div>
-        </BottomSheet>
-    );
-};
-
-ButtonsMenu.propTypes = {
-    open: PropTypes.bool,
-    onClose: PropTypes.func,
-    menusHidden: PropTypes.bool,
-    children: PropTypes.node,
-};
 
 const ControlBar = React.forwardRef(({
     className,
@@ -55,16 +21,9 @@ const ControlBar = React.forwardRef(({
     volume,
     muted,
     playbackSpeed,
-    pictureInPicture,
-    pictureInPictureSupported,
-    subtitlesTracks,
-    subtitlesLoading,
-    audioTracks,
-    metaItem,
+    children,
     nextVideo,
-    stream,
     introOutro,
-    statisticsAvailable,
     onPlayRequested,
     onPauseRequested,
     onNextVideoRequested,
@@ -72,57 +31,17 @@ const ControlBar = React.forwardRef(({
     onUnmuteRequested,
     onVolumeChangeRequested,
     onSeekRequested,
-    onToggleSubtitlesMenu,
-    onToggleAudioMenu,
-    onToggleSpeedMenu,
-    onToggleSideDrawer,
-    onToggleOptionsMenu,
-    shellCastSupported,
-    browserAvailable,
-    requestCastSession,
-    onToggleCastDevicesMenu,
-    videoScale,
-    videoScaleLabel,
     live,
     liveTiming,
     seekable,
     buffering,
-    onVideoScaleChanged,
-    onToggleStatisticsMenu,
-    onTogglePictureInPicture,
     menusHidden,
     container,
-    buttonsMenuOpen,
-    onToggleButtonsMenu,
-    onCloseButtonsMenu,
+    onToggleMore,
     onTouchEnd,
     ...props
 }, ref) => {
     const platform = usePlatform();
-    const onSubtitlesButtonMouseDown = React.useCallback((event) => {
-        event.nativeEvent.subtitlesMenuClosePrevented = true;
-    }, []);
-    const onAudioButtonMouseDown = React.useCallback((event) => {
-        event.nativeEvent.audioMenuClosePrevented = true;
-    }, []);
-    const onSpeedButtonMouseDown = React.useCallback((event) => {
-        event.nativeEvent.speedMenuClosePrevented = true;
-    }, []);
-    const onVideosButtonMouseDown = React.useCallback((event) => {
-        event.nativeEvent.videosMenuClosePrevented = true;
-    }, []);
-    const onOptionsButtonMouseDown = React.useCallback((event) => {
-        event.nativeEvent.optionsMenuClosePrevented = true;
-    }, []);
-    const onStatisticsButtonMouseDown = React.useCallback((event) => {
-        event.nativeEvent.statisticsMenuClosePrevented = true;
-    }, []);
-    const onCastDevicesButtonMouseDown = React.useCallback((event) => {
-        event.nativeEvent.castDevicesMenuClosePrevented = true;
-    }, []);
-    const onPlayPauseButtonMouseDown = React.useCallback((event) => {
-        event.nativeEvent.liveSyncMenuClosePrevented = true;
-    }, []);
     const onPlayPauseButtonClick = React.useCallback(() => {
         if (paused) {
             if (typeof onPlayRequested === 'function') {
@@ -150,19 +69,6 @@ const ControlBar = React.forwardRef(({
             }
         }
     }, [muted, onMuteRequested, onUnmuteRequested]);
-    const castButtonDisabled = platform.shell.active ? !shellCastSupported : !browserAvailable;
-    const onChromecastButtonClick = React.useCallback(() => {
-        if (platform.shell.active) {
-            if (shellCastSupported && typeof onToggleCastDevicesMenu === 'function') {
-                onToggleCastDevicesMenu();
-            }
-            return;
-        }
-        if (castButtonDisabled) {
-            return;
-        }
-        requestCastSession();
-    }, [castButtonDisabled, platform.shell.active, shellCastSupported, onToggleCastDevicesMenu, requestCastSession]);
     const controlBar = (
         <div ref={ref} {...props} onTouchStart={props.onMouseOver} onTouchMove={props.onMouseMove} onTouchEnd={onTouchEnd} className={classnames(className, styles['control-bar-container'])}>
             <SeekBar
@@ -181,7 +87,7 @@ const ControlBar = React.forwardRef(({
                 buffering={buffering}
             />
             <div className={classnames(styles['control-bar-buttons-container'], { [styles['menus-hidden']]: menusHidden })}>
-                <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onMouseDown={onPlayPauseButtonMouseDown} onClick={onPlayPauseButtonClick}>
+                <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onClick={onPlayPauseButtonClick}>
                     <Icon className={styles['icon']} name={typeof paused !== 'boolean' || paused ? 'play' : 'pause'} />
                 </Button>
                 {
@@ -216,57 +122,13 @@ const ControlBar = React.forwardRef(({
                         : null
                 }
                 <div className={styles['spacing']} />
-                <Button className={styles['control-bar-buttons-menu-button']} onClick={onToggleButtonsMenu}>
-                    <Icon className={styles['icon']} name={'more-vertical'} />
-                </Button>
-                <ButtonsMenu open={buttonsMenuOpen} onClose={onCloseButtonsMenu} menusHidden={menusHidden}>
-                    {
-                        pictureInPictureSupported &&
-                            <Button className={classnames(styles['control-bar-button'], styles['inline-button'])} title={t(pictureInPicture ? 'PLAYER_EXIT_PICTURE_IN_PICTURE' : 'PLAYER_PICTURE_IN_PICTURE')} tabIndex={-1} onClick={onTogglePictureInPicture}>
-                                <Icon className={styles['icon']} name={pictureInPicture ? 'pip-exit' : 'pip-enter'} />
-                            </Button>
-                    }
-                    {
-                        statisticsAvailable &&
-                            <Button className={styles['control-bar-button']} tabIndex={-1} onMouseDown={onStatisticsButtonMouseDown} onClick={onToggleStatisticsMenu}>
-                                <Icon className={styles['icon']} name={'network'} />
-                            </Button>
-                    }
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': playbackSpeed === null })} tabIndex={-1} onMouseDown={onSpeedButtonMouseDown} onClick={onToggleSpeedMenu}>
-                        <Icon className={styles['icon']} name={'speed'} />
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': castButtonDisabled })} tabIndex={-1} onMouseDown={onCastDevicesButtonMouseDown} onClick={onChromecastButtonClick}>
-                        <Icon className={styles['icon']} name={'cast'} />
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(subtitlesTracks) || subtitlesTracks.length === 0 })} tabIndex={-1} aria-busy={subtitlesLoading} onMouseDown={onSubtitlesButtonMouseDown} onClick={onToggleSubtitlesMenu}>
-                        <Icon className={styles['icon']} name={'subtitles'} />
-                        {
-                            subtitlesLoading ?
-                                <svg className={styles['sync-ring']} viewBox={'0 0 48 48'} aria-hidden={'true'}>
-                                    <circle cx={'24'} cy={'24'} r={'22'} />
-                                </svg>
-                                :
-                                null
-                        }
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], { 'disabled': !Array.isArray(audioTracks) || audioTracks.length === 0 })} tabIndex={-1} onMouseDown={onAudioButtonMouseDown} onClick={onToggleAudioMenu}>
-                        <Icon className={styles['icon']} name={'audio-tracks'} />
-                    </Button>
-                    {
-                        metaItem?.content?.videos?.length > 0 ?
-                            <Button className={styles['control-bar-button']} tabIndex={-1} onMouseDown={onVideosButtonMouseDown} onClick={onToggleSideDrawer}>
-                                <Icon className={styles['icon']} name={'episodes'} />
-                            </Button>
-                            :
-                            null
-                    }
-                    <Button className={classnames(styles['control-bar-button'], styles['inline-button'], { 'disabled': videoScale === null })} title={videoScaleLabel} tabIndex={-1} onClick={onVideoScaleChanged}>
-                        <Icon className={styles['icon']} name={VIDEO_SCALE_ICONS[videoScale || 'contain']} />
-                    </Button>
-                    <Button className={classnames(styles['control-bar-button'], styles['inline-button'], { 'disabled': !stream })} tabIndex={-1} onMouseDown={onOptionsButtonMouseDown} onClick={onToggleOptionsMenu}>
-                        <Icon className={styles['icon']} name={'more-horizontal'} />
-                    </Button>
-                </ButtonsMenu>
+                {
+                    children ?? (
+                        <Button className={styles['control-bar-buttons-menu-button']} data-panel-trigger={'more'} title={t('MORE')} onClick={onToggleMore}>
+                            <Icon className={styles['icon']} name={'more-vertical'} />
+                        </Button>
+                    )
+                }
             </div>
         </div>
     );
@@ -282,23 +144,14 @@ ControlBar.propTypes = {
     volume: PropTypes.number,
     muted: PropTypes.bool,
     playbackSpeed: PropTypes.number,
-    pictureInPicture: PropTypes.bool,
-    pictureInPictureSupported: PropTypes.bool,
+    children: PropTypes.node,
     menusHidden: PropTypes.bool,
     container: PropTypes.object,
-    videoScale: PropTypes.string,
-    videoScaleLabel: PropTypes.string,
     live: PropTypes.bool,
     liveTiming: PropTypes.object,
     seekable: PropTypes.bool,
     buffering: PropTypes.bool,
-    onVideoScaleChanged: PropTypes.func,
-    subtitlesTracks: PropTypes.array,
-    subtitlesLoading: PropTypes.bool,
-    audioTracks: PropTypes.array,
-    metaItem: PropTypes.object,
     nextVideo: PropTypes.object,
-    stream: PropTypes.object,
     introOutro: PropTypes.shape({
         intro: PropTypes.shape({
             from: PropTypes.number,
@@ -306,7 +159,6 @@ ControlBar.propTypes = {
         }),
         outro: PropTypes.number,
     }),
-    statisticsAvailable: PropTypes.bool,
     onPlayRequested: PropTypes.func,
     onPauseRequested: PropTypes.func,
     onNextVideoRequested: PropTypes.func,
@@ -314,20 +166,7 @@ ControlBar.propTypes = {
     onUnmuteRequested: PropTypes.func,
     onVolumeChangeRequested: PropTypes.func,
     onSeekRequested: PropTypes.func,
-    onToggleSubtitlesMenu: PropTypes.func,
-    onToggleAudioMenu: PropTypes.func,
-    onToggleSpeedMenu: PropTypes.func,
-    onToggleSideDrawer: PropTypes.func,
-    onToggleOptionsMenu: PropTypes.func,
-    shellCastSupported: PropTypes.bool,
-    browserAvailable: PropTypes.bool,
-    requestCastSession: PropTypes.func,
-    onToggleCastDevicesMenu: PropTypes.func,
-    onToggleStatisticsMenu: PropTypes.func,
-    onTogglePictureInPicture: PropTypes.func,
-    buttonsMenuOpen: PropTypes.bool,
-    onToggleButtonsMenu: PropTypes.func,
-    onCloseButtonsMenu: PropTypes.func,
+    onToggleMore: PropTypes.func,
     onMouseOver: PropTypes.func,
     onMouseMove: PropTypes.func,
     onTouchEnd: PropTypes.func,

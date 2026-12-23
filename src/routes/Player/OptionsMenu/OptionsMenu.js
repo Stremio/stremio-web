@@ -1,7 +1,6 @@
-// Copyright (C) 2017-2023 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
 const React = require('react');
-const ReactDOM = require('react-dom');
 const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
@@ -14,18 +13,15 @@ const { default: DownloadOption } = require('./DownloadOption');
 const { default: getPlaybackInfoText } = require('./getPlaybackInfoText');
 const styles = require('./styles');
 
-const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream, video, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId, downloadItem, onDownload, onToggleDownload }, ref) => {
+const OptionsMenu = React.memo(React.forwardRef(({ className, ownerWindow = window, stream, video, playbackDevices, extraSubtitlesTracks, selectedExtraSubtitlesTrackId, downloadItem, onDownload, onToggleDownload }, ref) => {
     const { t } = useTranslation();
     const platform = usePlatform();
     const toast = useToast();
     const streamingServer = useStreamingServer();
     const online = useOnline();
     const { streamingUrl, playOnDevice } = usePlayOnDevice(stream);
-    const ownerWindow = container?.ownerDocument.defaultView ?? window;
     const [downloadUrl, magnetUrl] = React.useMemo(() => {
-        return stream !== null ?
-            stream.deepLinks &&
-            stream.deepLinks.externalPlayer &&
+        return stream?.deepLinks?.externalPlayer ?
             [
                 ensureVideoDownloadUrl(stream.deepLinks.externalPlayer.download, [
                     streamingServer.baseUrl,
@@ -126,12 +122,8 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
         subtitlesTrackUrl && platform.openExternal(subtitlesTrackUrl);
     }, [subtitlesTrackUrl]);
 
-    const onMouseDown = React.useCallback((event) => {
-        event.nativeEvent.optionsMenuClosePrevented = true;
-    }, []);
-
-    const optionsMenu = (
-        <div ref={ref} className={classnames(className, styles['options-menu-container'])} onMouseDown={onMouseDown}>
+    return (
+        <div ref={ref} className={classnames(className, styles['options-menu-container'])}>
             {
                 streamingUrl || downloadUrl ?
                     <Option
@@ -195,12 +187,11 @@ const OptionsMenu = React.memo(React.forwardRef(({ className, container, stream,
             />
         </div>
     );
-    return container ? ReactDOM.createPortal(optionsMenu, container) : optionsMenu;
 }));
 
 OptionsMenu.propTypes = {
     className: PropTypes.string,
-    container: PropTypes.object,
+    ownerWindow: PropTypes.object,
     stream: PropTypes.object,
     video: PropTypes.object,
     playbackDevices: PropTypes.array,
