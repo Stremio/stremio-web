@@ -1,0 +1,151 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/content-variables.less';
+
+.addons {
+    --gutter: 2.5rem;
+}
+
+.page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    line-height: 1.4;
+}
+
+.list {
+    flex: 1;
+    min-height: 0;
+    padding: 0 var(--gutter) 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: @overlay-strong transparent;
+}
+
+.list, .page {
+    &[data-scrolled="true"] {
+        mask-image: linear-gradient(transparent, currentColor 1.25rem);
+    }
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.shortcut {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    background-color: var(--surface-background-color);
+    transition: background-color 0.15s @ease;
+
+    &:hover {
+        background-color: @overlay-hover;
+    }
+
+    .tile {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 4rem;
+        height: 4rem;
+        border-radius: var(--border-radius);
+        background-color: var(--surface-background-color);
+
+        .icon {
+            width: 2.25rem;
+            height: 2.25rem;
+        }
+    }
+
+    .text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    b {
+        display: block;
+        font-size: 1.15rem;
+        line-height: 1.6rem;
+        font-weight: 600;
+    }
+
+    .url {
+        display: block;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.9375rem;
+        line-height: 1.4rem;
+        color: var(--foreground-color-secondary);
+    }
+
+    .arrow {
+        flex: none;
+        width: 1.1rem;
+        height: 1.1rem;
+        opacity: 0.6;
+    }
+}
+
+.denied {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0 var(--gutter) var(--floating-nav-clearance, 0rem);
+    overflow-y: auto;
+}
+
+@media only screen and (max-width: @minimum) and (orientation: portrait) {
+    .addons {
+        --gutter: 1rem;
+    }
+
+    .list {
+        padding-bottom: max(2rem, calc(var(--floating-nav-clearance, 0rem) + 0.5rem));
+        scrollbar-width: none;
+    }
+}
+
+@media only screen and (max-width: @xxsmall) and (min-height: (@phone-landscape-size + 1px)), only screen and (max-width: @minimum) {
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media @phone, @phone-landscape {
+    .shortcut {
+        gap: 1rem;
+        padding: 1rem;
+
+        .tile {
+            width: 3.5rem;
+            height: 3.5rem;
+        }
+    }
+}
+
+@media @phone-landscape {
+    .addons {
+        --gutter: 1.5rem;
+    }
+
+    .page {
+        display: block;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+
+    .list {
+        overflow: visible;
+        padding-bottom: 1.25rem;
+    }
+}
