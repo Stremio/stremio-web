@@ -1,14 +1,13 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
 import { useCore } from 'stremio/core';
 import { ActionMenu, Button } from 'stremio/components';
 import { usePlatform, useTranslate } from 'stremio/common';
-import useRouteFocused, { useRouteActive } from 'stremio/common/useRouteFocused';
-import { useGamepad } from 'stremio/services/GamepadContext';
+import { useRouteActive } from 'stremio/common/useRouteFocused';
 import AddonLogo from 'stremio/components/AddonDetailsPanel/AddonLogo';
 import { getConfigureUrl } from 'stremio/components/AddonDetailsPanel/addonUrl';
 import receivesWatchActivity from 'stremio/components/AddonDetailsPanel/receivesWatchActivity';
@@ -30,40 +29,19 @@ type MenuProps = Pick<React.ComponentProps<typeof ActionMenu>, 'options' | 'onSe
 
 const CardMenu = ({ options, onSelect, copied }: MenuProps) => {
     const { t } = useTranslation();
-    const [actionMenuOpen, setActionMenuOpen] = useState(false);
-    const gamepad = useGamepad();
-    const routeFocused = useRouteFocused();
-    const id = useId();
-    const icon = useRef<HTMLSpanElement>(null);
-
-    useLayoutEffect(() => {
-        icon.current?.closest('button')?.setAttribute('data-gamepad-skip', '');
-    }, []);
-
-    useEffect(() => {
-        if (!actionMenuOpen || !routeFocused || !gamepad) return;
-        const close = () => {
-            const menu = icon.current?.closest('.route-container')?.querySelector('[role="menu"]');
-            menu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        };
-        gamepad.lock(id);
-        gamepad.on('buttonB', id, close);
-        return () => {
-            gamepad.off('buttonB', id, close);
-            gamepad.unlock();
-        };
-    }, [actionMenuOpen, routeFocused, gamepad, id]);
+    const [open, setOpen] = useState(false);
 
     return (
         <ActionMenu
             className={styles['icon-button']}
             title={t('MORE')}
+            open={open}
             options={options}
-            onOpen={() => setActionMenuOpen(true)}
-            onClose={() => setActionMenuOpen(false)}
+            onOpen={() => setOpen(true)}
+            onClose={() => setOpen(false)}
             onSelect={onSelect}
         >
-            <span className={styles['menu-icon']} ref={icon}>
+            <span className={styles['menu-icon']}>
                 <Icon className={styles['icon']} name={copied ? 'checkmark' : 'more-horizontal'} />
             </span>
         </ActionMenu>
