@@ -83,7 +83,7 @@ const Stepper = ({ className, label, value, unit = 's', step, min = -Infinity, m
         <div className={classNames(styles['controls'], className)} role={'group'} aria-label={label}>
             {onReset && !disabled && value !== 0 &&
                 <Button className={styles['reset']} role={'button'} onClick={onReset}
-                    aria-label={`${t('PLAYER_RESET', { defaultValue: 'Reset' })} ${label}`}>
+                    aria-label={`${t('PLAYER_RESET')} ${label}`}>
                     <Icon name={'reset'} />
                 </Button>
             }

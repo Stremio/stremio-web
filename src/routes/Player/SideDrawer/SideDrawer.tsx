@@ -34,9 +34,9 @@ const SideDrawer = ({ tab, panels, player, video, onSeek }: Props) => {
     const options = useMemo(() => {
         const tabs = [];
         if (hasMeta && drawerTab === 'schedule') tabs.push({ value: 'schedule', label: t('LIVE_TV_SCHEDULE') });
-        if (hasMeta && drawerTab === 'episodes') tabs.push({ value: 'episodes', label: t('PLAYER_EPISODES', { defaultValue: 'Episodes' }) });
+        if (hasMeta && drawerTab === 'episodes') tabs.push({ value: 'episodes', label: t('PLAYER_EPISODES') });
         if (hasChapters) tabs.push({ value: 'chapters', label: t('PLAYER_CHAPTERS') });
-        if (hasMeta) tabs.push({ value: 'info', label: t('PLAYER_INFO', { defaultValue: 'Info' }) });
+        if (hasMeta) tabs.push({ value: 'info', label: t('PLAYER_INFO') });
         return tabs;
     }, [drawerTab, hasChapters, hasMeta, t]);
 

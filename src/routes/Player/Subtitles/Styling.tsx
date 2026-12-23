@@ -54,9 +54,9 @@ const Styling = ({ styling, ass, surfaceMode }: Props) => {
     const boldLabel = t('BOLD');
     const colorLabel = swatch ? t(COLORS[swatch]) : t('CHOOSE_COLOR');
     const hint = settings.assSubtitlesStyling !== locked ?
-        t('PLAYER_SUBTITLES_ASS_NEXT_LOAD', { defaultValue: 'Changes apply the next time playback starts.' })
+        t('PLAYER_SUBTITLES_ASS_NEXT_LOAD')
         :
-        locked && t('PLAYER_SUBTITLES_ASS_LOCKED', { defaultValue: 'Size, position and colors are set by the file.' });
+        locked && t('PLAYER_SUBTITLES_ASS_LOCKED');
 
     return (
         <div className={styles['styling']}>

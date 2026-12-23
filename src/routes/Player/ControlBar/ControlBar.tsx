@@ -178,8 +178,8 @@ const ControlBar = forwardRef<HTMLDivElement, Props>(({
     const rate = playbackSpeed && playbackSpeed !== 1 ? formatRate(playbackSpeed) : null;
     const subtitlesOn = state.selectedSubtitlesTrackId !== null || state.selectedExtraSubtitlesTrackId !== null;
     const drawer = {
-        episodes: { icon: 'episodes', label: t('PLAYER_EPISODES', { defaultValue: 'Episodes' }) },
-        info: { icon: 'about', label: t('PLAYER_INFO', { defaultValue: 'Info' }) },
+        episodes: { icon: 'episodes', label: t('PLAYER_EPISODES') },
+        info: { icon: 'about', label: t('PLAYER_INFO') },
         schedule: { icon: 'calendar-outline', label: t('LIVE_TV_SCHEDULE') },
         chapters: { icon: 'episodes', label: t('PLAYER_CHAPTERS') },
     }[drawerTab];
