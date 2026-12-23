@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 480">
+    <defs>
+        <g id="petal">
+            <path d="M-6-5Q-1-9 2-5Q10-6 7 1Q4 6-5 8Q-9 1-6-5Z" fill="#ff92ad"/>
+            <path d="M-5 8Q2 3 2-5Q10-6 7 1Q4 6-5 8" fill="#ffc5b4"/>
+        </g>
+        <path id="gleam" d="M0-5Q.5-.5 3.5 0Q.5.5 0 5Q-.5.5-3.5 0Q-.5-.5 0-5" fill="#ffdeb4"/>
+        <g id="pollen" fill="#ffd6bc">
+            <circle cx="13" cy="39" r="1.2"/>
+            <circle cx="94" cy="21" r=".7"/>
+            <circle cx="119" cy="126" r="1.4"/>
+            <circle cx="229" cy="58" r="1"/>
+            <circle cx="278" cy="129" r=".8"/>
+            <circle cx="46" cy="195" r=".9"/>
+            <circle cx="199" cy="208" r="1.1"/>
+        </g>
+    </defs>
+    <g opacity=".11">
+        <use xlink:href="#petal" transform="translate(72 71) rotate(25) scale(.72)"/>
+        <use xlink:href="#petal" transform="translate(241 164) rotate(106) scale(.5)"/>
+        <use xlink:href="#petal" transform="translate(413 26) rotate(-33) scale(.44)"/>
+        <use xlink:href="#petal" transform="translate(532 215) rotate(50) scale(.9)"/>
+        <use xlink:href="#petal" transform="translate(33 334) rotate(-45) scale(.42)"/>
+        <use xlink:href="#petal" transform="translate(193 399) rotate(-67) scale(.86)"/>
+        <use xlink:href="#petal" transform="translate(406 318) rotate(10) scale(.61)"/>
+        <use xlink:href="#petal" transform="translate(576 436) rotate(91) scale(.46)"/>
+    </g>
+    <g opacity=".16">
+        <use xlink:href="#pollen"/>
+        <use xlink:href="#pollen" transform="translate(633 246) rotate(180)"/>
+        <use xlink:href="#pollen" transform="translate(305 255) scale(-1 1)"/>
+        <use xlink:href="#pollen" x="342" y="223"/>
+        <use xlink:href="#gleam" x="592" y="68"/>
+        <use xlink:href="#gleam" x="303" y="238"/>
+        <use xlink:href="#gleam" transform="translate(101 302) scale(.65)"/>
+        <use xlink:href="#gleam" transform="translate(448 400) scale(.8)"/>
+    </g>
+</svg>
