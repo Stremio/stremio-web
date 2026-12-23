@@ -35,6 +35,8 @@ type Props = {
     onPause: () => void,
     onNext: () => void,
     onSkip: (direction: number) => void,
+    onStepSeek: (direction: number, short: boolean) => void,
+    onWake: () => void,
     onPointerDown: React.PointerEventHandler,
 };
 
@@ -54,7 +56,7 @@ type ActionProps = {
 
 const Action = ({ icon, label, className, disabled, active, loading, align, placement, trigger, onClick, children }: ActionProps) => (
     <Button className={classNames(styles['button'], className)} role={'button'} aria-label={label}
-        disabled={disabled} aria-disabled={disabled} data-gamepad-skip={disabled || undefined}
+        tabIndex={disabled ? undefined : 0} disabled={disabled} aria-disabled={disabled} data-gamepad-skip={disabled || undefined}
         data-panel-trigger={trigger} aria-expanded={trigger ? active : undefined} aria-pressed={trigger ? undefined : active}
         aria-busy={loading} onClick={disabled ? undefined : onClick}>
         {children ?? <Icon name={icon} />}
@@ -87,7 +89,7 @@ const CastButton = ({ cast, panels }: Pick<Props, 'cast' | 'panels'>) => {
             disabled={shell.active ? !cast.shellCastSupported : !cast.browserAvailable}
             trigger={shell.active ? 'cast' : undefined} active={shell.active ? panel?.id === 'cast' : cast.casting}
             onClick={(event) => {
-                if (shell.active) togglePanel({ id: 'cast' }, event.currentTarget);
+                if (shell.active) togglePanel({ id: 'cast' }, event.detail === 0 ? event.currentTarget : null);
                 else {
                     closePanel();
                     cast.requestCastSession();
@@ -109,7 +111,7 @@ const ChapterButton = ({ video, panels }: Pick<Props, 'video' | 'panels'>) => {
     return (
         <Button className={styles['chapter']} role={'button'} aria-label={`${t('PLAYER_CHAPTERS')}, ${label}`}
             data-panel-trigger={'chapters'} aria-expanded={active}
-            onClick={(event) => panels.togglePanel({ id: 'drawer', tab: 'chapters' }, event.currentTarget)}>
+            onClick={(event) => panels.togglePanel({ id: 'drawer', tab: 'chapters' }, event.detail === 0 ? event.currentTarget : null)}>
             <span>{label}</span>
             <Icon name={'chevron-forward'} />
             <Tooltip>{t('PLAYER_CHAPTERS')}</Tooltip>
@@ -118,7 +120,7 @@ const ChapterButton = ({ video, panels }: Pick<Props, 'video' | 'panels'>) => {
 };
 
 const ControlBar = forwardRef<HTMLDivElement, Props>(({
-    player, video, panels, cast, pip, seek, menusHidden, centered, subtitlesLoading, onPlay, onPause, onNext, onSkip, onPointerDown,
+    player, video, panels, cast, pip, seek, menusHidden, centered, subtitlesLoading, onPlay, onPause, onNext, onSkip, onStepSeek, onWake, onPointerDown,
 }, ref) => {
     const { t } = useTranslation();
     const { shell } = usePlatform();
@@ -132,7 +134,7 @@ const ControlBar = forwardRef<HTMLDivElement, Props>(({
     const trigger = (next: NonNullable<Panel>) => ({
         trigger: next.id,
         active: panel?.id === next.id && !(panel.id === 'drawer' && panel.tab === 'chapters'),
-        onClick: (event: React.MouseEvent<HTMLDivElement>) => togglePanel(next, event.currentTarget),
+        onClick: (event: React.MouseEvent<HTMLDivElement>) => togglePanel(next, event.detail === 0 ? event.currentTarget : null),
     });
 
     const play = (
@@ -148,7 +150,7 @@ const ControlBar = forwardRef<HTMLDivElement, Props>(({
     const timeline = (
         <SeekBar video={video} introOutro={player.introOutro} keyboardSeekTime={seek.keyboardSeekTime}
             live={live} seekable={seek.canSeek} surfaceMode={surfaceMode} compact={menusHidden}
-            panelOpen={panel !== null} onSeek={seek.commitSeek} onPlay={onPlay} />
+            panelOpen={panel !== null} onSeek={seek.commitSeek} onStepSeek={onStepSeek} onWake={onWake} onPlay={onPlay} />
     );
     if (menusHidden && pip.window) {
         return createPortal(
@@ -200,7 +202,7 @@ const ControlBar = forwardRef<HTMLDivElement, Props>(({
                     {landscape && mute}
                     {!portrait && next}
                     {desktop && mute}
-                    {desktop && <VolumeSlider volume={volume} muted={muted} boost={shell.active} onChange={setVolume} />}
+                    {desktop && <VolumeSlider volume={volume} muted={muted} boost={shell.active} onChange={(level) => { onWake(); setVolume(level); }} />}
                     {!portrait && chapter}
                     {!portrait && <div className={styles['spacer']} />}
                     <Action icon={'subtitles'} label={t('SUBTITLES')} loading={subtitlesLoading}

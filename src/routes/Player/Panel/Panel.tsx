@@ -47,6 +47,16 @@ const Panel = ({ open, surfaceMode, panelRef, container, onClose, onExited, onSh
     }, [element, open, surfaceMode]);
 
     useLayoutEffect(() => {
+        const dialog = surfaceMode !== 'sheet' ? element?.closest<HTMLElement>('[role="dialog"]') : null;
+        if (!open || !dialog) return;
+        const trap = (event: Event) => {
+            if (event.target === dialog) event.preventDefault();
+        };
+        dialog.addEventListener('navnotarget', trap);
+        return () => dialog.removeEventListener('navnotarget', trap);
+    }, [element, open, surfaceMode]);
+
+    useLayoutEffect(() => {
         const sheet = surfaceMode === 'sheet' ? element?.closest<HTMLElement>('[role="dialog"]') : null;
         if (!sheet || !onSheetHeightChange) return;
         const measure = () => onSheetHeightChange(sheet.offsetHeight);

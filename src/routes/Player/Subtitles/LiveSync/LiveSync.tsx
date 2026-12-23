@@ -113,6 +113,10 @@ const LiveSync = ({ clock, preview, delay, onDelayChanged, onBack, surfaceMode }
     }, [match, query]);
 
     const navigate = (event: React.KeyboardEvent) => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+            (event.nativeEvent as KeyboardEvent & { spatialNavigationPrevented?: boolean }).spatialNavigationPrevented = true;
+            return;
+        }
         if (event.key !== 'Enter' || event.nativeEvent.isComposing || !matches.length) return;
         event.preventDefault();
         event.stopPropagation();
@@ -134,7 +138,7 @@ const LiveSync = ({ clock, preview, delay, onDelayChanged, onBack, surfaceMode }
             <p>{t('SUBTITLES_LIVE_SYNC_SUBTITLE')}</p>
             <label>
                 <Icon name={'search'} />
-                <input type={'text'} aria-label={t('STREMIO_TV_SEARCH_BUTTON')} placeholder={t('STREMIO_TV_SEARCH_BUTTON')}
+                <input type={'text'} tabIndex={0} aria-label={t('STREMIO_TV_SEARCH_BUTTON')} placeholder={t('STREMIO_TV_SEARCH_BUTTON')}
                     value={search} onKeyDown={navigate} onChange={(event) => {
                         setSearch(event.currentTarget.value);
                         setIndex(0);

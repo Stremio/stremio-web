@@ -48,8 +48,8 @@ const VolumeSlider = ({ volume, muted, boost, onChange }: Props & { onChange: (v
     const value = volume ?? 0;
     const label = `${Math.round(muted ? 0 : value)}%`;
     const slider = useSlider({
-        label: t('SETTINGS_SHORTCUT_VOLUME'), value, valueText: label, min: 0, max, step: 1,
-        disabled: !Number.isFinite(volume), keyboard: false,
+        label: t('SETTINGS_SHORTCUT_VOLUME'), value, valueText: label, min: 0, max, step: 1, keyboardStep: 5,
+        disabled: !Number.isFinite(volume),
         onChange: (level) => onChange(boost && Math.abs(100 - level) < 4 ? 100 : level),
     });
 

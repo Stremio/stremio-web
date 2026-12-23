@@ -52,6 +52,13 @@ export const validatePanel = (panel: Panel, player: Player, state: VideoState, h
     }
 };
 
+const blurActive = (root: HTMLElement | null, exclude?: HTMLElement | null) => {
+    const activeElement = root?.ownerDocument.activeElement;
+    if (activeElement instanceof HTMLElement && root?.contains(activeElement) && !exclude?.contains(activeElement)) {
+        activeElement.blur();
+    }
+};
+
 const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options) => {
     const active = useRouteActive();
     const sheet = useMediaQuery(PORTRAIT);
@@ -74,6 +81,7 @@ const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options)
 
     const closePanel = useCallback((restore = false) => {
         restoreFocus.current = restore;
+        if (!restore) trigger.current = null;
         setPanel(null);
     }, []);
 
@@ -86,14 +94,19 @@ const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options)
     }, [closePanel, pipWindow]);
 
     const restoreTrigger = useCallback(() => {
-        if (!restoreFocus.current) return;
+        const restore = restoreFocus.current;
         restoreFocus.current = false;
-        const root = pipWindow?.document.body ?? playerRef.current;
         const button = trigger.current;
-        const target = button && root?.contains(button) ? button :
-            root?.querySelector<HTMLElement>(`[data-panel-trigger="${button?.dataset.panelTrigger ?? 'more'}"]`);
-        trigger.current = target ?? null;
-        target?.focus({ preventScroll: true });
+        trigger.current = null;
+        if (!restore || !button) return;
+        const root = pipWindow?.document.body ?? playerRef.current;
+        const key = button.dataset.panelTrigger;
+        let candidate: HTMLElement | null = null;
+        if (root?.contains(button)) candidate = button;
+        else if (key) candidate = root?.querySelector<HTMLElement>(`[data-panel-trigger="${key}"]`) ?? null;
+        if (candidate && candidate.getAttribute('aria-disabled') !== 'true') {
+            candidate.focus({ preventScroll: true });
+        }
     }, [pipWindow, playerRef]);
 
     useLayoutEffect(() => {
@@ -104,26 +117,27 @@ const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options)
         if (restoreFocus.current) window.requestAnimationFrame(restoreTrigger);
     }, [restoreTrigger]);
 
-    const openPanel = useCallback((next: NonNullable<Panel>, button?: HTMLElement) => {
+    const openPanel = useCallback((next: NonNullable<Panel>, button?: HTMLElement | null) => {
         restoreFocus.current = false;
         const root = pipWindow?.document.body ?? playerRef.current;
-        if (root && (button || next.id !== effectivePanel?.id) && !panelRef.current?.contains(button ?? null)) {
-            const target = root.querySelector<HTMLElement>(`[data-panel-trigger="${next.id}"]`);
-            trigger.current = button ?? target ?? root.querySelector<HTMLElement>('[data-panel-trigger="more"]');
+        if (button !== undefined) {
+            trigger.current = button && !panelRef.current?.contains(button) ? button : null;
+            if (!button) blurActive(root, panelRef.current);
         }
         setPanel(next);
-    }, [effectivePanel?.id, pipWindow, playerRef]);
+    }, [pipWindow, playerRef]);
 
-    const togglePanel = useCallback((next: NonNullable<Panel>, button?: HTMLElement) => {
+    const togglePanel = useCallback((next: NonNullable<Panel>, button?: HTMLElement | null) => {
         const switchDrawer = next.id === 'drawer' && effectivePanel?.id === 'drawer' &&
             (next.tab === 'chapters') !== (effectivePanel.tab === 'chapters');
         const expandStats = next.id === 'more' && effectivePanel?.id === 'more' && next.statsExpanded && !effectivePanel.statsExpanded;
         if (next.id === effectivePanel?.id && !switchDrawer && !expandStats) {
-            closePanel(!button);
+            closePanel(false);
+            if (!button) blurActive(pipWindow?.document.body ?? playerRef.current);
         } else {
             openPanel(next, button);
         }
-    }, [closePanel, effectivePanel, openPanel]);
+    }, [closePanel, effectivePanel, openPanel, pipWindow, playerRef]);
 
     useEffect(() => {
         const root = pipWindow?.document.body ?? playerRef.current;
@@ -137,6 +151,7 @@ const usePanels = ({ playerRef, pipWindow, player, state, hasPremium }: Options)
 
             dismissedPointer.current = true;
             closePanel();
+            blurActive(root);
         };
         const ownerDocument = root.ownerDocument;
         ownerDocument.addEventListener('pointerdown', onPointerDown, true);

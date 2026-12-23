@@ -22,6 +22,8 @@ type Props = {
     compact: boolean,
     panelOpen: boolean,
     onSeek: (time: number) => void,
+    onStepSeek: (direction: number, short: boolean) => void,
+    onWake: () => void,
     onPlay: () => void,
 };
 
@@ -126,14 +128,16 @@ const HoverTime = ({ bar, clock, duration, chapters, live }: HoverProps) => {
 };
 
 const NO_CHAPTERS: Chapter[] = [];
+const REPEAT_THROTTLE_MS = 130;
 
-const SeekBar = ({ video, keyboardSeekTime, introOutro, live, seekable, surfaceMode, compact, panelOpen, onSeek, onPlay }: Props) => {
+const SeekBar = ({ video, keyboardSeekTime, introOutro, live, seekable, surfaceMode, compact, panelOpen, onSeek, onStepSeek, onWake, onPlay }: Props) => {
     const { t } = useTranslation();
     const { clock, state } = video;
     const { duration, playbackSpeed, paused } = state;
     const chapters = live ? NO_CHAPTERS : state.chapters;
     const segments = useMemo(() => segmentsFor(chapters, duration, live ? null : introOutro), [chapters, duration, introOutro, live]);
     const bar = useRef<HTMLDivElement>(null);
+    const lastRepeat = useRef(0);
     const [dragTime, setDragTime] = useState<number | null>(null);
     const preview = dragTime ?? keyboardSeekTime;
 
@@ -180,6 +184,36 @@ const SeekBar = ({ video, keyboardSeekTime, introOutro, live, seekable, surfaceM
         return clock.subscribe(update);
     }, [clock, duration, live, preview, t]);
 
+    const onKeyDown = (event: React.KeyboardEvent) => {
+        if (!seekable || event.ctrlKey || event.metaKey || event.altKey ||
+            document.querySelector('[data-shortcuts-modal], [data-gamepad-modal]')) return;
+        let step = 0;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowUp') step = 1;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') step = -1;
+        if (step !== 0) {
+            event.preventDefault();
+            event.stopPropagation();
+            (event.nativeEvent as KeyboardEvent & { spatialNavigationPrevented?: boolean }).spatialNavigationPrevented = true;
+            if (event.repeat) {
+                const now = Date.now();
+                if (now - lastRepeat.current < REPEAT_THROTTLE_MS) return;
+                lastRepeat.current = now;
+            }
+            onStepSeek(step, event.shiftKey);
+            return;
+        }
+        if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            event.stopPropagation();
+            (event.nativeEvent as KeyboardEvent & { spatialNavigationPrevented?: boolean }).spatialNavigationPrevented = true;
+            const time = target(event.key === 'Home' ? 0 : 1);
+            if (time !== null) {
+                onWake();
+                onSeek(time);
+            }
+        }
+    };
+
     const goLive = () => {
         const end = target(1);
         if (end === null) return;
@@ -189,7 +223,7 @@ const SeekBar = ({ video, keyboardSeekTime, introOutro, live, seekable, surfaceM
 
     return (
         <div className={classNames(styles['row'], styles[surfaceMode], { [styles['compact']]: compact, [styles['busy']]: panelOpen })}>
-            <div ref={bar} {...slider} className={classNames(styles['bar'], { [styles['on-air']]: live })}>
+            <div ref={bar} {...slider} onKeyDown={onKeyDown} className={classNames(styles['bar'], { [styles['on-air']]: live })}>
                 {segments.map(({ start, span, regions }, i) => (
                     <div className={styles['segment']} key={start} style={{
                         '--start': start, '--span': span, left: `${start * 100}%`,

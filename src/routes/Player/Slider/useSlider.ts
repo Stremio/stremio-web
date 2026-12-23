@@ -11,6 +11,7 @@ type Options = {
     value: number,
     valueText?: string,
     step?: number,
+    keyboardStep?: number,
     disabled?: boolean,
     keyboard?: boolean,
     inset?: boolean,
@@ -27,7 +28,7 @@ type Drag = {
 };
 
 const useSlider = (options: Options) => {
-    const { label, min, max, value, valueText, disabled, keyboard = true, step = 1, onChange } = options;
+    const { label, min, max, value, valueText, disabled, keyboard = true, step = 1, keyboardStep, onChange } = options;
     const latest = useLiveRef(options);
     const drag = useRef<Drag | null>(null);
 
@@ -86,19 +87,22 @@ const useSlider = (options: Options) => {
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-        if (disabled || !keyboard) return;
+        if (disabled || !keyboard || event.ctrlKey || event.metaKey || event.altKey ||
+            document.querySelector('[data-shortcuts-modal], [data-gamepad-modal]')) return;
+        const delta = keyboardStep ?? step;
         let next;
         switch (event.key) {
             case 'ArrowRight':
-            case 'ArrowUp': next = value + step; break;
+            case 'ArrowUp': next = value + delta; break;
             case 'ArrowLeft':
-            case 'ArrowDown': next = value - step; break;
+            case 'ArrowDown': next = value - delta; break;
             case 'Home': next = min; break;
             case 'End': next = max; break;
             default: return;
         }
         event.preventDefault();
         event.stopPropagation();
+        (event.nativeEvent as globalThis.KeyboardEvent & { spatialNavigationPrevented?: boolean }).spatialNavigationPrevented = true;
         onChange(Math.max(min, Math.min(max, next)));
     };
 

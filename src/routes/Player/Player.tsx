@@ -160,10 +160,17 @@ const Player = () => {
         onScale(VIDEO_SCALES[(index + 1) % VIDEO_SCALES.length]);
     }, [onScale, state.videoScale]);
 
+    const centered = Boolean(pip.window || error || cast.deviceName !== null || loading);
     const controls = useControls({
-        playerRef, video, pipWindow: pip.window, surfaceMode, menusOpen, nextVisible, raised, casting,
+        playerRef, video, pipWindow: pip.window, surfaceMode, menusOpen, nextVisible, raised, casting, centered,
         seeking: seek.keyboardSeekTime !== null || (seek.seekPending && state.buffering === true),
     });
+    const stepSeek = useCallback((direction: number, short: boolean) => {
+        const offset = direction * (short ? settings.seekShortTimeDuration : settings.seekTimeDuration);
+        controls.wake();
+        seek.seekByKeyboard(offset);
+        if (surfaceMode === 'desktop' && !pip.window) video.events.emit('keyboardSeek', offset / 1000);
+    }, [controls, pip.window, seek, settings.seekShortTimeDuration, settings.seekTimeDuration, surfaceMode, video.events]);
     const hold = usePlaybackSpeedHold(shortcutsEnabled, state.stream, state.playbackSpeed, setPlaybackSpeed);
     const gestures = useTouchGestures({
         video, seek, hold, mobile: surfaceMode !== 'desktop', enabled: shortcutsEnabled, dismissedPointer: panels.dismissedPointer,
@@ -172,7 +179,7 @@ const Player = () => {
     useShortcuts({
         playerRef, settings, player, video, seek, panels, hold, pipWindow: pip.window, focused, enabled: shortcutsEnabled, contextMenuOpen,
         hasSubtitles: subtitles.allSubtitleTracks.length > 0, swatchOpen: styling.swatchOpen, closeSwatch: styling.closeSwatch,
-        statisticsAvailable: statistics.available, wake: controls.wake, goBack, togglePlayback, onNext, onSpeed, onScale: cycleScale,
+        statisticsAvailable: statistics.available, wake: controls.wake, stepSeek, goBack, togglePlayback, onNext, onSpeed, onScale: cycleScale,
     });
 
     const toast = useToast();
@@ -237,7 +244,6 @@ const Player = () => {
             statistics={settings.playerLoadingStatistics && statistics.available && !statistics.failed ? statistics : null} />;
     }
 
-    const centered = center !== null;
     const contextTargets = useMemo(() => centered ? [containerRef, centerRef] : [containerRef], [centered, containerRef]);
     let subtitle = live?.currentProgram?.title ?? undefined;
     if (!live && seriesInfo) {
@@ -274,7 +280,7 @@ const Player = () => {
                     <Actions {...actions} contextMenu />
                 </ContextMenu>
             }
-            <div className={styles['chrome']} {...(controls.chromeInert && { inert: '' })}>
+            <div ref={controls.chromeRef} className={styles['chrome']} {...(controls.chromeInert && { inert: '' })}>
                 <PlayerNavBar className={styles['nav']} title={meta?.name || player.title || ''} subtitle={subtitle}
                     hdrInfo={state.hdrInfo} showClock={settings.showClockInPlayer} onBack={goBack} onPointerDown={controls.onBarPointerDown}
                     actions={<NavActions panels={panels} cast={cast} pip={pip} />}
@@ -282,7 +288,7 @@ const Player = () => {
                 <ControlBar key={pip.window ? 'pip' : 'page'} ref={controls.controlBarRef} player={player} video={video} seek={seek}
                     panels={panels} cast={cast} pip={pip} menusHidden={pip.window !== null} centered={centered}
                     subtitlesLoading={subtitles.subtitlesLoading} onPlay={onPlay} onPause={onPause} onNext={onNext}
-                    onSkip={gestures.skip} onPointerDown={controls.onBarPointerDown} />
+                    onSkip={gestures.skip} onStepSeek={stepSeek} onWake={controls.wake} onPointerDown={controls.onBarPointerDown} />
             </div>
             {pip.window &&
                 <PictureInPictureWindow className={classNames(root, hidden)} pictureInPictureWindow={pip.window}

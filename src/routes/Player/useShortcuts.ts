@@ -32,6 +32,7 @@ type Options = {
     swatchOpen?: boolean,
     closeSwatch?: () => void,
     wake: () => void,
+    stepSeek: (direction: number, short: boolean) => void,
     goBack: () => void,
     togglePlayback: () => void,
     onNext: () => void,
@@ -42,9 +43,14 @@ type Options = {
 const STATS = { id: 'more', statsExpanded: true } as const;
 const TRACKS = { id: 'subtitles', view: 'tracks' } as const;
 const HANDLER = 'player';
+const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+
+const hasGuideModal = () => !!document.querySelector('[data-shortcuts-modal], [data-gamepad-modal]');
+const isEditable = (target: EventTarget | null) =>
+    target instanceof HTMLElement && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable);
 
 const useShortcuts = (options: Options) => {
-    const { playerRef, enabled, focused, player, video, seek, panels, pipWindow, hasSubtitles, onScale } = options;
+    const { playerRef, enabled, focused, contextMenuOpen, player, video, seek, panels, pipWindow, hasSubtitles, onScale } = options;
     const { togglePanel, drawerTab } = panels;
     const active = useRouteActive();
     const mainFocused = useRouteFocused();
@@ -54,9 +60,12 @@ const useShortcuts = (options: Options) => {
     const { shell } = usePlatform();
     const latest: MutableRefObject<Options> = useLiveRef(options);
     const details = useRef<{ timer: number, held: boolean, original: typeof panels.panel } | null>(null);
-    useContentGamepadNavigation(panels.panel && panels.surfaceMode === 'side' ? panels.panelRef : playerRef, HANDLER);
+    const spacePending = useRef(false);
+    const releaseFrame = useRef<number | null>(null);
+    useContentGamepadNavigation(panels.panel && panels.surfaceMode !== 'sheet' ? panels.panelRef : playerRef, HANDLER);
 
     const changeVolume = useCallback((direction: number, wheel = false) => {
+        if (hasGuideModal()) return;
         const { video } = latest.current;
         const volume = video.state.volume;
         if (volume === null || (wheel && direction > 0 && volume >= 100)) return;
@@ -65,37 +74,48 @@ const useShortcuts = (options: Options) => {
     }, [latest, shell.active]);
 
     const seekBy = useCallback((direction: number, combo: number) => {
-        const { settings, seek, wake, panels, video, pipWindow } = latest.current;
-        const offset = direction * (combo === 1 ? settings.seekShortTimeDuration : settings.seekTimeDuration);
-        wake();
-        seek.seekByKeyboard(offset);
-        if (panels.surfaceMode === 'desktop' && !pipWindow) video.events.emit('keyboardSeek', offset / 1000);
+        if (hasGuideModal()) return;
+        latest.current.stepSeek(direction, combo === 1);
     }, [latest]);
 
+    const panelShortcuts = focused && !contextMenuOpen;
     useShortcut('seekForward', useCallback((combo) => seekBy(1, combo), [seekBy]), enabled && seek.canSeek);
     useShortcut('seekBackward', useCallback((combo) => seekBy(-1, combo), [seekBy]), enabled && seek.canSeek);
     useShortcut('volume', useCallback((combo) => changeVolume(combo === 0 ? 1 : -1), [changeVolume]), enabled);
     useShortcut('mute', useCallback(() => {
+        if (hasGuideModal()) return;
         const { video } = latest.current;
         video.setMuted(!video.state.muted);
     }, [latest]), enabled);
-    useShortcut('subtitlesMenu', useCallback(() => togglePanel(TRACKS), [togglePanel]), focused && hasSubtitles);
-    useShortcut('audioMenu', useCallback(() => togglePanel({ id: 'audio' }), [togglePanel]), focused && !!video.state.audioTracks.length);
-    useShortcut('infoMenu', useCallback(() => togglePanel({ id: 'drawer', tab: drawerTab }), [togglePanel, drawerTab]), focused && player.metaItem?.type === 'Ready');
-    useShortcut('speedMenu', useCallback(() => togglePanel({ id: 'speed' }), [togglePanel]), focused && video.state.playbackSpeed !== null);
+    useShortcut('subtitlesMenu', useCallback((_combo, _key, repeat) => {
+        if (!repeat && !hasGuideModal()) togglePanel(TRACKS, null);
+    }, [togglePanel]), panelShortcuts && hasSubtitles);
+    useShortcut('audioMenu', useCallback((_combo, _key, repeat) => {
+        if (!repeat && !hasGuideModal()) togglePanel({ id: 'audio' }, null);
+    }, [togglePanel]), panelShortcuts && !!video.state.audioTracks.length);
+    useShortcut('infoMenu', useCallback((_combo, _key, repeat) => {
+        if (!repeat && !hasGuideModal()) togglePanel({ id: 'drawer', tab: drawerTab }, null);
+    }, [togglePanel, drawerTab]), panelShortcuts && player.metaItem?.type === 'Ready');
+    useShortcut('speedMenu', useCallback((_combo, _key, repeat) => {
+        if (!repeat && !hasGuideModal()) togglePanel({ id: 'speed' }, null);
+    }, [togglePanel]), panelShortcuts && video.state.playbackSpeed !== null);
     useShortcut('speed', useCallback((combo) => {
+        if (hasGuideModal()) return;
         const { video, onSpeed } = latest.current;
         const speed = video.state.playbackSpeed;
         if (speed === null) return;
         const next = speed + (combo === 0 ? -0.25 : 0.25);
         onSpeed(Math.max(0.1, Math.min(4, Math.round(next * 4) / 4)));
     }, [latest]), enabled);
-    useShortcut('videoScale', onScale, enabled && video.state.videoScale !== null);
+    useShortcut('videoScale', useCallback(() => {
+        if (!hasGuideModal()) onScale();
+    }, [onScale]), enabled && video.state.videoScale !== null);
     useShortcut('playNext', useCallback(() => {
+        if (hasGuideModal()) return;
         const { panels, onNext } = latest.current;
         panels.closePanel();
         onNext();
-    }, [latest]), focused);
+    }, [latest]), panelShortcuts);
 
     const finishDetails = useCallback((released: boolean) => {
         const press = details.current;
@@ -104,33 +124,39 @@ const useShortcuts = (options: Options) => {
         details.current = null;
         const { panels, statisticsAvailable } = latest.current;
         if (press.held) {
-            if (panels.panel === STATS) panels.closePanel(true);
+            if (panels.panel === STATS) panels.closePanel();
         } else if (released && statisticsAvailable && panels.panel === press.original) {
-            panels.togglePanel(STATS);
+            panels.togglePanel(STATS, null);
         }
     }, [latest]);
 
     useShortcut('statisticsMenu', useCallback((_combo, _key, repeat) => {
         const { hold, panels, statisticsAvailable } = latest.current;
-        if (!statisticsAvailable || repeat || details.current || hold.isActive()) return;
+        if (!statisticsAvailable || repeat || details.current || hold.isActive() || hasGuideModal()) return;
         const press = { timer: 0, held: false, original: panels.panel };
         press.timer = window.setTimeout(() => {
             const { panels, statisticsAvailable } = latest.current;
             if (statisticsAvailable && panels.panel === press.original) {
                 press.held = true;
-                panels.openPanel(STATS);
+                panels.openPanel(STATS, null);
             }
         }, 400);
         details.current = press;
-    }, [latest]), focused);
+    }, [latest]), panelShortcuts);
 
     const back = useCallback((event?: KeyboardEvent) => {
-        const { settings, panels, goBack, swatchOpen, closeSwatch } = latest.current;
+        const { settings, panels, pipWindow, goBack, swatchOpen, closeSwatch } = latest.current;
         const { panel, panelRef, closePanel, openPanel } = panels;
-        if (document.querySelector('[data-shortcuts-modal], [data-gamepad-modal]')) return;
+        if (hasGuideModal()) return;
         if (Array.from(modals?.children ?? []).some((child) =>
             !child.hasAttribute('data-focus-guard') && !child.contains(panelRef.current))) return;
 
+        const fromPip = Boolean(pipWindow && event && event.currentTarget === pipWindow.document);
+        if (fromPip && !panel) {
+            event?.preventDefault();
+            event?.stopPropagation();
+            return;
+        }
         const exitFirst = settings.escExitFullscreen && fullscreen;
         if (!event?.repeat && !panel && exitFirst && event?.currentTarget === document) return;
         event?.preventDefault();
@@ -158,35 +184,82 @@ const useShortcuts = (options: Options) => {
 
     useLayoutEffect(() => {
         if (!focused) {
+            spacePending.current = false;
             latest.current.seek.cancelKeyboardSeek();
             return;
         }
+        const suppressArrows = (event: KeyboardEvent) => {
+            if (!ARROWS.includes(event.key) || hasGuideModal()) return;
+            const arrowEvent = event as KeyboardEvent & { spatialNavigationPrevented?: boolean };
+            if (event.ctrlKey || event.metaKey || event.altKey) {
+                arrowEvent.spatialNavigationPrevented = true;
+                return;
+            }
+            const { enabled, panels, contextMenuOpen } = latest.current;
+            if (enabled) {
+                arrowEvent.spatialNavigationPrevented = true;
+                return;
+            }
+            if (panels.panel && panels.surfaceMode === 'desktop' && !contextMenuOpen && !isEditable(event.target)) {
+                const panel = panels.panelRef.current;
+                const activeElement = document.activeElement;
+                const insidePortal = activeElement instanceof HTMLElement &&
+                    Boolean(modals?.contains(activeElement) || activeElement.closest('[class*="portal-layer"]'));
+                if (panel && !insidePortal && (!activeElement || !panel.contains(activeElement))) {
+                    arrowEvent.spatialNavigationPrevented = true;
+                    event.preventDefault();
+                    panel.querySelector<HTMLElement>('[tabindex="0"]:not([data-gamepad-skip])')?.focus({ preventScroll: true });
+                }
+            }
+        };
         const down = (event: KeyboardEvent) => {
-            const { enabled, hold } = latest.current;
-            if (!enabled || getKeyboardShortcutKey(event) !== 'Space' || details.current ||
-                event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.isComposing) return;
+            const { enabled, hold, player, video } = latest.current;
+            if (!enabled || event.defaultPrevented || event.isComposing || hasGuideModal() || isEditable(event.target)) return;
+            if (ARROWS.includes(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                event.preventDefault();
+                return;
+            }
+            if (getKeyboardShortcutKey(event) !== 'Space' || details.current ||
+                event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
             event.preventDefault();
-            if (!event.repeat) hold.start('keyboard');
+            if (event.repeat) return;
+            if (!player.live && !video.state.isLive && video.state.playbackSpeed !== null) {
+                hold.start('keyboard');
+            } else {
+                spacePending.current = true;
+            }
         };
         const up = (event: KeyboardEvent) => {
             const keys = getKeyboardShortcutKeys(event);
             const { enabled, seek, hold, togglePlayback, wake } = latest.current;
             if (keys.includes('KeyD') || keys.includes('D')) finishDetails(true);
-            if (keys.includes('ArrowRight') || keys.includes('ArrowLeft')) {
+            if (ARROWS.some((key) => keys.includes(key))) {
+                const seeking = seek.keyboardSeekTime !== null;
                 seek.releaseKeyboardSeek();
-                if (enabled) wake();
+                if (enabled && !hasGuideModal() && (seeking || keys.includes('ArrowLeft') || keys.includes('ArrowRight'))) wake();
             }
-            if (keys.includes('Space') && hold.finish('keyboard') === 'pending' && enabled &&
-                !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) togglePlayback();
+            if (keys.includes('Space')) {
+                const pending = spacePending.current;
+                spacePending.current = false;
+                const result = hold.finish('keyboard');
+                if ((result === 'pending' || pending) && enabled && !hasGuideModal() &&
+                    !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+                    togglePlayback();
+                }
+            }
         };
         const wheel = (event: WheelEvent) => {
-            if (latest.current.enabled && !event.ctrlKey && event.deltaY) changeVolume(event.deltaY > 0 ? -1 : 1, true);
+            if (latest.current.enabled && !hasGuideModal() && !event.ctrlKey && event.deltaY) {
+                changeVolume(event.deltaY > 0 ? -1 : 1, true);
+            }
         };
         const blur = () => {
+            spacePending.current = false;
             latest.current.hold.cancel();
             latest.current.seek.flushKeyboardSeek();
             finishDetails(false);
         };
+        document.addEventListener('keydown', suppressArrows);
         window.addEventListener('keydown', down);
         window.addEventListener('keyup', up);
         window.addEventListener('wheel', wheel);
@@ -194,7 +267,9 @@ const useShortcuts = (options: Options) => {
         pipWindow?.addEventListener('wheel', wheel);
         pipWindow?.addEventListener('blur', blur);
         return () => {
+            spacePending.current = false;
             finishDetails(false);
+            document.removeEventListener('keydown', suppressArrows);
             window.removeEventListener('keydown', down);
             window.removeEventListener('keyup', up);
             window.removeEventListener('wheel', wheel);
@@ -202,18 +277,17 @@ const useShortcuts = (options: Options) => {
             pipWindow?.removeEventListener('wheel', wheel);
             pipWindow?.removeEventListener('blur', blur);
         };
-    }, [changeVolume, finishDetails, focused, latest, pipWindow]);
+    }, [changeVolume, finishDetails, focused, latest, modals, pipWindow]);
 
     const backRef = useLiveRef(back);
     useEffect(() => {
         if (!gamepad || !focused) return;
-        let releaseFrame: number | null = null;
         const waitForRelease = () => {
             const pressed = Array.from(navigator.getGamepads?.() ?? []).some((pad) => pad?.buttons[1]?.pressed);
-            releaseFrame = pressed ? requestAnimationFrame(waitForRelease) : null;
+            releaseFrame.current = pressed ? requestAnimationFrame(waitForRelease) : null;
         };
         const onBack = () => {
-            if (releaseFrame !== null) return;
+            if (releaseFrame.current !== null || hasGuideModal()) return;
             waitForRelease();
             if (latest.current.contextMenuOpen) {
                 window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', cancelable: true }));
@@ -222,11 +296,11 @@ const useShortcuts = (options: Options) => {
             backRef.current();
         };
         const onPlay = () => {
-            if (latest.current.enabled) latest.current.togglePlayback();
+            if (latest.current.enabled && !hasGuideModal()) latest.current.togglePlayback();
         };
         const onAxis = (direction?: string) => {
             const { video, settings, seek, enabled, wake } = latest.current;
-            if (!enabled) return;
+            if (!enabled || hasGuideModal()) return;
             if (direction === 'up' || direction === 'down') changeVolume(direction === 'up' ? 1 : -1);
             if (direction !== 'left' && direction !== 'right') return;
             const { time } = video.clock.getSnapshot();
@@ -239,12 +313,15 @@ const useShortcuts = (options: Options) => {
         gamepad.on('buttonX', HANDLER, onPlay);
         gamepad.on('analogRight', HANDLER, onAxis);
         return () => {
-            if (releaseFrame !== null) cancelAnimationFrame(releaseFrame);
             gamepad.off('buttonB', HANDLER, onBack);
             gamepad.off('buttonX', HANDLER, onPlay);
             gamepad.off('analogRight', HANDLER, onAxis);
         };
     }, [backRef, changeVolume, focused, gamepad, latest]);
+
+    useEffect(() => () => {
+        if (releaseFrame.current !== null) cancelAnimationFrame(releaseFrame.current);
+    }, []);
 };
 
 export default useShortcuts;
