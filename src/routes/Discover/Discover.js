@@ -13,7 +13,7 @@ const screenSizes = require('stremio/common/screen-sizes.less');
 const { default: getMetaDetailsHref } = require('stremio/common/getMetaDetailsHref');
 const { useRouteActive } = require('stremio/common/useRouteFocused');
 const { useNavigateWithOrigin } = require('stremio-router');
-const { AddonDetailsModal, Button, DelayedRenderer, Image, MainNavBars, MetaItem, MetaPreview, ModalDialog, MultiselectMenu } = require('stremio/components');
+const { AddonDetailsPanel, Button, DelayedRenderer, Image, MainNavBars, MetaItem, MetaPreview, ModalDialog, MultiselectMenu } = require('stremio/components');
 const { default: MetaPreviewSheet } = require('stremio/components/MetaPreviewSheet');
 const useDiscover = require('./useDiscover');
 const useSelectableInputs = require('./useSelectableInputs');
@@ -337,10 +337,11 @@ const Discover = () => {
 
     React.useEffect(() => {
         if (!routeActive) {
+            closeAddonModal();
             closeFilters();
             closeMobilePreview();
         }
-    }, [routeActive, closeFilters, closeMobilePreview]);
+    }, [routeActive, closeAddonModal, closeFilters, closeMobilePreview]);
     const pendingHrefRef = React.useRef(null);
     const onMobileShowClick = React.useCallback((event) => {
         event.preventDefault();
@@ -483,12 +484,11 @@ const Discover = () => {
                     :
                     null
             }
-            {
-                addonModalOpen && discover.selected !== null ?
-                    <AddonDetailsModal transportUrl={discover.selected.request.base} onCloseRequest={closeAddonModal} />
-                    :
-                    null
-            }
+            <AddonDetailsPanel
+                open={routeActive && addonModalOpen && discover.selected !== null}
+                transportUrl={discover.selected?.request.base ?? null}
+                onCloseRequest={closeAddonModal}
+            />
         </MainNavBars>
     );
 };

@@ -2,11 +2,11 @@ type InstalledAddons = {
     catalog: Addon[],
     selectable: {
         catalogs: SelectableCatalog<AddonsDeepLinks>[],
-        types: SelectableType<AddonsDeepLinks>[],
+        types: (Omit<SelectableType<AddonsDeepLinks>, 'type'> & { type: string | null })[],
     },
     selected: {
         request: {
-            type: string,
+            type: string | null,
         }
     } | null,
 };

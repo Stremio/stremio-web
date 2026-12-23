@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import AddonDetailsModal from './AddonDetailsModal';
+import AddonDetailsPanel from './AddonDetailsPanel';
 import ActionMenu from './ActionMenu';
 import BottomSheet from './BottomSheet';
 import Button from './Button';
@@ -47,7 +47,7 @@ import SupporterBadge from './SupporterBadge';
 
 export {
     Avatar,
-    AddonDetailsModal,
+    AddonDetailsPanel,
     ActionMenu,
     BottomSheet,
     Button,

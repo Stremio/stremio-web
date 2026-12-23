@@ -11,11 +11,12 @@ import styles from './SidePanel.less';
 
 type Props = {
     title: string,
+    background?: React.ReactNode,
     children: React.ReactNode,
     onCloseRequest: () => void,
 };
 
-const SidePanel = ({ title, children, onCloseRequest }: Props) => {
+const SidePanel = ({ title, background, children, onCloseRequest }: Props) => {
     const { t } = useTranslation();
     const titleId = useId();
     const routeFocused = useRouteFocused();
@@ -68,6 +69,7 @@ const SidePanel = ({ title, children, onCloseRequest }: Props) => {
         <Modal ref={modalRef} className={styles['overlay']} autoFocus>
             <div ref={backdropRef} className={styles['backdrop']} onClick={close} />
             <div ref={panelRef} className={styles['panel']} role={'dialog'} aria-modal={'true'} aria-labelledby={titleId}>
+                {background}
                 <div className={styles['header']}>
                     <Button className={styles['close']} role={'button'} aria-label={t('BUTTON_CLOSE')} activateOnSpace onClick={close}>
                         <Icon className={styles['icon']} name={'chevron-back'} />
