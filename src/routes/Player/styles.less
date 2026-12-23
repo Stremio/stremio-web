@@ -23,6 +23,10 @@
     --z-chrome: 6;
     --z-drop: 7;
     --side-panel-width: min(396px, 70%);
+    --default-panel-width: 25rem;
+    --subtitles-panel-width: 43rem;
+    --drawer-width: 27.5rem;
+    --panel-space: 0px;
 
     position: relative;
     isolation: isolate;
@@ -34,7 +38,16 @@
         --player-solid-color: var(--player-foreground-color);
     }
 
+    &.beside {
+        --panel-space: min(70%, calc(var(--panel-width, var(--default-panel-width)) + var(--gutter) + var(--safe-area-inset-right)));
+    }
+
+    &.wide {
+        --panel-width: var(--subtitles-panel-width);
+    }
+
     &.drawer {
+        --panel-width: var(--drawer-width);
         --side-panel-width: min(430px, 70%);
     }
 
@@ -86,6 +99,11 @@
     .video-layer {
         transition: bottom 0.25s ease-out, right 0.28s var(--spring);
 
+        > div > div[style*="pointer-events: none"][style*="text-align: center"] {
+            margin-right: var(--panel-space);
+            transition: margin-right 0.28s @ease;
+        }
+
         &.raised {
             bottom: var(--sheet-height, 0px);
         }
@@ -96,8 +114,18 @@
     }
 
     .buffering-layer, .error-layer {
+        right: var(--panel-space);
+        transition: right 0.28s @ease, bottom 0.25s ease-out;
         z-index: var(--z-center);
         background: transparent;
+    }
+
+    .raised ~ .buffering-layer, .raised ~ .error-layer {
+        bottom: var(--sheet-height, 0px);
+    }
+
+    .shifted ~ .buffering-layer, .shifted ~ .error-layer {
+        right: var(--side-panel-width);
     }
 
     .background-layer {
@@ -185,7 +213,12 @@
     &::after { height: 13rem; }
 }
 
+.side .chapter {
+    padding-right: 4rem;
+}
+
 .chapter {
+    flex: none;
     padding: 1rem;
     border-radius: var(--border-radius);
     font-variant-numeric: tabular-nums;

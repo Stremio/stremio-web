@@ -26,9 +26,8 @@ const { default: usePanels } = require('./usePanels');
 const StatisticsMenu = require('./StatisticsMenu');
 const OptionsMenu = require('./OptionsMenu');
 const { default: CastDevicesMenu } = require('./CastDevicesMenu');
-const SubtitlesMenu = require('./SubtitlesMenu');
-const { default: LiveSyncSubtitlesModal } = require('./SubtitlesMenu/LiveSync/LiveSync');
-const { default: AudioMenu } = require('./AudioMenu');
+const { default: Subtitles } = require('./Subtitles');
+const { default: Audio } = require('./Audio');
 const SpeedMenu = require('./SpeedMenu');
 const { default: SideDrawer } = require('./SideDrawer');
 const { default: usePlayer } = require('./usePlayer');
@@ -44,6 +43,7 @@ const { default: useStatistics } = require('./useStatistics');
 const { default: useVideo } = require('./useVideo');
 const { default: useAudio } = require('./useAudio');
 const { default: useSubtitles } = require('./useSubtitles');
+const { default: useSubtitleStyle } = require('./useSubtitleStyle');
 const styles = require('./styles');
 const Video = require('./Video');
 const videoStyles = require('./Video/styles');
@@ -53,8 +53,6 @@ const { default: useMediaSession } = require('./useMediaSession');
 const { default: useAudioDelay } = require('./useAudioDelay');
 
 const VIDEO_SCALES = ['contain', 'cover', 'fill'];
-
-const SUBTITLES = { id: 'subtitles', view: 'tracks' };
 
 const Player = () => {
     const { stream, streamTransportUrl, metaTransportUrl, type, id, videoId } = useParams();
@@ -159,15 +157,7 @@ const Player = () => {
         updateSettings,
     });
 
-    const {
-        streamSubtitles,
-        allSubtitleTracks,
-        extraSubtitleTracks,
-        selectedExtraSubtitleTrackId,
-        subtitlesMenuProps,
-        liveSyncMenuProps,
-        subtitlesLoading,
-    } = useSubtitles({
+    const subtitles = useSubtitles({
         player,
         video,
         settings,
@@ -177,6 +167,9 @@ const Player = () => {
         syncSubtitles,
         shortcutsEnabled,
     });
+
+    const { streamSubtitles, allSubtitleTracks, extraSubtitleTracks, subtitlesLoading } = subtitles;
+    const styling = useSubtitleStyle({ player, video, settings, updateSettings, streamStateChanged, shortcutsEnabled, panel });
 
     const onNextVideoRequested = useNextVideo({
         ...controller,
@@ -247,6 +240,7 @@ const Player = () => {
     useShortcuts({
         playerRef, settings, player, video, seek, panels, hold, pipWindow: pip.window,
         focused: routeFocused, enabled: shortcutsEnabled, hasSubtitles: allSubtitleTracks.length > 0,
+        swatchOpen: styling.swatchOpen, closeSwatch: styling.closeSwatch,
         statisticsAvailable: statisticsMenuAvailable, wake: controls.wake, goBack, togglePlayback,
         onNext: onNextVideoRequested, onSpeed: onPlaybackSpeedChanged, onScale: onVideoScaleChanged,
     });
@@ -285,6 +279,8 @@ const Player = () => {
     const playerClassName = classnames(styles['player-container'], styles[surfaceMode], {
         [styles['overlayHidden']]: overlayHidden,
         [styles['drawer']]: panel?.id === 'drawer',
+        [styles['wide']]: panel?.id === 'subtitles',
+        [styles['beside']]: panel !== null && surfaceMode === 'desktop' && !pip.window,
         [styles['night']]: settings.interfaceTheme === 'night',
         [styles['menuing']]: contextMenuOpen,
         [styles['tapping']]: gestures.tap !== null,
@@ -296,7 +292,7 @@ const Player = () => {
             video={video}
             playbackDevices={playbackDevices}
             extraSubtitlesTracks={extraSubtitleTracks}
-            selectedExtraSubtitlesTrackId={selectedExtraSubtitleTrackId}
+            selectedExtraSubtitlesTrackId={video.state.selectedExtraSubtitlesTrackId}
             downloadItem={downloadItem}
             onDownload={canAddDownload && player.selected?.streamRequest && player.selected?.metaRequest ? onDownload : null}
             onToggleDownload={toggleDownload}
@@ -305,24 +301,22 @@ const Player = () => {
     const closeFromButton = (event) => closePanel(event?.detail === 0);
     const renderPanel = () => {
         switch (panel?.id) {
-            case 'subtitles': {
-                if (panel.view === 'liveSync') {
-                    return <LiveSyncSubtitlesModal {...liveSyncMenuProps} onClose={() => openPanel(SUBTITLES)} />;
-                }
-                const layout = surfaceMode === 'side' ? 'panel' : surfaceMode;
+            case 'subtitles':
                 return (
-                    <SubtitlesMenu
-                        {...subtitlesMenuProps}
-                        layout={layout === 'desktop' ? null : layout}
-                        onClose={closeFromButton}
+                    <Subtitles
+                        video={video}
+                        subtitles={subtitles}
+                        styling={styling}
+                        view={panel.view}
+                        surfaceMode={surfaceMode}
+                        hasPremium={profile.hasPremium}
+                        onView={(view) => openPanel({ id: 'subtitles', view })}
                         onContextMenuChange={setContextMenuOpen}
-                        onOpenLiveSync={() => openPanel({ id: 'subtitles', view: 'liveSync' })}
                     />
                 );
-            }
             case 'audio':
                 return (
-                    <AudioMenu
+                    <Audio
                         audioTracks={video.state.audioTracks}
                         selectedAudioTrackId={video.state.selectedAudioTrackId}
                         pendingAudioTrackId={pendingAudioTrackId}
@@ -352,7 +346,7 @@ const Player = () => {
                         metaItem={metaItemContent}
                         seriesInfo={player.seriesInfo}
                         isEpg={isEpg}
-                        closeSideDrawer={closeFromButton}
+                        closeSideDrawer={surfaceMode === 'side' ? undefined : closeFromButton}
                         selected={player.selected?.streamRequest?.path?.id}
                     />
                 );
@@ -365,7 +359,7 @@ const Player = () => {
     const panelLabels = {
         subtitles: t('SUBTITLES'),
         speed: t('PLAYBACK_SPEED'),
-        audio: t('AUDIO_TRACKS'),
+        audio: t('AUDIO'),
         cast: t('MOBILE_CAST_TO'),
         drawer: panel?.tab === 'chapters' ? t('PLAYER_CHAPTERS') : metaItemContent?.name,
         more: panel?.statsExpanded ? t('PLAYER_STATISTICS') : t('MORE'),
@@ -469,7 +463,6 @@ const Player = () => {
                 surfaceMode={surfaceMode}
                 panelRef={panelRef}
                 variant={variants[panel?.id]}
-                title={panel?.id === 'subtitles' && panel.view === 'tracks' ? panelLabels.subtitles : undefined}
                 ariaLabel={panelLabels[panel?.id]}
                 container={pip.window?.document.body}
                 onClose={closePanel}

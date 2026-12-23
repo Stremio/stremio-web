@@ -3,14 +3,15 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { createPortal } from 'react-dom';
-import { BottomSheet, Transition } from 'stremio/components';
+import { useTranslation } from 'react-i18next';
+import Icon from '@stremio/stremio-icons/react';
+import { BottomSheet, Button, Transition } from 'stremio/components';
 import type { SurfaceMode } from '../types';
 import styles from './Panel.less';
 
 type Content = {
     children: React.ReactNode,
     variant?: 'default' | 'wide' | 'drawer',
-    title?: string,
     ariaLabel?: string,
 };
 
@@ -19,15 +20,16 @@ type Props = Content & {
     surfaceMode: SurfaceMode,
     panelRef: React.MutableRefObject<HTMLDivElement | null>,
     container?: HTMLElement | null,
-    onClose: () => void,
+    onClose: (restore?: boolean) => void,
     onExited?: () => void,
     onSheetHeightChange?: (height: number) => void,
 };
 
 const Panel = ({ open, surfaceMode, panelRef, container, onClose, onExited, onSheetHeightChange, ...content }: Props) => {
+    const { t } = useTranslation();
     const last = useRef<Content | null>(null);
     const [sheet, setSheet] = useState<HTMLElement | null>(null);
-    const { children, variant = 'default', title, ariaLabel } = open ? content : last.current ?? content;
+    const { children, variant = 'default', ariaLabel } = open ? content : last.current ?? content;
 
     useLayoutEffect(() => {
         if (open) last.current = content;
@@ -63,7 +65,6 @@ const Panel = ({ open, surfaceMode, panelRef, container, onClose, onExited, onSh
         return (
             <BottomSheet
                 className={classNames(styles['sheet'], styles[variant])}
-                title={title}
                 ariaLabel={ariaLabel}
                 show={open}
                 onCloseRequest={onClose}
@@ -81,9 +82,16 @@ const Panel = ({ open, surfaceMode, panelRef, container, onClose, onExited, onSh
             <div
                 className={classNames(styles['panel'], styles[surfaceMode], styles[variant], { [styles['pip']]: container })}
                 role={'dialog'}
-                aria-label={title ?? ariaLabel}
+                aria-label={ariaLabel}
             >
-                <div ref={setContent} className={styles['content']}>{children}</div>
+                <div ref={setContent} className={styles['content']}>
+                    {surfaceMode === 'side' &&
+                        <Button role={'button'} className={styles['close']} aria-label={t('BUTTON_CLOSE')} onClick={(event) => onClose(event.detail === 0)}>
+                            <Icon name={'close'} />
+                        </Button>
+                    }
+                    {children}
+                </div>
             </div>
         </Transition>
     );

@@ -13,7 +13,7 @@ type Props = {
     className?: string;
     seriesInfo: SeriesInfo | null;
     metaItem: MetaItem;
-    closeSideDrawer: () => void;
+    closeSideDrawer?: () => void;
     selected: string | undefined;
     isEpg: boolean;
 };
@@ -28,9 +28,11 @@ const SideDrawer = memo(forwardRef<HTMLDivElement, Props>(({ seriesInfo, classNa
 
     return (
         <div ref={ref} className={classNames(styles['side-drawer'], className)}>
-            <Button className={styles['close-button']} onClick={closeSideDrawer}>
-                <Icon className={styles['icon']} name={'chevron-forward'} />
-            </Button>
+            {closeSideDrawer &&
+                <Button className={styles['close-button']} onClick={closeSideDrawer}>
+                    <Icon className={styles['icon']} name={'chevron-forward'} />
+                </Button>
+            }
             {
                 isEpg ?
                     <Schedule metaItem={metaItem} />

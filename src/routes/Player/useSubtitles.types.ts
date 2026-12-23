@@ -1,6 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import type { PlaybackClock, SubtitlePreview } from './types';
 import type { VideoController } from './useVideo';
 
 export type SubtitleTrack = {
@@ -44,45 +43,16 @@ export type AutoSyncMenuProps = {
     onClick: () => void,
 };
 
-type SubtitlesMenuProps = {
-    subtitlesLanguage: string | null,
-    secondarySubtitlesLanguage: string | null,
-    subtitlesHideOtherLangs: boolean,
-    interfaceLanguage: string,
-    subtitlesTracks: SubtitleTrack[],
-    selectedSubtitlesTrackId: string | null,
-    subtitlesOffset: number | null,
-    subtitlesSize: number | null,
-    extraSubtitlesTracks: SubtitleTrack[],
-    selectedExtraSubtitlesTrackId: string | null,
-    extraSubtitlesOffset: number | null,
-    extraSubtitlesDelay: number | null,
-    extraSubtitlesSize: number | null,
-    assSubtitlesStylingActive: boolean,
-    liveSync: LiveSyncState | null,
-    onSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
-    onExtraSubtitlesTrackSelected: (track: SubtitleTrack | null) => void,
-    onSubtitlesOffsetChanged: (offset: number) => void,
-    onSubtitlesSizeChanged: (size: number) => void,
-    onExtraSubtitlesOffsetChanged: (offset: number) => void,
-    onExtraSubtitlesDelayChanged: (delay: number) => void,
-    onExtraSubtitlesSizeChanged: (size: number) => void,
-    autoSync: AutoSyncMenuProps | null,
-};
-
-type LiveSyncMenuProps = {
-    preview: SubtitlePreview,
-    clock: PlaybackClock,
-    delay: number,
-    onDelayChanged: (delay: number) => void,
-};
-
 export type UseSubtitlesResult = {
     streamSubtitles: SubtitleTrack[],
     allSubtitleTracks: SubtitleTrack[],
     extraSubtitleTracks: SubtitleTrack[],
-    selectedExtraSubtitleTrackId: string | null,
-    subtitlesMenuProps: SubtitlesMenuProps,
-    liveSyncMenuProps: LiveSyncMenuProps,
+    selectedTrack?: SubtitleTrack,
+    selectTrack: (track: SubtitleTrack | null) => void,
+    delay: number,
+    changeDelay: (value: number) => void,
+    autoSync: AutoSyncMenuProps | null,
+    alternativeTrack?: SubtitleTrack,
+    liveSync: LiveSyncState | null,
     subtitlesLoading: boolean,
 };
