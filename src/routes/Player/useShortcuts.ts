@@ -88,7 +88,7 @@ const useShortcuts = (options: Options) => {
         const speed = video.state.playbackSpeed;
         if (speed === null) return;
         const next = speed + (combo === 0 ? -0.25 : 0.25);
-        onSpeed(Math.max(0.25, Math.min(4, Math.round(next / 0.25) * 0.25)));
+        onSpeed(Math.max(0.1, Math.min(4, Math.round(next * 4) / 4)));
     }, [latest]), enabled);
     useShortcut('videoScale', onScale, enabled && video.state.videoScale !== null);
     useShortcut('playNext', useCallback(() => {
