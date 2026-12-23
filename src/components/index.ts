@@ -32,7 +32,6 @@ import SearchBar from './SearchBar';
 import SegmentedControl from './SegmentedControl';
 import SharePrompt from './SharePrompt';
 import SidePanel from './SidePanel';
-import Slider from './Slider';
 import SortableList from './SortableList';
 import ShortcutsGroup from './ShortcutsGroup';
 import TextInput from './TextInput';
@@ -81,7 +80,6 @@ export {
     SegmentedControl,
     SharePrompt,
     SidePanel,
-    Slider,
     SortableList,
     SortableArea,
     SortableItem,
