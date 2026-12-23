@@ -1,11 +1,11 @@
-export type RawSubtitle = {
-    startTime: number;
-    endTime: number;
-    text: string;
-    isCurrent: boolean;
-};
+// Copyright (C) 2017-2026 Smart code 203358507
+
+import type { SubtitleCue } from '../../types';
+
+export type RawSubtitle = SubtitleCue;
 
 export type Subtitle = RawSubtitle & {
+    isCurrent: boolean;
     selected: boolean;
     match: boolean;
     currentMatch: boolean;

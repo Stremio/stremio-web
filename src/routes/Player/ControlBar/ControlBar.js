@@ -1,4 +1,4 @@
-// Copyright (C) 2017-2023 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
 const React = require('react');
 const ReactDOM = require('react-dom');
@@ -6,7 +6,6 @@ const PropTypes = require('prop-types');
 const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { BottomSheet, Button } = require('stremio/components');
-const { useServices } = require('stremio/services');
 const SeekBar = require('./SeekBar');
 const VolumeSlider = require('./VolumeSlider');
 const styles = require('./styles');
@@ -79,6 +78,8 @@ const ControlBar = React.forwardRef(({
     onToggleSideDrawer,
     onToggleOptionsMenu,
     shellCastSupported,
+    browserAvailable,
+    requestCastSession,
     onToggleCastDevicesMenu,
     videoScale,
     videoScaleLabel,
@@ -97,9 +98,7 @@ const ControlBar = React.forwardRef(({
     onTouchEnd,
     ...props
 }, ref) => {
-    const { chromecast } = useServices();
     const platform = usePlatform();
-    const [chromecastServiceActive, setChromecastServiceActive] = React.useState(() => chromecast.active);
     const onSubtitlesButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.subtitlesMenuClosePrevented = true;
     }, []);
@@ -151,7 +150,7 @@ const ControlBar = React.forwardRef(({
             }
         }
     }, [muted, onMuteRequested, onUnmuteRequested]);
-    const castButtonDisabled = platform.shell.active ? !shellCastSupported : !chromecastServiceActive;
+    const castButtonDisabled = platform.shell.active ? !shellCastSupported : !browserAvailable;
     const onChromecastButtonClick = React.useCallback(() => {
         if (platform.shell.active) {
             if (shellCastSupported && typeof onToggleCastDevicesMenu === 'function') {
@@ -162,17 +161,8 @@ const ControlBar = React.forwardRef(({
         if (castButtonDisabled) {
             return;
         }
-        chromecast.transport.requestSession();
-    }, [castButtonDisabled, platform.shell.active, shellCastSupported, onToggleCastDevicesMenu]);
-    React.useEffect(() => {
-        const onStateChanged = () => {
-            setChromecastServiceActive(chromecast.active);
-        };
-        chromecast.on('stateChanged', onStateChanged);
-        return () => {
-            chromecast.off('stateChanged', onStateChanged);
-        };
-    }, []);
+        requestCastSession();
+    }, [castButtonDisabled, platform.shell.active, shellCastSupported, onToggleCastDevicesMenu, requestCastSession]);
     const controlBar = (
         <div ref={ref} {...props} onTouchStart={props.onMouseOver} onTouchMove={props.onMouseMove} onTouchEnd={onTouchEnd} className={classnames(className, styles['control-bar-container'])}>
             <SeekBar
@@ -330,6 +320,8 @@ ControlBar.propTypes = {
     onToggleSideDrawer: PropTypes.func,
     onToggleOptionsMenu: PropTypes.func,
     shellCastSupported: PropTypes.bool,
+    browserAvailable: PropTypes.bool,
+    requestCastSession: PropTypes.func,
     onToggleCastDevicesMenu: PropTypes.func,
     onToggleStatisticsMenu: PropTypes.func,
     onTogglePictureInPicture: PropTypes.func,

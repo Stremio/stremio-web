@@ -1,20 +1,17 @@
-// Copyright (C) 2017-2023 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
 const React = require('react');
-const { useParams, useNavigate } = require('react-router');
+const { useParams } = require('react-router');
 const { useSearchParams } = require('react-router-dom');
 const classnames = require('classnames');
 const debounce = require('lodash.debounce');
 const { useTranslation } = require('react-i18next');
 const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
 const { default: useDownloads } = require('stremio/common/useDownloads');
-const { default: useOnline } = require('stremio/common/useOnline');
-const { useCore } = require('stremio/core');
-const { useServices, useGamepad } = require('stremio/services');
+const { useGamepad } = require('stremio/services');
 const { useContentGamepadNavigation } = require('stremio/services/GamepadNavigation');
-const { useSettings, useProfile, useFullscreen, useBinaryState, useToast, useStreamingServer, withCoreSuspender, usePlatform, useShortcut, getKeyboardShortcutKey, getKeyboardShortcutKeys, useDiscord, EMPTY_DISCORD_TIMESTAMPS, getPlaybackDiscordActivity, useMediaQuery } = require('stremio/common');
+const { useProfile, useFullscreen, useBinaryState, useToast, useStreamingServer, withCoreSuspender, usePlatform, useShortcut, getKeyboardShortcutKey, getKeyboardShortcutKeys, useMediaQuery } = require('stremio/common');
 const { EPG_PLAYER_NOW_REFRESH_INTERVAL, getEpgTimeRange, useLiveRefresh } = require('stremio/common/EPG');
-const { default: toPath } = require('stremio-router/toPath');
 const { useGoBack } = require('stremio-router');
 const { Transition, ContextMenu, BottomSheet } = require('stremio/components');
 const { default: PlayerNavBar } = require('stremio/components/FloatingNavBar/PlayerNavBar');
@@ -32,14 +29,18 @@ const { default: AudioMenu } = require('./AudioMenu');
 const SpeedMenu = require('./SpeedMenu');
 const { default: SideDrawerButton } = require('./SideDrawerButton');
 const { default: SideDrawer } = require('./SideDrawer');
-const usePlayer = require('./usePlayer');
+const { default: usePlayer } = require('./usePlayer');
+const { default: usePlayerSettings } = require('./usePlayerSettings');
+const { default: usePlayback } = require('./usePlayback');
+const { default: useNextVideo } = require('./useNextVideo');
+const { default: useCast } = require('./useCast');
+const { default: useDiscordActivity } = require('./useDiscordActivity');
+const { default: useSeek } = require('./useSeek');
+const { useClock } = require('./clock');
 const { default: usePlayerLandscapeLock } = require('./usePlayerLandscapeLock');
-const { default: usePlayOnDevice } = require('./usePlayOnDevice');
-const { default: useCastDevice } = require('./useCastDevice');
-const { default: useKeyboardSeek } = require('./useKeyboardSeek');
 const { default: usePlaybackSpeedHold } = require('./usePlaybackSpeedHold');
 const { default: useStatistics } = require('./useStatistics');
-const useVideo = require('./useVideo');
+const { default: useVideo } = require('./useVideo');
 const { default: useAudio } = require('./useAudio');
 const { default: useSubtitles } = require('./useSubtitles');
 const styles = require('./styles');
@@ -55,9 +56,7 @@ const { default: useAudioDelay } = require('./useAudioDelay');
 const screenSizes = require('stremio/common/screen-sizes.less');
 
 const GAMEPAD_HANDLER_ID = 'player';
-
-const CAST_DEVICES_REFRESH_INTERVAL = 5000;
-const TORRENT_METADATA_TIMEOUT_MS = 5000;
+const VIDEO_SCALES = ['contain', 'cover', 'fill'];
 
 const SUBTITLES_SHEET_QUERY = `(orientation: portrait) and (max-width: ${screenSizes.minimum})`;
 const SUBTITLES_PANEL_QUERY = `(orientation: landscape) and (max-width: ${screenSizes.xsmall}) and (max-height: ${screenSizes['phone-landscape-size']})`;
@@ -73,39 +72,28 @@ const Player = () => {
         videoId
     }), [stream, streamTransportUrl, metaTransportUrl, type, id, videoId]);
     const [queryParams] = useSearchParams();
-    const navigate = useNavigate();
     const goBack = useGoBack();
     const { t } = useTranslation();
-    const services = useServices();
-    const core = useCore();
     const gamepad = useGamepad();
     const forceTranscoding = React.useMemo(() => {
         return queryParams.has('forceTranscoding');
     }, [queryParams]);
     const profile = useProfile();
     usePlayerLandscapeLock(profile.settings.playerLandscapeLock);
-    const [player, videoParamsChanged, streamStateChanged, timeChanged, seek, pausedChanged, ended, nextVideo, syncSubtitles] = usePlayer(urlParams);
-    const [settings, updateSettings] = useSettings();
+    const controller = usePlayer(urlParams);
+    const { player, streamStateChanged, syncSubtitles } = controller;
+    const { settings, updateSettings } = usePlayerSettings();
     const streamingServer = useStreamingServer();
     const isTorrent = typeof player.selected?.stream.infoHash === 'string' ||
         player.selected?.stream.url?.startsWith('magnet:') === true;
     const streamingServerOffline = streamingServer.settings?.type === 'Err';
     const video = useVideo();
+    const { containerRef, setPlaybackSpeed, setSubtitlesOffsetMinimum, setVideoScale } = video;
     const videoLoading = video.state.buffering || !video.state.loaded;
     const loadingStatisticsEnabled = settings.playerLoadingStatistics === true;
-    const statistics = useStatistics(player, streamingServer, loadingStatisticsEnabled && videoLoading ? 1000 : 5000);
     const platform = usePlatform();
     const toast = useToast();
-    const discord = useDiscord();
-    const discordTimestamps = React.useRef(EMPTY_DISCORD_TIMESTAMPS);
-
-    const [seeking, setSeeking] = React.useState(false);
-    const [seekPending, setSeekPending] = React.useState(false);
-
-    const [casting, setCasting] = React.useState(() => {
-        return services.chromecast.active && services.chromecast.transport.getCastState() === cast.framework.CastState.CONNECTED;
-    });
-    const playbackDevices = React.useMemo(() => streamingServer.playbackDevices !== null && streamingServer.playbackDevices.type === 'Ready' ? streamingServer.playbackDevices.content : [], [streamingServer]);
+    const { time, buffered, live } = useClock(video.clock, (snapshot) => snapshot);
 
     const playerRef = React.useRef(null);
     const bufferingRef = React.useRef();
@@ -113,14 +101,14 @@ const Player = () => {
 
     const [immersed, setImmersed] = React.useState(true);
     const [skipIntroOutroType, setSkipIntroOutroType] = React.useState('intro');
-    const setImmersedDebounced = React.useCallback(debounce(setImmersed, 3000), []);
+    const setImmersedDebounced = React.useMemo(() => debounce(setImmersed, 3000), []);
     const barPressed = React.useRef(false);
     const [fullscreen, , , toggleFullscreen, , setVideoElement] = useFullscreen();
     React.useEffect(() => {
-        const el = video.containerRef.current?.querySelector('video');
+        const el = containerRef.current?.querySelector('video');
         setVideoElement(el || null);
         return () => setVideoElement(null);
-    }, [video.state.manifest]);
+    }, [video.state.manifest, containerRef, setVideoElement]);
 
     const [optionsMenuOpen, , closeOptionsMenu, toggleOptionsMenu] = useBinaryState(false);
     const [subtitlesMenuOpen, , closeSubtitlesMenu, toggleSubtitlesMenu] = useBinaryState(false);
@@ -138,10 +126,11 @@ const Player = () => {
     const currentEpgVideo = player.live?.currentProgram ?? null;
     const upcomingVideo = isEpg ? player.live?.nextProgram ?? null : player.nextVideo;
     const epgNow = useLiveRefresh('Player', 'player', isEpg, EPG_PLAYER_NOW_REFRESH_INTERVAL);
-    const livePlayback = isEpg || video.state.live !== null;
-    const seekStart = livePlayback ? video.state.live?.start : 0;
-    const seekEnd = livePlayback ? video.state.live?.end : video.state.duration;
-    const canSeek = Number.isFinite(seekStart) && Number.isFinite(seekEnd) && seekEnd > seekStart && Number.isFinite(video.state.time);
+    const livePlayback = isEpg || video.state.isLive;
+    const {
+        canSeek, seeking, seekingRef, seekPending, keyboardSeekTime, seekByKeyboard,
+        commitSeek: onSeekRequested, cancelKeyboardSeek, flushKeyboardSeek, releaseKeyboardSeek,
+    } = useSeek(video, controller.seek, isEpg);
     const [introOutroPopupOpen, openIntroOutroPopup, closeIntroOutroPopup] = useBinaryState(false);
     const [nextVideoPopupDismissal, setNextVideoPopupDismissal] = React.useState(null);
     const nextVideoPopupDismissed = nextVideoPopupDismissal !== null && nextVideoPopupDismissal.stream === video.state.stream &&
@@ -153,10 +142,10 @@ const Player = () => {
     const nextVideoRemainingTime = isEpg ?
         liveEpgRange === null ? null : liveEpgRange.endTime - epgNow
         :
-        video.state.time === null || video.state.duration === null ? null : video.state.duration - video.state.time;
+        time === null || video.state.duration === null ? null : video.state.duration - time;
     const nextVideoPopupOpen = upcomingVideo !== null &&
         !nextVideoPopupDismissed && settings.bingeWatching && settings.nextVideoNotificationDuration > 0 &&
-        ((outro !== null && video.state.time !== null && video.state.time >= outro) ||
+        ((outro !== null && time !== null && time >= outro) ||
             (nextVideoRemainingTime !== null && nextVideoRemainingTime > 0 &&
                 nextVideoRemainingTime <= settings.nextVideoNotificationDuration));
     const [sideDrawerOpen, , closeSideDrawer, toggleSideDrawer] = useBinaryState(false);
@@ -176,50 +165,24 @@ const Player = () => {
         closeCastDevicesMenu();
         closeSideDrawer();
         closeButtonsMenu();
-    }, []);
+    }, [closeOptionsMenu, closeSubtitlesMenu, closeLiveSyncMenu, closeAudioMenu, closeSpeedMenu, closeStatisticsMenu, closeCastDevicesMenu, closeSideDrawer, closeButtonsMenu]);
 
-    const castDevices = React.useMemo(() => {
-        return playbackDevices
-            .filter(({ type }) => type === 'chromecast' || type === 'tv')
-            .sort((a, b) => a.type === b.type ? 0 : a.type === 'chromecast' ? -1 : 1);
-    }, [playbackDevices]);
-    const [castDevicesSearching, setCastDevicesSearching] = React.useState(false);
-    const castDevicesLoading = platform.shell.active && (castDevicesSearching || (streamingServer.playbackDevices !== null && streamingServer.playbackDevices.type === 'Loading'));
-    const { streamingUrl: castStreamingUrl } = usePlayOnDevice(player.selected?.stream ?? null);
-    const online = useOnline();
-    const { add: addDownload, canAdd: canAddDownload, itemsByVideoId, titlesByMetaId, toggle: toggleDownload } = useDownloads(true);
+    const {
+        casting, playbackDevices, castDevices, castDevicesLoading, shellCastSupported, browserAvailable,
+        requestCastSession, playingOnExternalDevice, castToDevice, stopBeforeLocalPlay,
+    } = useCast(player, video, streamingServer, castDevicesMenuOpen);
+    const downloads = useDownloads(true);
+    const { add: addDownload, canAdd: canAddDownload, itemsByVideoId, toggle: toggleDownload } = downloads;
     const downloadItem = player.selected?.streamRequest?.path ? itemsByVideoId.get(player.selected.streamRequest.path.id) ?? null : null;
     const onDownload = React.useCallback(() => {
         if (player.selected?.streamRequest && player.selected?.metaRequest) {
             addDownload(player.selected.stream, player.selected.streamRequest, player.selected.metaRequest);
         }
     }, [player.selected, addDownload]);
-    const shellCastSupported = platform.shell.active && castStreamingUrl !== null;
-    const refreshCastDevices = React.useCallback(() => {
-        if (platform.shell.active) {
-            core.transport.dispatch({
-                action: 'StreamingServer',
-                args: {
-                    action: 'RefreshPlaybackDevices',
-                }
-            });
-        }
-    }, [platform.shell.active]);
-    React.useEffect(() => {
-        if (castDevicesMenuOpen && platform.shell.active) {
-            setCastDevicesSearching(true);
-            refreshCastDevices();
-            const interval = setInterval(refreshCastDevices, CAST_DEVICES_REFRESH_INTERVAL);
-            const timeout = setTimeout(() => setCastDevicesSearching(false), CAST_DEVICES_REFRESH_INTERVAL);
-            return () => {
-                clearInterval(interval);
-                clearTimeout(timeout);
-                setCastDevicesSearching(false);
-            };
-        }
-    }, [castDevicesMenuOpen, refreshCastDevices]);
-
     const [error, setError] = React.useState(null);
+    const statisticsInterval = videoLoading ? 1000 : (statisticsMenuOpen || optionsMenuOpen ? 2000 : null);
+    const statistics = useStatistics(player, streamingServer, error ? null : statisticsInterval);
+    const statisticsMenuAvailable = statistics.available;
     const pip = usePictureInPicture({ video, shell: platform.shell, error, onWindowOpened: closeMenus });
     const routeFocused = useRouteFocused() || pip.focused;
 
@@ -260,15 +223,37 @@ const Player = () => {
         openLiveSyncMenu,
     });
 
-    const playingOnExternalDevice = React.useRef(false);
+    const onNextVideoRequested = useNextVideo({
+        ...controller,
+        events: video.events,
+        downloads,
+        id,
+        bingeWatching: settings.bingeWatching,
+        cancelKeyboardSeek,
+        closeIntroOutroPopup,
+    });
+
+    usePlayback({
+        ...controller,
+        video,
+        settings,
+        streamingServer,
+        forceTranscoding,
+        casting,
+        playingOnExternalDevice,
+        streamSubtitles,
+        seeking,
+        seekingRef,
+        setError,
+    });
+    useDiscordActivity(player, video, streamingServer.selected?.transportUrl);
+
     const skipIntroPopupDismissed = React.useRef(false);
-    const { castToDevice, stopBeforeLocalPlay, isCasting } = useCastDevice(castStreamingUrl, streamingServer.casting, video, playingOnExternalDevice);
     const onCastDeviceSelected = (deviceId) => {
         castToDevice(deviceId);
         closeCastDevicesMenu();
     };
 
-    const VIDEO_SCALES = ['contain', 'cover', 'fill'];
     const VIDEO_SCALE_LABELS = { contain: t('PLAYER_SCALE_FIT'), cover: t('PLAYER_SCALE_CROP'), fill: t('PLAYER_SCALE_STRETCH') };
 
     const {
@@ -277,113 +262,25 @@ const Player = () => {
         cancel: cancelPlaybackSpeedHold,
         isActive: isPlaybackSpeedHoldActive,
         consumeClick: consumePlaybackSpeedHoldClick,
-    } = usePlaybackSpeedHold(routeFocused && !menusOpen, video.state.stream, video.state.playbackSpeed, video.setPlaybackSpeed);
+    } = usePlaybackSpeedHold(routeFocused && !menusOpen, video.state.stream, video.state.playbackSpeed, setPlaybackSpeed);
     const detailsHold = React.useRef(null);
     const controlBarRef = React.useRef(null);
 
     const HOLD_DELAY = 400;
 
-    const handleNextVideoNavigation = React.useCallback((deepLinks, bingeWatching, ended) => {
-        if (ended) {
-            if (bingeWatching) {
-                if (deepLinks.player) {
-                    navigate(toPath(deepLinks.player), { replace: true });
-                } else if (deepLinks.metaDetailsStreams) {
-                    navigate(toPath(deepLinks.metaDetailsStreams), { replace: true });
-                }
-            } else {
-                goBack();
-            }
-
-        } else {
-            if (deepLinks.player) {
-                navigate(toPath(deepLinks.player), { replace: true });
-            } else if (deepLinks.metaDetailsStreams) {
-                navigate(toPath(deepLinks.metaDetailsStreams), { replace: true });
-            }
-        }
-    }, [navigate, goBack]);
-
-    const onEnded = React.useCallback(() => {
-        ended();
-
-        if (isEpg) {
-            return;
-        }
-
-        if (player.nextVideo !== null) {
-            nextVideo();
-
-            const canContinue = online || !titlesByMetaId.has(id) || itemsByVideoId.get(player.nextVideo.id)?.status === 'Finished';
-            handleNextVideoNavigation(player.nextVideo.deepLinks, profile.settings.bingeWatching && canContinue, true);
-        } else {
-            goBack();
-        }
-    }, [isEpg, player.nextVideo, profile.settings.bingeWatching, online, id, titlesByMetaId, itemsByVideoId, handleNextVideoNavigation, ended, nextVideo, goBack]);
-
-    const onError = React.useCallback((error) => {
-        console.error('Player', error);
-        if (error.critical) {
-            setError(error);
-        } else {
-            toast.show({
-                type: 'error',
-                title: t('ERROR'),
-                message: t('PLAYER_VIDEO_ERROR_' + error.code, { defaultValue: error.message }),
-                timeout: 3000
-            });
-        }
-    }, [t, toast]);
-
+    const { setPaused, setMuted, setVolume: onVolumeChangeRequested } = video;
     const onPlayRequested = React.useCallback(() => {
-        setSeeking(false);
+        cancelKeyboardSeek();
         if (stopBeforeLocalPlay()) return;
         playingOnExternalDevice.current = false;
-        video.setPaused(false);
-    }, []);
+        setPaused(false);
+    }, [cancelKeyboardSeek, playingOnExternalDevice, setPaused, stopBeforeLocalPlay]);
+    const onPauseRequested = React.useCallback(() => setPaused(true), [setPaused]);
+    const onPlayRequestedDebounced = React.useMemo(() => debounce(onPlayRequested, 200), [onPlayRequested]);
+    const onPauseRequestedDebounced = React.useMemo(() => debounce(onPauseRequested, 200), [onPauseRequested]);
+    const onMuteRequested = React.useCallback(() => setMuted(true), [setMuted]);
+    const onUnmuteRequested = React.useCallback(() => setMuted(false), [setMuted]);
 
-    const onPlayRequestedDebounced = React.useCallback(debounce(onPlayRequested, 200), []);
-
-    const onPauseRequested = React.useCallback(() => {
-        video.setPaused(true);
-    }, []);
-
-    const onPauseRequestedDebounced = React.useCallback(debounce(onPauseRequested, 200), []);
-    const onMuteRequested = React.useCallback(() => {
-        video.setMuted(true);
-    }, []);
-
-    const onUnmuteRequested = React.useCallback(() => {
-        video.setMuted(false);
-    }, []);
-
-    const onVolumeChangeRequested = React.useCallback((volume) => {
-        video.setVolume(volume);
-    }, []);
-
-    const commitSeek = React.useCallback((time) => {
-        if (!canSeek) {
-            return;
-        }
-        const target = Math.max(seekStart, Math.min(seekEnd, time));
-        video.setTime(target);
-        setSeekPending(true);
-        seek(target, video.state.duration, video.state.manifest?.name);
-    }, [canSeek, seekStart, seekEnd, video.state.duration, video.state.manifest]);
-    const {
-        time: keyboardSeekTime,
-        seekBy: seekByKeyboard,
-        seekTo: onSeekRequested,
-        cancel: cancelKeyboardSeek,
-        flush: flushKeyboardSeek,
-        release: releaseKeyboardSeek,
-    } = useKeyboardSeek({
-        time: video.state.time,
-        duration: seekEnd,
-        minimum: seekStart,
-        onSeek: commitSeek,
-        setSeeking,
-    });
     const onKeyboardSeekRequested = React.useCallback((offset) => {
         if (!canSeek) {
             return;
@@ -391,24 +288,18 @@ const Player = () => {
         setImmersedDebounced.cancel();
         setImmersed(false);
         seekByKeyboard(offset);
-    }, [canSeek, seekByKeyboard]);
+    }, [canSeek, seekByKeyboard, setImmersedDebounced]);
     const overlayHidden = React.useMemo(() => {
         return keyboardSeekTime === null && !(seekPending && video.state.buffering) && immersed && !casting &&
             video.state.paused !== null && !video.state.paused && !menusOpen;
     }, [keyboardSeekTime, seekPending, video.state.buffering, immersed, casting, video.state.paused, menusOpen]);
 
     React.useEffect(() => {
-        if (!video.state.buffering) {
-            setSeekPending(false);
-        }
-    }, [video.state.buffering]);
-
-    React.useEffect(() => {
         if (!video.state.manifest?.props.includes('subtitlesOffsetMinimum')) {
             return;
         }
 
-        const videoContainerElement = video.containerRef.current;
+        const videoContainerElement = containerRef.current;
         const controlBarElement = controlBarRef.current;
         if (!videoContainerElement || !controlBarElement) {
             return;
@@ -418,7 +309,7 @@ const Player = () => {
             const videoHeight = videoContainerElement.getBoundingClientRect().height;
             const controlBarHeight = overlayHidden || subtitlesRaised ? 0 : controlBarElement.getBoundingClientRect().height;
             const offsetMinimum = videoHeight > 0 ? Math.ceil(controlBarHeight / videoHeight * 100) : 0;
-            video.setSubtitlesOffsetMinimum(offsetMinimum);
+            setSubtitlesOffsetMinimum(offsetMinimum);
         };
 
         updateSubtitlesOffsetMinimum();
@@ -432,20 +323,20 @@ const Player = () => {
         resizeObserver.observe(videoContainerElement);
         resizeObserver.observe(controlBarElement);
         return () => resizeObserver.disconnect();
-    }, [overlayHidden, pip.window, subtitlesRaised, video.state.manifest, video.setSubtitlesOffsetMinimum]);
+    }, [overlayHidden, pip.window, subtitlesRaised, video.state.manifest, setSubtitlesOffsetMinimum, containerRef]);
 
     const onPlaybackSpeedChanged = React.useCallback((speed) => {
-        video.setPlaybackSpeed(speed);
+        setPlaybackSpeed(speed);
         streamStateChanged({ playbackSpeed: speed });
-    }, [video.setPlaybackSpeed, streamStateChanged]);
+    }, [setPlaybackSpeed, streamStateChanged]);
 
     const onVideoScaleChanged = React.useCallback(() => {
         const currentScale = video.state.videoScale || 'contain';
         const currentIndex = VIDEO_SCALES.indexOf(currentScale);
         const nextScale = VIDEO_SCALES[(currentIndex + 1) % VIDEO_SCALES.length];
-        video.setVideoScale(nextScale);
+        setVideoScale(nextScale);
         streamStateChanged({ videoScale: nextScale });
-    }, [video.state.videoScale, video.setVideoScale, streamStateChanged]);
+    }, [video.state.videoScale, setVideoScale, streamStateChanged]);
 
     const onDismissNextVideoPopup = React.useCallback(() => {
         setNextVideoPopupDismissal({ stream: video.state.stream, programId: currentEpgVideo?.id });
@@ -468,21 +359,6 @@ const Player = () => {
         }
     }, [skipIntroOutroType, onDismissNextVideoPopup, closeIntroOutroPopup]);
 
-    const onNextVideoRequested = React.useCallback(() => {
-        if (isEpg) {
-            return;
-        }
-
-        if (player.nextVideo !== null) {
-            closeIntroOutroPopup();
-            cancelKeyboardSeek();
-            nextVideo();
-
-            const deepLinks = player.nextVideo.deepLinks;
-            handleNextVideoNavigation(deepLinks, profile.settings.bingeWatching, false);
-        }
-    }, [player.nextVideo, isEpg, handleNextVideoNavigation, profile.settings, cancelKeyboardSeek, nextVideo]);
-
     const onVideoClick = React.useCallback(() => {
         if (video.state.paused !== null && !consumePlaybackSpeedHoldClick()) {
             if (video.state.paused) {
@@ -497,7 +373,7 @@ const Player = () => {
         onPlayRequestedDebounced.cancel();
         onPauseRequestedDebounced.cancel();
         toggleFullscreen();
-    }, [toggleFullscreen]);
+    }, [toggleFullscreen, onPauseRequestedDebounced, onPlayRequestedDebounced]);
 
     const onContainerMouseDown = React.useCallback((event) => {
         if (!event.nativeEvent.optionsMenuClosePrevented) {
@@ -523,19 +399,19 @@ const Player = () => {
         }
 
         closeSideDrawer();
-    }, [subtitlesSheet]);
+    }, [subtitlesSheet, closeOptionsMenu, closeSubtitlesMenu, closeLiveSyncMenu, closeAudioMenu, closeSpeedMenu, closeStatisticsMenu, closeCastDevicesMenu, closeSideDrawer]);
 
     const onContainerMouseMove = React.useCallback(() => {
         setImmersed(false);
         if (!barPressed.current) {
             setImmersedDebounced(true);
         }
-    }, []);
+    }, [setImmersedDebounced]);
 
     const onContainerMouseLeave = React.useCallback(() => {
         setImmersedDebounced.cancel();
         setImmersed(true);
-    }, []);
+    }, [setImmersedDebounced]);
 
     const onBarMouseDown = React.useCallback((event) => {
         if (event.button !== 0) return;
@@ -543,56 +419,45 @@ const Player = () => {
         barPressed.current = true;
         setImmersedDebounced.cancel();
         setImmersed(false);
-    }, []);
+    }, [setImmersedDebounced]);
 
     const onPlayPause = React.useCallback(() => {
         if (!menusOpen && !nextVideoPopupOpen && video.state.paused !== null) {
             if (video.state.paused) {
                 onPlayRequested();
-                setSeeking(false);
             } else {
                 onPauseRequested();
             }
         }
-    }, [menusOpen, nextVideoPopupOpen, video.state.paused]);
+    }, [menusOpen, nextVideoPopupOpen, video.state.paused, onPauseRequested, onPlayRequested]);
 
-    const onSeekPrev = React.useCallback((event) => {
-        if (canSeek && !menusOpen && !nextVideoPopupOpen && video.state.time !== null) {
-            const seekDuration = event?.shiftKey ? settings.seekShortTimeDuration : settings.seekTimeDuration;
-            const seekTime = video.state.time - seekDuration;
-            setSeeking(true);
-            onSeekRequested(Math.max(seekTime, 0));
+    const onGamepadSeek = React.useCallback((direction) => {
+        const { time } = video.clock.getSnapshot();
+        if (canSeek && !menusOpen && time !== null) {
+            onSeekRequested(time + direction * settings.seekTimeDuration);
         }
-    }, [canSeek, menusOpen, nextVideoPopupOpen, video.state.time]);
-
-    const onSeekNext = React.useCallback((event) => {
-        if (canSeek && !menusOpen && !nextVideoPopupOpen && video.state.time !== null) {
-            const seekDuration = event?.shiftKey ? settings.seekShortTimeDuration : settings.seekTimeDuration;
-            setSeeking(true);
-            onSeekRequested(video.state.time + seekDuration);
-        }
-    }, [canSeek, menusOpen, nextVideoPopupOpen, video.state.time]);
+    }, [canSeek, menusOpen, onSeekRequested, settings.seekTimeDuration, video.clock]);
 
     const onVolumeUp = React.useCallback(() => {
         if (!menusOpen && !nextVideoPopupOpen && video.state.volume !== null) {
             onVolumeChangeRequested(Math.min(video.state.volume + 5, 200));
         }
-    }, [menusOpen, nextVideoPopupOpen, video.state.volume]);
+    }, [menusOpen, nextVideoPopupOpen, video.state.volume, onVolumeChangeRequested]);
 
     const onVolumeDown = React.useCallback(() => {
         if (!menusOpen && !nextVideoPopupOpen && video.state.volume !== null) {
             onVolumeChangeRequested(Math.max(video.state.volume - 5, 0));
         }
-    }, [menusOpen, nextVideoPopupOpen, video.state.volume]);
+    }, [menusOpen, nextVideoPopupOpen, video.state.volume, onVolumeChangeRequested]);
 
     const onGamepadSeekAndVol = React.useCallback((axis) => {
         switch(axis) {
             case 'left': {
-                onSeekPrev();
+                onGamepadSeek(-1);
                 break;
             }
             case 'right': {
-                onSeekNext();
+                onGamepadSeek(1);
                 break;
             }
             case 'up': {
@@ -604,7 +469,7 @@ const Player = () => {
                 break;
             }
         }
-    }, [onSeekPrev, onSeekNext, onVolumeUp, onVolumeDown]);
+    }, [onGamepadSeek, onVolumeUp, onVolumeDown]);
 
     useContentGamepadNavigation(playerRef, GAMEPAD_HANDLER_ID);
 
@@ -616,87 +481,12 @@ const Player = () => {
             gamepad?.off('buttonX', GAMEPAD_HANDLER_ID);
             gamepad?.off('analogRight', GAMEPAD_HANDLER_ID);
         };
-    }, [onPlayPause, onGamepadSeekAndVol]);
-
-    const [torrentMetadataTimedOutFor, setTorrentMetadataTimedOutFor] = React.useState(null);
-    const torrentMetadataTimedOut = torrentMetadataTimedOutFor === player.selected;
-    const waitingForTorrentEpisode = !torrentMetadataTimedOut && player.metaItem?.type === 'Loading' &&
-        !casting && streamingServer.baseUrl !== null &&
-        player.selected?.streamRequest?.path?.type === 'series' &&
-        typeof player.selected.stream.infoHash === 'string' &&
-        (player.selected.stream.fileIdx === null || typeof player.selected.stream.fileIdx === 'undefined') &&
-        !player.selected.stream.fileMustInclude?.length;
+    }, [gamepad, onPlayPause, onGamepadSeekAndVol]);
 
     React.useEffect(() => {
-        if (!waitingForTorrentEpisode) return;
-        const timeout = setTimeout(() => setTorrentMetadataTimedOutFor(player.selected), TORRENT_METADATA_TIMEOUT_MS);
-        return () => clearTimeout(timeout);
-    }, [player.selected, waitingForTorrentEpisode]);
-
-    React.useEffect(() => {
-        setError(null);
-        cancelKeyboardSeek();
-        video.unload();
-
-        if (player.selected && player.stream?.type === 'Ready' && streamingServer.settings?.type !== 'Loading' && !waitingForTorrentEpisode) {
-            video.load({
-                stream: {
-                    ...player.stream.content,
-                    subtitles: streamSubtitles
-                },
-                autoplay: true,
-                time: !isEpg && player.libraryItem !== null &&
-                    player.selected.streamRequest !== null &&
-                    player.selected.streamRequest.path !== null &&
-                    player.libraryItem.state.video_id === player.selected.streamRequest.path.id ?
-                    player.libraryItem.state.timeOffset
-                    :
-                    0,
-                forceTranscoding: forceTranscoding || casting,
-                maxAudioChannels: settings.surroundSound ? 32 : 2,
-                audioPassthrough: platform.shell.capabilities.audioPassthrough ? settings.audioPassthrough : undefined,
-                hardwareDecoding: settings.hardwareDecoding,
-                assSubtitlesStyling: settings.assSubtitlesStyling,
-                gpuVideoProcessing: settings.gpuVideoProcessing && platform.shell.capabilities.gpuVideoProcessing,
-                videoMode: settings.videoMode,
-                platform: platform.name,
-                streamingServerURL: streamingServer.baseUrl ?
-                    casting ?
-                        streamingServer.baseUrl
-                        :
-                        streamingServer.selected.transportUrl
-                    :
-                    null,
-                seriesInfo: torrentMetadataTimedOut ? null : player.seriesInfo,
-                mediaTitle: player.title,
-            }, {
-                chromecastTransport: services.chromecast.active ? services.chromecast.transport : null,
-                shellTransport: platform.shell.active ? platform.shell : null,
-            });
-        }
-    }, [streamingServer.baseUrl, player.selected, player.stream, streamSubtitles, forceTranscoding, casting, cancelKeyboardSeek, waitingForTorrentEpisode]);
-
-    React.useEffect(() => {
-        !seeking && timeChanged(video.state.time, video.state.duration, video.state.manifest?.name);
-    }, [video.state.time, video.state.duration, video.state.manifest, seeking]);
-
-    React.useEffect(() => {
-        if (playingOnExternalDevice.current && video.state.paused === false) {
-            onPauseRequested();
-        } else if (video.state.paused !== null) {
-            pausedChanged(video.state.paused);
-        }
-    }, [video.state.paused]);
-
-    React.useEffect(() => {
-        videoParamsChanged(video.state.videoParams);
-    }, [video.state.videoParams]);
-
-    React.useEffect(() => {
-        if (video.state.time !== null && video.state.duration !== null && player.introOutro !== null && player.seriesInfo !== null) {
+        if (time !== null && video.state.duration !== null && player.introOutro !== null && player.seriesInfo !== null) {
             const from = player.introOutro?.intro?.from;
             const to = player.introOutro?.intro?.to;
-            const time = video.state.time;
 
             if (!skipIntroPopupDismissed.current && from !== null && (time >= from && time < to && time < (from + DISMISS_INTRO_TIME))) {
                 setSkipIntroOutroType('intro');
@@ -716,116 +506,29 @@ const Player = () => {
         } else {
             closeIntroOutroPopup();
         }
-    }, [player.nextVideo, player.seriesInfo, video.state.time, video.state.duration, player.introOutro, outro, settings.bingeWatching, nextVideoPopupDismissed, openIntroOutroPopup, closeIntroOutroPopup]);
+    }, [player.nextVideo, player.seriesInfo, time, video.state.duration, player.introOutro, outro, settings.bingeWatching, nextVideoPopupDismissed, openIntroOutroPopup, closeIntroOutroPopup]);
 
     React.useEffect(() => {
         skipIntroPopupDismissed.current = false;
-        if (!isCasting()) playingOnExternalDevice.current = false;
-    }, [video.state.stream, isCasting]);
-
-    React.useEffect(() => {
-        if (video.state.stream === null || !video.state.manifest?.props.includes('videoScale')) {
-            return;
-        }
-
-        video.setVideoScale(player.streamState?.videoScale ?? 'contain');
-    }, [player.streamState?.videoScale, video.state.manifest, video.state.stream, video.setVideoScale]);
-
-    React.useEffect(() => {
-        if (video.state.manifest?.props.includes('mediaTitle')) {
-            video.setMediaTitle(player.title);
-        }
-    }, [player.title, video.state.manifest, video.setMediaTitle]);
-
-    React.useEffect(() => {
-        const speed = player.streamState?.playbackSpeed;
-        if (video.state.stream === null || !video.state.manifest?.props.includes('playbackSpeed') || typeof speed !== 'number') {
-            return;
-        }
-
-        video.setPlaybackSpeed(speed);
-    }, [player.streamState?.playbackSpeed, video.state.manifest, video.state.stream, video.setPlaybackSpeed]);
+    }, [video.state.stream]);
 
     React.useEffect(() => {
         if (!Array.isArray(video.state.audioTracks) || video.state.audioTracks.length === 0) {
             closeAudioMenu();
         }
-    }, [video.state.audioTracks]);
+    }, [video.state.audioTracks, closeAudioMenu]);
 
     React.useEffect(() => {
         if (video.state.playbackSpeed === null) {
             closeSpeedMenu();
         }
-    }, [video.state.playbackSpeed]);
+    }, [video.state.playbackSpeed, closeSpeedMenu]);
 
     React.useEffect(() => {
         const toastFilter = (item) => item?.dataset?.type === 'CoreEvent';
         toast.addFilter(toastFilter);
-        const onCastStateChange = () => {
-            setCasting(services.chromecast.active && services.chromecast.transport.getCastState() === cast.framework.CastState.CONNECTED);
-        };
-        const onChromecastServiceStateChange = () => {
-            onCastStateChange();
-            if (services.chromecast.active) {
-                services.chromecast.transport.on(
-                    cast.framework.CastContextEventType.CAST_STATE_CHANGED,
-                    onCastStateChange
-                );
-            }
-        };
-        const onCoreEvent = (name) => {
-            if (name === 'PlayingOnDevice') {
-                playingOnExternalDevice.current = true;
-                onPauseRequested();
-            }
-        };
-        services.chromecast.on('stateChanged', onChromecastServiceStateChange);
-        core.on('event', onCoreEvent);
-        onChromecastServiceStateChange();
-        return () => {
-            toast.removeFilter(toastFilter);
-            services.chromecast.off('stateChanged', onChromecastServiceStateChange);
-            core.off('event', onCoreEvent);
-            if (services.chromecast.active) {
-                services.chromecast.transport.off(
-                    cast.framework.CastContextEventType.CAST_STATE_CHANGED,
-                    onCastStateChange
-                );
-            }
-        };
-    }, []);
-
-    React.useEffect(() => {
-        if (settings.pauseOnMinimize && (platform.shell.state.windowClosed || platform.shell.state.windowHidden)) {
-            onPauseRequested();
-        }
-    }, [settings.pauseOnMinimize, platform.shell.state.windowClosed, platform.shell.state.windowHidden]);
-
-    React.useEffect(() => {
-        if (video.state.stream === null || typeof player?.title !== 'string') {
-            discordTimestamps.current = EMPTY_DISCORD_TIMESTAMPS;
-            discord.setActivity(null);
-            return;
-        }
-
-        const { activity, timestamps } = getPlaybackDiscordActivity({
-            title: player.title,
-            image: [metaItemContent?.poster, metaItemContent?.background].find((url) => typeof url === 'string' && url.length > 0 && !url.startsWith(streamingServer.selected?.transportUrl)) ?? null,
-            paused: video.state.paused,
-            time: video.state.time,
-            duration: video.state.duration,
-            timestamps: discordTimestamps.current,
-        });
-
-        discordTimestamps.current = timestamps;
-        discord.setActivity(activity);
-    }, [discord.setActivity, player?.title, metaItemContent, streamingServer.selected?.transportUrl, video.state.duration, video.state.paused, video.state.stream, video.state.time]);
-
-    React.useEffect(() => {
-        return () => {
-            discord.setActivity(null);
-        };
-    }, [discord.setActivity]);
+        return () => toast.removeFilter(toastFilter);
+    }, [toast]);
 
     useMediaSession(video.state, player, fullscreen, onPlayRequested, onPauseRequested, onNextVideoRequested);
 
@@ -844,16 +547,13 @@ const Player = () => {
                     onPauseRequested();
                     break;
                 case 'next-track':
-                    if (!isEpg && player.nextVideo !== null) {
-                        video.setTime(0);
-                        onNextVideoRequested();
-                    }
+                    onNextVideoRequested();
                     break;
             }
         };
         platform.shell.on('media-key', onMediaKey);
         return () => platform.shell.off('media-key', onMediaKey);
-    }, [isEpg, video.state.paused, player.nextVideo, onPlayRequested, onPauseRequested, onNextVideoRequested]);
+    }, [platform.shell, video.state.paused, onPlayRequested, onPauseRequested, onNextVideoRequested]);
 
     useShortcut('seekForward', React.useCallback((combo) => {
         const seekDuration = combo === 1 ? settings.seekShortTimeDuration : settings.seekTimeDuration;
@@ -906,10 +606,6 @@ const Player = () => {
 
     useShortcut('videoScale', onVideoScaleChanged, !menusOpen && video.state.videoScale !== null);
 
-    const selectedStream = player.selected?.stream;
-    const statisticsMenuAvailable = streamingServer?.statistics?.type !== 'Err'
-        && typeof selectedStream?.infoHash === 'string';
-
     const finishDetailsHold = React.useCallback(() => {
         const hold = detailsHold.current;
         if (hold === null) return null;
@@ -949,12 +645,8 @@ const Player = () => {
 
     useShortcut('playNext', React.useCallback(() => {
         closeMenus();
-        if (!isEpg && player.nextVideo !== null) {
-            nextVideo();
-            const deepLinks = player.nextVideo.deepLinks;
-            handleNextVideoNavigation(deepLinks, false, false);
-        }
-    }, [isEpg, closeMenus, player.nextVideo, nextVideo, handleNextVideoNavigation]));
+        onNextVideoRequested();
+    }, [closeMenus, onNextVideoRequested]));
 
     useShortcut('exit', React.useCallback(() => {
         closeMenus();
@@ -1006,7 +698,6 @@ const Player = () => {
                 if (phase === 'pending' && !menusOpen && video.state.paused !== null) {
                     if (video.state.paused) {
                         onPlayRequested();
-                        setSeeking(false);
                     } else {
                         onPauseRequested();
                     }
@@ -1066,17 +757,7 @@ const Player = () => {
             window.removeEventListener('mouseup', onMouseUp);
             window.removeEventListener('blur', onBlur);
         };
-    }, [routeFocused, menusOpen, video.state.volume, video.state.paused, finishDetailsHold, releaseDetailsHold, cancelKeyboardSeek, flushKeyboardSeek, releaseKeyboardSeek, startPlaybackSpeedHold, finishPlaybackSpeedHold, cancelPlaybackSpeedHold]);
-
-    React.useEffect(() => {
-        video.events.on('error', onError);
-        video.events.on('ended', onEnded);
-
-        return () => {
-            video.events.off('error', onError);
-            video.events.off('ended', onEnded);
-        };
-    }, [onEnded, onError]);
+    }, [routeFocused, menusOpen, video.state.volume, video.state.paused, finishDetailsHold, releaseDetailsHold, cancelKeyboardSeek, flushKeyboardSeek, releaseKeyboardSeek, startPlaybackSpeedHold, finishPlaybackSpeedHold, cancelPlaybackSpeedHold, onPauseRequested, onPlayRequested, onVolumeChangeRequested, setImmersedDebounced]);
 
     React.useEffect(() => {
         const onBarMouseUp = () => {
@@ -1094,7 +775,7 @@ const Player = () => {
             window.removeEventListener('blur', onBarMouseUp);
             pip.window?.removeEventListener('mouseup', onBarMouseUp);
         };
-    }, [pip.window]);
+    }, [pip.window, setImmersedDebounced]);
 
     React.useLayoutEffect(() => {
         return () => {
@@ -1103,7 +784,7 @@ const Player = () => {
             onPlayRequestedDebounced.cancel();
             onPauseRequestedDebounced.cancel();
         };
-    }, []);
+    }, [setImmersedDebounced, onPlayRequestedDebounced, onPauseRequestedDebounced]);
 
     return (
         <div ref={playerRef} className={classnames(styles['player-container'], { [styles['overlayHidden']]: overlayHidden })}
@@ -1112,7 +793,7 @@ const Player = () => {
             onMouseOver={onContainerMouseMove}
             onMouseLeave={onContainerMouseLeave}>
             <Video
-                ref={video.containerRef}
+                ref={containerRef}
                 className={classnames(styles['layer'], styles['video-layer'], { [styles['raised']]: subtitlesRaised })}
                 onClick={onVideoClick}
                 onDoubleClick={onVideoDoubleClick}
@@ -1166,7 +847,7 @@ const Player = () => {
                     :
                     null
             }
-            <ContextMenu on={pip.window === null ? [video.containerRef, bufferingRef, errorRef] : [bufferingRef, errorRef]} autoClose>
+            <ContextMenu on={pip.window === null ? [containerRef, bufferingRef, errorRef] : [bufferingRef, errorRef]} autoClose>
                 <OptionsMenu
                     className={classnames(styles['layer'], styles['menu-layer'])}
                     stream={player?.selected?.stream}
@@ -1201,7 +882,7 @@ const Player = () => {
                         className={classnames(styles['player-container'], { [styles['overlayHidden']]: overlayHidden })}
                         videoClassName={classnames(styles['layer'], videoStyles['video-container'])}
                         pictureInPictureWindow={pip.window}
-                        videoRef={video.containerRef}
+                        videoRef={containerRef}
                         onVideoClick={onVideoClick}
                     />
                     :
@@ -1213,9 +894,9 @@ const Player = () => {
                 container={pip.window?.document.body}
                 className={classnames(styles['layer'], styles['control-bar-layer'])}
                 paused={video.state.paused}
-                time={keyboardSeekTime ?? video.state.time}
+                time={keyboardSeekTime ?? time}
                 duration={video.state.duration}
-                buffered={video.state.buffered}
+                buffered={buffered}
                 volume={video.state.volume}
                 muted={video.state.muted}
                 playbackSpeed={video.state.playbackSpeed}
@@ -1238,6 +919,8 @@ const Player = () => {
                 onSeekRequested={onSeekRequested}
                 onToggleOptionsMenu={toggleOptionsMenu}
                 shellCastSupported={shellCastSupported}
+                browserAvailable={browserAvailable}
+                requestCastSession={requestCastSession}
                 onToggleCastDevicesMenu={toggleCastDevicesMenu}
                 onToggleSubtitlesMenu={toggleSubtitlesMenu}
                 onToggleAudioMenu={toggleAudioMenu}
@@ -1245,7 +928,7 @@ const Player = () => {
                 videoScale={video.state.videoScale}
                 videoScaleLabel={VIDEO_SCALE_LABELS[video.state.videoScale || 'contain']}
                 live={livePlayback}
-                liveTiming={video.state.live}
+                liveTiming={live}
                 seekable={canSeek}
                 buffering={video.state.buffering || !video.state.loaded}
                 onVideoScaleChanged={onVideoScaleChanged}

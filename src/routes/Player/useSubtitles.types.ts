@@ -1,6 +1,7 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import type { RawSubtitle } from './SubtitlesMenu/LiveSync/types';
+import type { PlaybackClock, SubtitlePreview } from './types';
+import type { VideoController } from './useVideo';
 
 export type SubtitleTrack = {
     id: string,
@@ -20,46 +21,6 @@ export type SubtitleTrack = {
 };
 
 export type SubtitleSource = 'embedded' | 'external';
-
-type VideoSubtitleState = {
-    stream: unknown | null,
-    loaded: boolean | null,
-    buffering: boolean | null,
-    videoParams: unknown | null,
-    time: number | null,
-    subtitlesTracks: SubtitleTrack[],
-    selectedSubtitlesTrackId: string | null,
-    subtitlesOffset: number | null,
-    subtitlesSize: number | null,
-    extraSubtitlesTracks: SubtitleTrack[],
-    selectedExtraSubtitlesTrackId: string | null,
-    extraSubtitlesOffset: number | null,
-    extraSubtitlesDelay: number | null,
-    extraSubtitlesSize: number | null,
-    extraSubtitlesPreview: RawSubtitle[],
-    assSubtitlesStylingActive: boolean,
-};
-
-type VideoEvents = {
-    on: (event: string, listener: (...args: any[]) => void) => void,
-    off: (event: string, listener: (...args: any[]) => void) => void,
-};
-
-type VideoController = {
-    events: VideoEvents,
-    state: VideoSubtitleState,
-    addExtraSubtitlesTracks: (tracks: SubtitleTrack[]) => void,
-    addLocalSubtitles: (filename: string, buffer: ArrayBuffer) => void,
-    setSubtitlesTrack: (id: string | null) => void,
-    setExtraSubtitlesTrack: (id: string | null) => void,
-    setSubtitlesDelay: (delay: number) => void,
-    setSubtitlesSize: (size: number) => void,
-    setSubtitlesOffset: (offset: number) => void,
-    setSubtitlesTextColor: (color: string) => void,
-    setSubtitlesBackgroundColor: (color: string) => void,
-    setSubtitlesOutlineColor: (color: string) => void,
-    setSubtitlesBold: (bold: boolean) => void,
-};
 
 export type UseSubtitlesArgs = {
     player: Player,
@@ -117,8 +78,8 @@ type SubtitlesMenuProps = {
 };
 
 type LiveSyncMenuProps = {
-    subtitles: RawSubtitle[],
-    videoTime: number,
+    preview: SubtitlePreview,
+    clock: PlaybackClock,
     delay: number,
     onDelayChanged: (delay: number) => void,
 };

@@ -1,27 +1,7 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 import Bowser from 'bowser';
-
-type PlaybackInfo = {
-    converted: boolean,
-    container: string | null,
-    tracks: {
-        track: 'video' | 'audio',
-        codec: string,
-        width?: number | null,
-        height?: number | null,
-        channels?: number | null,
-    }[],
-};
-
-type Video = {
-    containerRef: React.RefObject<HTMLElement>,
-    state: {
-        manifest: { name: string } | null,
-        playbackInfo: PlaybackInfo | null,
-        lastError: { code?: number, message: string, playbackInfo: PlaybackInfo | null } | null,
-    },
-};
+import type { VideoController } from '../useVideo';
 
 const getSource = (stream: Stream) => {
     if (stream.ytId) return 'YouTube';
@@ -32,7 +12,7 @@ const getSource = (stream: Stream) => {
     return Object.keys(stream).some((key) => key.endsWith('Urls')) ? 'archive' : null;
 };
 
-const getPlaybackInfoText = ({ name, shell }: { name: string, shell: Shell }, { settings }: StreamingServer, stream: Stream | undefined, { containerRef, state }: Video) => {
+const getPlaybackInfoText = ({ name, shell }: { name: string, shell: Shell }, { settings }: StreamingServer, stream: Stream | undefined, { containerRef, state }: VideoController) => {
     const { manifest, lastError } = state;
     const playbackInfo = state.playbackInfo ?? lastError?.playbackInfo;
     const browser = Bowser.getParser(navigator.userAgent).getBrowser();

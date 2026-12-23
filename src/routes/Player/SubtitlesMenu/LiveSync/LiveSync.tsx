@@ -1,10 +1,14 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
 import React, { forwardRef, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, MouseEvent } from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import { Button, TextInput } from 'stremio/components';
 import { useInterval, useTimeout } from 'stremio/common';
-import type { RawSubtitle } from './types';
+import { useClock } from '../../clock';
+import { useSubtitlePreview } from '../../subtitlePreview';
+import type { SubtitlePreview, PlaybackClock } from '../../types';
 import SubtitleLine from './SubtitleLine';
 import useSubtitleSearch from './useSubtitleSearch';
 import styles from './LiveSync.less';
@@ -14,8 +18,8 @@ const SELECTED_TIMEOUT = 3000;
 
 type Props = {
     className?: string;
-    subtitles: RawSubtitle[];
-    videoTime: number;
+    preview: SubtitlePreview;
+    clock: PlaybackClock;
     delay: number;
     onDelayChanged: (value: number) => void;
     onClose: () => void;
@@ -33,8 +37,10 @@ const scrollToCenter = (container: HTMLDivElement, el: HTMLDivElement, behavior:
     });
 };
 
-const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ className, subtitles, videoTime, delay, onDelayChanged, onClose }: Props, ref) => {
+const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ className, preview, clock, delay, onDelayChanged, onClose }: Props, ref) => {
     const { t } = useTranslation();
+    const subtitles = useSubtitlePreview(preview);
+    const videoTime = useClock(clock, ({ time }) => time ?? 0);
     const subtitlesContainerRef = useRef<HTMLDivElement>(null);
     const currentLineRef = useRef<HTMLDivElement | null>(null);
     const hasScrolledRef = useRef(false);
@@ -75,11 +81,11 @@ const LiveSyncSubtitlesModal = memo(forwardRef<HTMLDivElement, Props>(({ classNa
 
     const handleLineSelect = useCallback((startTime: number) => {
         setSelectedStartTime(startTime);
-        onDelayChanged(Math.round(videoTime - startTime));
+        onDelayChanged(Math.round((clock.getSnapshot().time ?? 0) - startTime));
 
         if (selectedTimerRef.current) clearTimeout(selectedTimerRef.current);
         selectedTimerRef.current = setTimeout(() => setSelectedStartTime(null), SELECTED_TIMEOUT);
-    }, [videoTime, onDelayChanged]);
+    }, [clock, onDelayChanged]);
 
     useEffect(() => {
         return () => {

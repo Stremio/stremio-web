@@ -1,5 +1,8 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
 import { useEffect, useMemo, useRef } from 'react';
 import { usePlatform } from 'stremio/common';
+import type { VideoState } from './types';
 
 const useMediaSession = (
     videoState: VideoState,
