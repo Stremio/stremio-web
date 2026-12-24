@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256">
+    <defs>
+        <linearGradient id="sun" x2=".45" y2="1">
+            <stop stop-color="#fff5a8"/>
+            <stop offset=".46" stop-color="#ffbf52"/>
+            <stop offset="1" stop-color="#fa6745"/>
+        </linearGradient>
+        <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#ffaf65"/>
+            <stop offset=".19" stop-color="#f57375"/>
+            <stop offset=".47" stop-color="#8048d9"/>
+            <stop offset=".8" stop-color="#344ed8"/>
+            <stop offset="1" stop-color="#1673e4"/>
+        </linearGradient>
+        <linearGradient id="sea" x2="1" y2=".3">
+            <stop stop-color="#69c7ff"/>
+            <stop offset=".48" stop-color="#3976ee"/>
+            <stop offset="1" stop-color="#2a40ac"/>
+        </linearGradient>
+        <path id="ray" d="M-3-50 0-69 3-50 0-46Z"/>
+        <path id="diamond" d="M118 24Q128 14 138 24L240 126Q250 136 240 146L138 248Q128 258 118 248L16 146Q6 136 16 126Z"/>
+        <clipPath id="frame">
+            <use xlink:href="#diamond"/>
+        </clipPath>
+    </defs>
+    <g transform="translate(71 71)" fill="#ffce6c">
+        <use xlink:href="#ray" transform="rotate(-117)"/>
+        <use xlink:href="#ray" transform="rotate(-81)"/>
+        <use xlink:href="#ray" transform="rotate(-45)"/>
+        <use xlink:href="#ray" transform="rotate(-9)"/>
+        <use xlink:href="#ray" transform="rotate(27)"/>
+        <path d="M-45 7-55 9M7-45 9-55M-41-21-50-25M-21-41-25-50" stroke="#ffac59" stroke-width="4" stroke-linecap="round"/>
+        <circle r="41" fill="url(#sun)"/>
+    </g>
+    <use xlink:href="#diamond" fill="url(#sky)"/>
+    <g clip-path="url(#frame)">
+        <path d="M5 145C78 111 104 212 181 163Q224 133 257 145V260H5Z" fill="url(#sea)"/>
+        <path d="M30 170C94 144 142 247 232 155L134 269Z" fill="#2045bf"/>
+        <path d="M64 196Q99 186 129 204T204 193L128 260Z" fill="#135bd3"/>
+    </g>
+    <path d="M109 99Q109 92 115 96L168 132Q173 136 168 140L115 176Q109 180 109 173Z" fill="#fff"/>
+</svg>
