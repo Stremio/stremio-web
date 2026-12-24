@@ -27,7 +27,6 @@ type Props = {
     streams: MetaDetails['streams'],
     video: Video | null,
     type: string,
-    canMarkWatched: boolean,
     title?: string,
     downloadItem?: DownloadsItem | null,
     onBack?: () => void,
@@ -41,12 +40,11 @@ type ReadyStreamsProps = {
     showAddonName: boolean,
     playerType: Settings['playerType'],
     video: Video | null,
-    canMarkWatched: boolean,
     downloaded: boolean,
     onDownload?: (stream: Stream, addon: Addon, season: boolean) => void,
 };
 
-const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched, downloaded, onDownload }: ReadyStreamsProps) => {
+const ReadyStreams = ({ groups, showAddonName, playerType, video, downloaded, onDownload }: ReadyStreamsProps) => {
     const streamingServer = useStreamingServer();
     return (
         <React.Fragment>
@@ -69,7 +67,6 @@ const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched
                                     addonName={name}
                                     videoId={video?.id}
                                     videoReleased={video?.released}
-                                    canMarkWatched={canMarkWatched}
                                     season={video?.season}
                                     downloaded={downloaded}
                                     onDownload={typeof onDownload === 'function' ? (stream, season) => onDownload(stream, addon, season) : undefined}
@@ -85,7 +82,7 @@ const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched
 
 const ALL_ADDONS_KEY = 'ALL';
 
-const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = null, onBack, onEpisodeSearch, onDownload, downloadActions }: Props) => {
+const Streams = ({ streams, video, type, title, downloadItem = null, onBack, onEpisodeSearch, onDownload, downloadActions }: Props) => {
     const { t } = useTranslation();
     const profile = useProfile();
     const isTouch = useMediaQuery('(hover: none) and (pointer: coarse)');
@@ -236,7 +233,6 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
                                     showAddonName={effectiveSelectedAddon === ALL_ADDONS_KEY}
                                     playerType={profile.settings.playerType}
                                     video={video}
-                                    canMarkWatched={canMarkWatched}
                                     downloaded={downloadItem !== null}
                                     onDownload={onDownload}
                                 />

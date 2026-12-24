@@ -13,14 +13,18 @@ type StreamHref = {
     external: boolean,
 };
 
+type ResolvedStream = StreamHref & {
+    isExternalPlayer: boolean,
+    waitsForCallback: boolean,
+};
+
 type Options = {
     videoId?: string | null,
     videoReleased?: string | null,
-    canMarkWatched?: boolean,
     onPlay?: (stream: Stream) => void,
 };
 
-const useStreamPlay = (stream: Stream | null, playerType: Settings['playerType'], { videoId, videoReleased, canMarkWatched, onPlay }: Options = {}) => {
+const useStreamPlay = (stream: Stream | null, playerType: Settings['playerType'], { videoId, videoReleased, onPlay }: Options = {}) => {
     const core = useCore();
     const platform = usePlatform();
     const toast = useToast();
@@ -28,28 +32,31 @@ const useStreamPlay = (stream: Stream | null, playerType: Settings['playerType']
     const deepLinks = stream?.deepLinks;
     const serverOffline = playerType !== null && typeof stream?.infoHash === 'string' && deepLinks?.externalPlayer?.streaming === null;
 
-    const streamHref = useMemo((): StreamHref => {
+    const { isExternalPlayer, waitsForCallback, ...streamHref } = useMemo((): ResolvedStream => {
         const externalPlayer = deepLinks?.externalPlayer;
         if (!deepLinks || !externalPlayer) {
-            return { href: deepLinks?.player ?? null, target: undefined, download: undefined, external: false };
+            return { href: deepLinks?.player ?? null, target: undefined, download: undefined, external: false, isExternalPlayer: false, waitsForCallback: false };
         }
 
         if (externalPlayer.web) {
-            return { href: externalPlayer.web, target: '_blank', download: undefined, external: true };
+            return { href: externalPlayer.web, target: '_blank', download: undefined, external: true, isExternalPlayer: false, waitsForCallback: false };
         }
 
         if (externalPlayer.openPlayer) {
-            const href = externalPlayer.openPlayer[platform.name as keyof OpenPlayerLinks] || externalPlayer.playlist;
+            const platformHref = externalPlayer.openPlayer[platform.name as keyof OpenPlayerLinks] || null;
+            const href = platformHref || externalPlayer.playlist || null;
             return {
-                href: href ?? null,
+                href,
                 target: undefined,
                 download: href !== null && href === externalPlayer.playlist ? externalPlayer.fileName ?? undefined : undefined,
                 external: false,
+                isExternalPlayer: href !== null,
+                waitsForCallback: playerType === 'infuse' && platform.shell.active && platformHref !== null,
             };
         }
 
-        return { href: serverOffline ? null : deepLinks.player, target: undefined, download: undefined, external: false };
-    }, [deepLinks, platform.name, serverOffline]);
+        return { href: serverOffline ? null : deepLinks.player, target: undefined, download: undefined, external: false, isExternalPlayer: false, waitsForCallback: false };
+    }, [deepLinks, platform.name, platform.shell.active, playerType, serverOffline]);
 
     const play = useCallback(() => {
         if (stream === null) {
@@ -61,17 +68,15 @@ const useStreamPlay = (stream: Stream | null, playerType: Settings['playerType']
             return;
         }
 
-        if (playerType !== null) {
-            if (playerType !== 'infuse' || !platform.shell.active || !canMarkWatched) {
-                if (typeof videoId === 'string') {
-                    core.transport.dispatch({
-                        action: 'MetaDetails',
-                        args: {
-                            action: 'MarkVideoAsWatched',
-                            args: [{ id: videoId, released: videoReleased }, true],
-                        },
-                    });
-                }
+        if (isExternalPlayer) {
+            if (!waitsForCallback && typeof videoId === 'string') {
+                core.transport.dispatch({
+                    action: 'MetaDetails',
+                    args: {
+                        action: 'MarkVideoAsWatched',
+                        args: [{ id: videoId, released: videoReleased }, true],
+                    },
+                });
             }
 
             core.transport.dispatch({
@@ -93,7 +98,7 @@ const useStreamPlay = (stream: Stream | null, playerType: Settings['playerType']
             args: { stream },
         });
         onPlay?.(stream);
-    }, [core, playerType, platform.shell.active, canMarkWatched, videoId, videoReleased, stream, toast, onPlay, serverOffline, t]);
+    }, [core, isExternalPlayer, waitsForCallback, videoId, videoReleased, stream, toast, onPlay, serverOffline, t]);
 
     return { ...streamHref, play };
 };
