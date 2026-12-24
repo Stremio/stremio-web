@@ -10,7 +10,8 @@ type Props = {
     className?: string,
     style?: object,
     href?: string,
-    target?: string
+    target?: string,
+    rel?: string,
     download?: string,
     title?: string,
     disabled?: boolean,

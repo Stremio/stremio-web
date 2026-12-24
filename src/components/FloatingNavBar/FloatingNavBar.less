@@ -220,17 +220,11 @@
     height: @item-height;
     border-radius: 999px;
     color: @text-secondary;
-    cursor: pointer;
     -webkit-touch-callout: none;
     transition: color 0.25s @ease;
 
     &:hover, &:focus-visible {
         color: var(--foreground-color-primary);
-    }
-
-    &:focus-visible {
-        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
-        outline-offset: calc(-1 * var(--focus-outline-size));
     }
 
     &.active {
@@ -328,17 +322,11 @@
     border-radius: 999px;
     color: var(--foreground-color-primary);
     text-decoration: none;
-    cursor: pointer;
     -webkit-touch-callout: none;
     transition: background-color 0.15s @ease;
 
     &:hover, &:focus-visible {
         background-color: var(--surface-background-color);
-    }
-
-    &:focus-visible {
-        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
-        outline-offset: calc(-1 * var(--focus-outline-size));
     }
 }
 
@@ -451,7 +439,6 @@
     text-decoration: none;
     color: var(--foreground-color-primary);
     background-color: @overlay-hover;
-    cursor: pointer;
     transition: background-color 0.15s @ease;
 
     &:hover, &:focus-visible {

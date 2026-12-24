@@ -13,7 +13,6 @@ import usePWA from 'stremio/common/usePWA';
 import { withCoreSuspender } from 'stremio/common/CoreSuspender';
 import { useTranslation } from 'react-i18next';
 import classnames from 'classnames';
-import { Link } from 'react-router-dom';
 import styles from './FloatingNavBar.less';
 
 type Props = {
@@ -86,15 +85,15 @@ const PillMenuDropdown = ({ onClose }: DropdownProps) => {
                 </div>
                 <div className={styles['profile-buttons']}>
                     {profilesAvailable && profile.auth !== null && (
-                        <Link to={'/user-profiles'} className={styles['profile-action']} onClick={onClose}>
+                        <Button href={'#/user-profiles'} className={styles['profile-action']} onClick={onClose}>
                             <Icon className={styles['profile-action-icon']} name={'replay'} />
                             {t('USER_PROFILES_SWITCH_PROFILE')}
-                        </Link>
+                        </Button>
                     )}
                     {profile.auth === null ? (
-                        <Link to={'/intro'} className={classnames(styles['profile-action'], styles['primary'])} onClick={onClose}>
+                        <Button href={'#/intro'} className={classnames(styles['profile-action'], styles['primary'])} onClick={onClose}>
                             {t('LOG_IN')} / {t('SIGN_UP')}
-                        </Link>
+                        </Button>
                     ) : (
                         <Button className={styles['profile-action']} onClick={logout}>
                             <Icon className={styles['profile-action-icon']} name={'exit'} />
@@ -110,36 +109,36 @@ const PillMenuDropdown = ({ onClose }: DropdownProps) => {
                 </Button>
             )}
             {install !== null && (
-                <div className={styles['profile-menu-item']} onClick={onInstallClick}>
+                <Button className={styles['profile-menu-item']} onClick={onInstallClick}>
                     <Icon className={styles['profile-menu-icon']} name={'download'} />
                     <span>{t('INSTALL_APP')}</span>
-                </div>
+                </Button>
             )}
             {showAddons && (
-                <Link to={'/addons'} className={styles['profile-menu-item']} onClick={onClose}>
+                <Button href={'#/addons'} className={styles['profile-menu-item']} onClick={onClose}>
                     <Icon className={styles['profile-menu-icon']} name={'addons-outline'} />
                     <span>{t('ADDONS')}</span>
-                </Link>
+                </Button>
             )}
-            <Link to={'/settings'} className={styles['profile-menu-item']} onClick={onClose}>
+            <Button href={'#/settings'} className={styles['profile-menu-item']} onClick={onClose}>
                 <Icon className={styles['profile-menu-icon']} name={'settings'} />
                 <span>{t('SETTINGS')}</span>
-            </Link>
+            </Button>
             {profile.features.downloads && (
-                <Link to={'/downloads'} className={styles['profile-menu-item']} onClick={onClose}>
+                <Button href={'#/downloads'} className={styles['profile-menu-item']} onClick={onClose}>
                     <Icon className={styles['profile-menu-icon']} name={'download'} />
                     <span className={styles['profile-menu-item-label']}>{t('DOWNLOADS')}</span>
                     {profile.hasPremium && <SupporterBadge size={'icon-only'} />}
-                </Link>
+                </Button>
             )}
             <Button className={styles['profile-menu-item']} onClick={playClipboard}>
                 <Icon className={styles['profile-menu-icon']} name={'magnet-link'} />
                 <span>{t('PLAY_URL_MAGNET_LINK')}</span>
             </Button>
-            <a href={'https://stremio.zendesk.com/'} target={'_blank'} rel={'noreferrer'} className={styles['profile-menu-item']} onClick={onClose}>
+            <Button href={'https://stremio.zendesk.com/'} target={'_blank'} rel={'noreferrer'} className={styles['profile-menu-item']} onClick={onClose}>
                 <Icon className={styles['profile-menu-icon']} name={'help'} />
                 <span>{t('HELP_FEEDBACK')}</span>
-            </a>
+            </Button>
         </div>
     );
 };
