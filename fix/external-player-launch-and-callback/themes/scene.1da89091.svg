@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 680 420">
+    <defs>
+        <radialGradient id="twilight">
+            <stop stop-color="#fc967e" stop-opacity=".8"/>
+            <stop offset=".48" stop-color="#bc4271" stop-opacity=".38"/>
+            <stop offset="1" stop-color="#822d62" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="silk" cx=".28" cy=".2" r=".82">
+            <stop stop-color="#ffc4a0"/>
+            <stop offset=".42" stop-color="#f56179"/>
+            <stop offset="1" stop-color="#8f164f"/>
+        </radialGradient>
+        <linearGradient id="ridge">
+            <stop stop-color="#693055" stop-opacity="0"/>
+            <stop offset=".55" stop-color="#913e65"/>
+            <stop offset="1" stop-color="#432046"/>
+        </linearGradient>
+        <linearGradient id="river" x2="0" y2="1">
+            <stop stop-color="#ffb093"/>
+            <stop offset="1" stop-color="#703257"/>
+        </linearGradient>
+        <g id="balloon">
+            <path d="M-21 41-6 79M21 41 6 79M-7 54-3 79M7 54 3 79" fill="none" stroke="#f8b08e"/>
+            <path d="M-7 56C-20 39-63 12-63-19C-63-54-21-66 0-38C21-66 63-54 63-19C63 12 20 39 7 56Z" fill="url(#silk)"/>
+            <path d="M0-38C-34-62-44-11-25 16L-6 56H-1C-14 17-28-20 0-38C28-20 14 17 1 56H6L25 16C44-11 34-62 0-38" fill="#801044" opacity=".43"/>
+            <path d="M0-38Q-32-66-55-27Q-47-51-23-50Q-9-49 0-38M-1 54Q-7-7 0-38Q7-7 1 54" fill="#ffdbad" opacity=".65"/>
+            <path d="M-55 6Q-39 21-30 10Q-19 27-12 15Q0 30 12 15Q19 27 30 10Q39 21 55 6" fill="none" stroke="#ffd296" stroke-width="1.5"/>
+            <path d="M-8 54H8L6 61H-6ZM-8 78H8L6 89H-6Z" fill="#481a39"/>
+            <path d="M-8 55H8M-8 78H8" stroke="#ffb981" stroke-width="2.5"/>
+        </g>
+        <path id="cypress" d="M-1 0V-10Q-14-17 0-83Q13-18 1-10V0Z"/>
+        <path id="star" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="#ffe1b3"/>
+    </defs>
+    <ellipse cx="530" cy="295" rx="340" ry="278" fill="url(#twilight)"/>
+    <path d="M459 109A26 26 0 1 1 425 71A29 29 0 1 0 459 109" fill="#ffdfb6"/>
+    <use xlink:href="#star" x="462" y="71"/>
+    <use xlink:href="#star" transform="translate(347 202) scale(.5)"/>
+    <use xlink:href="#star" transform="translate(632 173) scale(.76)"/>
+    <use xlink:href="#star" transform="translate(583 47) scale(.5)"/>
+    <use xlink:href="#balloon" transform="translate(552 139)"/>
+    <use xlink:href="#balloon" transform="translate(406 226) scale(.49)" opacity=".8"/>
+    <path d="M102 420Q235 348 353 324C443 307 448 264 527 274S607 243 680 230V420Z" fill="url(#ridge)"/>
+    <path d="M176 420Q370 299 459 304T680 253V420Z" fill="#502346"/>
+    <path d="M262 420Q348 331 490 310Q586 297 680 330V420Z" fill="#351b39"/>
+    <path d="M509 313C430 325 573 332 451 346S321 365 455 383Q570 402 491 420H382Q481 397 366 383C235 364 374 347 434 343C559 333 426 326 509 313" fill="url(#river)"/>
+    <g fill="#ffd299">
+        <circle cx="451" cy="306" r="1.6"/>
+        <circle cx="462" cy="306" r="1"/>
+        <circle cx="467" cy="305" r="1.5"/>
+        <circle cx="414" cy="316" r="1.2"/>
+        <circle cx="393" cy="321" r="1.6"/>
+        <circle cx="399" cy="319" r=".9"/>
+    </g>
+    <g fill="#23132d">
+        <use xlink:href="#cypress" transform="translate(555 331) scale(.74)"/>
+        <use xlink:href="#cypress" transform="translate(568 330) scale(.49)"/>
+        <path d="M420 420Q459 339 680 295V420Z"/>
+    </g>
+    <g fill="#150e21">
+        <use xlink:href="#cypress" transform="translate(622 366) scale(1.7)"/>
+        <use xlink:href="#cypress" transform="translate(648 366) scale(1.34)"/>
+        <use xlink:href="#cypress" transform="translate(677 353) scale(2.5)"/>
+        <path d="M14 420Q161 408 266 377Q362 381 447 420ZM366 420Q567 391 680 316V420Z"/>
+    </g>
+</svg>

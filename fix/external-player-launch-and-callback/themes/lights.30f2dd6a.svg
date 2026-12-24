@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 116">
+    <defs>
+        <linearGradient id="orbit">
+            <stop stop-color="#f39479" stop-opacity=".12"/>
+            <stop offset=".52" stop-color="#ffdc8c"/>
+            <stop offset="1" stop-color="#f39479" stop-opacity=".2"/>
+        </linearGradient>
+        <radialGradient id="aura">
+            <stop stop-color="#ffb157" stop-opacity=".64"/>
+            <stop offset=".35" stop-color="#fe863a" stop-opacity=".19"/>
+            <stop offset="1" stop-color="#ed6957" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="sun" x2="0" y2="1">
+            <stop stop-color="#fff5b0"/>
+            <stop offset=".55" stop-color="#ffbd56"/>
+            <stop offset="1" stop-color="#fa7750"/>
+        </linearGradient>
+        <path id="ray" d="M0-31 1.6-19 0-16-1.6-19ZM6-14 9-22 8-13Z"/>
+        <g id="quarter">
+            <use xlink:href="#ray"/>
+            <use xlink:href="#ray" transform="rotate(45)"/>
+        </g>
+        <g id="star">
+            <circle r="19" fill="url(#aura)"/>
+            <path d="M0-10Q1-1 7 0 1 1 0 10-1 1-7 0-1-1 0-10" fill="#ffebae"/>
+        </g>
+    </defs>
+    <g fill="none" stroke="url(#orbit)">
+        <path d="M0 17Q87-14 171 19T320 33Q386 13 468-4"/>
+        <path d="M92-4Q241 103 426-7" opacity=".45"/>
+        <path d="M4 23Q63 0 133 13" opacity=".6"/>
+    </g>
+    <g transform="translate(250 39)" fill="#ffcf78">
+        <circle r="71" fill="url(#aura)"/>
+        <circle r="36" fill="none" stroke="#ffd385" stroke-opacity=".28"/>
+        <use xlink:href="#quarter"/>
+        <use xlink:href="#quarter" transform="rotate(90)"/>
+        <use xlink:href="#quarter" transform="rotate(180)"/>
+        <use xlink:href="#quarter" transform="rotate(270)"/>
+        <circle r="12" fill="url(#sun)"/>
+    </g>
+    <g fill="#ffd58d">
+        <circle cx="63" cy="3" r="2"/>
+        <circle cx="139" cy="9" r="2"/>
+        <circle cx="201" cy="29" r="1.7"/>
+        <circle cx="295" cy="39" r="2"/>
+        <circle cx="385" cy="15" r="1.7"/>
+        <circle cx="319" cy="62" r="1.2"/>
+        <circle cx="176" cy="54" r="1"/>
+    </g>
+    <use xlink:href="#star" transform="translate(160 31) scale(.8)"/>
+    <use xlink:href="#star" x="346" y="25"/>
+    <use xlink:href="#star" transform="translate(287 78) scale(.5)"/>
+</svg>
