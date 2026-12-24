@@ -4,7 +4,7 @@ import React, { memo, useCallback, useEffect, useLayoutEffect, useRef } from 're
 import classnames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { default as Icon } from '@stremio/stremio-icons/react';
-import { Link } from 'react-router-dom';
+import Button from 'stremio/components/Button';
 import styles from './FloatingNavBar.less';
 import RoutePillSearch from './RoutePillSearch';
 
@@ -51,6 +51,24 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
         placedRef.current = true;
     }, [activeIndex, placeIndicator]);
 
+    useLayoutEffect(() => {
+        const container = containerRef.current;
+        const tabsElement = tabsRef.current;
+        const active = document.activeElement;
+        if (!container || !(active instanceof HTMLElement) || !container.contains(active)) return;
+
+        if (tabsElement?.contains(active)) {
+            const nextTab = activeIndex !== -1 ? tabsElement.children[activeIndex] : null;
+            if (nextTab instanceof HTMLElement && active.matches(':focus-visible')) {
+                if (nextTab !== active) nextTab.focus({ preventScroll: true });
+            } else {
+                active.blur();
+            }
+        } else if (!searching) {
+            active.blur();
+        }
+    }, [activeIndex, searching, selected]);
+
     useEffect(() => {
         const tabsElement = tabsRef.current;
         if (!tabsElement) return;
@@ -68,9 +86,9 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
             />
             <div ref={tabsRef} className={classnames(styles['tabs-layer'], { [styles['tabs-layer-hidden']]: searching })}>
                 {tabs.map((tab) => (
-                    <Link
+                    <Button
                         key={tab.id}
-                        to={tab.to}
+                        href={`#${tab.to}`}
                         data-tab-id={tab.id}
                         className={classnames(styles['tab'], { [styles['active']]: selected === tab.id })}
                         aria-label={t(tab.label)}
@@ -78,17 +96,17 @@ const RoutePill = memo(({ tabs, selected, query }: Props) => {
                         tabIndex={searching ? -1 : 0}
                     >
                         <Icon className={styles['tab-icon']} name={tab.icon} />
-                    </Link>
+                    </Button>
                 ))}
                 <span className={styles['separator']} aria-hidden={'true'} />
-                <Link
-                    to={'/search'}
+                <Button
+                    href={'#/search'}
                     className={classnames(styles['tab'], styles['search-tab'])}
                     aria-label={t('STREMIO_TV_NAV_SEARCH')}
                     tabIndex={searching ? -1 : 0}
                 >
                     <Icon className={styles['tab-icon']} name={'search'} />
-                </Link>
+                </Button>
             </div>
             <RoutePillSearch query={query} searching={searching} containerRef={containerRef} />
         </nav>

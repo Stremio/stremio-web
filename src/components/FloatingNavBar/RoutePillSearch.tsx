@@ -8,8 +8,6 @@ import Button from 'stremio/components/Button';
 import TextInput from 'stremio/components/TextInput';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { Link } from 'react-router-dom';
-import toPath from 'stremio/router/toPath';
 import useNavbarSearch from 'stremio/common/useNavbarSearch';
 import styles from './FloatingNavBar.less';
 
@@ -91,9 +89,9 @@ const RoutePillSearch = ({ query, searching, containerRef }: Props) => {
                             </div>
                             <div className={styles['search-history']}>
                                 {searchHistory.items.slice(0, 8).map(({ query, deepLinks }, index) => (
-                                    <Link key={index} className={styles['search-history-chip']} to={toPath(deepLinks.search)} onClick={closeHistory}>
+                                    <Button key={index} className={styles['search-history-chip']} href={deepLinks.search} onClick={closeHistory}>
                                         {query}
-                                    </Link>
+                                    </Button>
                                 ))}
                             </div>
                         </div>
@@ -104,10 +102,10 @@ const RoutePillSearch = ({ query, searching, containerRef }: Props) => {
                                 <span className={styles['search-dropdown-title']}>{t('SEARCH_SUGGESTIONS')}</span>
                             </div>
                             {localSearch.items.map(({ query, deepLinks }, index) => (
-                                <Link key={index} className={styles['search-dropdown-item']} to={toPath(deepLinks.search)} onClick={closeHistory}>
+                                <Button key={index} className={styles['search-dropdown-item']} href={deepLinks.search} onClick={closeHistory}>
                                     <Icon className={styles['search-dropdown-item-icon']} name={'search'} />
                                     <span className={styles['search-dropdown-item-label']}>{highlightMatch(query, currentQuery.trim())}</span>
-                                </Link>
+                                </Button>
                             ))}
                         </div>
                     )}
