@@ -6,7 +6,6 @@ const classnames = require('classnames');
 const { useTranslation } = require('react-i18next');
 const { useHover } = require('react-aria/useHover');
 const filterInvalidDOMProps = require('filter-invalid-dom-props').default;
-const { useNavigateWithOrigin } = require('stremio-router');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { default: ActionMenu } = require('stremio/components/ActionMenu');
 const { default: Button } = require('stremio/components/Button');
@@ -21,31 +20,11 @@ const styles = require('./styles');
 const MetaItem = React.memo(({ className, type, name, caption, poster, posterShape, posterChangeCursor, progress, newVideos, options, deepLinks, href: customHref, dataset, optionOnSelect, onDismissClick, onPlayClick, watched, downloaded, dimmed, live, ...props }) => {
     const { t } = useTranslation();
     const artwork = poster && typeof poster === 'object' ? poster : { src: poster, shape: posterShape, changeCursor: posterChangeCursor };
-    const { navigateWithOrigin } = useNavigateWithOrigin();
     const [menuOpen, onMenuOpen, onMenuClose] = useBinaryState(false);
     const { hoverProps, isHovered } = useHover({});
     const href = React.useMemo(() => {
         return typeof customHref === 'string' ? customHref : getMetaDetailsHref(deepLinks);
     }, [customHref, deepLinks]);
-    const metaItemOnClick = React.useCallback((event) => {
-        if (typeof props.onClick === 'function') {
-            props.onClick(event);
-        }
-
-        if (
-            !event.defaultPrevented &&
-            event.button === 0 &&
-            !event.altKey &&
-            !event.ctrlKey &&
-            !event.metaKey &&
-            !event.shiftKey &&
-            (!event.currentTarget.target || event.currentTarget.target === '_self') &&
-            typeof href === 'string'
-        ) {
-            event.preventDefault();
-            navigateWithOrigin(href);
-        }
-    }, [href, navigateWithOrigin, props.onClick]);
     const dismissOnClick = React.useCallback((event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -84,7 +63,7 @@ const MetaItem = React.memo(({ className, type, name, caption, poster, posterSha
     }, [hasOptions, onMenuOpen]);
     return (
         <div {...hoverProps} className={classnames(className, styles['meta-item-container'], styles[`poster-shape-${artwork.shape}`] || styles['poster-shape-poster'], { 'active': menuOpen, 'hovered': isHovered, [styles['dimmed']]: dimmed })}>
-            <Button title={name} href={href} {...filterInvalidDOMProps(props)} className={styles['meta-item-link']} onClick={metaItemOnClick} onContextMenu={onContextMenu}>
+            <Button title={name} href={href} {...filterInvalidDOMProps(props)} className={styles['meta-item-link']} onContextMenu={onContextMenu}>
                 <div className={classnames(styles['poster-container'], { 'poster-change-cursor': artwork.changeCursor })}>
                     <div className={styles['poster-image-layer']}>
                         <Image

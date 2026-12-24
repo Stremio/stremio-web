@@ -3,13 +3,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useGoBack, useNavigateWithOrigin } from 'stremio-router';
+import { useGoBack, toPath } from 'stremio-router';
 import { HorizontalNavBar } from 'stremio/components/NavBar';
 import DelayedRenderer from 'stremio/components/DelayedRenderer';
 import { useContentGamepadNavigation } from 'stremio/services/GamepadNavigation';
 import { useProfile, withCoreSuspender } from 'stremio/common';
 import { hidesSpoiler } from 'stremio/common/format';
-import useDetailsBack from 'stremio/common/useDetailsBack';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import useDownloads from 'stremio/common/useDownloads';
 import useOnline from 'stremio/common/useOnline';
@@ -18,8 +17,6 @@ import { getResumeItem, hasEpisodes } from 'stremio/routes/Downloads/format';
 import screenSizes from 'stremio/common/screen-sizes.less';
 import useDetails from './useDetails';
 import useSeason from './useSeason';
-import useEpisodeNavigation from './useEpisodeNavigation';
-import useDirectEpisode from './useDirectEpisode';
 import useLiveChannel from './useLiveChannel';
 import useExternalPlayerCallback from './useExternalPlayerCallback';
 import useDetailsActions from './useDetailsActions';
@@ -64,9 +61,10 @@ type MetaHeroArtProps = {
     metaItem: MetaItemPreview,
     video: Video | null,
     hideSpoilers: boolean,
+    showEpisodesLink: boolean,
 };
 
-const MetaHeroArt = ({ metaItem, video, hideSpoilers }: MetaHeroArtProps) => {
+const MetaHeroArt = ({ metaItem, video, hideSpoilers, showEpisodesLink }: MetaHeroArtProps) => {
     const { t } = useTranslation();
 
     if (video === null) {
@@ -74,6 +72,11 @@ const MetaHeroArt = ({ metaItem, video, hideSpoilers }: MetaHeroArtProps) => {
             <HeroArt art={metaItem.background} logo={metaItem.logo} name={metaItem.name} />
         );
     }
+
+    const labelHref = showEpisodesLink && typeof video.deepLinks?.metaDetailsVideos === 'string' ?
+        `${video.deepLinks.metaDetailsVideos}${typeof video.season === 'number' ? `?${new URLSearchParams({ season: String(video.season) })}` : ''}`
+        :
+        null;
 
     return (
         <HeroArt
@@ -87,6 +90,7 @@ const MetaHeroArt = ({ metaItem, video, hideSpoilers }: MetaHeroArtProps) => {
                     :
                     metaItem.name
             }
+            labelHref={labelHref}
             title={video.title || video.id}
             blurred={typeof video.thumbnail === 'string' && video.thumbnail.length > 0 && hidesSpoiler(video, hideSpoilers)}
         />
@@ -190,11 +194,11 @@ const Details = () => {
     const canMarkWatched = video !== null && details.libraryItem?.state.video_id === video.id && details.libraryItem.state.duration > 0;
     const [season, setSeason] = useSeason();
     const actions = useDetailsActions(metaItem, details.libraryItem);
-    const primary = usePrimaryAction(metaItem, video, details.libraryItem, details.streams, canMarkWatched, season, resume);
-    const back = useDetailsBack();
-    const { getStoredOrigin } = useNavigateWithOrigin();
-    const leaveRemovedTitle = useGoBack(getStoredOrigin() ?? '/downloads');
-    const { openEpisode } = useEpisodeNavigation();
+    const primary = usePrimaryAction(metaItem, video, details.libraryItem, details.streams, canMarkWatched, resume);
+    const leaveRemovedTitle = useGoBack('/downloads', true);
+    const openEpisode = useCallback((href: string) => {
+        navigate(toPath(href));
+    }, [navigate]);
     const active = useRouteActive();
     const previousLocal = useRef<string | null>(null);
 
@@ -220,7 +224,7 @@ const Details = () => {
     useExternalPlayerCallback({ type, id, videoId }, details);
     useContentGamepadNavigation(contentRef, GAMEPAD_HANDLER_ID);
     useHeroCollapse(rootRef, contentRef, isMobile && live.channel === null);
-    const streams = useDirectEpisode(video, videoId, metaItem, details.streams);
+    const streams = details.streams;
 
     const metaTransportUrl = details.metaItem?.addon.transportUrl ?? null;
     const { add, addSeason } = downloads;
@@ -244,8 +248,6 @@ const Details = () => {
             backButton={true}
             fullscreenButton={true}
             navMenu={true}
-            originPath={back.originPath}
-            onBackButtonClick={back.onBack}
         />
     );
 
@@ -286,7 +288,12 @@ const Details = () => {
             <div ref={contentRef} className={styles['content']}>
                 {
                     isMobile && preview !== null ?
-                        <MetaHeroArt metaItem={preview} video={video} hideSpoilers={profile.settings.hideSpoilers} />
+                        <MetaHeroArt
+                            metaItem={preview}
+                            video={video}
+                            hideSpoilers={profile.settings.hideSpoilers}
+                            showEpisodesLink={!metaItem?.behaviorHints.defaultVideoId}
+                        />
                         :
                         null
                 }

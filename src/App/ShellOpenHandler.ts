@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
-import { navigateToRoute } from 'stremio-router';
+import { useNavigate } from 'react-router';
 import { CONSTANTS, useFileDropListener, usePlatform, withCoreSuspender } from 'stremio/common';
 import useStreamingServer from 'stremio/common/useStreamingServer';
 import useToast from 'stremio/common/Toast/useToast';
@@ -19,9 +18,6 @@ const ShellOpenHandler = () => {
     const { shell } = usePlatform();
     const { on, off, send, state: { initialized } } = shell;
     const navigate = useNavigate();
-    const location = useLocation();
-    const locationRef = useRef(location);
-    locationRef.current = location;
     const appReadySentRef = useRef(false);
     const toast = useToast();
     const streamingServer = useStreamingServer();
@@ -53,7 +49,7 @@ const ShellOpenHandler = () => {
                     } else {
                         const query = searchParams.toString();
                         const path = query ? `${pathname}?${query}` : pathname;
-                        navigateToRoute(navigate, locationRef.current, path);
+                        navigate(path);
                     }
                 } else if (protocol === 'magnet:') {
                     setPendingTorrent(input);

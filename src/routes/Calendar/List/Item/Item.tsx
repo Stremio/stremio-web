@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import classNames from 'classnames';
-import { useNavigateWithOrigin } from 'stremio-router';
 import Episode from '../../Episode';
 import useCalendarDate from '../../useCalendarDate';
 import styles from './Item.less';
@@ -18,7 +17,6 @@ type Props = {
 
 const Item = ({ selected, monthInfo, date, items, profile, onClick }: Props) => {
     const ref = useRef<HTMLDivElement>(null);
-    const { navigateWithOrigin } = useNavigateWithOrigin();
     const { toDayMonth } = useCalendarDate(profile);
 
     const [active, today] = useMemo(() => [
@@ -30,11 +28,9 @@ const Item = ({ selected, monthInfo, date, items, profile, onClick }: Props) => 
         onClick && onClick(date);
     };
 
-    const onVideoClick = useCallback((event: React.MouseEvent<HTMLDivElement>, target: string) => {
-        event.preventDefault();
+    const onVideoClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
         event.stopPropagation();
-        navigateWithOrigin(target);
-    }, [navigateWithOrigin]);
+    }, []);
 
     useEffect(() => {
         active && ref.current?.scrollIntoView({
