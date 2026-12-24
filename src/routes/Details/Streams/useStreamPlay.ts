@@ -20,11 +20,10 @@ type ResolvedStream = StreamHref & {
 
 type Options = {
     videoId?: string | null,
-    videoReleased?: string | null,
     onPlay?: (stream: Stream) => void,
 };
 
-const useStreamPlay = (stream: Stream | null, playerType: Settings['playerType'], { videoId, videoReleased, onPlay }: Options = {}) => {
+const useStreamPlay = (stream: Stream | null, playerType: Settings['playerType'], { videoId, onPlay }: Options = {}) => {
     const core = useCore();
     const platform = usePlatform();
     const toast = useToast();
@@ -73,19 +72,20 @@ const useStreamPlay = (stream: Stream | null, playerType: Settings['playerType']
                 core.transport.dispatch({
                     action: 'MetaDetails',
                     args: {
-                        action: 'MarkVideoAsWatched',
-                        args: [{ id: videoId, released: videoReleased }, true],
+                        action: 'ExternalPlayerEpisodeOpened',
+                        args: { stream, videoId },
+                    },
+                });
+            } else {
+                core.transport.dispatch({
+                    action: 'MetaDetails',
+                    args: {
+                        action: 'ExternalPlayerStreamOpened',
+                        args: stream,
                     },
                 });
             }
 
-            core.transport.dispatch({
-                action: 'MetaDetails',
-                args: {
-                    action: 'ExternalPlayerStreamOpened',
-                    args: stream,
-                },
-            });
             toast.show({
                 type: 'success',
                 title: 'Stream opened in external player',
@@ -98,7 +98,7 @@ const useStreamPlay = (stream: Stream | null, playerType: Settings['playerType']
             args: { stream },
         });
         onPlay?.(stream);
-    }, [core, isExternalPlayer, waitsForCallback, videoId, videoReleased, stream, toast, onPlay, serverOffline, t]);
+    }, [core, isExternalPlayer, waitsForCallback, videoId, stream, toast, onPlay, serverOffline, t]);
 
     return { ...streamHref, play };
 };

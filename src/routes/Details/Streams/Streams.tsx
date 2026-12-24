@@ -66,7 +66,6 @@ const ReadyStreams = ({ groups, showAddonName, playerType, video, downloaded, on
                                     streamingServer={streamingServer}
                                     addonName={name}
                                     videoId={video?.id}
-                                    videoReleased={video?.released}
                                     season={video?.season}
                                     downloaded={downloaded}
                                     onDownload={typeof onDownload === 'function' ? (stream, season) => onDownload(stream, addon, season) : undefined}
