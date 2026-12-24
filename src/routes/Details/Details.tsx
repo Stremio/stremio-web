@@ -187,10 +187,9 @@ const Details = () => {
             null;
     }, [metaItem, streamPath]);
     const live = useLiveChannel(type, details, metaItem, profile.addons);
-    const canMarkWatched = video !== null && details.libraryItem?.state.video_id === video.id && details.libraryItem.state.duration > 0;
     const [season, setSeason] = useSeason();
     const actions = useDetailsActions(metaItem, details.libraryItem);
-    const primary = usePrimaryAction(metaItem, video, details.libraryItem, details.streams, canMarkWatched, season, resume);
+    const primary = usePrimaryAction(metaItem, video, details.libraryItem, details.streams, season, resume);
     const back = useDetailsBack();
     const { getStoredOrigin } = useNavigateWithOrigin();
     const leaveRemovedTitle = useGoBack(getStoredOrigin() ?? '/downloads');
@@ -322,7 +321,6 @@ const Details = () => {
                             streams={offline ? [] : streams}
                             video={video}
                             type={streamType}
-                            canMarkWatched={canMarkWatched}
                             downloadItem={streamDownload}
                             onEpisodeSearch={onEpisodeSearch}
                             onDownload={downloads.canAdd && online && !local ? onDownload : undefined}
