@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 480">
+    <defs>
+        <path id="bat" d="M-14-4Q-7-8-2-3L-2-6 0-4 2-6 2-3Q7-8 14-4 9-4 8 2 3 0 0 6-3 0-8 2-9-4-14-4Z" fill="#d2b6fa"/>
+        <path id="ember" d="M0-4Q.5-.5 3 0 .5.5 0 4-.5.5-3 0-.5-.5 0-4Z" fill="#ffc16a"/>
+        <path id="dust" d="M23 49h.1M96 16h.1M107 202h.1M172 73h.1M31 143h.1M214 177h.1M283 98h.1M307 210h.1M240 34h.1M119 126h.1" stroke="#d3bbff" stroke-width="2.1" stroke-linecap="round"/>
+    </defs>
+    <g opacity=".13">
+        <use xlink:href="#dust"/>
+        <use xlink:href="#dust" transform="translate(640 252) rotate(180)"/>
+        <use xlink:href="#dust" transform="translate(295 260)"/>
+        <use xlink:href="#dust" transform="translate(315 230) scale(-1 1)"/>
+    </g>
+    <g opacity=".17">
+        <use xlink:href="#ember" x="348" y="72"/>
+        <use xlink:href="#ember" x="92" y="317"/>
+        <use xlink:href="#ember" x="580" y="431"/>
+        <use xlink:href="#ember" x="391" y="233"/>
+    </g>
+    <g opacity=".065">
+        <use xlink:href="#bat" transform="translate(163 149) rotate(-19) scale(.8)"/>
+        <use xlink:href="#bat" transform="translate(188 130) rotate(12) scale(.45)"/>
+        <use xlink:href="#bat" transform="translate(497 347) rotate(17) scale(.65)"/>
+    </g>
+</svg>
