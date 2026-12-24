@@ -26,7 +26,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@sentry/browser": "8.42.0",
         "@stremio/stremio-colors": "5.2.0",
-        "@stremio/stremio-core-web": "0.72.0",
+        "@stremio/stremio-core-web": "https://stremio.github.io/stremio-core/stremio-core-web/fix/external-player-continue-watching/stremio-stremio-core-web-0.72.0.tgz",
         "@stremio/stremio-icons": "5.21.0",
         "@stremio/stremio-video": "0.5.0",
         "@stremio/themes": "2.1.1",
