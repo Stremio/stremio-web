@@ -221,7 +221,7 @@
     border-radius: 999px;
     color: @text-secondary;
     -webkit-touch-callout: none;
-    transition: color 0.25s @ease;
+    transition: color 0.25s @ease, scale 100ms ease-out;
 
     &:hover, &:focus-visible {
         color: var(--foreground-color-primary);
@@ -229,6 +229,10 @@
 
     &.active {
         color: var(--accent-foreground-color);
+
+        &:active {
+            scale: none;
+        }
     }
 
     .tab-icon {
