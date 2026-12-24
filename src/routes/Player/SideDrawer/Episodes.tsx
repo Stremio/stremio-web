@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toPath } from 'stremio-router';
 import { useCore } from 'stremio/core';
-import { usePlatform } from 'stremio/common/Platform';
 import useProfile from 'stremio/common/useProfile';
 import useSeasons from 'stremio/common/useSeasons';
 import { formatDate } from 'stremio/common/format';
@@ -23,7 +22,6 @@ const Episodes = ({ videos: allVideos, season: initialSeason, selected }: Props)
     const { i18n } = useTranslation();
     const core = useCore();
     const profile = useProfile();
-    const platform = usePlatform();
     const navigate = useNavigate();
     const [season, setSeason] = useState<number | null>(initialSeason);
     const listRef = useRef<HTMLDivElement>(null);
@@ -37,8 +35,8 @@ const Episodes = ({ videos: allVideos, season: initialSeason, selected }: Props)
     }, []);
 
     const openEpisode = useCallback((href: string) => {
-        navigate(toPath(href), { replace: !platform.isMobile });
-    }, [navigate, platform.isMobile]);
+        navigate(toPath(href));
+    }, [navigate]);
 
     const onMarkVideoWatched = useCallback((video: Pick<Video, 'id' | 'released'>, watched: boolean) => {
         core.transport.dispatch({

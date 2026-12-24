@@ -3,6 +3,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import useOnline from 'stremio/common/useOnline';
+import Button from 'stremio/components/Button';
 import Image from 'stremio/components/Image';
 import Logo from 'stremio/components/Logo';
 import styles from './HeroArt.less';
@@ -14,13 +15,14 @@ type Props = {
     logo: string | null,
     name: string,
     label?: string | null,
+    labelHref?: string | null,
     title?: string | null,
     blurred?: boolean,
 };
 
 const renderFallback = () => null;
 
-const HeroArt = ({ className, art, still = null, logo, name, label = null, title = null, blurred = false }: Props) => {
+const HeroArt = ({ className, art, still = null, logo, name, label = null, labelHref = null, title = null, blurred = false }: Props) => {
     const online = useOnline();
 
     return (
@@ -63,7 +65,10 @@ const HeroArt = ({ className, art, still = null, logo, name, label = null, title
                         <React.Fragment>
                             {
                                 typeof label === 'string' && label.length > 0 ?
-                                    <div className={styles['label']}>{label}</div>
+                                    typeof labelHref === 'string' ?
+                                        <Button className={classNames(styles['label'], styles['label-link'])} href={labelHref}>{label}</Button>
+                                        :
+                                        <div className={styles['label']}>{label}</div>
                                     :
                                     null
                             }

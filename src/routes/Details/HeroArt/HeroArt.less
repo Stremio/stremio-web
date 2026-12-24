@@ -91,6 +91,16 @@
         letter-spacing: 0.04em;
         text-transform: uppercase;
         color: color-mix(in srgb, var(--foreground-color-primary) 70%, transparent);
+
+        &.label-link {
+            align-self: center;
+            cursor: pointer;
+
+            &:hover,
+            &:focus-visible {
+                color: var(--foreground-color-primary);
+            }
+        }
     }
 
     .title {

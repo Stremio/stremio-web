@@ -1,11 +1,12 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 import { useMemo } from 'react';
+import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { toPath } from 'stremio-router';
 import { useModelState, useProfile } from 'stremio/common';
 import type { PrimaryAction } from './Actions';
 import useStreamPlay from './Streams/useStreamPlay';
-import useEpisodeNavigation from './useEpisodeNavigation';
 import { getEpisodeLabel, getMinutesLeft } from 'stremio/common/format';
 import { getEpisodeCode } from 'stremio/routes/Downloads/format';
 
@@ -13,8 +14,9 @@ type ContinueWatchingPreview = {
     items: { _id: string, state: { videoId: string | null }, deepLinks: LibraryItemDeepLinks }[],
 };
 
-const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | null, libraryItem: LibraryItem | null, streams: MetaDetails['streams'], canMarkWatched: boolean, selectedSeason: number | null, local: DownloadsItem | null): PrimaryAction | null => {
+const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | null, libraryItem: LibraryItem | null, streams: MetaDetails['streams'], canMarkWatched: boolean, local: DownloadsItem | null): PrimaryAction | null => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const profile = useProfile();
     const continueWatching = useModelState({ model: 'continue_watching_preview', action: null }) as ContinueWatchingPreview;
     const resumeHref = useMemo(() => {
@@ -32,7 +34,6 @@ const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | n
             null;
     }, [video, streams]);
     const { href, target, download, play } = useStreamPlay(lastUsed, profile.settings.playerType, { videoId: video?.id, videoReleased: video?.released, canMarkWatched });
-    const { openEpisode } = useEpisodeNavigation();
 
     return useMemo(() => {
         const current = metaItem?.videos.find((video) => video.id === libraryItem?.state.video_id) ?? null;
@@ -72,14 +73,13 @@ const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | n
         }
 
         const episode = getEpisodeLabel(current);
-        const fromSeason = selectedSeason ?? (current.season || null);
         return {
             label: episode !== null ? `${t('LIBRARY_RESUME')} ${episode}` : t('LIBRARY_RESUME'),
             sublabel: t('CONTINUE_WATCHING_TIME_LEFT', { minutes }),
             href: resumeHref,
-            onClick: resumeHref === null ? () => openEpisode(current.deepLinks.metaDetailsStreams, fromSeason) : undefined,
+            onClick: resumeHref === null ? () => navigate(toPath(current.deepLinks.metaDetailsStreams)) : undefined,
         };
-    }, [local, metaItem, video, libraryItem, lastUsed, href, target, download, play, resumeHref, openEpisode, selectedSeason, t]);
+    }, [local, metaItem, video, libraryItem, lastUsed, href, target, download, play, resumeHref, navigate, t]);
 };
 
 export default usePrimaryAction;
