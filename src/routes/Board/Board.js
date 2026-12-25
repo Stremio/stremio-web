@@ -7,7 +7,7 @@ const { default: useVisibleCatalogs } = require('stremio/common/useVisibleCatalo
 const { useStreamingServer, useNotifications, withCoreSuspender, useProfile } = require('stremio/common');
 const { default: useDownloads } = require('stremio/common/useDownloads');
 const { default: useOnline } = require('stremio/common/useOnline');
-const { ContinueWatchingItem, EventModal, LiveTvContinueWatchingItem, MainNavBars, MetaItem, MetaRow } = require('stremio/components');
+const { CatalogItem, ContinueWatchingItem, EventModal, LiveTvContinueWatchingItem, MainNavBars, MetaItem, MetaRow } = require('stremio/components');
 const useBoard = require('./useBoard');
 const useContinueWatchingPreview = require('./useContinueWatchingPreview');
 const { default: useLiveTvContinueWatching } = require('./useLiveTvContinueWatching');
@@ -145,7 +145,7 @@ const Board = () => {
                                         key={key}
                                         className={classnames(styles['board-row'], styles[`board-row-${catalog.content.content[0].posterShape}`], 'animation-fade-in')}
                                         catalog={catalog}
-                                        itemComponent={MetaItem}
+                                        itemComponent={CatalogItem}
                                         scrollable={true}
                                         catalogIndex={index}
                                         onLoadNextPage={loadNextPage}
