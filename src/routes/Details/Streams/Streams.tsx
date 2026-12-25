@@ -84,6 +84,34 @@ const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched
 };
 
 const ALL_ADDONS_KEY = 'ALL';
+const ALL_QUALITIES_KEY = 'ALL';
+
+const QUALITY_ORDER = ['4K', '1440p', '1080p', '720p', '480p', '360p', 'Other'] as const;
+type Quality = typeof QUALITY_ORDER[number];
+
+const isTorrentioAddon = (addon: Addon) => {
+    const id = addon.manifest?.id ?? '';
+    const transportUrl = addon.transportUrl ?? '';
+    const name = addon.manifest?.name ?? '';
+    return /torrentio/i.test(id) || /torrentio/i.test(transportUrl) || /torrentio/i.test(name);
+};
+
+const getStreamQuality = (stream: Stream): Quality => {
+    const parts = [
+        stream.name,
+        stream.description,
+        ...(stream.badges?.map((badge) => badge.label).filter((label): label is string => typeof label === 'string') ?? []),
+    ].filter((part): part is string => typeof part === 'string' && part.length > 0);
+    const text = parts.join(' ');
+
+    if (/\b(2160p|4k|uhd)\b/i.test(text)) return '4K';
+    if (/\b1440p\b/i.test(text)) return '1440p';
+    if (/\b1080p\b/i.test(text)) return '1080p';
+    if (/\b720p\b/i.test(text)) return '720p';
+    if (/\b(576p|480p|sd)\b/i.test(text)) return '480p';
+    if (/\b(360p|240p|144p)\b/i.test(text)) return '360p';
+    return 'Other';
+};
 
 const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = null, onBack, onEpisodeSearch, onDownload, downloadActions }: Props) => {
     const { t } = useTranslation();
@@ -93,6 +121,7 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
     const { openVideos } = useEpisodeNavigation();
     const { groups, loadingCount, total } = useStreamsByAddon(streams);
     const [selectedAddon, setSelectedAddon] = useState(ALL_ADDONS_KEY);
+    const [selectedQuality, setSelectedQuality] = useState(ALL_QUALITIES_KEY);
     const effectiveSelectedAddon = groups.some(({ addon }) => addon.transportUrl === selectedAddon) ? selectedAddon : ALL_ADDONS_KEY;
 
     const showInstallAddons = !profile || profile.auth === null || (profile.auth?.user?.isNewUser === true && !video?.upcoming);
@@ -116,12 +145,66 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
         ];
     }, [groups, total, t]);
 
-    const visibleGroups = useMemo(() => {
+    const addonFilteredGroups = useMemo(() => {
         return effectiveSelectedAddon === ALL_ADDONS_KEY ?
             groups
             :
             groups.filter(({ addon }) => addon.transportUrl === effectiveSelectedAddon);
     }, [groups, effectiveSelectedAddon]);
+
+    const torrentioGroups = useMemo(() => {
+        return addonFilteredGroups.filter(({ addon }) => isTorrentioAddon(addon));
+    }, [addonFilteredGroups]);
+
+    const qualityOptions = useMemo(() => {
+        if (torrentioGroups.length === 0) {
+            return [];
+        }
+
+        const counts = new Map<Quality, number>();
+        for (const { streams } of torrentioGroups) {
+            for (const stream of streams) {
+                const quality = getStreamQuality(stream);
+                counts.set(quality, (counts.get(quality) ?? 0) + 1);
+            }
+        }
+
+        const ordered = QUALITY_ORDER.filter((quality) => (counts.get(quality) ?? 0) > 0);
+        if (ordered.length <= 1) {
+            return [];
+        }
+
+        const totalCount = ordered.reduce((sum, quality) => sum + (counts.get(quality) ?? 0), 0);
+        return [
+            { value: ALL_QUALITIES_KEY, label: t('ALL_QUALITIES', { defaultValue: 'All qualities' }), count: totalCount },
+            ...ordered.map((quality) => ({
+                value: quality,
+                label: quality === 'Other' ? t('OTHER', { defaultValue: 'Other' }) : quality,
+                count: counts.get(quality) ?? 0,
+            })),
+        ];
+    }, [torrentioGroups, t]);
+
+    const effectiveSelectedQuality = qualityOptions.some((option) => option.value === selectedQuality) ? selectedQuality : ALL_QUALITIES_KEY;
+
+    const visibleGroups = useMemo(() => {
+        if (effectiveSelectedQuality === ALL_QUALITIES_KEY) {
+            return addonFilteredGroups;
+        }
+
+        return addonFilteredGroups.flatMap((group) => {
+            if (!isTorrentioAddon(group.addon)) {
+                return [group];
+            }
+
+            const filteredStreams = group.streams.filter((stream) => getStreamQuality(stream) === effectiveSelectedQuality);
+            if (filteredStreams.length === 0) {
+                return [];
+            }
+
+            return [{ ...group, streams: filteredStreams }];
+        });
+    }, [addonFilteredGroups, effectiveSelectedQuality]);
 
     const groupsRef = useRef<HTMLDivElement>(null);
     const hasLastUsed = visibleGroups.some(({ streams }) => streams.some((stream) => stream.lastUsed === true));
@@ -150,6 +233,10 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
         :
         null;
 
+    const visibleStreamCount = useMemo(() => {
+        return visibleGroups.reduce((sum, group) => sum + group.streams.length, 0);
+    }, [visibleGroups]);
+
     const header = (
         <React.Fragment>
             {
@@ -170,24 +257,53 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
                     null
             }
             {
-                groups.length > 1 ?
-                    isTouch ?
-                        <SegmentedControl
-                            className={styles['addons']}
-                            options={options}
-                            value={effectiveSelectedAddon}
-                            ariaLabel={t('STREAMS')}
-                            size={'large'}
-                            onSelect={setSelectedAddon}
-                        />
-                        :
-                        <MultiselectMenu
-                            className={styles['addons']}
-                            options={options}
-                            value={effectiveSelectedAddon}
-                            portal={true}
-                            onSelect={setSelectedAddon}
-                        />
+                groups.length > 1 || qualityOptions.length > 0 ?
+                    <div className={styles['filters']}>
+                        {
+                            groups.length > 1 ?
+                                isTouch ?
+                                    <SegmentedControl
+                                        className={styles['addons']}
+                                        options={options}
+                                        value={effectiveSelectedAddon}
+                                        ariaLabel={t('STREAMS')}
+                                        size={'large'}
+                                        onSelect={setSelectedAddon}
+                                    />
+                                    :
+                                    <MultiselectMenu
+                                        className={styles['addons']}
+                                        options={options}
+                                        value={effectiveSelectedAddon}
+                                        portal={true}
+                                        onSelect={setSelectedAddon}
+                                    />
+                                :
+                                null
+                        }
+                        {
+                            qualityOptions.length > 0 ?
+                                isTouch ?
+                                    <SegmentedControl
+                                        className={styles['addons']}
+                                        options={qualityOptions}
+                                        value={effectiveSelectedQuality}
+                                        ariaLabel={t('QUALITY', { defaultValue: 'Quality' })}
+                                        size={'large'}
+                                        onSelect={setSelectedQuality}
+                                    />
+                                    :
+                                    <MultiselectMenu
+                                        className={styles['addons']}
+                                        options={qualityOptions}
+                                        value={effectiveSelectedQuality}
+                                        portal={true}
+                                        onSelect={setSelectedQuality}
+                                    />
+                                :
+                                null
+                        }
+                    </div>
                     :
                     null
             }
@@ -196,7 +312,7 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
     );
 
     return (
-        <Panel className={styles['streams']} ariaLabel={t('STREAMS')} header={header} resetKey={effectiveSelectedAddon}>
+        <Panel className={styles['streams']} ariaLabel={t('STREAMS')} header={header} resetKey={`${effectiveSelectedAddon}:${effectiveSelectedQuality}`}>
             {
                 downloadItem !== null && downloadActions ?
                     <section className={classNames(styles['group'], styles['downloads'])} aria-label={t('DOWNLOADS')}>
@@ -230,18 +346,23 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
                         total === 0 ?
                             !downloadItem && <Placeholder variant={'streams'} />
                             :
-                            <div ref={groupsRef} className={styles['groups']}>
-                                <ReadyStreams
-                                    groups={visibleGroups}
-                                    showAddonName={effectiveSelectedAddon === ALL_ADDONS_KEY}
-                                    playerType={profile.settings.playerType}
-                                    video={video}
-                                    canMarkWatched={canMarkWatched}
-                                    downloaded={downloadItem !== null}
-                                    onDownload={onDownload}
-                                />
-                                {installAddons}
-                            </div>
+                            visibleStreamCount === 0 && !downloadItem ?
+                                <div className={styles['message']}>
+                                    <Message label={t('NO_STREAMS_FOR_QUALITY', { defaultValue: 'No streams for this quality' })} />
+                                </div>
+                                :
+                                <div ref={groupsRef} className={styles['groups']}>
+                                    <ReadyStreams
+                                        groups={visibleGroups}
+                                        showAddonName={effectiveSelectedAddon === ALL_ADDONS_KEY}
+                                        playerType={profile.settings.playerType}
+                                        video={video}
+                                        canMarkWatched={canMarkWatched}
+                                        downloaded={downloadItem !== null}
+                                        onDownload={onDownload}
+                                    />
+                                    {installAddons}
+                                </div>
             }
         </Panel>
     );
