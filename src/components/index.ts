@@ -4,6 +4,7 @@ import AddonDetailsModal from './AddonDetailsModal';
 import ActionMenu from './ActionMenu';
 import BottomSheet from './BottomSheet';
 import Button from './Button';
+import CatalogItem from './CatalogItem';
 import Checkbox from './Checkbox';
 import Chips from './Chips';
 import ColorInput from './ColorInput';
@@ -51,6 +52,7 @@ export {
     ActionMenu,
     BottomSheet,
     Button,
+    CatalogItem,
     Checkbox,
     Chips,
     ColorInput,

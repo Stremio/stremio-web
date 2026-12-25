@@ -13,7 +13,7 @@ const screenSizes = require('stremio/common/screen-sizes.less');
 const { default: getMetaDetailsHref } = require('stremio/common/getMetaDetailsHref');
 const { useRouteActive } = require('stremio/common/useRouteFocused');
 const { useNavigateWithOrigin } = require('stremio-router');
-const { AddonDetailsModal, Button, DelayedRenderer, Image, MainNavBars, MetaItem, MetaPreview, ModalDialog, MultiselectMenu } = require('stremio/components');
+const { AddonDetailsModal, Button, CatalogItem, DelayedRenderer, Image, MainNavBars, MetaPreview, ModalDialog, MultiselectMenu } = require('stremio/components');
 const { default: MetaPreviewSheet } = require('stremio/components/MetaPreviewSheet');
 const useDiscover = require('./useDiscover');
 const useSelectableInputs = require('./useSelectableInputs');
@@ -263,16 +263,10 @@ const Discover = () => {
         return (
             <div ref={metasContainerRef} className={classnames(styles['meta-items-container'], 'animation-fade-in')} onScroll={onScroll} onFocusCapture={metaItemsOnFocusCapture}>
                 {discover.catalog.content.content.map((metaItem, index) => (
-                    <MetaItem
+                    <CatalogItem
+                        {...metaItem}
                         key={index}
                         className={classnames({ 'selected': selectedMetaItemIndex === index })}
-                        type={metaItem.type}
-                        name={metaItem.name}
-                        poster={metaItem.poster}
-                        posterShape={metaItem.posterShape}
-                        playname={selectedMetaItemIndex === index}
-                        deepLinks={metaItem.deepLinks}
-                        watched={metaItem.watched}
                         data-index={index}
                         onClick={isMobile || selectedMetaItemIndex !== index ? metaItemOnClick : undefined}
                     />
