@@ -21,6 +21,7 @@ import EpisodePicker from '../EpisodePicker';
 import Stream from './Stream';
 import DownloadStream from './DownloadStream';
 import useStreamsByAddon from './useStreamsByAddon';
+import useAudioFilter from './useAudioFilter';
 import styles from './Streams.less';
 
 type Props = {
@@ -84,6 +85,7 @@ const ReadyStreams = ({ groups, showAddonName, playerType, video, canMarkWatched
 };
 
 const ALL_ADDONS_KEY = 'ALL';
+const LIVE_TYPES = ['tv', 'channel'];
 
 const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = null, onBack, onEpisodeSearch, onDownload, downloadActions }: Props) => {
     const { t } = useTranslation();
@@ -91,7 +93,9 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
     const isTouch = useMediaQuery('(hover: none) and (pointer: coarse)');
     const goBack = useGoBack();
     const { openVideos } = useEpisodeNavigation();
-    const { groups, loadingCount, total } = useStreamsByAddon(streams);
+    const { groups: allGroups, loadingCount, total } = useStreamsByAddon(streams);
+    const audioFilter = useAudioFilter(allGroups, !LIVE_TYPES.includes(type));
+    const { groups } = audioFilter;
     const [selectedAddon, setSelectedAddon] = useState(ALL_ADDONS_KEY);
     const effectiveSelectedAddon = groups.some(({ addon }) => addon.transportUrl === selectedAddon) ? selectedAddon : ALL_ADDONS_KEY;
 
@@ -107,14 +111,18 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
 
     const options = useMemo(() => {
         return [
-            { value: ALL_ADDONS_KEY, label: t('ALL_ADDONS'), count: total },
+            { value: ALL_ADDONS_KEY, label: t('ALL_ADDONS'), count: groups.reduce((count, { streams }) => count + streams.length, 0) },
             ...groups.map(({ addon, name, streams }) => ({
                 value: addon.transportUrl,
                 label: name,
                 count: streams.length,
             })),
         ];
-    }, [groups, total, t]);
+    }, [groups, t]);
+
+    const audioMenuOptions = useMemo(() => {
+        return audioFilter.options.map(({ value, label, count }) => ({ value, label: `${label} (${count})` }));
+    }, [audioFilter.options]);
 
     const visibleGroups = useMemo(() => {
         return effectiveSelectedAddon === ALL_ADDONS_KEY ?
@@ -147,6 +155,29 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
 
     const episodePicker = type === 'series' && typeof onEpisodeSearch === 'function' ?
         <EpisodePicker seriesId={video?.id ?? ''} onSubmit={onEpisodeSearch} />
+        :
+        null;
+
+    const audioLabel = t('AUDIO');
+    const audioControl = total > 0 && (audioFilter.active || audioFilter.options.length > 2) ?
+        isTouch ?
+            <SegmentedControl
+                className={styles['addons']}
+                options={audioFilter.options}
+                value={audioFilter.selected}
+                ariaLabel={audioLabel}
+                size={'large'}
+                onSelect={audioFilter.onSelect}
+            />
+            :
+            <MultiselectMenu
+                className={styles['addons']}
+                title={`${audioLabel}: ${audioFilter.selectedLabel}`}
+                options={audioMenuOptions}
+                value={audioFilter.selected}
+                portal={true}
+                onSelect={audioFilter.onSelect}
+            />
         :
         null;
 
@@ -191,12 +222,13 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
                     :
                     null
             }
+            {audioControl}
             <div className={classNames(styles['loading-line'], { [styles['active']]: loadingCount > 0 })} role={'status'} aria-label={loadingCount > 0 ? loadingLabel : undefined} aria-hidden={loadingCount === 0} />
         </React.Fragment>
     );
 
     return (
-        <Panel className={styles['streams']} ariaLabel={t('STREAMS')} header={header} resetKey={effectiveSelectedAddon}>
+        <Panel className={styles['streams']} ariaLabel={t('STREAMS')} header={header} resetKey={`${effectiveSelectedAddon}/${audioFilter.selected}`}>
             {
                 downloadItem !== null && downloadActions ?
                     <section className={classNames(styles['group'], styles['downloads'])} aria-label={t('DOWNLOADS')}>
@@ -231,6 +263,18 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
                             !downloadItem && <Placeholder variant={'streams'} />
                             :
                             <div ref={groupsRef} className={styles['groups']}>
+                                {
+                                    groups.length === 0 && loadingCount === 0 ?
+                                        <div className={styles['message']}>
+                                            <Message label={`${t('NO_STREAM')} (${audioLabel}: ${audioFilter.selectedLabel})`}>
+                                                <Button className={styles['install-button']} onClick={audioFilter.onReset}>
+                                                    <div className={styles['install-label']}>{audioFilter.options[0].label}</div>
+                                                </Button>
+                                            </Message>
+                                        </div>
+                                        :
+                                        null
+                                }
                                 <ReadyStreams
                                     groups={visibleGroups}
                                     showAddonName={effectiveSelectedAddon === ALL_ADDONS_KEY}
