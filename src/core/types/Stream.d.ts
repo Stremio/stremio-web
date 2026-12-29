@@ -24,6 +24,7 @@ type Stream = {
     lastUsed?: boolean | null,
     behaviorHints?: {
         bingeGroup?: string,
+        filename?: string,
     },
     deepLinks?: StreamDeepLinks,
 };
