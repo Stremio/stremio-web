@@ -10,7 +10,8 @@ type Props = {
     className?: string,
     style?: object,
     href?: string,
-    target?: string
+    target?: string,
+    rel?: string,
     download?: string,
     title?: string,
     disabled?: boolean,
@@ -43,14 +44,21 @@ const Button = forwardRef(({ className, href, disabled, children, onLongPress, o
 
         const space = activateOnSpace && event.key === ' ';
         if (event.key === 'Enter' || space) {
+            const isLink = typeof href === 'string' && href.length > 0;
+            const modifiedEnter = event.key === 'Enter' && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+            // @ts-expect-error: Property 'buttonClickPrevented' does not exist on type 'KeyboardEvent'.
+            const clickPrevented = Boolean(event.nativeEvent.buttonClickPrevented);
+            if (isLink && modifiedEnter) {
+                if (event.repeat || clickPrevented) event.preventDefault();
+                return;
+            }
             event.preventDefault();
             if (event.repeat) return;
-            // @ts-expect-error: Property 'buttonClickPrevented' does not exist on type 'KeyboardEvent'.
-            if (!event.nativeEvent.buttonClickPrevented) {
+            if (!clickPrevented) {
                 event.currentTarget.click();
             }
         }
-    }, [props.onKeyDown, activateOnSpace]);
+    }, [props.onKeyDown, activateOnSpace, href]);
 
     const onMouseDown = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
         if (typeof props.onMouseDown === 'function') {

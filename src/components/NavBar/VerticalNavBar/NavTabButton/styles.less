@@ -10,9 +10,6 @@
     border-radius: 0.75rem;
 
     &:focus-visible {
-        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
-        outline-offset: calc(-1 * var(--focus-outline-size));
-
         .label {
             opacity: 0.6;
         }
@@ -93,9 +90,7 @@
 
 @media (pointer: coarse) {
     .nav-tab-button-container {
-        transition: scale 100ms ease-out;
-
-        &:active {
+        &:active:not(:global(.active)) {
             scale: 0.9;
         }
     }
