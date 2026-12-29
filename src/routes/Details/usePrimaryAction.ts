@@ -31,7 +31,7 @@ const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | n
             :
             null;
     }, [video, streams]);
-    const { href, target, download, play } = useStreamPlay(lastUsed, profile.settings.playerType, { videoId: video?.id, videoReleased: video?.released });
+    const { href, target, download, play } = useStreamPlay(lastUsed, profile.settings.playerType, { videoId: video?.id });
     const { openEpisode } = useEpisodeNavigation();
 
     return useMemo(() => {
