@@ -6,7 +6,7 @@ const useTranslate = require('stremio/common/useTranslate');
 const { default: useVisibleCatalogs } = require('stremio/common/useVisibleCatalogs');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { withCoreSuspender } = require('stremio/common');
-const { Image, MainNavBars, MetaItem, MetaRow } = require('stremio/components');
+const { CatalogItem, Image, MainNavBars, MetaRow } = require('stremio/components');
 const useSearch = require('./useSearch');
 const styles = require('./styles');
 const { useSearchParams } = require('react-router-dom');
@@ -78,7 +78,7 @@ const Search = () => {
                                                 key={index}
                                                 className={classnames(styles['search-row'], styles[`search-row-${catalog.content.content[0].posterShape}`], 'animation-fade-in')}
                                                 catalog={catalog}
-                                                itemComponent={MetaItem}
+                                                itemComponent={CatalogItem}
                                             />
                                         );
                                     }
