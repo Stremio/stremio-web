@@ -18,6 +18,10 @@ type AddonManifest = {
     catalogs?: AddonManifestCatalog[],
     resources?: (string | { name: string })[],
     behaviorHints?: {
+        configurable?: boolean,
+        configurationRequired?: boolean,
+        adult?: boolean,
+        p2p?: boolean,
         epgProvider?: boolean,
         [key: string]: unknown,
     },

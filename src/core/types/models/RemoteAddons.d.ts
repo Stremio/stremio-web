@@ -1,5 +1,5 @@
 type RemoteAddons = {
-    catalog: Catalog<Loadable<Addon[]>>,
+    catalog: Catalog<Loadable<Addon[]>> | null,
     selectable: {
         catalogs: SelectableCatalog<AddonsDeepLinks>[],
         types: SelectableType<AddonsDeepLinks>[],

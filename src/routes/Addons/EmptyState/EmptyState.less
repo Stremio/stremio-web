@@ -1,0 +1,89 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/content-variables.less';
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    min-height: 100%;
+    padding: 0 1rem 4rem;
+    text-align: center;
+
+    .image {
+        width: 12rem;
+        height: 12rem;
+        object-fit: contain;
+    }
+
+    .message {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.6rem;
+        max-width: 34rem;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+        line-height: 1.35;
+        font-weight: 500;
+        text-wrap: balance;
+    }
+
+    p {
+        font-size: 1.1rem;
+        line-height: 1.5;
+        color: var(--foreground-color-secondary);
+        overflow-wrap: anywhere;
+    }
+
+    .button {
+        display: flex;
+        align-items: center;
+        margin-top: 0.9rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 1.5rem;
+        border-radius: 2.75rem;
+        background-color: var(--surface-background-color);
+        font-weight: 600;
+
+        &:hover {
+            background-color: @overlay-hover;
+        }
+    }
+}
+
+@media @phone {
+    .empty {
+        gap: 1.25rem;
+        padding-bottom: 1rem;
+
+        .image {
+            width: 9rem;
+            height: 9rem;
+        }
+    }
+}
+
+@media @phone-landscape {
+    .empty {
+        flex-direction: row;
+        gap: 2rem;
+        min-height: 11rem;
+        padding: 0;
+        text-align: left;
+
+        .message {
+            align-items: flex-start;
+        }
+
+        .image {
+            width: 8rem;
+            height: 8rem;
+        }
+    }
+}

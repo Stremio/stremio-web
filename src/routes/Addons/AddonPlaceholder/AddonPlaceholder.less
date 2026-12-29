@@ -1,143 +1,60 @@
-// Copyright (C) 2017-2024 Smart code 203358507
+// Copyright (C) 2017-2026 Smart code 203358507
 
 @import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/content-variables.less';
 
-@placeholder-opacity: 0.1;
-@padding: 1.5rem;
-@small-padding: 1rem;
-@logo-size: 8rem;
+.placeholder {
+    pointer-events: none;
 
-.placeholder-pill(@width: 100%, @height: 1.3rem) {
-    background-color: var(--foreground-color-primary);
-    border-radius: var(--border-radius);
-    opacity: @placeholder-opacity;
-    width: @width;
-    height: @height;
-}
-
-.placeholder-logo(@size: @logo-size) {
-    width: @size;
-    height: @size;
-    border-radius: 50%;
-    background-color: var(--foreground-color-primary);
-    opacity: @placeholder-opacity;
-}
-
-.addon-container {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    padding: @padding;
-    border-radius: var(--border-radius);
-    background-color: var(--surface-background-color);
-    cursor: inherit;
-
-    .content {
-        display: flex;
-        flex: 1;
-
-        .logo-container {
-            flex: none;
-            .placeholder-logo(@logo-size);
-        }
-
-        .info-container {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            padding: @small-padding;
-            flex: 1;
-
-            .placeholder-pill:nth-child(1) {
-                .placeholder-pill(40%);
-            }
-
-            .placeholder-pill:nth-child(2) {
-                .placeholder-pill(60%);
-            }
-
-            .placeholder-pill:nth-child(3) {
-                .placeholder-pill(80%);
-            }
-
-            .placeholder-pill:nth-child(4) {
-                display: none;
-            }
-        }
+    i {
+        display: inline-block;
+        vertical-align: middle;
+        max-width: 100%;
+        border-radius: var(--border-radius);
+        background-color: @overlay-hover;
     }
 
-    .buttons-container {
-        flex: none;
-        display: flex;
-        flex-direction: column;
-        gap: @small-padding;
-        width: 30%;
-        max-width: 18rem;
+    .tile {
+        grid-area: tile;
+        width: 4rem;
+        height: 4rem;
+    }
 
-        .action-buttons-container {
-            display: flex;
-            flex-direction: row;
-            gap: @small-padding;
+    .name {
+        width: 9rem;
+        height: 1.1rem;
+    }
 
-            .placeholder-pill:nth-child(1), .placeholder-pill:nth-child(2) {
-                .placeholder-pill(50%, 3.5rem);
-            }
-        }
+    .meta {
+        width: 13rem;
+        height: 0.8rem;
+    }
 
-        .placeholder-pill:last-child {
-            .placeholder-pill(100%, 3.5rem);
-        }
+    .desc {
+        display: block;
+        width: 80%;
+        height: 0.8rem;
+        margin: 0.3rem 0 1.7rem;
+    }
+
+    .acts {
+        grid-area: acts;
+        align-self: center;
+        width: 6rem;
+        height: 2.5rem;
+        border-radius: 2.5rem;
     }
 }
 
-@media screen and (max-width: @minimum) {
-    .addon-container {
-        flex-direction: column;
-        align-items: stretch;
-        width: 100%;
-        gap: 1rem;
-
-        .content {
-            flex-direction: row;
-            width: 100%;
-
-            .logo-container {
-                margin: 0 auto;
-            }
-
-            .info-container {
-                padding: 1rem;
-                width: 100%;
-
-                .placeholder-pill:nth-child(1) {
-                    .placeholder-pill(60%);
-                }
-
-                .placeholder-pill:nth-child(2) {
-                    .placeholder-pill(40%);
-                }
-
-                .placeholder-pill:nth-child(3) {
-                    .placeholder-pill(80%, 0.8rem);
-                }
-
-                .placeholder-pill:nth-child(4) {
-                    display: block;
-                    .placeholder-pill(20%, 0.8rem);
-                }
-            }
+@media only screen and (max-width: @xsmall) {
+    .placeholder {
+        .tile {
+            width: 3.5rem;
+            height: 3.5rem;
         }
 
-        .buttons-container {
-            flex-direction: column;
-            align-items: stretch;
-            width: 100%;
-            gap: 0.5rem;
-            max-width: none;
-
-            .action-buttons-container {
-                display: none;
-            }
+        .name {
+            width: 8rem;
         }
     }
 }

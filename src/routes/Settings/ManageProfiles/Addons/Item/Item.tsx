@@ -1,3 +1,5 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
 import React from 'react';
 import styles from './Item.less';
 import Icon from '@stremio/stremio-icons/react';
@@ -5,7 +7,7 @@ import { Button } from 'stremio/components';
 import Image from 'stremio/components/Image';
 
 type Props = Addon & {
-    handleUninstall: (addon: Addon) => void;
+    handleUninstall?: (addon: Addon) => void;
 };
 
 const Item = ({ handleUninstall, ...addon }: Props) => {
@@ -24,7 +26,7 @@ const Item = ({ handleUninstall, ...addon }: Props) => {
                 }
                 <div className={styles['title']}>{addon.manifest.name}</div>
             </div>
-            {!addon.flags?.protected && (
+            {handleUninstall && !addon.flags?.protected && (
                 <Button
                     className={styles['action']}
                     onClick={() => handleUninstall(addon)}
