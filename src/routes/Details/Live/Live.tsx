@@ -154,7 +154,6 @@ const Live = ({ className, contentRef, meta, streams, isMobile, onToggleLibrary,
                                         streams={streams}
                                         video={null}
                                         type={meta.type}
-                                        canMarkWatched={false}
                                         title={[selected?.title, channel.name].filter((part) => typeof part === 'string' && part.length > 0).join(' · ')}
                                         onBack={onStreamsClose}
                                     />

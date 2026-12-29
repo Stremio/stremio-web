@@ -27,6 +27,7 @@ const useExternalPlayerCallback = (
 
         const positionNumber = Number(position);
         const time = Math.round(positionNumber * 1000);
+        const metaPath = metaDetails.selected?.metaPath ?? null;
         const streamPath = metaDetails.selected?.streamPath ?? null;
         const callbackKey = [
             urlParams.type,
@@ -38,8 +39,13 @@ const useExternalPlayerCallback = (
         if (
             !Number.isFinite(positionNumber) ||
             positionNumber < 0 ||
-            streamPath === null ||
+            metaDetails.metaItem?.content.type !== 'Ready' ||
             metaDetails.libraryItem === null ||
+            metaPath === null ||
+            metaPath.type !== urlParams.type ||
+            metaPath.id !== urlParams.id ||
+            streamPath === null ||
+            (typeof urlParams.videoId === 'string' && streamPath.id !== urlParams.videoId) ||
             callbackRef.current === callbackKey
         ) {
             return;
@@ -59,7 +65,7 @@ const useExternalPlayerCallback = (
         nextSearchParams.delete('position');
         nextSearchParams.delete('lastPlayedUrl');
         setSearchParams(nextSearchParams, { replace: true, state: location.state });
-    }, [urlParams, searchParams, setSearchParams, metaDetails, location.state]);
+    }, [core, urlParams.type, urlParams.id, urlParams.videoId, searchParams, setSearchParams, metaDetails, location.state]);
 };
 
 export default useExternalPlayerCallback;

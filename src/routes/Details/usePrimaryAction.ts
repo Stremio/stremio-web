@@ -13,7 +13,7 @@ type ContinueWatchingPreview = {
     items: { _id: string, state: { videoId: string | null }, deepLinks: LibraryItemDeepLinks }[],
 };
 
-const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | null, libraryItem: LibraryItem | null, streams: MetaDetails['streams'], canMarkWatched: boolean, selectedSeason: number | null, local: DownloadsItem | null): PrimaryAction | null => {
+const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | null, libraryItem: LibraryItem | null, streams: MetaDetails['streams'], selectedSeason: number | null, local: DownloadsItem | null): PrimaryAction | null => {
     const { t } = useTranslation();
     const profile = useProfile();
     const continueWatching = useModelState({ model: 'continue_watching_preview', action: null }) as ContinueWatchingPreview;
@@ -31,7 +31,7 @@ const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | n
             :
             null;
     }, [video, streams]);
-    const { href, target, download, play } = useStreamPlay(lastUsed, profile.settings.playerType, { videoId: video?.id, videoReleased: video?.released, canMarkWatched });
+    const { href, target, download, play } = useStreamPlay(lastUsed, profile.settings.playerType, { videoId: video?.id, videoReleased: video?.released });
     const { openEpisode } = useEpisodeNavigation();
 
     return useMemo(() => {

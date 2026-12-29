@@ -24,7 +24,6 @@ type Props = {
     addonName: string,
     videoId?: string | null,
     videoReleased?: string | null,
-    canMarkWatched?: boolean,
     card?: boolean,
     onPlay?: (stream: Stream) => void,
     season?: number,
@@ -46,13 +45,13 @@ const COPY_MESSAGES: Record<CopyKind, { success: string, error: string }> = {
 
 const renderThumbnailFallback = () => <Icon className={styles['thumbnail-fallback']} name={'ic_broken_link'} />;
 
-const Stream = ({ className, stream, playerType, streamingServer, addonName, videoId, videoReleased, canMarkWatched, card, onPlay, season, downloaded, onDownload }: Props) => {
+const Stream = ({ className, stream, playerType, streamingServer, addonName, videoId, videoReleased, card, onPlay, season, downloaded, onDownload }: Props) => {
     const { t } = useTranslation();
     const core = useCore();
     const toast = useToast();
     const { open, closeMenu, labelProps, menuProps } = useRowMenu();
     const [seasonPending, setSeasonPending] = useState(false);
-    const { href, target, download, external, play } = useStreamPlay(stream, playerType, { videoId, videoReleased, canMarkWatched, onPlay });
+    const { href, target, download, external, play } = useStreamPlay(stream, playerType, { videoId, videoReleased, onPlay });
     const externalPlayer = stream.deepLinks?.externalPlayer;
     const name = stream.name || addonName;
     const lastUsed = stream.lastUsed === true;
