@@ -1,3 +1,5 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
 type LibraryItemPlayer = Pick<LibraryItem, '_id'> & {
     state: Pick<LibraryItemState, 'timeOffset' | 'video_id'>,
 };
@@ -14,6 +16,7 @@ type MetaItemPlayer = MetaItemPreview & {
 };
 
 type SelectedStream = Stream & {
+    fileMustInclude?: string[],
     deepLinks: StreamDeepLinks,
     subtitles?: Subtitle[],
 };
@@ -95,11 +98,15 @@ type Player = {
     libraryItem: LibraryItemPlayer | null,
     metaItem: Loadable<MetaItemPlayer> | null,
     nextVideo: VideoPlayer | null,
+    live: {
+        currentProgram: Video | null,
+        nextProgram: Video | null,
+    } | null,
     supporterSubtitles: SupporterSubtitles,
     selected: {
         stream: SelectedStream,
-        metaRequest: ResourceRequest,
-        streamRequest: ResourceRequest,
+        metaRequest: ResourceRequest | null,
+        streamRequest: ResourceRequest | null,
         subtitlesPath: ResourceRequestPath | null,
     } | null,
     stream: Loadable<SelectedStream> | null,

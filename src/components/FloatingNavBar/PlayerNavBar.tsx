@@ -1,65 +1,63 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { memo, useCallback } from 'react';
-import { default as Icon } from '@stremio/stremio-icons/react';
+import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import classNames from 'classnames';
+import Icon from '@stremio/stremio-icons/react';
 import Button from 'stremio/components/Button';
 import useFullscreen from 'stremio/common/Fullscreen';
 import usePWA from 'stremio/common/usePWA';
 import PlayerClock from './PlayerClock';
-import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import styles from './PlayerNavBar.less';
 
-type HdrInfo = {
-    gamma?: string;
-};
-
 type Props = {
-    className?: string;
-    title?: string;
-    hdrInfo?: HdrInfo;
-    showClock?: boolean;
-    onMouseDown?: React.MouseEventHandler;
+    className?: string,
+    title?: string,
+    subtitle?: string,
+    hdrInfo?: { gamma?: string } | null,
+    showClock?: boolean,
+    actions?: React.ReactNode,
+    onBack?: () => void,
+    onPointerDown?: React.PointerEventHandler,
+    tooltip?: (text: string, align?: 'start' | 'end') => React.ReactNode,
 };
 
-const PlayerNavBar = memo(({ className, title, hdrInfo, showClock, onMouseDown }: Props) => {
+const PlayerNavBar = memo(({ className, title, subtitle, hdrInfo, showClock, actions, onBack, onPointerDown, tooltip }: Props) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
     const [isIOSPWA] = usePWA();
-
-    const onBack = useCallback(() => {
-        navigate(-1);
-    }, [navigate]);
+    const fullscreenLabel = fullscreen ? t('EXIT_FULLSCREEN') : t('ENTER_FULLSCREEN');
+    const hdr = hdrInfo?.gamma === 'pq' ? 'HDR10' : 'HLG';
 
     return (
-        <nav className={className} onMouseDown={onMouseDown}>
-            <div className={styles['player-nav']}>
-                <div className={styles['player-button']} onClick={onBack}>
-                    <Icon className={styles['player-icon']} name={'chevron-back'} />
+        <nav className={classNames(className, styles['player-nav'])} onPointerDown={onPointerDown}>
+            <Button className={styles['button']} role={'button'} aria-label={t('BACK')} onClick={onBack ?? (() => navigate(-1))}>
+                <Icon name={'chevron-back'} />
+                {tooltip?.(t('BACK'), 'start')}
+            </Button>
+            <div className={styles['titles']}>
+                <div className={styles['title']}>
+                    <span>{title}</span>
+                    {(hdrInfo?.gamma === 'pq' || hdrInfo?.gamma === 'hlg') &&
+                        <span className={styles['hdr']} aria-label={hdr}>
+                            <Icon name={'hdr'} />
+                            {tooltip?.(hdr)}
+                        </span>
+                    }
                 </div>
-                <div className={styles['player-title-container']}>
-                    {title && <span className={styles['player-title']}>{title}</span>}
-                    {hdrInfo && (hdrInfo.gamma === 'pq' || hdrInfo.gamma === 'hlg') && (
-                        <div className={styles['player-hdr']} title={hdrInfo.gamma === 'pq' ? 'HDR10' : 'HLG'}>
-                            <Icon className={styles['player-hdr-icon']} name={'hdr'} />
-                        </div>
-                    )}
-                </div>
-                <div className={styles['player-actions']}>
-                    {showClock && <PlayerClock />}
-                    {!isIOSPWA && supported && (
-                        <Button
-                            className={styles['player-button']}
-                            title={fullscreen ? t('EXIT_FULLSCREEN') : t('ENTER_FULLSCREEN')}
-                            tabIndex={-1}
-                            onClick={fullscreen ? exitFullscreen : requestFullscreen}
-                        >
-                            <Icon className={styles['player-icon']} name={fullscreen ? 'minimize' : 'maximize'} />
-                        </Button>
-                    )}
-                </div>
+                {subtitle && <div className={styles['subtitle']}>{subtitle}</div>}
             </div>
+            {showClock && <PlayerClock />}
+            {actions}
+            {!isIOSPWA && supported &&
+                <Button className={styles['button']} role={'button'} aria-label={fullscreenLabel}
+                    onClick={fullscreen ? exitFullscreen : requestFullscreen}>
+                    <Icon name={fullscreen ? 'minimize' : 'maximize'} />
+                    {tooltip?.(fullscreenLabel, 'end')}
+                </Button>
+            }
         </nav>
     );
 });

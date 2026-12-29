@@ -1,0 +1,59 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '../../Panel/Panel.less';
+
+.variant {
+    .track-row();
+
+    > span {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        b {
+            min-width: 0;
+            text-overflow: ellipsis;
+            font: inherit;
+        }
+
+        span {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            height: 1.3rem;
+            padding: 0 0.45rem;
+            border-radius: 0.4rem;
+            background-color: var(--overlay-hover);
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .ass {
+            height: 1.2rem;
+            padding: 0 0.35rem;
+            border-radius: 0.25rem;
+            background: none;
+            box-shadow: inset 0 0 0 1px var(--text-secondary);
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+        }
+    }
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 16rem;
+    padding: 1.25rem 1.5rem;
+    color: var(--foreground-color-primary);
+
+    svg {
+        flex: none;
+        width: 1.4rem;
+        height: 1.4rem;
+    }
+
+    &:hover, &:focus-visible { background-color: var(--surface-background-color); }
+}

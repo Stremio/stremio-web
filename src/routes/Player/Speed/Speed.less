@@ -1,0 +1,55 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '../Panel/Panel.less';
+
+.header {
+    .panel-header();
+
+    output {
+        flex: none;
+        font-size: inherit;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.slider {
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: 3.5rem;
+    padding: 0.25rem 1.5rem 0.75rem;
+    overflow: visible;
+}
+
+.presets {
+    flex: none;
+    display: flex;
+    gap: 0.125rem;
+    padding: 0 1rem 1rem;
+    overflow-x: auto;
+}
+
+.preset {
+    flex: 1 0 2.5rem;
+    display: grid;
+    place-items: center;
+    height: var(--preset-height, 2.75rem);
+    border-radius: var(--border-radius);
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &[aria-pressed="true"] {
+        background-color: var(--accent-background-color);
+        color: var(--accent-foreground-color);
+        font-weight: 600;
+    }
+
+    @media (hover: hover) {
+        &[aria-pressed="false"]:hover {
+            background-color: var(--hover);
+            color: var(--foreground-color-primary);
+        }
+    }
+}

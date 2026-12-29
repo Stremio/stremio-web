@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useCore } from 'stremio/core';
+import { useRouteActive } from 'stremio/common/useRouteFocused';
 
 const getLoadingProgress = (infoHash: string | null, statistics: Statistics | null) => {
     if (infoHash === null) {
@@ -20,17 +21,21 @@ const getLoadingProgress = (infoHash: string | null, statistics: Statistics | nu
     return Math.min(99, peerScore + downloadedScore + speedScore);
 };
 
-const useStatistics = (player: Player, streamingServer: StreamingServer, interval = 5000) => {
+const useStatistics = (player: Player, streamingServer: StreamingServer, intervalMs: 1000 | 2000 | null) => {
     const core = useCore();
+    const active = useRouteActive();
     const stream = player.stream?.type === 'Ready' ? player.stream.content : null;
     const infoHash = stream?.infoHash ?? null;
     const fileIdx = stream?.fileIdx ?? null;
 
     const statisticsValue = streamingServer.statistics?.type === 'Ready' ? streamingServer.statistics.content : null;
-    const statistics = infoHash !== null && statisticsValue?.infoHash.toLowerCase() === infoHash.toLowerCase() ? statisticsValue : null;
+    const request = streamingServer.selected?.statistics;
+    const matches = infoHash !== null && request?.infoHash.toLowerCase() === infoHash.toLowerCase() &&
+        (request.fileIdx ?? null) === fileIdx;
+    const statistics = matches && statisticsValue?.infoHash.toLowerCase() === infoHash?.toLowerCase() ? statisticsValue : null;
 
     useEffect(() => {
-        if (infoHash === null) {
+        if (!active || !infoHash || intervalMs === null) {
             return undefined;
         }
 
@@ -48,12 +53,14 @@ const useStatistics = (player: Player, streamingServer: StreamingServer, interva
         };
 
         requestStatistics();
-        const timer = window.setInterval(requestStatistics, interval);
+        const timer = window.setInterval(requestStatistics, intervalMs);
 
         return () => window.clearInterval(timer);
-    }, [core.transport, fileIdx, infoHash, interval]);
+    }, [active, core.transport, fileIdx, infoHash, intervalMs]);
 
     return {
+        available: Boolean(infoHash),
+        failed: matches && streamingServer.statistics?.type === 'Err',
         infoHash,
         peers: statistics?.peers ?? 0,
         speed: statistics ? Number((statistics.downloadSpeed / 1000 / 1000).toFixed(2)) : 0,

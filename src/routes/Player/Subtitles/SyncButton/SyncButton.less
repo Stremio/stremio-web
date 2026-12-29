@@ -1,0 +1,89 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+.sync {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 3rem;
+    padding: 0 1.25rem 0 1rem;
+    border-radius: 3rem;
+    background-color: var(--overlay-hover);
+    overflow: hidden;
+    transition: background-color 0.15s ease, filter 0.1s ease-out;
+
+    span {
+        font-size: 1.05rem;
+        font-weight: 600;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    svg {
+        flex: none;
+        width: 1.3rem;
+        height: 1.3rem;
+    }
+
+    i {
+        flex: none;
+        width: 1.2rem;
+        height: 1.2rem;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+    }
+
+    &.accent {
+        background-color: var(--accent-background-color);
+        color: var(--accent-foreground-color);
+    }
+
+    &.preparing {
+        color: var(--text-secondary);
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 25%, color-mix(in srgb, var(--accent-background-color) 34%, transparent) 50%, transparent 75%);
+            background-size: 200% 100%;
+        }
+    }
+
+    &.success, &.disabled {
+        padding: 0 0.75rem;
+        background: none;
+
+        svg { color: var(--action-background-color); }
+    }
+
+    &.disabled span {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    @media (hover: hover) {
+        &[role="button"]:hover {
+            background-color: var(--overlay-strong);
+
+            &.accent {
+                background-color: var(--accent-background-color);
+                filter: brightness(1.15);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        i { animation: spin 0.8s linear infinite; }
+        &.preparing::after { animation: prepare 1.6s ease-in-out infinite; }
+    }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes prepare {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+}

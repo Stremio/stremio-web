@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import classNames from 'classnames';
 import useNow from 'stremio/common/useNow';
 import { EPG_NOW_REFRESH_INTERVAL } from 'stremio/common/EPG';
 import Logo from 'stremio/components/Logo';
@@ -25,7 +24,7 @@ const Schedule = ({ metaItem }: Props) => {
 
     return (
         <React.Fragment>
-            <div className={classNames(styles['info'], styles['programme'])}>
+            <div className={styles['programme']}>
                 <Logo className={styles['logo']} logo={channel.logo} name={channel.name} />
                 <Programme programme={selected} now={now} compact={true} />
             </div>
