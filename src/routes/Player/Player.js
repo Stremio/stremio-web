@@ -6,7 +6,7 @@ const { useSearchParams } = require('react-router-dom');
 const classnames = require('classnames');
 const debounce = require('lodash.debounce');
 const { useTranslation } = require('react-i18next');
-const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
+const { default: useRouteFocused, useRouteActive } = require('stremio/common/useRouteFocused');
 const { default: useDownloads } = require('stremio/common/useDownloads');
 const { default: useOnline } = require('stremio/common/useOnline');
 const { useCore } = require('stremio/core');
@@ -162,9 +162,11 @@ const Player = () => {
     const [sideDrawerOpen, , closeSideDrawer, toggleSideDrawer] = useBinaryState(false);
     const [buttonsMenuOpen, , closeButtonsMenu, toggleButtonsMenu] = useBinaryState(false);
 
+    const hasDismissibleMenuOpen = optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || castDevicesMenuOpen || sideDrawerOpen || buttonsMenuOpen;
+
     const menusOpen = React.useMemo(() => {
-        return optionsMenuOpen || subtitlesMenuOpen || liveSyncMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || castDevicesMenuOpen || sideDrawerOpen || buttonsMenuOpen || nextVideoPopupOpen;
-    }, [optionsMenuOpen, subtitlesMenuOpen, liveSyncMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, castDevicesMenuOpen, sideDrawerOpen, buttonsMenuOpen, nextVideoPopupOpen]);
+        return hasDismissibleMenuOpen || nextVideoPopupOpen;
+    }, [hasDismissibleMenuOpen, nextVideoPopupOpen]);
 
     const closeMenus = React.useCallback(() => {
         closeOptionsMenu();
@@ -222,6 +224,7 @@ const Player = () => {
     const [error, setError] = React.useState(null);
     const pip = usePictureInPicture({ video, shell: platform.shell, error, onWindowOpened: closeMenus });
     const routeFocused = useRouteFocused() || pip.focused;
+    const routeActive = useRouteActive();
 
     const { selectTrack: onAudioTrackSelected, pendingAudioTrackId } = useAudio({
         player,
@@ -284,23 +287,14 @@ const Player = () => {
     const HOLD_DELAY = 400;
 
     const handleNextVideoNavigation = React.useCallback((deepLinks, bingeWatching, ended) => {
-        if (ended) {
-            if (bingeWatching) {
-                if (deepLinks.player) {
-                    navigate(toPath(deepLinks.player), { replace: true });
-                } else if (deepLinks.metaDetailsStreams) {
-                    navigate(toPath(deepLinks.metaDetailsStreams), { replace: true });
-                }
-            } else {
-                goBack();
-            }
+        if (ended && !bingeWatching) {
+            goBack();
+            return;
+        }
 
-        } else {
-            if (deepLinks.player) {
-                navigate(toPath(deepLinks.player), { replace: true });
-            } else if (deepLinks.metaDetailsStreams) {
-                navigate(toPath(deepLinks.metaDetailsStreams), { replace: true });
-            }
+        const nextTarget = deepLinks.player || deepLinks.metaDetailsStreams;
+        if (nextTarget) {
+            navigate(toPath(nextTarget));
         }
     }, [navigate, goBack]);
 
@@ -608,7 +602,38 @@ const Player = () => {
 
     useContentGamepadNavigation(playerRef, GAMEPAD_HANDLER_ID);
 
+    const onGamepadBackRef = React.useRef();
+    onGamepadBackRef.current = () => {
+        if (hasDismissibleMenuOpen) {
+            closeMenus();
+            return;
+        }
+        goBack();
+    };
+    const toggleFullscreenRef = React.useRef(toggleFullscreen);
+    toggleFullscreenRef.current = toggleFullscreen;
+
     React.useEffect(() => {
+        if (!routeActive) {
+            return;
+        }
+
+        const onBack = () => onGamepadBackRef.current?.();
+        const onFullscreen = () => toggleFullscreenRef.current?.();
+        gamepad?.on('buttonB', GAMEPAD_HANDLER_ID, onBack);
+        gamepad?.on('buttonY', GAMEPAD_HANDLER_ID, onFullscreen);
+
+        return () => {
+            gamepad?.off('buttonB', GAMEPAD_HANDLER_ID, onBack);
+            gamepad?.off('buttonY', GAMEPAD_HANDLER_ID, onFullscreen);
+        };
+    }, [routeActive, gamepad]);
+
+    React.useEffect(() => {
+        if (!routeActive) {
+            return;
+        }
+
         gamepad?.on('buttonX', GAMEPAD_HANDLER_ID, onPlayPause);
         gamepad?.on('analogRight', GAMEPAD_HANDLER_ID, onGamepadSeekAndVol);
 
@@ -616,7 +641,7 @@ const Player = () => {
             gamepad?.off('buttonX', GAMEPAD_HANDLER_ID);
             gamepad?.off('analogRight', GAMEPAD_HANDLER_ID);
         };
-    }, [onPlayPause, onGamepadSeekAndVol]);
+    }, [routeActive, gamepad, onPlayPause, onGamepadSeekAndVol]);
 
     const [torrentMetadataTimedOutFor, setTorrentMetadataTimedOutFor] = React.useState(null);
     const torrentMetadataTimedOut = torrentMetadataTimedOutFor === player.selected;
@@ -957,8 +982,10 @@ const Player = () => {
     }, [isEpg, closeMenus, player.nextVideo, nextVideo, handleNextVideoNavigation]));
 
     useShortcut('exit', React.useCallback(() => {
-        closeMenus();
-        if (buttonsMenuOpen) return;
+        if (hasDismissibleMenuOpen) {
+            closeMenus();
+            return;
+        }
         // When escExitFullscreen is enabled, FullscreenProvider handles the first
         // Escape press by leaving fullscreen. Only skip navigating back in that case,
         // otherwise Escape would never exit the player in windowed mode.
@@ -966,7 +993,7 @@ const Player = () => {
             return;
         }
         goBack();
-    }, [closeMenus, buttonsMenuOpen, settings.escExitFullscreen, fullscreen, goBack]));
+    }, [hasDismissibleMenuOpen, closeMenus, settings.escExitFullscreen, fullscreen, goBack]));
 
     React.useLayoutEffect(() => {
         if (!routeFocused) {

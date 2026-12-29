@@ -15,8 +15,8 @@ const NavMenu = require('./NavMenu');
 const styles = require('./styles');
 const { t } = require('i18next');
 
-const HorizontalNavBar = React.memo(({ className, route, query, title, backButton, searchBar, fullscreenButton, navMenu, hidden, originPath, onBackButtonClick, hdrInfo, ...props }) => {
-    const goBack = useGoBack(originPath);
+const HorizontalNavBar = React.memo(({ className, route, query, title, backButton, searchBar, fullscreenButton, navMenu, hidden, hdrInfo, ...props }) => {
+    const goBack = useGoBack();
     const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
     const renderNavMenuLabel = React.useCallback(({ ref, className, onClick, children, avatar, menuOpen, hidden }) => (
         <Button ref={ref} className={classnames(className, styles['menu-toggle'], styles['menu-button-container'])} onClick={onClick}>
@@ -30,7 +30,7 @@ const HorizontalNavBar = React.memo(({ className, route, query, title, backButto
         <nav {...props} className={classnames(className, styles['horizontal-nav-bar-container'])}>
             {
                 backButton ?
-                    <Button className={classnames(styles['button-container'], styles['back-button-container'])} tabIndex={-1} onClick={onBackButtonClick || goBack}>
+                    <Button className={classnames(styles['button-container'], styles['back-button-container'])} tabIndex={-1} onClick={goBack}>
                         <Icon className={styles['icon']} name={'chevron-back'} />
                     </Button>
                     :
@@ -97,8 +97,6 @@ HorizontalNavBar.propTypes = {
     fullscreenButton: PropTypes.bool,
     navMenu: PropTypes.bool,
     hidden: PropTypes.bool,
-    originPath: PropTypes.string,
-    onBackButtonClick: PropTypes.func,
     hdrInfo: PropTypes.shape({
         gamma: PropTypes.string,
     }),

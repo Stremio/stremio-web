@@ -1,6 +1,6 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Toggle from 'stremio/components/Toggle';
 import useMediaQuery from 'stremio/common/useMediaQuery';
@@ -27,7 +27,7 @@ export type { ScrollMemory };
 type Props = {
     hidden: boolean,
     hideSpoilers: boolean,
-    openEpisode: (href: string, season: number | null) => void,
+    openEpisode: (href: string) => void,
     metaItem: MetaItemMetaDetails | null,
     error: boolean,
     libraryItem: LibraryItem | null,
@@ -103,7 +103,6 @@ const Videos = ({
     const id = metaItem?.id ?? title?.meta.id;
     const episodes = useMemo(() => getEpisodes(metaItem, title), [metaItem, title]);
     const { seasons, selectedSeason, videos, options } = useSeasons(episodes, season, libraryItem);
-    const openSelectedEpisode = useCallback((href: string) => openEpisode(href, selectedSeason), [openEpisode, selectedSeason]);
 
     const datedVideos = useMemo(() => {
         const formatter = new Intl.DateTimeFormat(i18n.language, DATE_FORMAT);
@@ -185,7 +184,7 @@ const Videos = ({
                             video={video}
                             releasedLabel={releasedLabel}
                             hideSpoilers={hideSpoilers}
-                            openEpisode={openSelectedEpisode}
+                            openEpisode={openEpisode}
                             selected={video.id === libraryItem?.state.video_id || video.progress > 0}
                             seasonWatched={seasonWatched}
                             minutesLeft={video.download?.playbackTimeLeft ? Math.ceil(video.download.playbackTimeLeft / 60000) : getMinutesLeft(libraryItem, video.id)}

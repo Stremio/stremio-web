@@ -2,28 +2,39 @@
 
 import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import getBackFallback from './getBackFallback';
+import { buildDetailsPathname, classifyRoute } from './AppRouter';
 
-const useGoBack = (originPath?: string) => {
+const useGoBack = (fallback = '/', skipTitle = false) => {
     const location = useLocation();
     const navigate = useNavigate();
 
     return useCallback(() => {
-        const index = window.history.state?.idx;
-        if (originPath) {
-            const originHistory = location.state?.originHistory;
-            if (typeof index === 'number' && originHistory?.documentTimeOrigin === performance.timeOrigin && originHistory.index < index) {
-                navigate(originHistory.index - index);
+        const state = window.history.state as { idx?: number, app?: { parent?: { title?: string } } } | null;
+        const index = state?.idx;
+        const route = classifyRoute(location.pathname);
+
+        if (skipTitle && route.title && state?.app?.parent?.title === route.title) {
+            if (typeof index === 'number' && index > 1) {
+                navigate(-2);
             } else {
-                navigate(originPath, { replace: true });
+                navigate(fallback, { replace: true });
             }
-        } else if (index > 0) {
-            navigate(-1);
-        } else {
-            // Browser history can lead outside Stremio when a route was opened directly.
-            navigate(getBackFallback(location), { replace: true });
+            return;
         }
-    }, [location, navigate, originPath]);
+
+        if (typeof index === 'number' && index > 0) {
+            navigate(-1);
+            return;
+        }
+
+        if (route.tier === 'player' && route.type && route.id && !skipTitle) {
+            navigate(buildDetailsPathname(route.type, route.id, route.videoId), { replace: true });
+        } else if (route.tier === 'details' && route.level === 2 && !skipTitle) {
+            navigate(`${buildDetailsPathname(route.type, route.id)}${location.search}`, { replace: true });
+        } else if (location.pathname !== fallback) {
+            navigate(fallback, { replace: true });
+        }
+    }, [location.pathname, location.search, navigate, fallback, skipTitle]);
 };
 
 export default useGoBack;

@@ -1,13 +1,13 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import React, { memo, useCallback } from 'react';
+import React, { memo } from 'react';
 import { default as Icon } from '@stremio/stremio-icons/react';
+import { useGoBack } from 'stremio-router';
 import Button from 'stremio/components/Button';
 import useFullscreen from 'stremio/common/Fullscreen';
 import usePWA from 'stremio/common/usePWA';
 import PlayerClock from './PlayerClock';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import styles from './PlayerNavBar.less';
 
 type HdrInfo = {
@@ -24,20 +24,16 @@ type Props = {
 
 const PlayerNavBar = memo(({ className, title, hdrInfo, showClock, onMouseDown }: Props) => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
+    const onBack = useGoBack();
     const [fullscreen, requestFullscreen, exitFullscreen, , supported] = useFullscreen();
     const [isIOSPWA] = usePWA();
-
-    const onBack = useCallback(() => {
-        navigate(-1);
-    }, [navigate]);
 
     return (
         <nav className={className} onMouseDown={onMouseDown}>
             <div className={styles['player-nav']}>
-                <div className={styles['player-button']} onClick={onBack}>
+                <Button className={styles['player-button']} aria-label={t('BACK')} tabIndex={-1} onClick={onBack}>
                     <Icon className={styles['player-icon']} name={'chevron-back'} />
-                </div>
+                </Button>
                 <div className={styles['player-title-container']}>
                     {title && <span className={styles['player-title']}>{title}</span>}
                     {hdrInfo && (hdrInfo.gamma === 'pq' || hdrInfo.gamma === 'hlg') && (

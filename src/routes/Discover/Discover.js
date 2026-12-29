@@ -2,7 +2,7 @@
 
 const React = require('react');
 const { useTranslation } = require('react-i18next');
-const { useParams } = require('react-router');
+const { useParams, useNavigate } = require('react-router');
 const { useSearchParams } = require('react-router-dom');
 const classnames = require('classnames');
 const { default: Icon } = require('@stremio/stremio-icons/react');
@@ -12,7 +12,7 @@ const { epgDateKey, parseEpgDate } = require('stremio/common/EPG');
 const screenSizes = require('stremio/common/screen-sizes.less');
 const { default: getMetaDetailsHref } = require('stremio/common/getMetaDetailsHref');
 const { useRouteActive } = require('stremio/common/useRouteFocused');
-const { useNavigateWithOrigin } = require('stremio-router');
+const { default: toPath } = require('stremio-router/toPath');
 const { AddonDetailsModal, Button, DelayedRenderer, Image, MainNavBars, MetaItem, MetaPreview, ModalDialog, MultiselectMenu } = require('stremio/components');
 const { default: MetaPreviewSheet } = require('stremio/components/MetaPreviewSheet');
 const useDiscover = require('./useDiscover');
@@ -47,7 +47,7 @@ const Discover = () => {
     }, [queryParams]);
     const { t } = useTranslation();
     const core = useCore();
-    const { navigateWithOrigin } = useNavigateWithOrigin();
+    const navigate = useNavigate();
     const routeActive = useRouteActive();
     const [discover, loadNextPage] = useDiscover(urlParams, catalogQueryParams);
     const [selectInputs, hasNextPage] = useSelectableInputs(discover);
@@ -189,7 +189,7 @@ const Discover = () => {
     const onEpgProgramClick = React.useCallback((program, channel) => {
         if (!isMobile && program === selectedEpg?.program) {
             if (selectedEpg.channelHref !== null) {
-                navigateWithOrigin(selectedEpg.channelHref);
+                navigate(toPath(selectedEpg.channelHref));
             }
             return;
         }
@@ -198,7 +198,7 @@ const Discover = () => {
         if (isMobile) {
             openMobilePreview();
         }
-    }, [isMobile, selectedEpg, onEpgProgramFocus, openMobilePreview, navigateWithOrigin]);
+    }, [isMobile, selectedEpg, onEpgProgramFocus, openMobilePreview, navigate]);
     const onScrollToBottom = React.useCallback(() => {
         if (hasNextPage) {
             loadNextPage();
@@ -351,9 +351,9 @@ const Discover = () => {
         const href = pendingHrefRef.current;
         pendingHrefRef.current = null;
         if (typeof href === 'string') {
-            navigateWithOrigin(href);
+            navigate(toPath(href));
         }
-    }, [navigateWithOrigin]);
+    }, [navigate]);
     const renderMobilePreview = () => {
         if (selectedEpg !== null) {
             return (

@@ -2,7 +2,6 @@
 
 const React = require('react');
 const { useNavigate } = require('react-router');
-const { useNavigateWithOrigin } = require('stremio-router');
 const { default: toPath } = require('stremio-router/toPath');
 const PropTypes = require('prop-types');
 const { useCore } = require('stremio/core');
@@ -12,7 +11,6 @@ const { t } = require('i18next');
 
 const LibItem = ({ _id, removable, notifications, watched, detailsVideosFirst, ...props }) => {
     const navigate = useNavigate();
-    const { navigateWithOrigin } = useNavigateWithOrigin();
     const core = useCore();
     const detailsHref = React.useMemo(() => getMetaDetailsHref(props.deepLinks, detailsVideosFirst), [props.deepLinks, detailsVideosFirst]);
     const playerHref = props.deepLinks && typeof props.deepLinks.player === 'string' ? props.deepLinks.player : null;
@@ -64,7 +62,7 @@ const LibItem = ({ _id, removable, notifications, watched, detailsVideosFirst, .
                 }
                 case 'details': {
                     if (typeof detailsHref === 'string') {
-                        navigateWithOrigin(detailsHref);
+                        navigate(toPath(detailsHref));
                     }
 
                     break;
@@ -120,7 +118,7 @@ const LibItem = ({ _id, removable, notifications, watched, detailsVideosFirst, .
                 }
             }
         }
-    }, [_id, detailsHref, navigate, navigateWithOrigin, playerHref, props.optionOnSelect, watched]);
+    }, [_id, detailsHref, navigate, playerHref, props.optionOnSelect, watched]);
 
     const onPlayClick = React.useCallback((event) => {
         event.preventDefault();

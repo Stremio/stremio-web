@@ -8,7 +8,7 @@ import styles from './Episode.less';
 
 type Props = CalendarContentItem & {
     hideSpoilers: boolean,
-    onClick?: (event: React.MouseEvent<HTMLDivElement>, target: string) => void,
+    onClick?: (event: React.MouseEvent<HTMLDivElement>) => void,
 };
 
 const renderPlaceholder = () => (
@@ -16,10 +16,6 @@ const renderPlaceholder = () => (
 );
 
 const Episode = ({ name, title, season, episode, poster, background, thumbnail, deepLinks, hideSpoilers, onClick }: Props) => {
-    const onEpisodeClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
-        onClick && onClick(event, deepLinks.metaDetailsStreams);
-    }, [onClick, deepLinks.metaDetailsStreams]);
-
     const renderPoster = useCallback(() => (
         <Image className={styles['artwork']} src={poster} alt={' '} renderFallback={renderPlaceholder} />
     ), [poster]);
@@ -29,7 +25,7 @@ const Episode = ({ name, title, season, episode, poster, background, thumbnail, 
     ), [background, renderPoster]);
 
     return (
-        <Button className={styles['episode']} href={deepLinks.metaDetailsStreams} onClick={onEpisodeClick}>
+        <Button className={styles['episode']} href={deepLinks.metaDetailsStreams} onClick={onClick}>
             <div className={styles['artwork-container']}>
                 <Image
                     className={classNames(styles['artwork'], { [styles['blurred']]: hideSpoilers })}

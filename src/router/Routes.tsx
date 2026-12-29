@@ -35,7 +35,7 @@ const getNextViews = (currentViews: (CachedView | null)[], location: Location) =
 
         if (index === route.view) {
             return {
-                key: `${route.view}:${route.path}`,
+                key: `${route.view}:${route.id}`,
                 location,
                 route,
             };

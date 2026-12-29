@@ -1,21 +1,19 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
-import { useModalsContainer } from './ModalsContainerContext';
-import useNavigateWithOrigin from './useNavigateWithOrigin';
-import useGoBack from './useGoBack';
-import Modal from './Modal';
-import Routes from './Routes';
-import Route from './Route';
 import toPath from './toPath';
-import navigateToRoute from './routePath';
+import AppRouter from './AppRouter';
+import useGoBack from './useGoBack';
+import { useModalsContainer } from './ModalsContainerContext';
+import Modal from './Modal';
+import Route from './Route';
+import Routes from './Routes';
 
 export {
-    useModalsContainer,
-    useNavigateWithOrigin,
-    useGoBack,
-    Modal,
-    Routes,
-    Route,
     toPath,
-    navigateToRoute,
+    AppRouter,
+    useGoBack,
+    useModalsContainer,
+    Modal,
+    Route,
+    Routes,
 };

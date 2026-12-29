@@ -67,7 +67,7 @@ const Library = ({ model }) => {
     }, [profile.auth, library.selected]);
     React.useEffect(() => {
         if (!library.selected?.type && typeSelect.value) {
-            navigate(toPath(typeSelect.value));
+            navigate(toPath(typeSelect.value), { replace: true });
         }
     }, [typeSelect.value, library.selected]);
     return (

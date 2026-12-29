@@ -4,7 +4,7 @@ import React, { memo } from 'react';
 import classnames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { default as Icon } from '@stremio/stremio-icons/react';
-import useDetailsBack from 'stremio/common/useDetailsBack';
+import { useGoBack } from 'stremio-router';
 import Button from 'stremio/components/Button';
 import styles from './FloatingNavBar.less';
 
@@ -16,7 +16,7 @@ type Props = {
 
 const LogoPill = memo(({ backButton }: Props) => {
     const { t } = useTranslation();
-    const { onBack } = useDetailsBack(Boolean(backButton));
+    const onBack = useGoBack();
 
     if (backButton) {
         return (

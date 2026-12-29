@@ -1,9 +1,10 @@
 // Copyright (C) 2017-2026 Smart code 203358507
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
-import { useGoBack } from 'stremio-router';
+import { toPath, useGoBack } from 'stremio-router';
 import Icon from '@stremio/stremio-icons/react';
 import Button from 'stremio/components/Button';
 import MultiselectMenu from 'stremio/components/MultiselectMenu';
@@ -14,7 +15,6 @@ import useStreamingServer from 'stremio/common/useStreamingServer';
 import { getEpisodeLabel } from 'stremio/common/format';
 import type { DownloadActions } from 'stremio/common/useDownloads';
 import Panel from '../Panel';
-import useEpisodeNavigation from '../useEpisodeNavigation';
 import Placeholder from '../Placeholder';
 import Message from 'stremio/components/Message';
 import EpisodePicker from '../EpisodePicker';
@@ -89,8 +89,8 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
     const { t } = useTranslation();
     const profile = useProfile();
     const isTouch = useMediaQuery('(hover: none) and (pointer: coarse)');
+    const navigate = useNavigate();
     const goBack = useGoBack();
-    const { openVideos } = useEpisodeNavigation();
     const { groups, loadingCount, total } = useStreamsByAddon(streams);
     const [selectedAddon, setSelectedAddon] = useState(ALL_ADDONS_KEY);
     const effectiveSelectedAddon = groups.some(({ addon }) => addon.transportUrl === selectedAddon) ? selectedAddon : ALL_ADDONS_KEY;
@@ -99,11 +99,12 @@ const Streams = ({ streams, video, type, canMarkWatched, title, downloadItem = n
 
     const onVideos = useCallback(() => {
         if (video && typeof video.deepLinks.metaDetailsVideos === 'string') {
-            openVideos(video);
+            const query = typeof video.season === 'number' ? `?${new URLSearchParams({ season: String(video.season) })}` : '';
+            navigate(toPath(`${video.deepLinks.metaDetailsVideos}${query}`));
         } else {
             goBack();
         }
-    }, [video, openVideos, goBack]);
+    }, [video, navigate, goBack]);
 
     const options = useMemo(() => {
         return [
