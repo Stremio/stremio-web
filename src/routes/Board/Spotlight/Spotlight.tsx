@@ -55,7 +55,7 @@ const Spotlight = ({ className, items, sentinelRef }: Props) => {
     return (
         <section
             ref={sectionRef}
-            className={classNames(className, styles['spotlight'])}
+            className={classNames(className, styles['spotlight'], { [styles['unfocused']]: !routeFocused })}
             aria-roledescription={'carousel'}
             aria-label={t('BOARD_SPOTLIGHT')}
         >
