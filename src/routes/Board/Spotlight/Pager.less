@@ -54,6 +54,7 @@
                 flex: 1;
                 height: 0.3rem;
                 border-radius: 0.3rem;
+                overflow: hidden;
                 background-color: color-mix(in srgb, @media-ink 30%, transparent);
                 transition: background-color 0.15s @ease;
 
@@ -62,8 +63,9 @@
                     top: 0;
                     bottom: 0;
                     left: 0;
-                    width: 0;
+                    width: 100%;
                     border-radius: inherit;
+                    transform: translateX(-100%);
                     background-color: @media-ink;
                 }
             }
@@ -95,16 +97,16 @@
 
 .pager.stopped .segments .segment.on .fill {
     animation: none;
-    width: 100%;
+    transform: none;
 }
 
 @keyframes fill {
     from {
-        width: 0;
+        transform: translateX(-100%);
     }
 
     to {
-        width: 100%;
+        transform: none;
     }
 }
 
